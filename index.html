@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -407,6 +407,22 @@
 
   const FILA_KEY = "Checklist testes_fila_offline";
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
+  const GESTOR_AUTH_KEY = "Checklist testes_gestor_cache";
+
+  function salvarCacheGestores() {
+    try {
+      localStorage.setItem(GESTOR_AUTH_KEY, JSON.stringify(USUARIOS_AUTORIZADOS));
+    } catch {}
+  }
+
+  function lerGestoresDisponiveis() {
+    salvarCacheGestores();
+    try {
+      const cache = JSON.parse(localStorage.getItem(GESTOR_AUTH_KEY) || "null");
+      if (Array.isArray(cache) && cache.length > 0) return cache;
+    } catch {}
+    return USUARIOS_AUTORIZADOS;
+  }
 
   function obterGestorAutorizadoParaQr() {
     const usuarioDigitado = (document.getElementById("loginUsuario").value || "").trim().toLowerCase();
@@ -416,7 +432,7 @@
       return { erro: "Digite o e-mail autorizado para liberar o QR Code." };
     }
 
-    const gestor = USUARIOS_AUTORIZADOS.find(u =>
+    const gestor = lerGestoresDisponiveis().find(u =>
       u.role === "gestor" &&
       u.emailAutorizado.toLowerCase() === emailDigitado &&
       (!usuarioDigitado || u.usuario.toLowerCase() === usuarioDigitado)
@@ -610,7 +626,7 @@
     const senha = (document.getElementById("loginSenha").value || "").trim();
     const codigoTotp = (document.getElementById("loginTotp").value || "").trim();
 
-    const conta = USUARIOS_AUTORIZADOS.find(
+    const conta = lerGestoresDisponiveis().find(
       u => u.usuario.toLowerCase() === usuario && u.senha === senha
     );
 
@@ -907,12 +923,15 @@
   }
 
   function lerFila() {
-    try { return JSON.parse(localStorage.getItem(FILA_KEY) || "[]"); }
-    catch { return []; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(FILA_KEY) || "[]");
+      return Array.isArray(raw) ? raw.filter(item => item && (item.id_visita || item.id)) : [];
+    } catch { return []; }
   }
 
   function salvarFila(lista) {
-    localStorage.setItem(FILA_KEY, JSON.stringify(lista));
+    const limpa = Array.isArray(lista) ? lista.filter(item => item && (item.id_visita || item.id)) : [];
+    localStorage.setItem(FILA_KEY, JSON.stringify(limpa));
     atualizarBotaoFila();
   }
 
@@ -930,8 +949,37 @@
   function lerFotoBase64(file) {
     return new Promise((resolve) => {
       if (!file) return resolve([]);
+
       const reader = new FileReader();
-      reader.onload = () => resolve([{ base64: reader.result, tipo: file.type }]);
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxLado = 1280;
+          let largura = img.width;
+          let altura = img.height;
+
+          if (largura > maxLado || altura > maxLado) {
+            if (largura >= altura) {
+              altura = Math.round((altura * maxLado) / largura);
+              largura = maxLado;
+            } else {
+              largura = Math.round((largura * maxLado) / altura);
+              altura = maxLado;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = largura;
+          canvas.height = altura;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, largura, altura);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+          resolve([{ base64: dataUrl, tipo: "image/jpeg" }]);
+        };
+        img.onerror = () => resolve([{ base64: reader.result, tipo: file.type || "image/jpeg" }]);
+        img.src = reader.result;
+      };
       reader.onerror = () => resolve([]);
       reader.readAsDataURL(file);
     });
@@ -1043,8 +1091,12 @@
           method: "POST",
           body: JSON.stringify(item)
         });
-        const json = await resp.json();
-        if (json.status !== "ok") pendentes.push(item);
+        const texto = await resp.text();
+        let json = null;
+        try { json = JSON.parse(texto); } catch {}
+        if (!resp.ok || !json || json.status !== "ok") {
+          pendentes.push(item);
+        }
       } catch (e) {
         pendentes.push(item);
       }

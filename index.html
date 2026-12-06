@@ -418,7 +418,7 @@
       font-weight: 800;
     }
 
-    /* Login gestor */
+    /* Login produtor e gestor */
     .login-box {
       max-width: 820px;
       margin: 8px auto;
@@ -528,7 +528,6 @@
   </div>
   <div class="status-bar">
     <span id="netBadge" class="badge online">Online</span>
-    <button id="toggleSimBtn" class="btn-secondary btn-sm" onclick="alternarSimulacaoOffline()">Simular Sem Sinal</button>
     <button id="syncBtn" class="btn-warn btn-sm hidden" onclick="sincronizarFila()">Sincronizar (0)</button>
     <button id="clearQueueBtn" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
   </div>
@@ -555,7 +554,7 @@
       <div class="grid-2">
         <div>
           <label>Tecnico / Responsavel</label>
-          <input type="text" id="tecnico" placeholder="Ex.: Pedro" />
+          <input type="text" id="tecnico" placeholder="Ex.: Joao Silva" />
         </div>
         <div>
           <label>Fazendas Salvas</label>
@@ -604,66 +603,89 @@
 
   <!-- 2. ABA PRODUTOR -->
   <section id="secProdutor" class="hidden">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <div>
-          <h2 style="margin-bottom:4px;">Acompanhamento do Produtor</h2>
-          <p class="sub-desc" style="margin:0;">Atualizacao automatica a cada 1 min • Requer internet para carregar novos dados.</p>
-        </div>
-        <button class="btn-primary" onclick="carregarVisitasNuvem(false)">Atualizar Dados</button>
-      </div>
+    <div id="produtorLoginCard" class="card login-box">
+      <h2 style="margin-bottom:4px;">Acesso do Produtor</h2>
+      <p class="sub-desc">Entre com seu usuario e senha de produtor para acompanhar as visitas da sua propriedade.</p>
 
-      <div class="grid-2">
+      <div class="grid-2" style="gap:10px;">
         <div>
-          <label>Selecionar Fazenda / Produtor</label>
-          <select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)">
-            <option value="">Todas as fazendas / produtores</option>
-          </select>
+          <label>Usuario do Produtor</label>
+          <input type="text" id="loginProdutorUsuario" placeholder="Digite seu usuario" onkeydown="if(event.key==='Enter') fazerLoginProdutor()" />
         </div>
         <div>
-          <label>Filtrar por nome da fazenda ou produtor</label>
-          <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita ou Jose" oninput="renderizarVisaoProdutor()" />
+          <label>Senha</label>
+          <input type="password" id="loginProdutorSenha" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter') fazerLoginProdutor()" />
         </div>
       </div>
 
-      <div class="grid-3">
-        <div class="summary-box">
-          <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Fila p/ Concluido do Gestor</div>
-          <div id="qtdFilaGestor" class="summary-num pill-fila">0</div>
-        </div>
-        <div class="summary-box">
-          <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Voltou p/ Correcao</div>
-          <div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div>
-        </div>
-        <div class="summary-box">
-          <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Concluidas</div>
-          <div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div>
-        </div>
-      </div>
-
-      <div class="filter-bar">
-        <button class="btn-primary btn-sm" id="btnProdTodos" onclick="definirFiltroProdutor('Todos')">Tudo do Produtor</button>
-        <button class="btn-secondary btn-sm" id="btnProdFila" onclick="definirFiltroProdutor('Pendente')">Aguardando Concluido</button>
-        <button class="btn-secondary btn-sm" id="btnProdCorrecao" onclick="definirFiltroProdutor('Em Correcao')">Voltou p/ Correcao</button>
-        <button class="btn-secondary btn-sm" id="btnProdConcluido" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
-      </div>
+      <button class="btn-primary" style="width:100%;" onclick="fazerLoginProdutor()">Entrar na Visao do Produtor</button>
     </div>
 
-    <div class="card" style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>Data/Hora</th>
-            <th>Fazenda / Produtor</th>
-            <th>Situacao</th>
-            <th>Conformidade</th>
-            <th>Detalhes / Correcao</th>
-          </tr>
-        </thead>
-        <tbody id="tabelaProdutor">
-          <tr><td colspan="5" style="color:var(--muted);">Clique em "Atualizar Dados" ou aguarde a atualizacao automatica de 1 min.</td></tr>
-        </tbody>
-      </table>
+    <div id="produtorConteudo" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin-bottom:4px;">Acompanhamento do Produtor</h2>
+            <p id="produtorSessaoInfo" class="sub-desc" style="margin:0;">Atualizacao automatica a cada 1 min • Requer internet para carregar novos dados.</p>
+          </div>
+          <div class="action-group">
+            <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar Dados</button>
+            <button class="btn-secondary btn-sm" onclick="sairVisaoProdutor()">Sair</button>
+          </div>
+        </div>
+
+        <div id="filtroProdutorArea" class="grid-2">
+          <div>
+            <label>Selecionar Fazenda / Produtor</label>
+            <select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)">
+              <option value="">Todas as fazendas / produtores</option>
+            </select>
+          </div>
+          <div>
+            <label>Filtrar por nome da fazenda ou produtor</label>
+            <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita ou Jose" oninput="renderizarVisaoProdutor()" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="summary-box">
+            <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Fila p/ Concluido do Gestor</div>
+            <div id="qtdFilaGestor" class="summary-num pill-fila">0</div>
+          </div>
+          <div class="summary-box">
+            <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Voltou p/ Correcao</div>
+            <div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div>
+          </div>
+          <div class="summary-box">
+            <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Concluidas</div>
+            <div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <button class="btn-primary btn-sm" id="btnProdTodos" onclick="definirFiltroProdutor('Todos')">Tudo do Produtor</button>
+          <button class="btn-secondary btn-sm" id="btnProdFila" onclick="definirFiltroProdutor('Pendente')">Aguardando Concluido</button>
+          <button class="btn-secondary btn-sm" id="btnProdCorrecao" onclick="definirFiltroProdutor('Em Correcao')">Voltou p/ Correcao</button>
+          <button class="btn-secondary btn-sm" id="btnProdConcluido" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
+        </div>
+      </div>
+
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>Fazenda / Produtor</th>
+              <th>Situacao</th>
+              <th>Conformidade</th>
+              <th>Detalhes / Correcao</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaProdutor">
+            <tr><td colspan="5" style="color:var(--muted);">Clique em "Atualizar Dados" ou aguarde a atualizacao automatica de 1 min.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -682,7 +704,7 @@
             </div>
             <div>
               <label>E-mail Autorizado do Gestor</label>
-              <input type="email" id="loginEmail" placeholder="Ex.: pedrosouzassp.contato@gmail.com" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
+              <input type="email" id="loginEmail" placeholder="Ex.: gestor@empresa.com" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
             </div>
           </div>
 
@@ -778,6 +800,20 @@
       totpSecret: "LBSWY3DPEHPK3PXR"
     }
   ];
+  const PRODUTORES_AUTORIZADOS = [
+    {
+      usuario: "produtor1",
+      senha: "123",
+      nome: "Produtor 1",
+      fazendaFiltro: ""
+    },
+    {
+      usuario: "fazenda1",
+      senha: "456",
+      nome: "Fazenda 1",
+      fazendaFiltro: "Fazenda Santa Rita"
+    }
+  ];
   const INTERVALO_AUTO_MS = 60000;
 
   const PERGUNTAS = [
@@ -790,7 +826,6 @@
 
   let respostas = {};
   let planosAcao = {};
-  let simulandoOffline = false;
   let todasVisitas = [];
   let filtroAtual = "Pendente";
   let filtroProdutorAtual = "Todos";
@@ -798,12 +833,16 @@
   let correcaoAbertaId = null;
   let gestorAutenticado = false;
   let gestorUsuarioAtivo = "";
+  let produtorAutenticado = false;
+  let produtorUsuarioAtivo = "";
+  let produtorFazendaFixa = "";
   let abaAtiva = "campo";
   let atualizandoDados = false;
 
   const FILA_KEY = "Checklist testes_fila_offline";
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
   const GESTOR_AUTH_KEY = "Checklist testes_gestor_cache";
+  const PRODUTOR_AUTH_KEY = "Checklist testes_produtor_cache";
 
   function salvarCacheGestores() {
     try {
@@ -818,6 +857,21 @@
       if (Array.isArray(cache) && cache.length > 0) return cache;
     } catch {}
     return USUARIOS_AUTORIZADOS;
+  }
+
+  function salvarCacheProdutores() {
+    try {
+      localStorage.setItem(PRODUTOR_AUTH_KEY, JSON.stringify(PRODUTORES_AUTORIZADOS));
+    } catch {}
+  }
+
+  function lerProdutoresDisponiveis() {
+    salvarCacheProdutores();
+    try {
+      const cache = JSON.parse(localStorage.getItem(PRODUTOR_AUTH_KEY) || "null");
+      if (Array.isArray(cache) && cache.length > 0) return cache;
+    } catch {}
+    return PRODUTORES_AUTORIZADOS;
   }
 
   function obterGestorAutorizadoParaQr() {
@@ -1013,6 +1067,70 @@
       if (combinadas.includes(valorProd)) {
         selectProd.value = valorProd;
       }
+    }
+  }
+
+  function fazerLoginProdutor() {
+    const usuario = (document.getElementById("loginProdutorUsuario").value || "").trim().toLowerCase();
+    const senha = (document.getElementById("loginProdutorSenha").value || "").trim();
+
+    const conta = lerProdutoresDisponiveis().find(
+      p => p.usuario.toLowerCase() === usuario && p.senha === senha
+    );
+
+    if (!conta) {
+      mostrarToast("Usuario ou senha de produtor invalidos.");
+      return;
+    }
+
+    produtorAutenticado = true;
+    produtorUsuarioAtivo = conta.nome || conta.usuario;
+    produtorFazendaFixa = (conta.fazendaFiltro || "").trim();
+    document.getElementById("loginProdutorSenha").value = "";
+
+    const filtroInput = document.getElementById("filtroProdutorTexto");
+    const filtroArea = document.getElementById("filtroProdutorArea");
+    if (filtroInput) {
+      filtroInput.value = produtorFazendaFixa;
+      filtroInput.readOnly = Boolean(produtorFazendaFixa);
+    }
+    if (filtroArea) {
+      filtroArea.classList.toggle("hidden", Boolean(produtorFazendaFixa));
+    }
+
+    atualizarEstadoVisaoProdutor();
+    mostrarToast(`Bem-vindo, ${produtorUsuarioAtivo}.`);
+    if (estaOnline()) {
+      carregarVisitasNuvem(false);
+    } else {
+      renderizarTabela();
+    }
+  }
+
+  function sairVisaoProdutor() {
+    produtorAutenticado = false;
+    produtorUsuarioAtivo = "";
+    produtorFazendaFixa = "";
+    const filtroInput = document.getElementById("filtroProdutorTexto");
+    const filtroArea = document.getElementById("filtroProdutorArea");
+    if (filtroInput) {
+      filtroInput.value = "";
+      filtroInput.readOnly = false;
+    }
+    if (filtroArea) {
+      filtroArea.classList.remove("hidden");
+    }
+    atualizarEstadoVisaoProdutor();
+    mostrarToast("Sessao do produtor encerrada.");
+  }
+
+  function atualizarEstadoVisaoProdutor() {
+    document.getElementById("produtorLoginCard").classList.toggle("hidden", produtorAutenticado);
+    document.getElementById("produtorConteudo").classList.toggle("hidden", !produtorAutenticado);
+    const info = document.getElementById("produtorSessaoInfo");
+    if (info && produtorAutenticado) {
+      const escopo = produtorFazendaFixa ? ` • Propriedade: ${produtorFazendaFixa}` : "";
+      info.textContent = `Produtor: ${produtorUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
     }
   }
 
@@ -1299,27 +1417,18 @@
     );
   }
 
-  function estaOnline() { return navigator.onLine && !simulandoOffline; }
+  function estaOnline() { return navigator.onLine; }
 
   function atualizarStatusRede() {
     const badge = document.getElementById("netBadge");
-    const simBtn = document.getElementById("toggleSimBtn");
     if (estaOnline()) {
       badge.textContent = "Online";
       badge.className = "badge online";
-      simBtn.textContent = "Simular Sem Sinal";
     } else {
       badge.textContent = "Offline (Salvando Local)";
       badge.className = "badge offline";
-      simBtn.textContent = "Restaurar Sinal";
     }
     atualizarBotaoFila();
-  }
-
-  function alternarSimulacaoOffline() {
-    simulandoOffline = !simulandoOffline;
-    atualizarStatusRede();
-    if (estaOnline()) sincronizarFila();
   }
 
   function lerFila() {
@@ -1584,6 +1693,7 @@
   }
 
   function sincronizarFiltroProdutor(valor) {
+    if (produtorFazendaFixa) return;
     document.getElementById("filtroProdutorTexto").value = valor;
     renderizarVisaoProdutor();
   }
@@ -1598,10 +1708,11 @@
   }
 
   function renderizarVisaoProdutor() {
+    if (!produtorAutenticado) return;
     const tbodyProd = document.getElementById("tabelaProdutor");
     if (!tbodyProd) return;
 
-    const termo = (document.getElementById("filtroProdutorTexto").value || "").trim().toLowerCase();
+    const termo = (produtorFazendaFixa || document.getElementById("filtroProdutorTexto").value || "").trim().toLowerCase();
     const doProdutor = todasVisitas.filter(v => {
       if (!termo) return true;
       const faz = (v.fazenda || "").toLowerCase();
@@ -1797,7 +1908,8 @@
       atualizarEstadoPainelGestor();
       if (gestorAutenticado && estaOnline()) carregarVisitasNuvem(false);
     } else if (aba === "produtor") {
-      if (estaOnline()) carregarVisitasNuvem(false);
+      atualizarEstadoVisaoProdutor();
+      if (produtorAutenticado && estaOnline()) carregarVisitasNuvem(false);
       else renderizarTabela();
     } else if (aba === "campo") {
       renderizarSelectFazendas();
@@ -1815,7 +1927,7 @@
   setInterval(() => {
     if (!estaOnline() || atualizandoDados) return;
     if (correcaoAbertaId !== null) return;
-    if (abaAtiva === "produtor" || (abaAtiva === "gestor" && gestorAutenticado)) {
+    if ((abaAtiva === "produtor" && produtorAutenticado) || (abaAtiva === "gestor" && gestorAutenticado)) {
       carregarVisitasNuvem(true);
     }
   }, INTERVALO_AUTO_MS);
@@ -1825,6 +1937,7 @@
 
   iniciarChecklist();
   renderizarSelectFazendas();
+  atualizarEstadoVisaoProdutor();
   atualizarEstadoPainelGestor();
   atualizarStatusRede();
 </script>

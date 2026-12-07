@@ -763,12 +763,6 @@
       font-weight: 700;
     }
 
-    .pill-fila {
-      color: var(--info);
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
     .pill-ok {
       color: #4ade80;
       font-weight: 800;
@@ -1349,7 +1343,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-06-v7";
+    const VERSAO_ATUAL = "2026-12-06-v8";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -1569,6 +1563,18 @@
     const stNuvem = String(visita.status || "Pendente").trim();
     const stCache = String(cache.status || "").trim();
 
+    if (cache.reenviadoEm) {
+      if (stNuvem === "Pendente" || stNuvem === "Concluido") {
+        removerCacheStatusVisita(id);
+        return visita;
+      }
+      return {
+        ...visita,
+        status: "Pendente",
+        data_hora_edicao: cache.data_hora_edicao || visita.data_hora_edicao || ""
+      };
+    }
+
     if (stCache === "Concluido") {
       return {
         ...visita,
@@ -1578,20 +1584,6 @@
     }
 
     if (stCache === "Em Correcao" && stNuvem !== "Concluido" && stNuvem !== "Pendente") {
-      return {
-        ...visita,
-        status: "Em Correcao",
-        motivo_correcao: cache.motivo_correcao || visita.motivo_correcao || "",
-        data_correcao: cache.data_correcao || visita.data_correcao || ""
-      };
-    }
-
-    if (stCache === "Em Correcao" && stNuvem === "Pendente" && cache.reenviadoEm) {
-      removerCacheStatusVisita(id);
-      return visita;
-    }
-
-    if (stCache === "Em Correcao" && stNuvem !== "Concluido") {
       return {
         ...visita,
         status: "Em Correcao",
@@ -2893,10 +2885,10 @@
         data_hora_edicao: agoraFormatado
       };
     }
+
     salvarCacheStatusVisita(editVisitaId, {
-      status: "Em Correcao",
-      motivo_correcao: visitaOriginal.motivo_correcao || "",
-      data_correcao: visitaOriginal.data_correcao || "",
+      status: "Pendente",
+      data_hora_edicao: agoraFormatado,
       reenviadoEm: Date.now()
     });
     renderizarTabela();

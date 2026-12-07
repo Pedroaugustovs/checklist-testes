@@ -228,8 +228,12 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .tabs.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
     @media (max-width: 640px) {
-      .tabs {
+      .tabs, .tabs.cols-2 {
         grid-template-columns: 1fr;
         gap: 6px;
         padding: 10px 12px;
@@ -602,40 +606,40 @@
     <p class="sub-desc">Escolha como deseja acessar o sistema:</p>
 
     <div class="role-grid">
-      <button type="button" class="role-card" onclick="selecionarTipoLogin('produtor')">
-        <span class="role-tag">Acesso da Propriedade</span>
-        <span class="role-title">Produtor</span>
-        <span class="role-sub">Acompanhar visitas tecnicas, itens na fila do gestor e correcoes da sua fazenda.</span>
+      <button type="button" class="role-card" onclick="selecionarTipoLogin('tecnico')">
+        <span class="role-tag">Visita em Campo</span>
+        <span class="role-title">Tecnico</span>
+        <span class="role-sub">Realizar nova visita na propriedade do produtor, enviar checklist offline/online e ver retornos.</span>
       </button>
 
       <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
-        <span class="role-tag gestor">Campo &amp; Administracao</span>
+        <span class="role-tag gestor">Administracao &amp; Revisao</span>
         <span class="role-title">Gestor</span>
-        <span class="role-sub">Registrar visitas em campo, editar checklists, devolver para correcao e concluir registros.</span>
+        <span class="role-sub">Revisar visitas recebidas, editar checklists, devolver para correcao e concluir registros.</span>
       </button>
     </div>
   </div>
 
-  <!-- FORMULARIO LOGIN PRODUTOR -->
-  <div id="cardLoginProdutor" class="card hidden">
+  <!-- FORMULARIO LOGIN TECNICO -->
+  <div id="cardLoginTecnico" class="card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
-      <h2 style="margin:0;">Login do Produtor</h2>
+      <h2 style="margin:0;">Login do Tecnico</h2>
       <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
     </div>
-    <p class="sub-desc">Digite seu usuario e senha para abrir a visao da sua propriedade.</p>
+    <p class="sub-desc">Entre com seu usuario e senha de tecnico para iniciar uma nova visita ou acompanhar retornos.</p>
 
     <div class="grid-2" style="gap:10px;">
       <div>
-        <label>Usuario do Produtor</label>
-        <input type="text" id="loginProdutorUsuario" placeholder="Digite seu usuario" onkeydown="if(event.key==='Enter') fazerLoginProdutor()" />
+        <label>Usuario do Tecnico</label>
+        <input type="text" id="loginTecnicoUsuario" placeholder="Digite seu usuario" onkeydown="if(event.key==='Enter') fazerLoginTecnico()" />
       </div>
       <div>
         <label>Senha</label>
-        <input type="password" id="loginProdutorSenha" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter') fazerLoginProdutor()" />
+        <input type="password" id="loginTecnicoSenha" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter') fazerLoginTecnico()" />
       </div>
     </div>
 
-    <button class="btn-primary" style="width:100%;" onclick="fazerLoginProdutor()">Entrar como Produtor</button>
+    <button class="btn-primary" style="width:100%;" onclick="fazerLoginTecnico()">Entrar como Tecnico</button>
   </div>
 
   <!-- FORMULARIO LOGIN GESTOR -->
@@ -689,13 +693,13 @@
 <!-- AREA LOGADA DO SISTEMA -->
 <div id="appPrincipal" class="hidden">
   <div id="barraAbas" class="tabs">
-    <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">1. Visita em Campo (Celular)</button>
-    <button class="tab" id="tabProdutor" onclick="mudarAba('produtor')">2. Visao do Produtor</button>
+    <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">1. Nova Visita em Campo</button>
+    <button class="tab" id="tabAcompanhamento" onclick="mudarAba('acompanhamento')">2. Acompanhamento &amp; Correcoes</button>
     <button class="tab" id="tabGestor" onclick="mudarAba('gestor')">3. Painel do Gestor (Fila &amp; Historico)</button>
   </div>
 
   <main>
-    <!-- 1. ABA CAMPO -->
+    <!-- 1. ABA CAMPO (NOVA VISITA) -->
     <section id="secCampo">
       <div class="card">
         <div id="editBanner" class="edit-banner hidden">
@@ -704,7 +708,7 @@
         </div>
 
         <h2 id="tituloFormulario">Nova Visita Tecnica</h2>
-        <p class="sub-desc">Preencha os dados da propriedade, marque os itens e finalize. Se faltar sinal, fica salvo no aparelho.</p>
+        <p class="sub-desc">Preencha os dados da propriedade do produtor, marque os itens e finalize. Se faltar sinal, fica salvo no aparelho.</p>
 
         <div class="grid-2">
           <div>
@@ -756,21 +760,21 @@
       </div>
     </section>
 
-    <!-- 2. ABA PRODUTOR -->
-    <section id="secProdutor" class="hidden">
+    <!-- 2. ABA ACOMPANHAMENTO (VISITAS ENVIADAS / CORRECOES) -->
+    <section id="secAcompanhamento" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h2 style="margin-bottom:4px;">Acompanhamento do Produtor</h2>
-            <p id="produtorSessaoInfo" class="sub-desc" style="margin:0;">Atualizacao automatica a cada 1 min • Requer internet para carregar novos dados.</p>
+            <h2 style="margin-bottom:4px;">Acompanhamento das Visitas</h2>
+            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Atualizacao automatica a cada 1 min • Requer internet para carregar novos dados.</p>
           </div>
           <div class="action-group">
+            <button class="btn-secondary btn-sm" onclick="mudarAba('campo')">+ Nova Visita</button>
             <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar Dados</button>
-            <button class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
           </div>
         </div>
 
-        <div id="filtroProdutorArea" class="grid-2">
+        <div id="filtroAcompanhamentoArea" class="grid-2">
           <div>
             <label>Selecionar Fazenda / Produtor</label>
             <select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)">
@@ -779,7 +783,7 @@
           </div>
           <div>
             <label>Filtrar por nome da fazenda ou produtor</label>
-            <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita ou Jose" oninput="renderizarVisaoProdutor()" />
+            <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita ou Jose" oninput="renderizarVisaoAcompanhamento()" />
           </div>
         </div>
 
@@ -799,7 +803,7 @@
         </div>
 
         <div class="filter-bar">
-          <button class="btn-primary btn-sm" id="btnProdTodos" onclick="definirFiltroProdutor('Todos')">Tudo do Produtor</button>
+          <button class="btn-primary btn-sm" id="btnProdTodos" onclick="definirFiltroProdutor('Todos')">Todas</button>
           <button class="btn-secondary btn-sm" id="btnProdFila" onclick="definirFiltroProdutor('Pendente')">Aguardando Concluido</button>
           <button class="btn-secondary btn-sm" id="btnProdCorrecao" onclick="definirFiltroProdutor('Em Correcao')">Voltou p/ Correcao</button>
           <button class="btn-secondary btn-sm" id="btnProdConcluido" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
@@ -839,7 +843,7 @@
 
       <div class="filter-bar">
         <button class="btn-primary btn-sm" id="btnFiltroPendente" onclick="definirFiltro('Pendente')">Pendentes (Fila do Dia)</button>
-        <button class="btn-secondary btn-sm" id="btnFiltroCorrecao" onclick="definirFiltro('Em Correcao')">Voltou p/ Produtor</button>
+        <button class="btn-secondary btn-sm" id="btnFiltroCorrecao" onclick="definirFiltro('Em Correcao')">Voltou p/ Tecnico</button>
         <button class="btn-secondary btn-sm" id="btnFiltroConcluido" onclick="definirFiltro('Concluido')">Concluidas (Historico)</button>
       </div>
 
@@ -891,17 +895,17 @@
       totpSecret: "LBSWY3DPEHPK3PXR"
     }
   ];
-  const PRODUTORES_AUTORIZADOS = [
+  const TECNICOS_AUTORIZADOS = [
     {
-      usuario: "produtor1",
+      usuario: "tecnico1",
       senha: "123",
-      nome: "Produtor 1",
+      nome: "Tecnico 1",
       fazendaFiltro: ""
     },
     {
       usuario: "fazenda1",
       senha: "456",
-      nome: "Fazenda 1",
+      nome: "Tecnico Fazenda Santa Rita",
       fazendaFiltro: "Fazenda Santa Rita"
     }
   ];
@@ -922,17 +926,17 @@
   let filtroProdutorAtual = "Todos";
   let visitaEmEdicao = null;
   let correcaoAbertaId = null;
-  let perfilLogado = ""; // "produtor" | "gestor" | ""
+  let perfilLogado = ""; // "tecnico" | "gestor" | ""
   let gestorUsuarioAtivo = "";
-  let produtorUsuarioAtivo = "";
-  let produtorFazendaFixa = "";
+  let tecnicoUsuarioAtivo = "";
+  let tecnicoFazendaFixa = "";
   let abaAtiva = "campo";
   let atualizandoDados = false;
 
   const FILA_KEY = "Checklist testes_fila_offline";
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
   const GESTOR_AUTH_KEY = "Checklist testes_gestor_cache";
-  const PRODUTOR_AUTH_KEY = "Checklist testes_produtor_cache";
+  const TECNICO_AUTH_KEY = "Checklist testes_tecnico_cache";
 
   function salvarCacheGestores() {
     try {
@@ -949,28 +953,28 @@
     return USUARIOS_AUTORIZADOS;
   }
 
-  function salvarCacheProdutores() {
+  function salvarCacheTecnicos() {
     try {
-      localStorage.setItem(PRODUTOR_AUTH_KEY, JSON.stringify(PRODUTORES_AUTORIZADOS));
+      localStorage.setItem(TECNICO_AUTH_KEY, JSON.stringify(TECNICOS_AUTORIZADOS));
     } catch {}
   }
 
-  function lerProdutoresDisponiveis() {
-    salvarCacheProdutores();
+  function lerTecnicosDisponiveis() {
+    salvarCacheTecnicos();
     try {
-      const cache = JSON.parse(localStorage.getItem(PRODUTOR_AUTH_KEY) || "null");
+      const cache = JSON.parse(localStorage.getItem(TECNICO_AUTH_KEY) || "null");
       if (Array.isArray(cache) && cache.length > 0) return cache;
     } catch {}
-    return PRODUTORES_AUTORIZADOS;
+    return TECNICOS_AUTORIZADOS;
   }
 
   function selecionarTipoLogin(tipo) {
     document.getElementById("cardEscolhaPerfil").classList.add("hidden");
-    document.getElementById("cardLoginProdutor").classList.toggle("hidden", tipo !== "produtor");
+    document.getElementById("cardLoginTecnico").classList.toggle("hidden", tipo !== "tecnico");
     document.getElementById("cardLoginGestor").classList.toggle("hidden", tipo !== "gestor");
 
-    if (tipo === "produtor") {
-      setTimeout(() => document.getElementById("loginProdutorUsuario").focus(), 40);
+    if (tipo === "tecnico") {
+      setTimeout(() => document.getElementById("loginTecnicoUsuario").focus(), 40);
     } else if (tipo === "gestor") {
       setTimeout(() => document.getElementById("loginUsuario").focus(), 40);
     }
@@ -978,14 +982,14 @@
 
   function voltarEscolhaPerfil() {
     document.getElementById("cardEscolhaPerfil").classList.remove("hidden");
-    document.getElementById("cardLoginProdutor").classList.add("hidden");
+    document.getElementById("cardLoginTecnico").classList.add("hidden");
     document.getElementById("cardLoginGestor").classList.add("hidden");
     document.getElementById("qrAuthenticatorPanel").classList.add("hidden");
     document.getElementById("loginLayout").classList.add("single-col");
   }
 
   function aplicarEstadoSessao() {
-    const logado = perfilLogado === "produtor" || perfilLogado === "gestor";
+    const logado = perfilLogado === "tecnico" || perfilLogado === "gestor";
     document.getElementById("telaInicialLogin").classList.toggle("hidden", logado);
     document.getElementById("appPrincipal").classList.toggle("hidden", !logado);
     document.getElementById("btnTrocarConta").classList.toggle("hidden", !logado);
@@ -996,12 +1000,17 @@
     }
 
     const ehGestor = perfilLogado === "gestor";
-    document.getElementById("barraAbas").classList.toggle("hidden", !ehGestor);
+    const barraAbas = document.getElementById("barraAbas");
+    const tabGestor = document.getElementById("tabGestor");
 
-    const infoProd = document.getElementById("produtorSessaoInfo");
-    if (infoProd && perfilLogado === "produtor") {
-      const escopo = produtorFazendaFixa ? ` • Propriedade: ${produtorFazendaFixa}` : "";
-      infoProd.textContent = `Produtor: ${produtorUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
+    barraAbas.classList.remove("hidden");
+    barraAbas.classList.toggle("cols-2", !ehGestor);
+    tabGestor.classList.toggle("hidden", !ehGestor);
+
+    const infoTec = document.getElementById("tecnicoSessaoInfo");
+    if (infoTec && perfilLogado === "tecnico") {
+      const escopo = tecnicoFazendaFixa ? ` • Propriedade: ${tecnicoFazendaFixa}` : "";
+      infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
     }
 
     const infoGestor = document.getElementById("gestorSessaoInfo");
@@ -1009,22 +1018,18 @@
       infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao automatica a cada 1 min`;
     }
 
-    if (ehGestor) {
-      mudarAba("campo");
-    } else {
-      mudarAba("produtor");
-    }
+    mudarAba("campo");
   }
 
   function sairGeral() {
     perfilLogado = "";
     gestorUsuarioAtivo = "";
-    produtorUsuarioAtivo = "";
-    produtorFazendaFixa = "";
+    tecnicoUsuarioAtivo = "";
+    tecnicoFazendaFixa = "";
     correcaoAbertaId = null;
 
     const filtroInput = document.getElementById("filtroProdutorTexto");
-    const filtroArea = document.getElementById("filtroProdutorArea");
+    const filtroArea = document.getElementById("filtroAcompanhamentoArea");
     if (filtroInput) {
       filtroInput.value = "";
       filtroInput.readOnly = false;
@@ -1233,36 +1238,47 @@
     }
   }
 
-  function fazerLoginProdutor() {
-    const usuario = (document.getElementById("loginProdutorUsuario").value || "").trim().toLowerCase();
-    const senha = (document.getElementById("loginProdutorSenha").value || "").trim();
+  function fazerLoginTecnico() {
+    const usuario = (document.getElementById("loginTecnicoUsuario").value || "").trim().toLowerCase();
+    const senha = (document.getElementById("loginTecnicoSenha").value || "").trim();
 
-    const conta = lerProdutoresDisponiveis().find(
-      p => p.usuario.toLowerCase() === usuario && p.senha === senha
+    const conta = lerTecnicosDisponiveis().find(
+      t => t.usuario.toLowerCase() === usuario && t.senha === senha
     );
 
     if (!conta) {
-      mostrarToast("Usuario ou senha de produtor invalidos.");
+      mostrarToast("Usuario ou senha de tecnico invalidos.");
       return;
     }
 
-    perfilLogado = "produtor";
-    produtorUsuarioAtivo = conta.nome || conta.usuario;
-    produtorFazendaFixa = (conta.fazendaFiltro || "").trim();
-    document.getElementById("loginProdutorSenha").value = "";
+    perfilLogado = "tecnico";
+    tecnicoUsuarioAtivo = conta.nome || conta.usuario;
+    tecnicoFazendaFixa = (conta.fazendaFiltro || "").trim();
+    document.getElementById("loginTecnicoSenha").value = "";
+
+    const campoTec = document.getElementById("tecnico");
+    if (campoTec && !campoTec.value.trim()) {
+      campoTec.value = tecnicoUsuarioAtivo;
+    }
+
+    if (tecnicoFazendaFixa) {
+      registrarFazenda(tecnicoFazendaFixa);
+      document.getElementById("fazenda").value = tecnicoFazendaFixa;
+      atualizarSelecaoFazenda();
+    }
 
     const filtroInput = document.getElementById("filtroProdutorTexto");
-    const filtroArea = document.getElementById("filtroProdutorArea");
+    const filtroArea = document.getElementById("filtroAcompanhamentoArea");
     if (filtroInput) {
-      filtroInput.value = produtorFazendaFixa;
-      filtroInput.readOnly = Boolean(produtorFazendaFixa);
+      filtroInput.value = tecnicoFazendaFixa;
+      filtroInput.readOnly = Boolean(tecnicoFazendaFixa);
     }
     if (filtroArea) {
-      filtroArea.classList.toggle("hidden", Boolean(produtorFazendaFixa));
+      filtroArea.classList.toggle("hidden", Boolean(tecnicoFazendaFixa));
     }
 
     aplicarEstadoSessao();
-    mostrarToast(`Bem-vindo, ${produtorUsuarioAtivo}.`);
+    mostrarToast(`Bem-vindo, ${tecnicoUsuarioAtivo}. Pronto para nova visita!`);
   }
 
   async function fazerLoginGestor() {
@@ -1387,8 +1403,8 @@
     } else {
       document.getElementById("tecnico").value = tecnicoAtual;
     }
-    document.getElementById("fazenda").value = "";
-    document.getElementById("selectFazendaCampo").value = "";
+    document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
+    atualizarSelecaoFazenda();
     document.getElementById("gps").value = "";
     document.getElementById("observacoes").value = "";
     document.getElementById("fotoInput").value = "";
@@ -1463,7 +1479,7 @@
     const inputMotivo = document.getElementById(`motivo_${idVisita}`);
     const motivo = inputMotivo ? inputMotivo.value.trim() : "";
     if (!motivo) {
-      mostrarToast("Informe o que o produtor precisa verificar ou corrigir.");
+      mostrarToast("Informe o que o tecnico/produtor precisa verificar ou corrigir.");
       if (inputMotivo) inputMotivo.focus();
       return;
     }
@@ -1497,7 +1513,7 @@
       });
       const json = await resp.json();
       if (json.status === "ok") {
-        mostrarToast("Visita devolvida para verificacao do produtor.");
+        mostrarToast("Visita devolvida para verificacao em campo.");
       } else {
         mostrarToast("Marcado localmente como Em Correcao.");
       }
@@ -1557,7 +1573,7 @@
     const fila = lerFila();
     const btn = document.getElementById("syncBtn");
     const clearBtn = document.getElementById("clearQueueBtn");
-    if (fila.length > 0 && perfilLogado === "gestor") {
+    if (fila.length > 0 && perfilLogado) {
       btn.classList.remove("hidden");
       btn.textContent = `Sincronizar (${fila.length})`;
       clearBtn.classList.remove("hidden");
@@ -1629,8 +1645,8 @@
   }
 
   async function salvarVisita() {
-    if (perfilLogado !== "gestor") {
-      mostrarToast("Acesso exclusivo do gestor.");
+    if (!perfilLogado) {
+      mostrarToast("Faca login primeiro.");
       return;
     }
     const tecnico = document.getElementById("tecnico").value.trim();
@@ -1753,7 +1769,7 @@
     const tbodyProd = document.getElementById("tabelaProdutor");
     if (!silencioso) {
       if (tbody && todasVisitas.length === 0) tbody.innerHTML = `<tr><td colspan="6">Buscando dados na planilha...</td></tr>`;
-      if (tbodyProd && todasVisitas.length === 0) tbodyProd.innerHTML = `<tr><td colspan="5">Buscando dados do produtor...</td></tr>`;
+      if (tbodyProd && todasVisitas.length === 0) tbodyProd.innerHTML = `<tr><td colspan="5">Buscando dados das visitas...</td></tr>`;
     }
 
     try {
@@ -1800,9 +1816,9 @@
   }
 
   function sincronizarFiltroProdutor(valor) {
-    if (produtorFazendaFixa) return;
+    if (tecnicoFazendaFixa) return;
     document.getElementById("filtroProdutorTexto").value = valor;
-    renderizarVisaoProdutor();
+    renderizarVisaoAcompanhamento();
   }
 
   function definirFiltroProdutor(status) {
@@ -1811,36 +1827,36 @@
     document.getElementById("btnProdFila").className = status === "Pendente" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
     document.getElementById("btnProdCorrecao").className = status === "Em Correcao" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
     document.getElementById("btnProdConcluido").className = status === "Concluido" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
-    renderizarVisaoProdutor();
+    renderizarVisaoAcompanhamento();
   }
 
-  function renderizarVisaoProdutor() {
+  function renderizarVisaoAcompanhamento() {
     if (!perfilLogado) return;
     const tbodyProd = document.getElementById("tabelaProdutor");
     if (!tbodyProd) return;
 
-    const termo = (produtorFazendaFixa || document.getElementById("filtroProdutorTexto").value || "").trim().toLowerCase();
-    const doProdutor = todasVisitas.filter(v => {
+    const termo = (tecnicoFazendaFixa || document.getElementById("filtroProdutorTexto").value || "").trim().toLowerCase();
+    const filtradas = todasVisitas.filter(v => {
       if (!termo) return true;
       const faz = (v.fazenda || "").toLowerCase();
       const tec = (v.tecnico_ou_produtor || "").toLowerCase();
       return faz.includes(termo) || tec.includes(termo);
     });
 
-    const filaGestor = doProdutor.filter(v => (v.status || "Pendente").trim() === "Pendente");
-    const voltouCorrecao = doProdutor.filter(v => (v.status || "Pendente").trim() === "Em Correcao");
-    const concluidas = doProdutor.filter(v => (v.status || "Pendente").trim() === "Concluido");
+    const filaGestor = filtradas.filter(v => (v.status || "Pendente").trim() === "Pendente");
+    const voltouCorrecao = filtradas.filter(v => (v.status || "Pendente").trim() === "Em Correcao");
+    const concluidas = filtradas.filter(v => (v.status || "Pendente").trim() === "Concluido");
 
     document.getElementById("qtdFilaGestor").textContent = filaGestor.length;
     document.getElementById("qtdVoltouCorrecao").textContent = voltouCorrecao.length;
     document.getElementById("qtdConcluidasProdutor").textContent = concluidas.length;
 
     const listaExibir = filtroProdutorAtual === "Todos"
-      ? doProdutor
-      : doProdutor.filter(v => (v.status || "Pendente").trim() === filtroProdutorAtual);
+      ? filtradas
+      : filtradas.filter(v => (v.status || "Pendente").trim() === filtroProdutorAtual);
 
     if (listaExibir.length === 0) {
-      tbodyProd.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita encontrada para esse produtor/filtro.</td></tr>`;
+      tbodyProd.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita encontrada para esse filtro.</td></tr>`;
       return;
     }
 
@@ -1884,7 +1900,7 @@
 
   function renderizarTabela() {
     renderizarSelectFazendas();
-    renderizarVisaoProdutor();
+    renderizarVisaoAcompanhamento();
 
     if (perfilLogado !== "gestor") return;
 
@@ -1896,7 +1912,7 @@
 
     if (filtradas.length === 0) {
       let msg = "Nenhuma visita pendente na fila de hoje! Tudo concluido.";
-      if (filtroAtual === "Em Correcao") msg = "Nenhuma visita aguardando verificacao do produtor no momento.";
+      if (filtroAtual === "Em Correcao") msg = "Nenhuma visita aguardando verificacao em campo no momento.";
       if (filtroAtual === "Concluido") msg = "Nenhuma visita concluida no historico ainda.";
       tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">${msg}</td></tr>`;
       return;
@@ -1911,7 +1927,7 @@
         : `<span style="color:var(--muted);">Sem foto</span>`;
 
       const motivoHtml = v.motivo_correcao
-        ? `<br><span class="pill-corr">Produtor verificar: ${v.motivo_correcao}</span>`
+        ? `<br><span class="pill-corr">Verificar em campo: ${v.motivo_correcao}</span>`
         : "";
 
       const btnEditar = `<button class="btn-secondary btn-sm" onclick="iniciarEdicaoVisita('${idReg}')">Editar</button>`;
@@ -1920,9 +1936,9 @@
       const caixaCorrecao = correcaoAbertaId === idReg
         ? `
           <div class="corr-box">
-            <input type="text" id="motivo_${idReg}" value="${(v.motivo_correcao || "").replace(/"/g, "&quot;")}" placeholder="O que o produtor deve verificar/ajustar?" />
+            <input type="text" id="motivo_${idReg}" value="${(v.motivo_correcao || "").replace(/"/g, "&quot;")}" placeholder="O que deve ser verificado/ajustado?" />
             <div class="action-group">
-              <button class="btn-warn btn-sm" onclick="voltarParaCorrecaoProdutor('${idReg}', this)">Enviar p/ Produtor</button>
+              <button class="btn-warn btn-sm" onclick="voltarParaCorrecaoProdutor('${idReg}', this)">Devolver p/ Campo</button>
               <button class="btn-secondary btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Fechar</button>
             </div>
           </div>
@@ -2003,21 +2019,21 @@
   }
 
   function mudarAba(aba) {
-    if (perfilLogado === "produtor" && aba !== "produtor") {
-      aba = "produtor";
+    if (perfilLogado === "tecnico" && aba === "gestor") {
+      aba = "campo";
     }
     abaAtiva = aba;
     document.getElementById("secCampo").classList.toggle("hidden", aba !== "campo");
-    document.getElementById("secProdutor").classList.toggle("hidden", aba !== "produtor");
+    document.getElementById("secAcompanhamento").classList.toggle("hidden", aba !== "acompanhamento");
     document.getElementById("secGestor").classList.toggle("hidden", aba !== "gestor");
     document.getElementById("tabCampo").classList.toggle("active", aba === "campo");
-    document.getElementById("tabProdutor").classList.toggle("active", aba === "produtor");
+    document.getElementById("tabAcompanhamento").classList.toggle("active", aba === "acompanhamento");
     document.getElementById("tabGestor").classList.toggle("active", aba === "gestor");
 
     if (aba === "gestor" && perfilLogado === "gestor") {
       if (estaOnline()) carregarVisitasNuvem(false);
       else renderizarTabela();
-    } else if (aba === "produtor" && perfilLogado) {
+    } else if (aba === "acompanhamento" && perfilLogado) {
       if (estaOnline()) carregarVisitasNuvem(false);
       else renderizarTabela();
     } else if (aba === "campo") {
@@ -2036,7 +2052,7 @@
   setInterval(() => {
     if (!estaOnline() || atualizandoDados || !perfilLogado) return;
     if (correcaoAbertaId !== null) return;
-    if (abaAtiva === "produtor" || abaAtiva === "gestor") {
+    if (abaAtiva === "acompanhamento" || abaAtiva === "gestor") {
       carregarVisitasNuvem(true);
     }
   }, INTERVALO_AUTO_MS);

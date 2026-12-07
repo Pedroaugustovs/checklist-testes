@@ -152,6 +152,72 @@
       min-height: 36px;
     }
 
+    /* Tela Inicial de Login */
+    .welcome-wrap {
+      max-width: 720px;
+      margin: 28px auto;
+      padding: 0 14px;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .role-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .role-card {
+      background: #091224;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 130px;
+    }
+
+    .role-card:hover {
+      border-color: var(--primary);
+      background: #0d1a33;
+    }
+
+    .role-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .role-sub {
+      font-size: 0.86rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .role-tag {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+
+    .role-tag.gestor {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+
     /* Abas de navegação */
     .tabs {
       display: grid;
@@ -418,12 +484,7 @@
       font-weight: 800;
     }
 
-    /* Login produtor e gestor */
-    .login-box {
-      max-width: 820px;
-      margin: 8px auto;
-    }
-
+    /* Login gestor */
     .login-layout {
       display: grid;
       grid-template-columns: 1fr 220px;
@@ -530,98 +591,173 @@
     <span id="netBadge" class="badge online">Online</span>
     <button id="syncBtn" class="btn-warn btn-sm hidden" onclick="sincronizarFila()">Sincronizar (0)</button>
     <button id="clearQueueBtn" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
+    <button id="btnTrocarConta" class="btn-secondary btn-sm hidden" onclick="sairGeral()">Sair / Trocar Perfil</button>
   </div>
 </header>
 
-<div class="tabs">
-  <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">1. Visita em Campo (Celular)</button>
-  <button class="tab" id="tabProdutor" onclick="mudarAba('produtor')">2. Visao do Produtor</button>
-  <button class="tab" id="tabGestor" onclick="mudarAba('gestor')">3. Painel do Gestor (Fila &amp; Historico)</button>
-</div>
+<!-- TELA INICIAL DE SELECAO DE PERFIL E LOGIN -->
+<div id="telaInicialLogin" class="welcome-wrap">
+  <div id="cardEscolhaPerfil" class="card">
+    <h2>Bem-vindo ao Checklist testes</h2>
+    <p class="sub-desc">Escolha como deseja acessar o sistema:</p>
 
-<main>
-  <!-- 1. ABA CAMPO -->
-  <section id="secCampo">
-    <div class="card">
-      <div id="editBanner" class="edit-banner hidden">
-        <span id="editBannerTexto">Editando registro da visita...</span>
-        <button type="button" class="btn-secondary btn-sm" onclick="cancelarEdicao()">Cancelar Edicao</button>
-      </div>
+    <div class="role-grid">
+      <button type="button" class="role-card" onclick="selecionarTipoLogin('produtor')">
+        <span class="role-tag">Acesso da Propriedade</span>
+        <span class="role-title">Produtor</span>
+        <span class="role-sub">Acompanhar visitas tecnicas, itens na fila do gestor e correcoes da sua fazenda.</span>
+      </button>
 
-      <h2 id="tituloFormulario">Nova Visita Tecnica</h2>
-      <p class="sub-desc">Preencha os dados da propriedade, marque os itens e finalize. Se faltar sinal, fica salvo no aparelho.</p>
-
-      <div class="grid-2">
-        <div>
-          <label>Tecnico / Responsavel</label>
-          <input type="text" id="tecnico" placeholder="Ex.: Joao Silva" />
-        </div>
-        <div>
-          <label>Fazendas Salvas</label>
-          <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)">
-            <option value="">-- Escolha uma fazenda salva --</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div>
-          <label>Fazenda / Produtor Rural</label>
-          <input type="text" id="fazenda" placeholder="Ex.: Fazenda Santa Rita - Jose" oninput="atualizarSelecaoFazenda()" />
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="adicionarFazendaManual()">
-            Salvar Fazenda na Lista
-          </button>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div>
-          <label>Coordenadas GPS</label>
-          <input type="text" id="gps" readonly placeholder="Toque em Capturar GPS" />
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="capturarGPS()">Capturar Localizacao GPS</button>
-        </div>
-      </div>
-
-      <h3>Checklist de Inspecao</h3>
-      <div id="listaPerguntas"></div>
-
-      <label>Observacoes Gerais e Recomendacoes ao Produtor</label>
-      <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..."></textarea>
-
-      <label>Evidencia Fotografica (Opcional - salva no Google Drive)</label>
-      <input type="file" id="fotoInput" accept="image/*" capture="environment" />
-
-      <button id="btnSalvarVisita" class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
-        Finalizar Visita Tecnica
+      <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
+        <span class="role-tag gestor">Campo &amp; Administracao</span>
+        <span class="role-title">Gestor</span>
+        <span class="role-sub">Registrar visitas em campo, editar checklists, devolver para correcao e concluir registros.</span>
       </button>
     </div>
-  </section>
+  </div>
 
-  <!-- 2. ABA PRODUTOR -->
-  <section id="secProdutor" class="hidden">
-    <div id="produtorLoginCard" class="card login-box">
-      <h2 style="margin-bottom:4px;">Acesso do Produtor</h2>
-      <p class="sub-desc">Entre com seu usuario e senha de produtor para acompanhar as visitas da sua propriedade.</p>
+  <!-- FORMULARIO LOGIN PRODUTOR -->
+  <div id="cardLoginProdutor" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <h2 style="margin:0;">Login do Produtor</h2>
+      <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
+    </div>
+    <p class="sub-desc">Digite seu usuario e senha para abrir a visao da sua propriedade.</p>
 
-      <div class="grid-2" style="gap:10px;">
-        <div>
-          <label>Usuario do Produtor</label>
-          <input type="text" id="loginProdutorUsuario" placeholder="Digite seu usuario" onkeydown="if(event.key==='Enter') fazerLoginProdutor()" />
+    <div class="grid-2" style="gap:10px;">
+      <div>
+        <label>Usuario do Produtor</label>
+        <input type="text" id="loginProdutorUsuario" placeholder="Digite seu usuario" onkeydown="if(event.key==='Enter') fazerLoginProdutor()" />
+      </div>
+      <div>
+        <label>Senha</label>
+        <input type="password" id="loginProdutorSenha" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter') fazerLoginProdutor()" />
+      </div>
+    </div>
+
+    <button class="btn-primary" style="width:100%;" onclick="fazerLoginProdutor()">Entrar como Produtor</button>
+  </div>
+
+  <!-- FORMULARIO LOGIN GESTOR -->
+  <div id="cardLoginGestor" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <h2 style="margin:0;">Login do Gestor</h2>
+      <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
+    </div>
+    <p class="sub-desc">Informe usuario gestor, e-mail autorizado, senha e codigo de 6 digitos do Microsoft Authenticator.</p>
+
+    <div id="loginLayout" class="login-layout single-col">
+      <div>
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label>Usuario do Gestor</label>
+            <input type="text" id="loginUsuario" placeholder="Digite o usuario" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
+          </div>
+          <div>
+            <label>E-mail Autorizado do Gestor</label>
+            <input type="email" id="loginEmail" placeholder="Ex.: gestor@empresa.com" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
+          </div>
         </div>
-        <div>
-          <label>Senha</label>
-          <input type="password" id="loginProdutorSenha" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter') fazerLoginProdutor()" />
+
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label>Senha</label>
+            <input type="password" id="loginSenha" placeholder="Digite a senha" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
+          </div>
+          <div>
+            <label>Codigo Microsoft Authenticator (6 digitos)</label>
+            <input type="text" id="loginTotp" inputmode="numeric" maxlength="6" placeholder="Ex.: 123456" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
+          </div>
+        </div>
+
+        <div class="action-group">
+          <button class="btn-primary" style="flex:1;" onclick="fazerLoginGestor()">Entrar como Gestor</button>
+          <button type="button" class="btn-secondary" onclick="alternarQrAuthenticator()">QR Code Authenticator</button>
         </div>
       </div>
 
-      <button class="btn-primary" style="width:100%;" onclick="fazerLoginProdutor()">Entrar na Visao do Produtor</button>
+      <div id="qrAuthenticatorPanel" class="qr-panel hidden">
+        <div style="font-weight:700; font-size:0.86rem;">Vincular no Microsoft Authenticator</div>
+        <div style="color:var(--muted); font-size:0.76rem;">Escaneie ou use a chave:</div>
+        <div id="qrcodeContainer" class="qr-holder"></div>
+        <div><span id="qrSecretLabel" class="secret-code">JBSWY3DPEHPK3PXP</span></div>
+      </div>
     </div>
+  </div>
+</div>
 
-    <div id="produtorConteudo" class="hidden">
+<!-- AREA LOGADA DO SISTEMA -->
+<div id="appPrincipal" class="hidden">
+  <div id="barraAbas" class="tabs">
+    <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">1. Visita em Campo (Celular)</button>
+    <button class="tab" id="tabProdutor" onclick="mudarAba('produtor')">2. Visao do Produtor</button>
+    <button class="tab" id="tabGestor" onclick="mudarAba('gestor')">3. Painel do Gestor (Fila &amp; Historico)</button>
+  </div>
+
+  <main>
+    <!-- 1. ABA CAMPO -->
+    <section id="secCampo">
+      <div class="card">
+        <div id="editBanner" class="edit-banner hidden">
+          <span id="editBannerTexto">Editando registro da visita...</span>
+          <button type="button" class="btn-secondary btn-sm" onclick="cancelarEdicao()">Cancelar Edicao</button>
+        </div>
+
+        <h2 id="tituloFormulario">Nova Visita Tecnica</h2>
+        <p class="sub-desc">Preencha os dados da propriedade, marque os itens e finalize. Se faltar sinal, fica salvo no aparelho.</p>
+
+        <div class="grid-2">
+          <div>
+            <label>Tecnico / Responsavel</label>
+            <input type="text" id="tecnico" placeholder="Ex.: Joao Silva" />
+          </div>
+          <div>
+            <label>Fazendas Salvas</label>
+            <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)">
+              <option value="">-- Escolha uma fazenda salva --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Fazenda / Produtor Rural</label>
+            <input type="text" id="fazenda" placeholder="Ex.: Fazenda Santa Rita - Jose" oninput="atualizarSelecaoFazenda()" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="adicionarFazendaManual()">
+              Salvar Fazenda na Lista
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Coordenadas GPS</label>
+            <input type="text" id="gps" readonly placeholder="Toque em Capturar GPS" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="capturarGPS()">Capturar Localizacao GPS</button>
+          </div>
+        </div>
+
+        <h3>Checklist de Inspecao</h3>
+        <div id="listaPerguntas"></div>
+
+        <label>Observacoes Gerais e Recomendacoes ao Produtor</label>
+        <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..."></textarea>
+
+        <label>Evidencia Fotografica (Opcional - salva no Google Drive)</label>
+        <input type="file" id="fotoInput" accept="image/*" capture="environment" />
+
+        <button id="btnSalvarVisita" class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
+          Finalizar Visita Tecnica
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. ABA PRODUTOR -->
+    <section id="secProdutor" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
@@ -630,7 +766,7 @@
           </div>
           <div class="action-group">
             <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar Dados</button>
-            <button class="btn-secondary btn-sm" onclick="sairVisaoProdutor()">Sair</button>
+            <button class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
           </div>
         </div>
 
@@ -686,55 +822,10 @@
           </tbody>
         </table>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 3. ABA GESTOR -->
-  <section id="secGestor" class="hidden">
-    <div id="gestorLoginCard" class="card login-box">
-      <div id="loginLayout" class="login-layout single-col">
-        <div>
-          <h2 style="margin-bottom:4px;">Acesso ao Painel do Gestor</h2>
-          <p class="sub-desc">Informe usuario gestor, e-mail autorizado, senha e codigo de 6 digitos do Microsoft Authenticator.</p>
-
-          <div class="grid-2" style="gap:10px;">
-            <div>
-              <label>Usuario do Gestor</label>
-              <input type="text" id="loginUsuario" placeholder="Digite o usuario" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-            </div>
-            <div>
-              <label>E-mail Autorizado do Gestor</label>
-              <input type="email" id="loginEmail" placeholder="Ex.: gestor@empresa.com" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-            </div>
-          </div>
-
-          <div class="grid-2" style="gap:10px;">
-            <div>
-              <label>Senha</label>
-              <input type="password" id="loginSenha" placeholder="Digite a senha" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-            </div>
-            <div>
-              <label>Codigo Microsoft Authenticator (6 digitos)</label>
-              <input type="text" id="loginTotp" inputmode="numeric" maxlength="6" placeholder="Ex.: 123456" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-            </div>
-          </div>
-
-          <div class="action-group">
-            <button class="btn-primary" style="flex:1;" onclick="fazerLoginGestor()">Entrar no Painel do Gestor</button>
-            <button type="button" class="btn-secondary" onclick="alternarQrAuthenticator()">QR Code Authenticator</button>
-          </div>
-        </div>
-
-        <div id="qrAuthenticatorPanel" class="qr-panel hidden">
-          <div style="font-weight:700; font-size:0.86rem;">Vincular no Microsoft Authenticator</div>
-          <div style="color:var(--muted); font-size:0.76rem;">Escaneie ou use a chave:</div>
-          <div id="qrcodeContainer" class="qr-holder"></div>
-          <div><span id="qrSecretLabel" class="secret-code">JBSWY3DPEHPK3PXP</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div id="gestorConteudo" class="hidden">
+    <!-- 3. ABA GESTOR -->
+    <section id="secGestor" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
           <h2 style="margin-bottom:4px;">Controle Diario de Visitas</h2>
@@ -742,7 +833,7 @@
         </div>
         <div class="action-group">
           <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar Dados</button>
-          <button class="btn-secondary btn-sm" onclick="sairPainelGestor()">Bloquear Painel</button>
+          <button class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
         </div>
       </div>
 
@@ -769,9 +860,9 @@
           </tbody>
         </table>
       </div>
-    </div>
-  </section>
-</main>
+    </section>
+  </main>
+</div>
 
 <div id="toast" class="toast hidden"></div>
 
@@ -831,9 +922,8 @@
   let filtroProdutorAtual = "Todos";
   let visitaEmEdicao = null;
   let correcaoAbertaId = null;
-  let gestorAutenticado = false;
+  let perfilLogado = ""; // "produtor" | "gestor" | ""
   let gestorUsuarioAtivo = "";
-  let produtorAutenticado = false;
   let produtorUsuarioAtivo = "";
   let produtorFazendaFixa = "";
   let abaAtiva = "campo";
@@ -872,6 +962,79 @@
       if (Array.isArray(cache) && cache.length > 0) return cache;
     } catch {}
     return PRODUTORES_AUTORIZADOS;
+  }
+
+  function selecionarTipoLogin(tipo) {
+    document.getElementById("cardEscolhaPerfil").classList.add("hidden");
+    document.getElementById("cardLoginProdutor").classList.toggle("hidden", tipo !== "produtor");
+    document.getElementById("cardLoginGestor").classList.toggle("hidden", tipo !== "gestor");
+
+    if (tipo === "produtor") {
+      setTimeout(() => document.getElementById("loginProdutorUsuario").focus(), 40);
+    } else if (tipo === "gestor") {
+      setTimeout(() => document.getElementById("loginUsuario").focus(), 40);
+    }
+  }
+
+  function voltarEscolhaPerfil() {
+    document.getElementById("cardEscolhaPerfil").classList.remove("hidden");
+    document.getElementById("cardLoginProdutor").classList.add("hidden");
+    document.getElementById("cardLoginGestor").classList.add("hidden");
+    document.getElementById("qrAuthenticatorPanel").classList.add("hidden");
+    document.getElementById("loginLayout").classList.add("single-col");
+  }
+
+  function aplicarEstadoSessao() {
+    const logado = perfilLogado === "produtor" || perfilLogado === "gestor";
+    document.getElementById("telaInicialLogin").classList.toggle("hidden", logado);
+    document.getElementById("appPrincipal").classList.toggle("hidden", !logado);
+    document.getElementById("btnTrocarConta").classList.toggle("hidden", !logado);
+
+    if (!logado) {
+      voltarEscolhaPerfil();
+      return;
+    }
+
+    const ehGestor = perfilLogado === "gestor";
+    document.getElementById("barraAbas").classList.toggle("hidden", !ehGestor);
+
+    const infoProd = document.getElementById("produtorSessaoInfo");
+    if (infoProd && perfilLogado === "produtor") {
+      const escopo = produtorFazendaFixa ? ` • Propriedade: ${produtorFazendaFixa}` : "";
+      infoProd.textContent = `Produtor: ${produtorUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
+    }
+
+    const infoGestor = document.getElementById("gestorSessaoInfo");
+    if (infoGestor && ehGestor) {
+      infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao automatica a cada 1 min`;
+    }
+
+    if (ehGestor) {
+      mudarAba("campo");
+    } else {
+      mudarAba("produtor");
+    }
+  }
+
+  function sairGeral() {
+    perfilLogado = "";
+    gestorUsuarioAtivo = "";
+    produtorUsuarioAtivo = "";
+    produtorFazendaFixa = "";
+    correcaoAbertaId = null;
+
+    const filtroInput = document.getElementById("filtroProdutorTexto");
+    const filtroArea = document.getElementById("filtroProdutorArea");
+    if (filtroInput) {
+      filtroInput.value = "";
+      filtroInput.readOnly = false;
+    }
+    if (filtroArea) {
+      filtroArea.classList.remove("hidden");
+    }
+
+    aplicarEstadoSessao();
+    mostrarToast("Sessao encerrada.");
   }
 
   function obterGestorAutorizadoParaQr() {
@@ -1083,7 +1246,7 @@
       return;
     }
 
-    produtorAutenticado = true;
+    perfilLogado = "produtor";
     produtorUsuarioAtivo = conta.nome || conta.usuario;
     produtorFazendaFixa = (conta.fazendaFiltro || "").trim();
     document.getElementById("loginProdutorSenha").value = "";
@@ -1098,40 +1261,8 @@
       filtroArea.classList.toggle("hidden", Boolean(produtorFazendaFixa));
     }
 
-    atualizarEstadoVisaoProdutor();
+    aplicarEstadoSessao();
     mostrarToast(`Bem-vindo, ${produtorUsuarioAtivo}.`);
-    if (estaOnline()) {
-      carregarVisitasNuvem(false);
-    } else {
-      renderizarTabela();
-    }
-  }
-
-  function sairVisaoProdutor() {
-    produtorAutenticado = false;
-    produtorUsuarioAtivo = "";
-    produtorFazendaFixa = "";
-    const filtroInput = document.getElementById("filtroProdutorTexto");
-    const filtroArea = document.getElementById("filtroProdutorArea");
-    if (filtroInput) {
-      filtroInput.value = "";
-      filtroInput.readOnly = false;
-    }
-    if (filtroArea) {
-      filtroArea.classList.remove("hidden");
-    }
-    atualizarEstadoVisaoProdutor();
-    mostrarToast("Sessao do produtor encerrada.");
-  }
-
-  function atualizarEstadoVisaoProdutor() {
-    document.getElementById("produtorLoginCard").classList.toggle("hidden", produtorAutenticado);
-    document.getElementById("produtorConteudo").classList.toggle("hidden", !produtorAutenticado);
-    const info = document.getElementById("produtorSessaoInfo");
-    if (info && produtorAutenticado) {
-      const escopo = produtorFazendaFixa ? ` • Propriedade: ${produtorFazendaFixa}` : "";
-      info.textContent = `Produtor: ${produtorUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
-    }
   }
 
   async function fazerLoginGestor() {
@@ -1150,9 +1281,6 @@
     }
 
     if (conta.role !== "gestor") {
-      gestorAutenticado = false;
-      gestorUsuarioAtivo = "";
-      atualizarEstadoPainelGestor();
       mostrarToast("Acesso negado: este usuario nao possui permissao de gestor.");
       return;
     }
@@ -1168,34 +1296,12 @@
       return;
     }
 
-    gestorAutenticado = true;
+    perfilLogado = "gestor";
     gestorUsuarioAtivo = conta.usuario;
     document.getElementById("loginSenha").value = "";
     document.getElementById("loginTotp").value = "";
-    atualizarEstadoPainelGestor();
-    mostrarToast(`Acesso liberado ao Painel do Gestor (${conta.usuario}).`);
-    if (estaOnline()) {
-      carregarVisitasNuvem(false);
-    } else {
-      renderizarTabela();
-    }
-  }
-
-  function sairPainelGestor() {
-    gestorAutenticado = false;
-    gestorUsuarioAtivo = "";
-    correcaoAbertaId = null;
-    atualizarEstadoPainelGestor();
-    mostrarToast("Painel do Gestor bloqueado.");
-  }
-
-  function atualizarEstadoPainelGestor() {
-    document.getElementById("gestorLoginCard").classList.toggle("hidden", gestorAutenticado);
-    document.getElementById("gestorConteudo").classList.toggle("hidden", !gestorAutenticado);
-    const info = document.getElementById("gestorSessaoInfo");
-    if (info && gestorAutenticado) {
-      info.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao automatica a cada 1 min`;
-    }
+    aplicarEstadoSessao();
+    mostrarToast(`Acesso liberado como Gestor (${conta.usuario}).`);
   }
 
   function iniciarChecklist() {
@@ -1296,8 +1402,8 @@
   }
 
   function iniciarEdicaoVisita(idVisita) {
-    if (!gestorAutenticado) {
-      mostrarToast("Faca login no Painel do Gestor primeiro.");
+    if (perfilLogado !== "gestor") {
+      mostrarToast("Acesso exclusivo do gestor.");
       return;
     }
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
@@ -1347,16 +1453,13 @@
   }
 
   function abrirCaixaCorrecaoProdutor(idVisita) {
-    if (!gestorAutenticado) {
-      mostrarToast("Faca login no Painel do Gestor primeiro.");
-      return;
-    }
+    if (perfilLogado !== "gestor") return;
     correcaoAbertaId = correcaoAbertaId === String(idVisita) ? null : String(idVisita);
     renderizarTabela();
   }
 
   async function voltarParaCorrecaoProdutor(idVisita, btn) {
-    if (!gestorAutenticado) return;
+    if (perfilLogado !== "gestor") return;
     const inputMotivo = document.getElementById(`motivo_${idVisita}`);
     const motivo = inputMotivo ? inputMotivo.value.trim() : "";
     if (!motivo) {
@@ -1454,7 +1557,7 @@
     const fila = lerFila();
     const btn = document.getElementById("syncBtn");
     const clearBtn = document.getElementById("clearQueueBtn");
-    if (fila.length > 0) {
+    if (fila.length > 0 && perfilLogado === "gestor") {
       btn.classList.remove("hidden");
       btn.textContent = `Sincronizar (${fila.length})`;
       clearBtn.classList.remove("hidden");
@@ -1526,6 +1629,10 @@
   }
 
   async function salvarVisita() {
+    if (perfilLogado !== "gestor") {
+      mostrarToast("Acesso exclusivo do gestor.");
+      return;
+    }
     const tecnico = document.getElementById("tecnico").value.trim();
     const fazenda = document.getElementById("fazenda").value.trim();
     if (!tecnico || !fazenda) {
@@ -1708,7 +1815,7 @@
   }
 
   function renderizarVisaoProdutor() {
-    if (!produtorAutenticado) return;
+    if (!perfilLogado) return;
     const tbodyProd = document.getElementById("tabelaProdutor");
     if (!tbodyProd) return;
 
@@ -1779,7 +1886,7 @@
     renderizarSelectFazendas();
     renderizarVisaoProdutor();
 
-    if (!gestorAutenticado) return;
+    if (perfilLogado !== "gestor") return;
 
     const tbody = document.getElementById("tabelaVisitas");
     const filtradas = todasVisitas.filter(v => {
@@ -1865,7 +1972,7 @@
   }
 
   async function concluirVisita(idVisita, btn) {
-    if (!gestorAutenticado) return;
+    if (perfilLogado !== "gestor") return;
     btn.disabled = true;
     btn.textContent = "Salvando...";
     try {
@@ -1896,6 +2003,9 @@
   }
 
   function mudarAba(aba) {
+    if (perfilLogado === "produtor" && aba !== "produtor") {
+      aba = "produtor";
+    }
     abaAtiva = aba;
     document.getElementById("secCampo").classList.toggle("hidden", aba !== "campo");
     document.getElementById("secProdutor").classList.toggle("hidden", aba !== "produtor");
@@ -1904,12 +2014,11 @@
     document.getElementById("tabProdutor").classList.toggle("active", aba === "produtor");
     document.getElementById("tabGestor").classList.toggle("active", aba === "gestor");
 
-    if (aba === "gestor") {
-      atualizarEstadoPainelGestor();
-      if (gestorAutenticado && estaOnline()) carregarVisitasNuvem(false);
-    } else if (aba === "produtor") {
-      atualizarEstadoVisaoProdutor();
-      if (produtorAutenticado && estaOnline()) carregarVisitasNuvem(false);
+    if (aba === "gestor" && perfilLogado === "gestor") {
+      if (estaOnline()) carregarVisitasNuvem(false);
+      else renderizarTabela();
+    } else if (aba === "produtor" && perfilLogado) {
+      if (estaOnline()) carregarVisitasNuvem(false);
       else renderizarTabela();
     } else if (aba === "campo") {
       renderizarSelectFazendas();
@@ -1925,9 +2034,9 @@
   }
 
   setInterval(() => {
-    if (!estaOnline() || atualizandoDados) return;
+    if (!estaOnline() || atualizandoDados || !perfilLogado) return;
     if (correcaoAbertaId !== null) return;
-    if ((abaAtiva === "produtor" && produtorAutenticado) || (abaAtiva === "gestor" && gestorAutenticado)) {
+    if (abaAtiva === "produtor" || abaAtiva === "gestor") {
       carregarVisitasNuvem(true);
     }
   }, INTERVALO_AUTO_MS);
@@ -1937,8 +2046,7 @@
 
   iniciarChecklist();
   renderizarSelectFazendas();
-  atualizarEstadoVisaoProdutor();
-  atualizarEstadoPainelGestor();
+  aplicarEstadoSessao();
   atualizarStatusRede();
 </script>
 </body>

@@ -193,6 +193,12 @@
       border: 1px solid rgba(34, 197, 94, 0.4);
     }
 
+    .splash-pill.concluido {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      border-color: var(--primary);
+    }
+
     .splash-pct {
       font-size: 0.92rem;
       font-weight: 800;
@@ -226,7 +232,7 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #22c55e, #38bdf8);
-      transition: width 0.65s ease;
+      transition: width 0.55s ease;
     }
 
     .splash-steps {
@@ -606,7 +612,7 @@
       margin-top: 12px;
     }
 
-    /* Painel interativo de fotos */
+    /* Painel interativo de fotos minimizadas em arquivo */
     .photo-box {
       background: #091224;
       border: 1px solid var(--border-strong);
@@ -628,37 +634,94 @@
       }
     }
 
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px;
+    .file-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       margin-top: 12px;
     }
 
-    .photo-card {
+    .file-chip {
       background: #070d1a;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 8px;
+      padding: 9px 12px;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    .photo-thumb {
-      width: 100%;
-      height: 105px;
-      object-fit: cover;
+    .file-chip-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-chip-icon {
+      padding: 5px 8px;
       border-radius: 7px;
-      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--info);
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
-    .photo-meta {
-      font-size: 0.76rem;
-      color: var(--text-soft);
+    .file-chip-text {
+      min-width: 0;
+    }
+
+    .file-chip-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .file-chip-size {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Acompanhamento organizado */
+    .acomp-panel {
+      background: #091224;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .situacao-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .situacao-fila {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .situacao-correcao {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .situacao-concluido {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
     }
 
     /* Ações e status */
@@ -856,11 +919,11 @@
   </div>
 </header>
 
-<!-- TELA DE CARREGAMENTO INTERATIVA AO ENTRAR -->
+<!-- TELA DE CARREGAMENTO INTERATIVA AO ENTRAR / ENVIO DE VISITA -->
 <div id="telaCarregamento" class="splash-wrap hidden">
   <div class="splash-card">
     <div class="splash-top">
-      <div class="splash-pill">● Iniciando Sistema</div>
+      <div id="splashPill" class="splash-pill">● Iniciando Sistema</div>
       <span id="splashPercentual" class="splash-pct">0%</span>
     </div>
     <h2 id="splashBoasVindas" class="splash-title">Bem-vindo</h2>
@@ -876,9 +939,13 @@
       <div id="chipEtapa3" class="splash-chip">3. Liberando painel operacional</div>
     </div>
 
-    <div class="action-group">
+    <div class="action-group" id="splashBotoesPadrao">
       <button type="button" class="btn-primary" style="flex:1;" onclick="concluirCarregamentoAgora()">Entrar agora</button>
       <button type="button" class="btn-secondary" onclick="reiniciarAnimacaoSplash()">Ver novamente</button>
+    </div>
+
+    <div class="action-group hidden" id="splashBotoesEnvio">
+      <button type="button" class="btn-primary" style="flex:1;" onclick="irParaAcompanhamentoAposEnvio()">Ir para Acompanhamento agora</button>
     </div>
   </div>
 </div>
@@ -1063,7 +1130,7 @@
           </div>
         </div>
 
-        <!-- ETAPA 3: OBSERVACOES, FOTO E FINALIZACAO -->
+        <!-- ETAPA 3: OBSERVACOES, FOTOS MINIMIZADAS E FINALIZACAO -->
         <div id="etapaCampo3" class="hidden">
           <label>Observacoes Gerais e Recomendacoes ao Produtor</label>
           <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..."></textarea>
@@ -1071,10 +1138,10 @@
           <div class="photo-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div>
-                <div style="font-weight:700; font-size:0.92rem;">Evidencias Fotograficas (Multiplas Fotos)</div>
-                <div style="color:var(--muted); font-size:0.8rem;">Tire nova foto na camera ou escolha varias fotos da galeria/arquivos.</div>
+                <div style="font-weight:700; font-size:0.92rem;">Evidencias Fotograficas (Arquivos Anexados)</div>
+                <div style="color:var(--muted); font-size:0.8rem;">Tire nova foto na camera ou anexe varias fotos como arquivo.</div>
               </div>
-              <span id="contadorFotosBadge" class="badge online">0 fotos anexadas</span>
+              <span id="contadorFotosBadge" class="badge online">0 arquivos anexados</span>
             </div>
 
             <div class="photo-actions">
@@ -1082,19 +1149,19 @@
                 Tirar Nova Foto (Camera)
               </button>
               <button type="button" class="btn-secondary" onclick="document.getElementById('fotoGaleriaInput').click()">
-                Escolher da Galeria / Arquivos (Varias)
+                Anexar Arquivos de Foto (Varias)
               </button>
             </div>
 
             <input type="file" id="fotoCameraInput" class="hidden" accept="image/*" capture="environment" onchange="adicionarArquivosFoto(this.files)" />
             <input type="file" id="fotoGaleriaInput" class="hidden" accept="image/*" multiple onchange="adicionarArquivosFoto(this.files)" />
 
-            <div id="previewFotosGrid" class="photo-grid"></div>
+            <div id="previewFotosGrid" class="file-chip-list"></div>
           </div>
 
           <div class="nav-step-bar" style="margin-bottom:12px;">
             <button type="button" class="btn-secondary" onclick="irParaEtapaCampo(2)">← Voltar ao Checklist</button>
-            <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Fotos</button>
+            <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Arquivos</button>
           </div>
 
           <button class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
@@ -1118,20 +1185,29 @@
           </div>
         </div>
 
-        <div id="filtroAcompanhamentoArea" class="grid-2">
-          <div>
-            <label>Selecionar Fazenda / Produtor</label>
-            <select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)">
-              <option value="">Todas as fazendas / produtores</option>
-            </select>
+        <div class="acomp-panel">
+          <div id="filtroAcompanhamentoArea" class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Selecionar Fazenda / Produtor</label>
+              <select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)">
+                <option value="">Todas as fazendas / produtores</option>
+              </select>
+            </div>
+            <div>
+              <label>Buscar por fazenda, produtor ou tecnico</label>
+              <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita ou Jose" oninput="renderizarVisaoAcompanhamento()" />
+            </div>
           </div>
-          <div>
-            <label>Filtrar por nome da fazenda ou produtor</label>
-            <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita ou Jose" oninput="renderizarVisaoAcompanhamento()" />
+
+          <div class="filter-bar" style="margin-bottom:0;">
+            <button class="btn-primary btn-sm" id="btnProdTodos" onclick="definirFiltroProdutor('Todos')">Todas</button>
+            <button class="btn-secondary btn-sm" id="btnProdFila" onclick="definirFiltroProdutor('Pendente')">Aguardando Concluido</button>
+            <button class="btn-secondary btn-sm" id="btnProdCorrecao" onclick="definirFiltroProdutor('Em Correcao')">Voltou p/ Correcao</button>
+            <button class="btn-secondary btn-sm" id="btnProdConcluido" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
           </div>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-3" style="margin-bottom:0;">
           <div class="summary-box">
             <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Fila p/ Concluido do Gestor</div>
             <div id="qtdFilaGestor" class="summary-num pill-fila">0</div>
@@ -1145,24 +1221,17 @@
             <div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div>
           </div>
         </div>
-
-        <div class="filter-bar">
-          <button class="btn-primary btn-sm" id="btnProdTodos" onclick="definirFiltroProdutor('Todos')">Todas</button>
-          <button class="btn-secondary btn-sm" id="btnProdFila" onclick="definirFiltroProdutor('Pendente')">Aguardando Concluido</button>
-          <button class="btn-secondary btn-sm" id="btnProdCorrecao" onclick="definirFiltroProdutor('Em Correcao')">Voltou p/ Correcao</button>
-          <button class="btn-secondary btn-sm" id="btnProdConcluido" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
-        </div>
       </div>
 
       <div class="card" style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>Data/Hora</th>
-              <th>Fazenda / Produtor</th>
+              <th>Data / Hora</th>
+              <th>Fazenda &amp; Tecnico</th>
               <th>Situacao</th>
               <th>Conformidade</th>
-              <th>Detalhes / Correcao</th>
+              <th>Observacoes &amp; Retorno</th>
             </tr>
           </thead>
           <tbody id="tabelaProdutor">
@@ -1289,6 +1358,7 @@
   let perguntaAtualIdx = 0;
   let atualizandoDados = false;
   let splashTimer = null;
+  let splashRetornoTimer = null;
 
   const FILA_KEY = "Checklist testes_fila_offline";
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
@@ -1325,6 +1395,15 @@
     const hora = String(dataObj.getHours()).padStart(2, "0");
     const min = String(dataObj.getMinutes()).padStart(2, "0");
     return `${dia}/${mes}/${ano} - ${hora}:${min}`;
+  }
+
+  function formatarDataHoraDuasLinhas(valor) {
+    const curta = formatarDataHoraCurta(valor);
+    const partes = curta.split(" - ");
+    if (partes.length === 2) {
+      return `${partes[0]}<br><small style="color:var(--muted);">${partes[1]}</small>`;
+    }
+    return curta;
   }
 
   function salvarCacheGestores() {
@@ -1366,9 +1445,16 @@
 
   function iniciarSplashBoasVindas() {
     clearInterval(splashTimer);
+    clearTimeout(splashRetornoTimer);
     document.getElementById("telaInicialLogin").classList.add("hidden");
     document.getElementById("appPrincipal").classList.add("hidden");
     document.getElementById("telaCarregamento").classList.remove("hidden");
+    document.getElementById("splashBotoesPadrao").classList.remove("hidden");
+    document.getElementById("splashBotoesEnvio").classList.add("hidden");
+
+    const pill = document.getElementById("splashPill");
+    pill.textContent = "● Iniciando Sistema";
+    pill.className = "splash-pill";
 
     const ehTecnico = perfilLogado === "tecnico";
     const nomeExibido = ehTecnico
@@ -1424,9 +1510,89 @@
         c3.className = "splash-chip done";
         statusTxt.textContent = "Tudo pronto! Abrindo sistema...";
         clearInterval(splashTimer);
-        setTimeout(() => concluirCarregamentoAgora(), 750);
+        splashRetornoTimer = setTimeout(() => concluirCarregamentoAgora(), 750);
       }
     }, 650);
+  }
+
+  function mostrarTelaEnvioVisita(nomeFazenda, qtdFotos) {
+    clearInterval(splashTimer);
+    clearTimeout(splashRetornoTimer);
+    document.getElementById("telaInicialLogin").classList.add("hidden");
+    document.getElementById("appPrincipal").classList.add("hidden");
+    document.getElementById("telaCarregamento").classList.remove("hidden");
+    document.getElementById("splashBotoesPadrao").classList.add("hidden");
+    document.getElementById("splashBotoesEnvio").classList.remove("hidden");
+
+    const pill = document.getElementById("splashPill");
+    pill.textContent = "● Enviando Visita";
+    pill.className = "splash-pill";
+
+    document.getElementById("splashBoasVindas").textContent = `Enviando visita: ${nomeFazenda}`;
+    document.getElementById("splashStatusTexto").textContent =
+      `Preparando checklist e ${qtdFotos} arquivo(s) de foto para envio...`;
+
+    const barra = document.getElementById("splashBarra");
+    const pctLabel = document.getElementById("splashPercentual");
+    const c1 = document.getElementById("chipEtapa1");
+    const c2 = document.getElementById("chipEtapa2");
+    const c3 = document.getElementById("chipEtapa3");
+
+    c1.textContent = "1. Consolidando respostas e acoes corretivas";
+    c2.textContent = `2. Anexando ${qtdFotos} arquivo(s) fotografico(s) e GPS`;
+    c3.textContent = "3. Registrando visita no acompanhamento";
+
+    barra.style.width = "25%";
+    pctLabel.textContent = "25%";
+    c1.className = "splash-chip active";
+    c2.className = "splash-chip";
+    c3.className = "splash-chip";
+
+    splashTimer = setInterval(() => {
+      const atual = parseInt(pctLabel.textContent, 10) || 25;
+      if (atual < 85) {
+        const prox = atual + 20;
+        barra.style.width = `${prox}%`;
+        pctLabel.textContent = `${prox}%`;
+        c1.className = "splash-chip done";
+        c2.className = "splash-chip active";
+        document.getElementById("splashStatusTexto").textContent =
+          "Enviando dados da visita para o servidor...";
+      }
+    }, 350);
+  }
+
+  function concluirTelaEnvioVisita(sincronizadoComSucesso) {
+    clearInterval(splashTimer);
+    clearTimeout(splashRetornoTimer);
+
+    const pill = document.getElementById("splashPill");
+    pill.textContent = sincronizadoComSucesso ? "✓ Visita Concluida" : "● Salvo na Fila Local";
+    pill.className = "splash-pill concluido";
+
+    document.getElementById("splashBarra").style.width = "100%";
+    document.getElementById("splashPercentual").textContent = "100%";
+    document.getElementById("chipEtapa1").className = "splash-chip done";
+    document.getElementById("chipEtapa2").className = "splash-chip done";
+    document.getElementById("chipEtapa3").className = "splash-chip done";
+
+    document.getElementById("splashBoasVindas").textContent = sincronizadoComSucesso
+      ? "Visita enviada e concluida!"
+      : "Visita salva localmente na fila!";
+    document.getElementById("splashStatusTexto").textContent =
+      "Redirecionando para a tela de Acompanhamento...";
+
+    splashRetornoTimer = setTimeout(() => {
+      irParaAcompanhamentoAposEnvio();
+    }, 1200);
+  }
+
+  function irParaAcompanhamentoAposEnvio() {
+    clearInterval(splashTimer);
+    clearTimeout(splashRetornoTimer);
+    document.getElementById("telaCarregamento").classList.add("hidden");
+    document.getElementById("appPrincipal").classList.remove("hidden");
+    mudarAba("acompanhamento");
   }
 
   function reiniciarAnimacaoSplash() {
@@ -1435,6 +1601,7 @@
 
   function concluirCarregamentoAgora() {
     clearInterval(splashTimer);
+    clearTimeout(splashRetornoTimer);
     document.getElementById("telaCarregamento").classList.add("hidden");
     if (!perfilLogado) {
       document.getElementById("telaInicialLogin").classList.remove("hidden");
@@ -1484,6 +1651,7 @@
 
   function aplicarEstadoSessao() {
     clearInterval(splashTimer);
+    clearTimeout(splashRetornoTimer);
     document.getElementById("telaCarregamento").classList.add("hidden");
     const logado = perfilLogado === "tecnico" || perfilLogado === "gestor";
     document.getElementById("telaInicialLogin").classList.toggle("hidden", logado);
@@ -1500,6 +1668,7 @@
 
   function sairGeral() {
     clearInterval(splashTimer);
+    clearTimeout(splashRetornoTimer);
     perfilLogado = "";
     gestorUsuarioAtivo = "";
     tecnicoUsuarioAtivo = "";
@@ -2059,7 +2228,7 @@
     const arquivos = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith("image/"));
     if (arquivos.length === 0) return;
 
-    mostrarToast(`Processando ${arquivos.length} foto(s)...`);
+    mostrarToast(`Anexando ${arquivos.length} arquivo(s) de foto...`);
     for (const arq of arquivos) {
       const fotoObj = await comprimirArquivoImagem(arq);
       if (fotoObj) {
@@ -2070,7 +2239,7 @@
     document.getElementById("fotoCameraInput").value = "";
     document.getElementById("fotoGaleriaInput").value = "";
     renderizarPreviewFotos();
-    mostrarToast(`${fotosAnexadas.length} foto(s) pronta(s) na visita.`);
+    mostrarToast(`${fotosAnexadas.length} arquivo(s) anexado(s).`);
   }
 
   function removerFotoAnexada(fotoId) {
@@ -2083,7 +2252,7 @@
     document.getElementById("fotoCameraInput").value = "";
     document.getElementById("fotoGaleriaInput").value = "";
     renderizarPreviewFotos();
-    mostrarToast("Fotos removidas.");
+    mostrarToast("Arquivos de foto removidos.");
   }
 
   function renderizarPreviewFotos() {
@@ -2092,22 +2261,24 @@
     const btnLimpar = document.getElementById("btnLimparFotos");
     if (!badge || !grid) return;
 
-    badge.textContent = `${fotosAnexadas.length} ${fotosAnexadas.length === 1 ? "foto anexada" : "fotos anexadas"}`;
+    badge.textContent = `${fotosAnexadas.length} ${fotosAnexadas.length === 1 ? "arquivo anexado" : "arquivos anexados"}`;
     if (btnLimpar) btnLimpar.disabled = fotosAnexadas.length === 0;
 
     if (fotosAnexadas.length === 0) {
-      grid.innerHTML = `<div style="color:var(--muted); font-size:0.82rem;">Nenhuma foto anexada ainda. Use os botoes acima para tirar foto ou anexar varias.</div>`;
+      grid.innerHTML = `<div style="color:var(--muted); font-size:0.82rem;">Nenhum arquivo de foto anexado ainda.</div>`;
       return;
     }
 
-    grid.innerHTML = fotosAnexadas.map(f => `
-      <div class="photo-card">
-        <img src="${f.base64}" alt="${f.nome}" class="photo-thumb" />
-        <div class="photo-meta" title="${f.nome}">${f.nome}</div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span style="color:var(--muted); font-size:0.74rem;">~${f.tamanhoKb} KB</span>
-          <button type="button" class="btn-danger-outline btn-sm" style="padding:4px 8px; min-height:28px; font-size:0.75rem;" onclick="removerFotoAnexada('${f.id}')">Remover</button>
+    grid.innerHTML = fotosAnexadas.map((f, idx) => `
+      <div class="file-chip">
+        <div class="file-chip-info">
+          <span class="file-chip-icon">IMG ${idx + 1}</span>
+          <div class="file-chip-text">
+            <div class="file-chip-name" title="${f.nome}">${f.nome}</div>
+            <div class="file-chip-size">Arquivo JPG • ~${f.tamanhoKb} KB</div>
+          </div>
         </div>
+        <button type="button" class="btn-danger-outline btn-sm" style="padding:5px 9px; min-height:30px; font-size:0.76rem; flex-shrink:0;" onclick="removerFotoAnexada('${f.id}')">Remover</button>
       </div>
     `).join("");
   }
@@ -2172,9 +2343,7 @@
     if (visita.fotos_links) {
       fotosHtml = montarLinksFotosHtml(visita.fotos_links);
     } else if (Array.isArray(visita.fotos) && visita.fotos.length > 0) {
-      fotosHtml = visita.fotos
-        .map(f => `<img src="${f.base64}" alt="${f.nome || "Evidencia"}" style="width:120px; height:90px; object-fit:cover; border-radius:8px; margin-right:8px; border:1px solid var(--border);" />`)
-        .join("");
+      fotosHtml = `<span style="color:#38bdf8; font-weight:700;">${visita.fotos.length} arquivo(s) anexado(s) na fila</span>`;
     }
 
     document.getElementById("modalCorpoVisita").innerHTML = `
@@ -2419,23 +2588,25 @@
     salvarFila(fila);
 
     limparFormulario();
+    mostrarTelaEnvioVisita(fazenda, fotosPayload.length);
 
+    let sincronizado = false;
     if (estaOnline()) {
-      await sincronizarFila();
-    } else {
-      mostrarToast("Salvo offline no aparelho! Sera enviado quando pegar sinal.");
+      sincronizado = await sincronizarFila(true);
     }
+
+    concluirTelaEnvioVisita(sincronizado);
   }
 
-  async function sincronizarFila() {
+  async function sincronizarFila(silencioso = false) {
     if (!estaOnline()) {
-      mostrarToast("Sem sinal no momento. Continuando na fila local.");
-      return;
+      if (!silencioso) mostrarToast("Sem sinal no momento. Continuando na fila local.");
+      return false;
     }
     const fila = lerFila();
-    if (fila.length === 0) return;
+    if (fila.length === 0) return true;
 
-    mostrarToast(`Enviando ${fila.length} visita(s) para o Google Drive...`);
+    if (!silencioso) mostrarToast(`Enviando ${fila.length} visita(s) para o Google Drive...`);
     const pendentes = [];
     let ultimoErro = "";
 
@@ -2461,9 +2632,11 @@
 
     salvarFila(pendentes);
     if (pendentes.length === 0) {
-      mostrarToast("Sincronizado com sucesso na planilha e Google Drive!");
+      if (!silencioso) mostrarToast("Sincronizado com sucesso na planilha e Google Drive!");
+      return true;
     } else {
-      mostrarToast(`Falha ao enviar (${pendentes.length}): ${ultimoErro || "verifique o Apps Script."}`);
+      if (!silencioso) mostrarToast(`Falha ao enviar (${pendentes.length}): ${ultimoErro || "verifique o Apps Script."}`);
+      return false;
     }
   }
 
@@ -2570,11 +2743,11 @@
       const pct = Number(v.conformidade_pct || 0);
       const classePct = pct >= 80 ? "pill-ok" : "pill-warn";
 
-      let situacaoHtml = `<span class="pill-fila">Aguardando Concluido do Gestor</span>`;
+      let situacaoHtml = `<span class="situacao-badge situacao-fila">Aguardando Gestor</span>`;
       if (st === "Em Correcao") {
-        situacaoHtml = `<span class="pill-warn">Voltou p/ Correcao</span>`;
+        situacaoHtml = `<span class="situacao-badge situacao-correcao">Voltou p/ Correcao</span>`;
       } else if (st === "Concluido") {
-        situacaoHtml = `<span class="pill-ok">Concluido</span>`;
+        situacaoHtml = `<span class="situacao-badge situacao-concluido">Concluido</span>`;
       }
 
       const detalhes = [];
@@ -2582,19 +2755,19 @@
         detalhes.push(`<span class="pill-corr">Correcao: ${v.motivo_correcao}</span>`);
       }
       if (v.observacoes) {
-        detalhes.push(`<small style="color:var(--muted);">${v.observacoes}</small>`);
+        detalhes.push(`<small style="color:var(--text-soft);">${v.observacoes}</small>`);
       }
       if (st === "Concluido" && v.data_conclusao) {
-        detalhes.push(`<small style="color:#4ade80;">Concluido em ${formatarDataHoraCurta(v.data_conclusao)}</small>`);
+        detalhes.push(`<small style="color:#4ade80; font-weight:700;">OK em ${formatarDataHoraCurta(v.data_conclusao)}</small>`);
       }
       if (detalhes.length === 0) {
-        detalhes.push(`<small style="color:var(--muted);">${st === "Pendente" ? "Na fila para avaliacao e OK do gestor." : "-"}</small>`);
+        detalhes.push(`<small style="color:var(--muted);">${st === "Pendente" ? "Na fila de avaliacao do gestor." : "-"}</small>`);
       }
 
       return `
         <tr>
-          <td class="data-hora-cell">${formatarDataHoraCurta(v.data_hora_visita)}</td>
-          <td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">Tecnico: ${v.tecnico_ou_produtor || "-"}</small></td>
+          <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
+          <td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.tecnico_ou_produtor || "-"}</small></td>
           <td>${situacaoHtml}</td>
           <td class="${classePct}">${pct}%</td>
           <td>${detalhes.join("<br>")}</td>

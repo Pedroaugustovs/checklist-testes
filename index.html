@@ -1077,7 +1077,7 @@
               <input type="text" id="tecnico" readonly />
             </div>
             <div>
-              <label>Fazendas Salvas</label>
+              <label>Fazendas Salvas do Perfil</label>
               <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)">
                 <option value="">-- Escolha uma fazenda salva --</option>
               </select>
@@ -1087,7 +1087,7 @@
           <div class="grid-2">
             <div>
               <label>Fazenda / Produtor Rural *</label>
-              <input type="text" id="fazenda" placeholder="Ex.: Fazenda Santa Rita - Jose" oninput="onAlterarDadosEtapa1()" />
+              <input type="text" id="fazenda" placeholder="Ex.: Fazenda Santa Rita - Jose" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
             </div>
             <div style="display:flex; align-items:flex-end;">
               <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="adicionarFazendaManual()">
@@ -1172,7 +1172,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
             <h2 style="margin-bottom:4px;">Acompanhamento das Visitas</h2>
-            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Atualizacao automatica a cada 1 min • Requer internet para carregar novos dados.</p>
+            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Sincronizacao entre celular e PC a cada 1 min • Requer internet para atualizar.</p>
           </div>
           <div class="action-group">
             <button class="btn-secondary btn-sm" onclick="mudarAba('campo')">+ Nova Visita</button>
@@ -1189,7 +1189,7 @@
               </select>
             </div>
             <div>
-              <label>Buscar por fazenda, produtor ou tecnico</label>
+              <label>Buscar por fazenda ou produtor</label>
               <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita ou Jose" oninput="renderizarVisaoAcompanhamento()" />
             </div>
           </div>
@@ -1347,6 +1347,7 @@
   let perfilLogado = ""; // "tecnico" | "gestor" | ""
   let gestorUsuarioAtivo = "";
   let tecnicoUsuarioAtivo = "";
+  let tecnicoUsuarioLogin = "";
   let tecnicoFazendaFixa = "";
   let abaAtiva = "campo";
   let etapaCampoAtual = 1;
@@ -1358,6 +1359,8 @@
 
   const FILA_KEY = "Checklist testes_fila_offline";
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
+  const FAZENDAS_POR_TECNICO_KEY = "Checklist testes_fazendas_por_tecnico";
+  const STATUS_CACHE_KEY = "Checklist testes_status_visitas_cache";
   const GESTOR_AUTH_KEY = "Checklist testes_gestor_cache";
   const TECNICO_AUTH_KEY = "Checklist testes_tecnico_cache";
 
@@ -1400,6 +1403,56 @@
       return `${partes[0]}<br><small style="color:var(--muted);">${partes[1]}</small>`;
     }
     return curta;
+  }
+
+  function lerCacheStatusVisitas() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch { return {}; }
+  }
+
+  function salvarCacheStatusVisita(idVisita, patch) {
+    const id = String(idVisita || "").trim();
+    if (!id) return;
+    const cache = lerCacheStatusVisitas();
+    cache[id] = {
+      ...(cache[id] || {}),
+      ...patch,
+      atualizadoEm: Date.now()
+    };
+    try {
+      localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(cache));
+    } catch {}
+  }
+
+  function mesclarVisitaComCacheStatus(visita) {
+    const id = String(visita.id_visita || visita.id || "").trim();
+    if (!id) return visita;
+    const cache = lerCacheStatusVisitas()[id];
+    if (!cache) return visita;
+
+    const stNuvem = String(visita.status || "Pendente").trim();
+    const stCache = String(cache.status || "").trim();
+
+    if (stCache === "Concluido") {
+      return {
+        ...visita,
+        status: "Concluido",
+        data_conclusao: cache.data_conclusao || visita.data_conclusao || formatarDataHoraCurta(new Date().toISOString())
+      };
+    }
+
+    if (stCache === "Em Correcao" && stNuvem !== "Concluido") {
+      return {
+        ...visita,
+        status: "Em Correcao",
+        motivo_correcao: cache.motivo_correcao || visita.motivo_correcao || "",
+        data_correcao: cache.data_correcao || visita.data_correcao || ""
+      };
+    }
+
+    return visita;
   }
 
   function salvarCacheGestores() {
@@ -1636,7 +1689,7 @@
       const infoTec = document.getElementById("tecnicoSessaoInfo");
       if (infoTec) {
         const escopo = tecnicoFazendaFixa ? ` • Propriedade: ${tecnicoFazendaFixa}` : "";
-        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
+        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Sincronizacao celular/PC a cada 1 min`;
       }
       mudarAba("campo");
     }
@@ -1681,12 +1734,14 @@
   }
 
   function sairGeral() {
+    salvarFazendaAutomatica();
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
     telaEnvioTravada = false;
     perfilLogado = "";
     gestorUsuarioAtivo = "";
     tecnicoUsuarioAtivo = "";
+    tecnicoUsuarioLogin = "";
     tecnicoFazendaFixa = "";
     correcaoAbertaId = null;
     fecharModalVisita();
@@ -1828,29 +1883,71 @@
     }
   }
 
-  function lerFazendasSalvas() {
-    try { return JSON.parse(localStorage.getItem(FAZENDAS_KEY) || "[]"); }
-    catch { return []; }
+  function chavePerfilTecnico(nomeTecnico) {
+    return String(nomeTecnico || tecnicoUsuarioAtivo || "__padrao__").trim().toLowerCase();
   }
 
-  function salvarFazendasSalvas(lista) {
+  function lerMapaFazendasTecnico() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch { return {}; }
+  }
+
+  function lerFazendasSalvas(nomeTecnico = "") {
+    const chaveTec = chavePerfilTecnico(nomeTecnico);
+    const mapa = lerMapaFazendasTecnico();
+    const doTecnico = Array.isArray(mapa[chaveTec]) ? mapa[chaveTec] : [];
+
+    let globais = [];
+    try {
+      const rawGlobal = JSON.parse(localStorage.getItem(FAZENDAS_KEY) || "[]");
+      if (Array.isArray(rawGlobal)) globais = rawGlobal;
+    } catch {}
+
+    return Array.from(new Set(
+      [...doTecnico, ...globais].map(item => String(item || "").trim()).filter(Boolean)
+    )).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  }
+
+  function salvarFazendasSalvas(lista, nomeTecnico = "") {
     const unicas = Array.from(new Set(
       (lista || []).map(item => String(item || "").trim()).filter(Boolean)
     )).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
     localStorage.setItem(FAZENDAS_KEY, JSON.stringify(unicas));
+
+    if (perfilLogado === "tecnico" || nomeTecnico) {
+      const chaveTec = chavePerfilTecnico(nomeTecnico);
+      const mapa = lerMapaFazendasTecnico();
+      const anterioresTec = Array.isArray(mapa[chaveTec]) ? mapa[chaveTec] : [];
+      mapa[chaveTec] = Array.from(new Set([...anterioresTec, ...unicas]))
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+      localStorage.setItem(FAZENDAS_POR_TECNICO_KEY, JSON.stringify(mapa));
+    }
+
     renderizarSelectFazendas();
   }
 
-  function registrarFazenda(nomeFazenda) {
+  function registrarFazenda(nomeFazenda, nomeTecnico = "") {
     const limpo = String(nomeFazenda || "").trim();
     if (!limpo) return;
-    const atuais = lerFazendasSalvas();
+    const atuais = lerFazendasSalvas(nomeTecnico);
     if (!atuais.some(f => f.toLowerCase() === limpo.toLowerCase())) {
       atuais.push(limpo);
-      salvarFazendasSalvas(atuais);
+      salvarFazendasSalvas(atuais, nomeTecnico);
     } else {
-      renderizarSelectFazendas();
+      salvarFazendasSalvas(atuais, nomeTecnico);
     }
+  }
+
+  function salvarFazendaAutomatica() {
+    const input = document.getElementById("fazenda");
+    if (!input) return;
+    const nome = input.value.trim();
+    if (!nome) return;
+    registrarFazenda(nome, tecnicoUsuarioAtivo);
+    atualizarSelecaoFazenda();
   }
 
   function adicionarFazendaManual() {
@@ -1861,14 +1958,15 @@
       input.focus();
       return;
     }
-    registrarFazenda(nome);
+    registrarFazenda(nome, tecnicoUsuarioAtivo);
     onAlterarDadosEtapa1();
-    mostrarToast(`Fazenda "${nome}" salva na lista.`);
+    mostrarToast(`Fazenda "${nome}" salva no perfil do tecnico.`);
   }
 
   function selecionarFazendaSalva(valor) {
     if (!valor) return;
     document.getElementById("fazenda").value = valor;
+    registrarFazenda(valor, tecnicoUsuarioAtivo);
     onAlterarDadosEtapa1();
   }
 
@@ -1936,12 +2034,31 @@
     b3.className = `step-btn ${etapaCampoAtual === 3 ? "active" : ""} ${!ok2 ? "locked" : ""}`;
   }
 
+  function visitaPertenceAoTecnicoLogado(visita) {
+    if (perfilLogado !== "tecnico") return true;
+    const fazFixa = String(tecnicoFazendaFixa || "").trim().toLowerCase();
+    if (fazFixa) {
+      return String(visita.fazenda || "").trim().toLowerCase().includes(fazFixa);
+    }
+    const tecVisita = String(visita.tecnico_ou_produtor || "").trim().toLowerCase();
+    const candidatos = [
+      String(tecnicoUsuarioAtivo || "").trim().toLowerCase(),
+      String(tecnicoUsuarioLogin || "").trim().toLowerCase()
+    ].filter(Boolean);
+    if (candidatos.length === 0) return true;
+    return candidatos.some(c => tecVisita === c || tecVisita.includes(c));
+  }
+
   function renderizarSelectFazendas() {
     const selectCampo = document.getElementById("selectFazendaCampo");
     const selectProd = document.getElementById("selectProdutor");
 
-    const dasVisitas = todasVisitas.map(v => (v.fazenda || "").trim()).filter(Boolean);
-    const salvas = lerFazendasSalvas();
+    const dasVisitas = todasVisitas
+      .filter(v => visitaPertenceAoTecnicoLogado(v))
+      .map(v => (v.fazenda || "").trim())
+      .filter(Boolean);
+
+    const salvas = lerFazendasSalvas(tecnicoUsuarioAtivo);
     const combinadas = Array.from(new Set([...salvas, ...dasVisitas]))
       .sort((a, b) => a.localeCompare(b, "pt-BR"));
 
@@ -1977,6 +2094,7 @@
     }
 
     perfilLogado = "tecnico";
+    tecnicoUsuarioLogin = conta.usuario;
     tecnicoUsuarioAtivo = conta.nome || conta.usuario;
     tecnicoFazendaFixa = (conta.fazendaFiltro || "").trim();
     document.getElementById("loginTecnicoSenha").value = "";
@@ -1984,9 +2102,11 @@
     atualizarTravaCampoTecnico();
 
     if (tecnicoFazendaFixa) {
-      registrarFazenda(tecnicoFazendaFixa);
+      registrarFazenda(tecnicoFazendaFixa, tecnicoUsuarioAtivo);
       document.getElementById("fazenda").value = tecnicoFazendaFixa;
       onAlterarDadosEtapa1();
+    } else {
+      renderizarSelectFazendas();
     }
 
     const filtroInput = document.getElementById("filtroProdutorTexto");
@@ -2045,6 +2165,9 @@
     if (etapa >= 2 && !etapa1Completa()) {
       mostrarToast("Conclua a Etapa 1 (Fazenda/Produtor e GPS) antes de ir para o Checklist.");
       return;
+    }
+    if (etapa >= 2) {
+      salvarFazendaAutomatica();
     }
     if (etapa >= 3 && !etapa2Completa()) {
       mostrarToast("Responda todos os 5 itens do checklist (incluindo acao corretiva se houver Nao Conforme) antes de prosseguir.");
@@ -2411,6 +2534,11 @@
       alvo.motivo_correcao = motivo;
       alvo.data_correcao = agoraTexto;
     }
+    salvarCacheStatusVisita(idVisita, {
+      status: "Em Correcao",
+      motivo_correcao: motivo,
+      data_correcao: agoraTexto
+    });
     correcaoAbertaId = null;
     renderizarTabela();
 
@@ -2420,17 +2548,20 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           acao: "voltar_correcao",
+          id: idVisita,
           id_visita: idVisita,
           status: "Em Correcao",
           motivo_correcao: motivo,
           data_correcao: agoraTexto
         })
       });
-      const json = await resp.json();
-      if (json.status === "ok") {
+      const texto = await resp.text();
+      let json = null;
+      try { json = JSON.parse(texto); } catch {}
+      if (resp.ok && json && json.status === "ok") {
         mostrarToast("Visita devolvida para correcao do tecnico.");
       } else {
-        mostrarToast("Marcado localmente como Em Correcao.");
+        mostrarToast("Marcado como Em Correcao e salvo para sincronizacao.");
       }
     } catch (e) {
       mostrarToast("Sem conexao agora; marcado como Em Correcao.");
@@ -2508,12 +2639,12 @@
 
   function atualizarVisitaLocal(payload) {
     const idx = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(payload.id_visita || payload.id));
-    const registroTabela = {
+    const registroTabela = mesclarVisitaComCacheStatus({
       ...payload,
       id_visita: payload.id_visita || payload.id,
       status: payload.status || "Pendente",
       data_conclusao: payload.data_conclusao || ""
-    };
+    });
     if (idx >= 0) {
       todasVisitas[idx] = { ...todasVisitas[idx], ...registroTabela };
     } else {
@@ -2541,7 +2672,7 @@
     const tecnico = tecnicoUsuarioAtivo;
     const fazenda = document.getElementById("fazenda").value.trim();
 
-    registrarFazenda(fazenda);
+    registrarFazenda(fazenda, tecnico);
 
     let totalValidas = 0;
     let totalConformes = 0;
@@ -2657,11 +2788,11 @@
     const tbodyProd = document.getElementById("tabelaProdutor");
     if (!silencioso) {
       if (tbody && todasVisitas.length === 0) tbody.innerHTML = `<tr><td colspan="6">Buscando dados na planilha...</td></tr>`;
-      if (tbodyProd && todasVisitas.length === 0) tbodyProd.innerHTML = `<tr><td colspan="5">Buscando dados das visitas...</td></tr>`;
+      if (tbodyProd && todasVisitas.length === 0) tbodyProd.innerHTML = `<tr><td colspan="5">Sincronizando visitas entre celular e PC...</td></tr>`;
     }
 
     try {
-      const resp = await fetch(API_URL);
+      const resp = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
       const json = await resp.json();
       const filaLocal = lerFila();
       const nuvem = (json.visitas || []).reverse();
@@ -2669,17 +2800,22 @@
       const mapa = new Map();
       nuvem.forEach(v => {
         const chave = String(v.id_visita || v.id);
-        mapa.set(chave, v);
+        mapa.set(chave, mesclarVisitaComCacheStatus(v));
       });
       filaLocal.forEach(item => {
         const chave = String(item.id_visita || item.id);
-        mapa.set(chave, { ...mapa.get(chave), ...item });
+        mapa.set(chave, mesclarVisitaComCacheStatus({ ...mapa.get(chave), ...item }));
       });
 
       todasVisitas = Array.from(mapa.values());
 
-      const fazendasNuvem = todasVisitas.map(v => (v.fazenda || "").trim()).filter(Boolean);
-      salvarFazendasSalvas([...lerFazendasSalvas(), ...fazendasNuvem]);
+      todasVisitas.forEach(v => {
+        const faz = (v.fazenda || "").trim();
+        const tec = (v.tecnico_ou_produtor || "").trim();
+        if (faz) {
+          registrarFazenda(faz, tec);
+        }
+      });
 
       renderizarTabela();
     } catch (err) {
@@ -2723,11 +2859,11 @@
     if (!tbodyProd) return;
 
     const termo = (tecnicoFazendaFixa || document.getElementById("filtroProdutorTexto").value || "").trim().toLowerCase();
-    const filtradas = todasVisitas.filter(v => {
+    const doTecnico = todasVisitas.filter(v => visitaPertenceAoTecnicoLogado(v));
+    const filtradas = doTecnico.filter(v => {
       if (!termo) return true;
       const faz = (v.fazenda || "").toLowerCase();
-      const tec = (v.tecnico_ou_produtor || "").toLowerCase();
-      return faz.includes(termo) || tec.includes(termo);
+      return faz.includes(termo);
     });
 
     const filaGestor = filtradas.filter(v => (v.status || "Pendente").trim() === "Pendente");
@@ -2855,7 +2991,7 @@
 
       return `
         <tr>
-          <td class="data-hora-cell">${formatarDataHoraCurta(v.data_hora_visita)}</td>
+          <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
           <td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.observacoes || ""}</small>${motivoHtml}</td>
           <td>${v.tecnico_ou_produtor || "-"}</td>
           <td class="${classe}">${pct}%</td>
@@ -2870,19 +3006,21 @@
     if (perfilLogado !== "gestor") return;
     btn.disabled = true;
     btn.textContent = "Salvando...";
+    const dataOk = formatarDataHoraCurta(new Date().toISOString());
     try {
       const resp = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ acao: "concluir", id_visita: idVisita })
+        body: JSON.stringify({ acao: "concluir", id: idVisita, id_visita: idVisita, data_conclusao: dataOk })
       });
       const json = await resp.json();
       if (json.status === "ok") {
         const alvo = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
         if (alvo) {
           alvo.status = "Concluido";
-          alvo.data_conclusao = formatarDataHoraCurta(new Date().toISOString());
+          alvo.data_conclusao = dataOk;
         }
+        salvarCacheStatusVisita(idVisita, { status: "Concluido", data_conclusao: dataOk });
         renderizarTabela();
         mostrarToast("Visita marcada como concluida e movida para o historico!");
       } else {

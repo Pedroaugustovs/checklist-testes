@@ -747,6 +747,16 @@
       min-height: 40px;
     }
 
+    .alerta-correcao-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
     .pill-corr {
       color: #fbbf24;
       font-size: 0.84rem;
@@ -776,7 +786,7 @@
       color: var(--text-soft);
     }
 
-    /* Modal de visualização detalhada (Gestor) */
+    /* Modal de visualização detalhada (Gestor) / Edição de Correção (Técnico) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -790,8 +800,8 @@
 
     .modal-card {
       width: 100%;
-      max-width: 720px;
-      max-height: 88vh;
+      max-width: 740px;
+      max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -1286,11 +1296,60 @@
   </div>
 </div>
 
+<!-- MODAL DE EDIÇÃO DE CORREÇÃO (TÉCNICO) -->
+<div id="modalEditarCorrecao" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalEdicaoCorrecao()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <h2 id="modalEditTitulo" style="margin:0;">Editar Correcao da Visita</h2>
+      <button type="button" class="btn-secondary btn-sm" onclick="fecharModalEdicaoCorrecao()">Fechar</button>
+    </div>
+    <div id="modalEditMotivoBox" class="alerta-correcao-box"></div>
+    <div id="modalEditItens"></div>
+
+    <div style="margin-top:12px;">
+      <label>Observacoes Gerais / Ajustes Realizados</label>
+      <textarea id="editObservacoes" rows="3" placeholder="Atualize as observacoes apos a correcao..."></textarea>
+    </div>
+
+    <div class="grid-2" style="align-items:end;">
+      <div>
+        <label>Coordenadas GPS</label>
+        <input type="text" id="editGps" placeholder="Latitude, Longitude" />
+      </div>
+      <div>
+        <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="capturarGpsEdicao()">Atualizar GPS Atual</button>
+      </div>
+    </div>
+
+    <div class="photo-box" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:700; font-size:0.9rem;">Novas Fotos da Correcao</div>
+          <div style="color:var(--muted); font-size:0.78rem;">Adicione novas fotos se necessario (as fotos anteriores permanecem).</div>
+        </div>
+        <span id="editContadorFotosBadge" class="badge online">0 novas fotos</span>
+      </div>
+      <div class="photo-actions">
+        <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('editFotoCameraInput').click()">Tirar Nova Foto</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('editFotoGaleriaInput').click()">Anexar Arquivos</button>
+      </div>
+      <input type="file" id="editFotoCameraInput" class="hidden" accept="image/*" capture="environment" onchange="adicionarFotosEdicao(this.files)" />
+      <input type="file" id="editFotoGaleriaInput" class="hidden" accept="image/*" multiple onchange="adicionarFotosEdicao(this.files)" />
+      <div id="editPreviewFotosGrid" class="file-chip-list"></div>
+    </div>
+
+    <div class="action-group" style="justify-content:flex-end;">
+      <button type="button" class="btn-secondary" onclick="fecharModalEdicaoCorrecao()">Cancelar</button>
+      <button type="button" id="btnSalvarEdicaoCorrecao" class="btn-primary" onclick="salvarEdicaoCorrecao()">Reenviar Correcao ao Gestor</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-06-v6";
+    const VERSAO_ATUAL = "2026-12-06-v7";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -1365,6 +1424,12 @@
   let splashTimer = null;
   let splashRetornoTimer = null;
   let telaEnvioTravada = false;
+
+  // Estado da edição de correção pelo técnico
+  let editVisitaId = null;
+  let editRespostas = {};
+  let editPlanos = {};
+  let editFotosNovas = [];
 
   const FILA_KEY = "Checklist testes_fila_offline";
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
@@ -1485,6 +1550,16 @@
     } catch {}
   }
 
+  function removerCacheStatusVisita(idVisita) {
+    const id = String(idVisita || "").trim();
+    if (!id) return;
+    const cache = lerCacheStatusVisitas();
+    if (cache[id]) {
+      delete cache[id];
+      try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(cache)); } catch {}
+    }
+  }
+
   function mesclarVisitaComCacheStatus(visita) {
     const id = String(visita.id_visita || visita.id || "").trim();
     if (!id) return visita;
@@ -1500,6 +1575,20 @@
         status: "Concluido",
         data_conclusao: cache.data_conclusao || visita.data_conclusao || formatarDataHoraCurta(new Date().toISOString())
       };
+    }
+
+    if (stCache === "Em Correcao" && stNuvem !== "Concluido" && stNuvem !== "Pendente") {
+      return {
+        ...visita,
+        status: "Em Correcao",
+        motivo_correcao: cache.motivo_correcao || visita.motivo_correcao || "",
+        data_correcao: cache.data_correcao || visita.data_correcao || ""
+      };
+    }
+
+    if (stCache === "Em Correcao" && stNuvem === "Pendente" && cache.reenviadoEm) {
+      removerCacheStatusVisita(id);
+      return visita;
     }
 
     if (stCache === "Em Correcao" && stNuvem !== "Concluido") {
@@ -1806,6 +1895,7 @@
     correcaoAbertaId = null;
     try { localStorage.removeItem(SESSAO_KEY); } catch {}
     fecharModalVisita();
+    fecharModalEdicaoCorrecao();
 
     const campoTec = document.getElementById("tecnico");
     if (campoTec) campoTec.value = "";
@@ -2558,6 +2648,7 @@
         <div style="margin-top:6px;"><strong>Fotos:</strong> ${fotosHtml}</div>
         ${visita.observacoes ? `<div style="margin-top:6px;"><strong>Observacoes:</strong> ${visita.observacoes}</div>` : ""}
         ${visita.motivo_correcao ? `<div style="margin-top:6px; color:#fbbf24;"><strong>Correcao solicitada:</strong> ${visita.motivo_correcao}</div>` : ""}
+        ${visita.data_hora_edicao ? `<div style="margin-top:6px; color:#7dd3fc;"><strong>Ultima edicao:</strong> ${formatarDataHoraCurta(visita.data_hora_edicao)}</div>` : ""}
       </div>
       <div style="font-weight:700; margin-bottom:8px; color:var(--text-soft);">Respostas do Checklist</div>
       ${itensHtml}
@@ -2568,6 +2659,287 @@
 
   function fecharModalVisita() {
     document.getElementById("modalVerVisita").classList.add("hidden");
+  }
+
+  /* FUNÇÕES DE EDIÇÃO DE CORREÇÃO PELO TÉCNICO */
+  function abrirModalEdicaoCorrecao(idVisita) {
+    if (perfilLogado !== "tecnico") return;
+    const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
+    if (!visita) {
+      mostrarToast("Visita nao encontrada para edicao.");
+      return;
+    }
+
+    editVisitaId = String(visita.id_visita || visita.id);
+    editRespostas = {};
+    editPlanos = {};
+    editFotosNovas = [];
+
+    const listaResp = Array.isArray(visita.respostas) ? visita.respostas : [];
+    const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
+
+    PERGUNTAS.forEach((pergunta, idx) => {
+      const respObj = listaResp.find(r => r.pergunta === pergunta) || listaResp[idx];
+      if (respObj && respObj.status && respObj.status !== "Nao respondido") {
+        editRespostas[idx] = respObj.status;
+      }
+      const planoObj = listaPlanos.find(p => p.item === pergunta);
+      if (planoObj && planoObj.acao) {
+        editPlanos[idx] = planoObj.acao;
+      }
+    });
+
+    document.getElementById("modalEditTitulo").textContent = `Corrigir Visita • ${visita.fazenda || "Propriedade"}`;
+    document.getElementById("modalEditMotivoBox").innerHTML = `
+      <strong>Motivo da Correcao solicitado pelo Gestor:</strong><br>
+      ${visita.motivo_correcao || "Ajuste solicitado pelo gestor."}
+    `;
+    document.getElementById("editObservacoes").value = visita.observacoes || "";
+    const gpsAtual = visita.latitude && visita.longitude
+      ? `${visita.latitude}, ${visita.longitude}`
+      : (visita.latitude || "");
+    document.getElementById("editGps").value = gpsAtual;
+    document.getElementById("editFotoCameraInput").value = "";
+    document.getElementById("editFotoGaleriaInput").value = "";
+
+    renderizarItensEdicaoCorrecao();
+    renderizarFotosEdicaoCorrecao();
+    document.getElementById("modalEditarCorrecao").classList.remove("hidden");
+  }
+
+  function fecharModalEdicaoCorrecao() {
+    document.getElementById("modalEditarCorrecao").classList.add("hidden");
+    editVisitaId = null;
+    editRespostas = {};
+    editPlanos = {};
+    editFotosNovas = [];
+  }
+
+  function marcarEdicao(idx, valor) {
+    editRespostas[idx] = valor;
+    if (valor !== "Nao Conforme") {
+      delete editPlanos[idx];
+    }
+    renderizarItensEdicaoCorrecao();
+    if (valor === "Nao Conforme") {
+      setTimeout(() => {
+        const inp = document.getElementById(`edit_acao_${idx}`);
+        if (inp) inp.focus();
+      }, 30);
+    }
+  }
+
+  function atualizarPlanoEdicao(idx, texto) {
+    editPlanos[idx] = texto;
+  }
+
+  function renderizarItensEdicaoCorrecao() {
+    const box = document.getElementById("modalEditItens");
+    if (!box) return;
+
+    box.innerHTML = PERGUNTAS.map((pergunta, idx) => {
+      const atual = editRespostas[idx] || "";
+      const acao = editPlanos[idx] || "";
+      return `
+        <div class="item-check">
+          <div class="item-header">${pergunta}</div>
+          <div class="opt-group">
+            <button type="button" class="opt-btn ${atual === "Conforme" ? "sel-ok" : ""}" onclick="marcarEdicao(${idx}, 'Conforme')">Conforme</button>
+            <button type="button" class="opt-btn ${atual === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcarEdicao(${idx}, 'Nao Conforme')">Nao Conforme</button>
+            <button type="button" class="opt-btn ${atual === "N/A" ? "sel-na" : ""}" onclick="marcarEdicao(${idx}, 'N/A')">Nao se Aplica</button>
+          </div>
+          <div class="nc-box ${atual === "Nao Conforme" ? "" : "hidden"}">
+            <label style="color:#fca5a5;">Acao Corretiva / Prazo (obrigatorio):</label>
+            <input type="text" id="edit_acao_${idx}" value="${acao.replace(/"/g, "&quot;")}" placeholder="Descreva a acao corretiva..." oninput="atualizarPlanoEdicao(${idx}, this.value)" />
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function capturarGpsEdicao() {
+    const campo = document.getElementById("editGps");
+    if (!navigator.geolocation) {
+      campo.value = "GPS indisponivel no navegador";
+      return;
+    }
+    campo.value = "Obtendo coordenadas...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        campo.value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+      },
+      () => {
+        campo.value = "-20.916800, -46.983100 (Simulado)";
+      },
+      { timeout: 6000 }
+    );
+  }
+
+  async function adicionarFotosEdicao(fileList) {
+    const arquivos = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith("image/"));
+    if (arquivos.length === 0) return;
+
+    for (const arq of arquivos) {
+      const obj = await comprimirArquivoImagem(arq);
+      if (obj) editFotosNovas.push(obj);
+    }
+    document.getElementById("editFotoCameraInput").value = "";
+    document.getElementById("editFotoGaleriaInput").value = "";
+    renderizarFotosEdicaoCorrecao();
+  }
+
+  function removerFotoEdicao(fotoId) {
+    editFotosNovas = editFotosNovas.filter(f => f.id !== fotoId);
+    renderizarFotosEdicaoCorrecao();
+  }
+
+  function renderizarFotosEdicaoCorrecao() {
+    const badge = document.getElementById("editContadorFotosBadge");
+    const grid = document.getElementById("editPreviewFotosGrid");
+    if (!badge || !grid) return;
+
+    badge.textContent = `${editFotosNovas.length} ${editFotosNovas.length === 1 ? "nova foto" : "novas fotos"}`;
+    if (editFotosNovas.length === 0) {
+      grid.innerHTML = `<div style="color:var(--muted); font-size:0.8rem;">Nenhuma foto nova adicionada nesta correcao.</div>`;
+      return;
+    }
+
+    grid.innerHTML = editFotosNovas.map((f, idx) => `
+      <div class="file-chip">
+        <div class="file-chip-info">
+          <span class="file-chip-icon">NOVA ${idx + 1}</span>
+          <div class="file-chip-text">
+            <div class="file-chip-name">${f.nome}</div>
+            <div class="file-chip-size">Arquivo JPG • ~${f.tamanhoKb} KB</div>
+          </div>
+        </div>
+        <button type="button" class="btn-danger-outline btn-sm" style="padding:5px 9px; min-height:30px; font-size:0.76rem;" onclick="removerFotoEdicao('${f.id}')">Remover</button>
+      </div>
+    `).join("");
+  }
+
+  async function salvarEdicaoCorrecao() {
+    if (!editVisitaId || perfilLogado !== "tecnico") return;
+
+    for (let i = 0; i < PERGUNTAS.length; i++) {
+      if (!editRespostas[i]) {
+        mostrarToast(`Responda o Item ${i + 1} antes de reenviar.`);
+        return;
+      }
+      if (editRespostas[i] === "Nao Conforme" && !(editPlanos[i] || "").trim()) {
+        mostrarToast(`Informe a acao corretiva do Item ${i + 1} (Nao Conforme).`);
+        return;
+      }
+    }
+
+    const btn = document.getElementById("btnSalvarEdicaoCorrecao");
+    btn.disabled = true;
+    btn.textContent = "Reenviando...";
+
+    let totalValidas = 0;
+    let totalConformes = 0;
+    const listaResp = PERGUNTAS.map((p, i) => {
+      const st = editRespostas[i] || "Nao respondido";
+      if (st === "Conforme" || st === "Nao Conforme") totalValidas++;
+      if (st === "Conforme") totalConformes++;
+      return { pergunta: p, status: st };
+    });
+
+    const pct = totalValidas > 0 ? Math.round((totalConformes / totalValidas) * 100) : 100;
+    const planosArray = Object.entries(editPlanos)
+      .filter(([idx, acao]) => editRespostas[idx] === "Nao Conforme" && String(acao || "").trim())
+      .map(([idx, acao]) => ({ item: PERGUNTAS[idx], acao: String(acao).trim() }));
+
+    const obsAtual = document.getElementById("editObservacoes").value.trim();
+    const gpsTexto = (document.getElementById("editGps").value || "").split(",");
+    const latAtual = (gpsTexto[0] || "").trim();
+    const lngAtual = (gpsTexto[1] || "").trim();
+    const agoraFormatado = formatarDataHoraCurta(new Date().toISOString());
+
+    const visitaOriginal = todasVisitas.find(x => String(x.id_visita || x.id) === String(editVisitaId)) || {};
+
+    const payloadEdicao = {
+      acao: "editar_correcao",
+      id: editVisitaId,
+      id_visita: editVisitaId,
+      fazenda: visitaOriginal.fazenda || "",
+      latitude: latAtual,
+      longitude: lngAtual,
+      conformidade_pct: pct,
+      respostas: listaResp,
+      planos_acao: planosArray,
+      observacoes: obsAtual,
+      status: "Pendente",
+      data_hora_edicao: agoraFormatado,
+      fotos: editFotosNovas.map(f => ({
+        base64: f.base64,
+        base64Puro: f.base64Puro,
+        nome: f.nome,
+        tipo: f.tipo
+      }))
+    };
+
+    const idxLocal = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(editVisitaId));
+    if (idxLocal >= 0) {
+      todasVisitas[idxLocal] = {
+        ...todasVisitas[idxLocal],
+        latitude: latAtual,
+        longitude: lngAtual,
+        conformidade_pct: pct,
+        respostas: listaResp,
+        planos_acao: planosArray,
+        observacoes: obsAtual,
+        status: "Pendente",
+        data_hora_edicao: agoraFormatado
+      };
+    }
+    salvarCacheStatusVisita(editVisitaId, {
+      status: "Em Correcao",
+      motivo_correcao: visitaOriginal.motivo_correcao || "",
+      data_correcao: visitaOriginal.data_correcao || "",
+      reenviadoEm: Date.now()
+    });
+    renderizarTabela();
+
+    try {
+      if (estaOnline()) {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payloadEdicao)
+        });
+        const texto = await resp.text();
+        let json = null;
+        try { json = JSON.parse(texto); } catch {}
+        if (resp.ok && json && json.status === "ok") {
+          if (idxLocal >= 0 && json.fotos_links) {
+            todasVisitas[idxLocal].fotos_links = json.fotos_links;
+          }
+          removerCacheStatusVisita(editVisitaId);
+          renderizarTabela();
+          fecharModalEdicaoCorrecao();
+          mostrarToast("Correcao reenviada ao gestor! Visita voltou para a fila.");
+          return;
+        }
+      }
+
+      const fila = lerFila();
+      fila.push(payloadEdicao);
+      salvarFila(fila);
+      fecharModalEdicaoCorrecao();
+      mostrarToast("Salvo na fila para sincronizacao com o gestor.");
+    } catch (e) {
+      const fila = lerFila();
+      fila.push(payloadEdicao);
+      salvarFila(fila);
+      fecharModalEdicaoCorrecao();
+      mostrarToast("Sem conexao agora; correcao adicionada a fila.");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Reenviar Correcao ao Gestor";
+      }
+    }
   }
 
   function abrirCaixaCorrecaoProdutor(idVisita) {
@@ -2810,7 +3182,7 @@
     const fila = lerFila();
     if (fila.length === 0) return true;
 
-    if (!silencioso) mostrarToast(`Enviando ${fila.length} visita(s) para o Google Drive...`);
+    if (!silencioso) mostrarToast(`Enviando ${fila.length} item(ns) para o Google Drive...`);
     const pendentes = [];
     let ultimoErro = "";
 
@@ -2827,6 +3199,8 @@
         if (!resp.ok || !json || json.status !== "ok") {
           ultimoErro = (json && (json.mensagem || json.erro || json.message)) || texto.slice(0, 120);
           pendentes.push(item);
+        } else if (item.acao === "editar_correcao") {
+          removerCacheStatusVisita(item.id_visita || item.id);
         }
       } catch (e) {
         ultimoErro = e.message || "Erro de rede";
@@ -2948,6 +3322,7 @@
     }
 
     tbodyProd.innerHTML = listaExibir.map(v => {
+      const idReg = String(v.id_visita || v.id || "");
       const st = (v.status || "Pendente").trim();
       const pct = Number(v.conformidade_pct || 0);
       const classePct = pct >= 80 ? "pill-ok" : "pill-warn";
@@ -2963,8 +3338,14 @@
       if (v.motivo_correcao) {
         detalhes.push(`<span class="pill-corr">Correcao: ${v.motivo_correcao}</span>`);
       }
+      if (st === "Em Correcao") {
+        detalhes.push(`<button type="button" class="btn-warn btn-sm" style="margin-top:6px;" onclick="abrirModalEdicaoCorrecao('${idReg}')">Editar Correcao</button>`);
+      }
       if (v.observacoes) {
         detalhes.push(`<small style="color:var(--text-soft);">${v.observacoes}</small>`);
+      }
+      if (v.data_hora_edicao) {
+        detalhes.push(`<small style="color:#7dd3fc;">Editado em ${formatarDataHoraCurta(v.data_hora_edicao)}</small>`);
       }
       if (st === "Concluido" && v.data_conclusao) {
         detalhes.push(`<small style="color:#4ade80; font-weight:700;">OK em ${formatarDataHoraCurta(v.data_conclusao)}</small>`);
@@ -3018,6 +3399,9 @@
       const motivoHtml = v.motivo_correcao
         ? `<br><span class="pill-corr">Correcao: ${v.motivo_correcao}</span>`
         : "";
+      const edicaoHtml = v.data_hora_edicao
+        ? `<br><small style="color:#7dd3fc;">Editado em ${formatarDataHoraCurta(v.data_hora_edicao)}</small>`
+        : "";
 
       const btnVer = `<button class="btn-secondary btn-sm" onclick="abrirModalVisita('${idReg}')">Ver</button>`;
       const btnVoltarCorrecao = `<button class="btn-warn btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Voltar p/ Correcao</button>`;
@@ -3055,8 +3439,8 @@
 
       return `
         <tr>
-          <td class="data-hora-cell">${formatarDataHoraCurta(v.data_hora_visita)}</td>
-          <td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.observacoes || ""}</small>${motivoHtml}</td>
+          <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
+          <td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.observacoes || ""}</small>${motivoHtml}${edicaoHtml}</td>
           <td>${v.tecnico_ou_produtor || "-"}</td>
           <td class="${classe}">${pct}%</td>
           <td>${linkFoto}<br><small style="color:var(--muted);">${v.latitude ? `${v.latitude}, ${v.longitude}` : ""}</small></td>
@@ -3139,7 +3523,7 @@
 
   setInterval(() => {
     if (!estaOnline() || atualizandoDados || !perfilLogado || telaEnvioTravada) return;
-    if (correcaoAbertaId !== null) return;
+    if (correcaoAbertaId !== null || editVisitaId !== null) return;
     if (abaAtiva === "acompanhamento" || abaAtiva === "gestor") {
       carregarVisitasNuvem(true);
     }

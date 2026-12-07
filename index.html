@@ -945,7 +945,8 @@
     </div>
 
     <div class="action-group hidden" id="splashBotoesEnvio">
-      <button type="button" class="btn-primary" style="flex:1;" onclick="irParaAcompanhamentoAposEnvio()">Ir para Acompanhamento agora</button>
+      <button type="button" id="btnEnvioAcompanhamento" class="btn-primary" style="flex:1;" disabled onclick="irParaAcompanhamentoAposEnvio()">Acompanhamento agora</button>
+      <button type="button" id="btnEnvioNovaVisita" class="btn-secondary" style="flex:1;" disabled onclick="irParaNovaVisitaAposEnvio()">Nova visita</button>
     </div>
   </div>
 </div>
@@ -1353,6 +1354,7 @@
   let atualizandoDados = false;
   let splashTimer = null;
   let splashRetornoTimer = null;
+  let telaEnvioTravada = false;
 
   const FILA_KEY = "Checklist testes_fila_offline";
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
@@ -1440,6 +1442,7 @@
   function iniciarSplashBoasVindas() {
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
+    telaEnvioTravada = false;
     document.getElementById("telaInicialLogin").classList.add("hidden");
     document.getElementById("appPrincipal").classList.add("hidden");
     document.getElementById("telaCarregamento").classList.remove("hidden");
@@ -1512,11 +1515,14 @@
   function mostrarTelaEnvioVisita(nomeFazenda, qtdFotos) {
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
+    telaEnvioTravada = true;
     document.getElementById("telaInicialLogin").classList.add("hidden");
     document.getElementById("appPrincipal").classList.add("hidden");
     document.getElementById("telaCarregamento").classList.remove("hidden");
     document.getElementById("splashBotoesPadrao").classList.add("hidden");
     document.getElementById("splashBotoesEnvio").classList.remove("hidden");
+    document.getElementById("btnEnvioAcompanhamento").disabled = true;
+    document.getElementById("btnEnvioNovaVisita").disabled = true;
 
     const pill = document.getElementById("splashPill");
     pill.textContent = "● Enviando Visita";
@@ -1559,6 +1565,7 @@
   function concluirTelaEnvioVisita(sincronizadoComSucesso) {
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
+    telaEnvioTravada = true;
 
     const pill = document.getElementById("splashPill");
     pill.textContent = sincronizadoComSucesso ? "✓ Visita Concluida" : "● Salvo na Fila Local";
@@ -1571,22 +1578,33 @@
     document.getElementById("chipEtapa3").className = "splash-chip done";
 
     document.getElementById("splashBoasVindas").textContent = sincronizadoComSucesso
-      ? "Visita enviada e concluida!"
+      ? "Visita concluida!"
       : "Visita salva localmente na fila!";
     document.getElementById("splashStatusTexto").textContent =
-      "Redirecionando para a tela de Acompanhamento...";
+      "Tela travada: escolha ir para Acompanhamento agora ou iniciar Nova visita.";
 
-    splashRetornoTimer = setTimeout(() => {
-      irParaAcompanhamentoAposEnvio();
-    }, 1200);
+    document.getElementById("btnEnvioAcompanhamento").disabled = false;
+    document.getElementById("btnEnvioNovaVisita").disabled = false;
   }
 
   function irParaAcompanhamentoAposEnvio() {
+    if (document.getElementById("btnEnvioAcompanhamento").disabled) return;
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
+    telaEnvioTravada = false;
     document.getElementById("telaCarregamento").classList.add("hidden");
     document.getElementById("appPrincipal").classList.remove("hidden");
     mudarAba("acompanhamento");
+  }
+
+  function irParaNovaVisitaAposEnvio() {
+    if (document.getElementById("btnEnvioNovaVisita").disabled) return;
+    clearInterval(splashTimer);
+    clearTimeout(splashRetornoTimer);
+    telaEnvioTravada = false;
+    document.getElementById("telaCarregamento").classList.add("hidden");
+    document.getElementById("appPrincipal").classList.remove("hidden");
+    mudarAba("campo");
   }
 
   function reiniciarAnimacaoSplash() {
@@ -1594,6 +1612,7 @@
   }
 
   function concluirCarregamentoAgora() {
+    if (telaEnvioTravada) return;
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
     document.getElementById("telaCarregamento").classList.add("hidden");
@@ -1646,6 +1665,7 @@
   function aplicarEstadoSessao() {
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
+    telaEnvioTravada = false;
     document.getElementById("telaCarregamento").classList.add("hidden");
     const logado = perfilLogado === "tecnico" || perfilLogado === "gestor";
     document.getElementById("telaInicialLogin").classList.toggle("hidden", logado);
@@ -1663,6 +1683,7 @@
   function sairGeral() {
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
+    telaEnvioTravada = false;
     perfilLogado = "";
     gestorUsuarioAtivo = "";
     tecnicoUsuarioAtivo = "";
@@ -2914,7 +2935,7 @@
   }
 
   setInterval(() => {
-    if (!estaOnline() || atualizandoDados || !perfilLogado) return;
+    if (!estaOnline() || atualizandoDados || !perfilLogado || telaEnvioTravada) return;
     if (correcaoAbertaId !== null) return;
     if (abaAtiva === "acompanhamento" || abaAtiva === "gestor") {
       carregarVisitasNuvem(true);

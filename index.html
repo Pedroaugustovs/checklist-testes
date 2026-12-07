@@ -152,6 +152,88 @@
       min-height: 36px;
     }
 
+    /* Tela de Carregamento Interativa */
+    .splash-wrap {
+      max-width: 560px;
+      margin: 36px auto;
+      padding: 0 14px;
+    }
+
+    .splash-card {
+      background: linear-gradient(160deg, #111f3b 0%, #091224 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+    }
+
+    .splash-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .splash-title {
+      margin: 0 0 6px 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .splash-sub {
+      margin: 0 0 16px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: #060b16;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      transition: width 0.25s ease;
+    }
+
+    .splash-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .splash-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #081020;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .splash-chip.done {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
     /* Tela Inicial de Login */
     .welcome-wrap {
       max-width: 720px;
@@ -281,14 +363,6 @@
       color: var(--text);
     }
 
-    h3 {
-      margin: 18px 0 10px 0;
-      font-size: 1rem;
-      color: var(--text-soft);
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-    }
-
     .sub-desc {
       color: var(--muted);
       font-size: 0.86rem;
@@ -360,7 +434,72 @@
       margin-top: 4px;
     }
 
-    /* Perguntas do checklist no campo */
+    /* Etapas da Nova Visita em Campo */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .stepper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-btn {
+      background: #091224;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      font-size: 0.84rem;
+      min-height: 44px;
+    }
+
+    .step-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .step-btn.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .q-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .q-dot-btn {
+      min-width: 38px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      background: #091224;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .q-dot-btn.atual {
+      border-color: var(--info);
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .q-dot-btn.respondido {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+    }
+
     .item-check {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -371,9 +510,9 @@
 
     .item-header {
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 1rem;
       color: var(--text);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .opt-group {
@@ -390,13 +529,13 @@
 
     .opt-btn {
       width: 100%;
-      padding: 11px 10px;
+      padding: 12px 10px;
       border-radius: var(--radius-sm);
       background: var(--surface);
       color: var(--text-soft);
       border: 1px solid var(--border-strong);
-      font-size: 0.9rem;
-      min-height: 46px;
+      font-size: 0.92rem;
+      min-height: 48px;
     }
 
     .opt-btn.sel-ok {
@@ -428,6 +567,13 @@
     .nc-box input {
       margin-bottom: 0;
       background: #070d1a;
+    }
+
+    .nav-step-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
     }
 
     /* Ações e status */
@@ -618,6 +764,30 @@
   </div>
 </header>
 
+<!-- TELA DE CARREGAMENTO INTERATIVA AO ENTRAR -->
+<div id="telaCarregamento" class="splash-wrap hidden">
+  <div class="splash-card">
+    <div class="splash-pill">● Preparando Sessao</div>
+    <h2 id="splashBoasVindas" class="splash-title">Bem-vindo, Tecnico</h2>
+    <p id="splashStatusTexto" class="splash-sub">Carregando fazendas, checklist e fila local...</p>
+
+    <div class="progress-track">
+      <div id="splashBarra" class="progress-fill"></div>
+    </div>
+
+    <div class="splash-steps">
+      <span id="chipEtapa1" class="splash-chip">1. Perfil &amp; Permissoes</span>
+      <span id="chipEtapa2" class="splash-chip">2. Fazendas &amp; GPS</span>
+      <span id="chipEtapa3" class="splash-chip">3. Checklist Pronto</span>
+    </div>
+
+    <div class="action-group">
+      <button type="button" class="btn-primary" style="flex:1;" onclick="concluirCarregamentoAgora()">Entrar agora</button>
+      <button type="button" class="btn-secondary" onclick="reiniciarAnimacaoSplash()">Repetir animacao</button>
+    </div>
+  </div>
+</div>
+
 <!-- TELA INICIAL DE SELECAO DE PERFIL E LOGIN -->
 <div id="telaInicialLogin" class="welcome-wrap">
   <div id="cardEscolhaPerfil" class="card">
@@ -718,59 +888,101 @@
   </div>
 
   <main>
-    <!-- 1. ABA CAMPO (TECNICO) -->
+    <!-- 1. ABA CAMPO (ORGANIZADA POR ETAPAS) -->
     <section id="secCampo">
       <div class="card">
-        <h2>Nova Visita Tecnica</h2>
-        <p class="sub-desc">Preencha os dados da propriedade do produtor, marque os itens e finalize. Se faltar sinal, fica salvo no aparelho.</p>
-
-        <div class="grid-2">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <label>Tecnico / Responsavel</label>
-            <input type="text" id="tecnico" readonly />
+            <h2 style="margin-bottom:2px;">Nova Visita Tecnica</h2>
+            <p id="resumoEtapaSub" class="sub-desc" style="margin:0;">Etapa 1 de 3 • Dados da propriedade e GPS</p>
           </div>
-          <div>
-            <label>Fazendas Salvas</label>
-            <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)">
-              <option value="">-- Escolha uma fazenda salva --</option>
-            </select>
+          <span id="contadorRespondidasBadge" class="badge online">0/5 itens marcados</span>
+        </div>
+
+        <!-- SELETOR DE ETAPAS -->
+        <div class="stepper">
+          <button type="button" class="step-btn active" id="btnEtapa1" onclick="irParaEtapaCampo(1)">
+            <strong>Etapa 1</strong> • Propriedade &amp; GPS
+          </button>
+          <button type="button" class="step-btn" id="btnEtapa2" onclick="irParaEtapaCampo(2)">
+            <strong>Etapa 2</strong> • Checklist (5 itens)
+          </button>
+          <button type="button" class="step-btn" id="btnEtapa3" onclick="irParaEtapaCampo(3)">
+            <strong>Etapa 3</strong> • Foto &amp; Finalizar
+          </button>
+        </div>
+
+        <!-- ETAPA 1: PROPRIEDADE E GPS -->
+        <div id="etapaCampo1">
+          <div class="grid-2">
+            <div>
+              <label>Tecnico / Responsavel</label>
+              <input type="text" id="tecnico" readonly />
+            </div>
+            <div>
+              <label>Fazendas Salvas</label>
+              <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)">
+                <option value="">-- Escolha uma fazenda salva --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Fazenda / Produtor Rural</label>
+              <input type="text" id="fazenda" placeholder="Ex.: Fazenda Santa Rita - Jose" oninput="atualizarSelecaoFazenda()" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="adicionarFazendaManual()">
+                Salvar Fazenda na Lista
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Coordenadas GPS</label>
+              <input type="text" id="gps" readonly placeholder="Toque em Capturar GPS" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="capturarGPS()">Capturar Localizacao GPS</button>
+            </div>
+          </div>
+
+          <div class="nav-step-bar">
+            <span></span>
+            <button type="button" class="btn-primary" onclick="irParaEtapaCampo(2)">Avancar para Checklist →</button>
           </div>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label>Fazenda / Produtor Rural</label>
-            <input type="text" id="fazenda" placeholder="Ex.: Fazenda Santa Rita - Jose" oninput="atualizarSelecaoFazenda()" />
-          </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="adicionarFazendaManual()">
-              Salvar Fazenda na Lista
-            </button>
-          </div>
-        </div>
+        <!-- ETAPA 2: CHECKLIST POR ITEM (SEM ROLAGEM EXCESSIVA) -->
+        <div id="etapaCampo2" class="hidden">
+          <div id="barraItensPergunta" class="q-dots"></div>
+          <div id="containerPerguntaAtual"></div>
 
-        <div class="grid-2">
-          <div>
-            <label>Coordenadas GPS</label>
-            <input type="text" id="gps" readonly placeholder="Toque em Capturar GPS" />
-          </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="capturarGPS()">Capturar Localizacao GPS</button>
+          <div class="nav-step-bar">
+            <button type="button" class="btn-secondary" id="btnPerguntaAnterior" onclick="navegarPergunta(-1)">← Anterior</button>
+            <button type="button" class="btn-primary" id="btnPerguntaProxima" onclick="navegarPergunta(1)">Proxima Pergunta →</button>
           </div>
         </div>
 
-        <h3>Checklist de Inspecao</h3>
-        <div id="listaPerguntas"></div>
+        <!-- ETAPA 3: OBSERVACOES, FOTO E FINALIZACAO -->
+        <div id="etapaCampo3" class="hidden">
+          <label>Observacoes Gerais e Recomendacoes ao Produtor</label>
+          <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..."></textarea>
 
-        <label>Observacoes Gerais e Recomendacoes ao Produtor</label>
-        <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..."></textarea>
+          <label>Evidencia Fotografica (Opcional - salva no Google Drive)</label>
+          <input type="file" id="fotoInput" accept="image/*" capture="environment" />
 
-        <label>Evidencia Fotografica (Opcional - salva no Google Drive)</label>
-        <input type="file" id="fotoInput" accept="image/*" capture="environment" />
+          <div class="nav-step-bar" style="margin-bottom:12px;">
+            <button type="button" class="btn-secondary" onclick="irParaEtapaCampo(2)">← Voltar ao Checklist</button>
+            <span></span>
+          </div>
 
-        <button class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
-          Finalizar Visita Tecnica
-        </button>
+          <button class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
+            Finalizar Visita Tecnica
+          </button>
+        </div>
       </div>
     </section>
 
@@ -954,7 +1166,10 @@
   let tecnicoUsuarioAtivo = "";
   let tecnicoFazendaFixa = "";
   let abaAtiva = "campo";
+  let etapaCampoAtual = 1;
+  let perguntaAtualIdx = 0;
   let atualizandoDados = false;
+  let splashTimer = null;
 
   const FILA_KEY = "Checklist testes_fila_offline";
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
@@ -998,6 +1213,84 @@
     campoTec.readOnly = true;
   }
 
+  function iniciarSplashBoasVindas() {
+    clearInterval(splashTimer);
+    document.getElementById("telaInicialLogin").classList.add("hidden");
+    document.getElementById("appPrincipal").classList.add("hidden");
+    document.getElementById("telaCarregamento").classList.remove("hidden");
+
+    const nomeExibido = perfilLogado === "tecnico"
+      ? `Bem-vindo, Tecnico ${tecnicoUsuarioAtivo}`
+      : `Bem-vindo, Gestor ${gestorUsuarioAtivo}`;
+
+    document.getElementById("splashBoasVindas").textContent = nomeExibido;
+    const barra = document.getElementById("splashBarra");
+    const statusTxt = document.getElementById("splashStatusTexto");
+    const c1 = document.getElementById("chipEtapa1");
+    const c2 = document.getElementById("chipEtapa2");
+    const c3 = document.getElementById("chipEtapa3");
+
+    barra.style.width = "15%";
+    c1.classList.remove("done");
+    c2.classList.remove("done");
+    c3.classList.remove("done");
+    statusTxt.textContent = "Validando perfil e permissoes de acesso...";
+
+    let progresso = 15;
+    splashTimer = setInterval(() => {
+      progresso += 28;
+      if (progresso < 100) {
+        barra.style.width = `${progresso}%`;
+        if (progresso >= 40) {
+          c1.classList.add("done");
+          statusTxt.textContent = "Carregando fazendas salvas e recursos de GPS...";
+        }
+        if (progresso >= 70) {
+          c2.classList.add("done");
+          statusTxt.textContent = "Preparando etapas do checklist e sincronizacao...";
+        }
+      } else {
+        barra.style.width = "100%";
+        c3.classList.add("done");
+        clearInterval(splashTimer);
+        setTimeout(() => concluirCarregamentoAgora(), 220);
+      }
+    }, 260);
+  }
+
+  function reiniciarAnimacaoSplash() {
+    iniciarSplashBoasVindas();
+  }
+
+  function concluirCarregamentoAgora() {
+    clearInterval(splashTimer);
+    document.getElementById("telaCarregamento").classList.add("hidden");
+    if (!perfilLogado) {
+      document.getElementById("telaInicialLogin").classList.remove("hidden");
+      return;
+    }
+
+    document.getElementById("appPrincipal").classList.remove("hidden");
+    const ehGestor = perfilLogado === "gestor";
+    document.getElementById("barraAbasTecnico").classList.toggle("hidden", ehGestor);
+
+    if (ehGestor) {
+      const infoGestor = document.getElementById("gestorSessaoInfo");
+      if (infoGestor) {
+        infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao automatica a cada 1 min`;
+      }
+      mudarAba("gestor");
+    } else {
+      atualizarTravaCampoTecnico();
+      const infoTec = document.getElementById("tecnicoSessaoInfo");
+      if (infoTec) {
+        const escopo = tecnicoFazendaFixa ? ` • Propriedade: ${tecnicoFazendaFixa}` : "";
+        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
+      }
+      mudarAba("campo");
+    }
+  }
+
   function selecionarTipoLogin(tipo) {
     document.getElementById("cardEscolhaPerfil").classList.add("hidden");
     document.getElementById("cardLoginTecnico").classList.toggle("hidden", tipo !== "tecnico");
@@ -1019,6 +1312,8 @@
   }
 
   function aplicarEstadoSessao() {
+    clearInterval(splashTimer);
+    document.getElementById("telaCarregamento").classList.add("hidden");
     const logado = perfilLogado === "tecnico" || perfilLogado === "gestor";
     document.getElementById("telaInicialLogin").classList.toggle("hidden", logado);
     document.getElementById("appPrincipal").classList.toggle("hidden", !logado);
@@ -1029,27 +1324,11 @@
       return;
     }
 
-    const ehGestor = perfilLogado === "gestor";
-    document.getElementById("barraAbasTecnico").classList.toggle("hidden", ehGestor);
-
-    if (ehGestor) {
-      const infoGestor = document.getElementById("gestorSessaoInfo");
-      if (infoGestor) {
-        infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao automatica a cada 1 min`;
-      }
-      mudarAba("gestor");
-    } else {
-      atualizarTravaCampoTecnico();
-      const infoTec = document.getElementById("tecnicoSessaoInfo");
-      if (infoTec) {
-        const escopo = tecnicoFazendaFixa ? ` • Propriedade: ${tecnicoFazendaFixa}` : "";
-        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
-      }
-      mudarAba("campo");
-    }
+    iniciarSplashBoasVindas();
   }
 
   function sairGeral() {
+    clearInterval(splashTimer);
     perfilLogado = "";
     gestorUsuarioAtivo = "";
     tecnicoUsuarioAtivo = "";
@@ -1307,7 +1586,6 @@
     }
 
     aplicarEstadoSessao();
-    mostrarToast(`Bem-vindo, ${tecnicoUsuarioAtivo}. Pronto para nova visita!`);
   }
 
   async function fazerLoginGestor() {
@@ -1346,63 +1624,124 @@
     document.getElementById("loginSenha").value = "";
     document.getElementById("loginTotp").value = "";
     aplicarEstadoSessao();
-    mostrarToast(`Acesso liberado como Gestor (${conta.usuario}).`);
+  }
+
+  function atualizarContadorChecklist() {
+    const totalMarcadas = Object.keys(respostas).length;
+    const badge = document.getElementById("contadorRespondidasBadge");
+    if (badge) {
+      badge.textContent = `${totalMarcadas}/${PERGUNTAS.length} itens marcados`;
+    }
+  }
+
+  function irParaEtapaCampo(etapa) {
+    etapaCampoAtual = etapa;
+    document.getElementById("etapaCampo1").classList.toggle("hidden", etapa !== 1);
+    document.getElementById("etapaCampo2").classList.toggle("hidden", etapa !== 2);
+    document.getElementById("etapaCampo3").classList.toggle("hidden", etapa !== 3);
+
+    const b1 = document.getElementById("btnEtapa1");
+    const b2 = document.getElementById("btnEtapa2");
+    const b3 = document.getElementById("btnEtapa3");
+    b1.className = `step-btn ${etapa === 1 ? "active" : ""}`;
+    b2.className = `step-btn ${etapa === 2 ? "active" : ""} ${Object.keys(respostas).length === PERGUNTAS.length ? "done" : ""}`;
+    b3.className = `step-btn ${etapa === 3 ? "active" : ""}`;
+
+    const sub = document.getElementById("resumoEtapaSub");
+    if (sub) {
+      if (etapa === 1) sub.textContent = "Etapa 1 de 3 • Propriedade e localizacao GPS";
+      if (etapa === 2) sub.textContent = `Etapa 2 de 3 • Pergunta ${perguntaAtualIdx + 1} de ${PERGUNTAS.length}`;
+      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Observacoes, foto e envio";
+    }
+
+    if (etapa === 2) {
+      renderizarPerguntaAtual();
+    }
+  }
+
+  function renderizarPerguntaAtual() {
+    const dotsEl = document.getElementById("barraItensPergunta");
+    const boxEl = document.getElementById("containerPerguntaAtual");
+    if (!dotsEl || !boxEl) return;
+
+    dotsEl.innerHTML = PERGUNTAS.map((_, idx) => {
+      const classes = ["q-dot-btn"];
+      if (idx === perguntaAtualIdx) classes.push("atual");
+      if (respostas[idx]) classes.push("respondido");
+      return `<button type="button" class="${classes.join(" ")}" onclick="selecionarPergunta(${idx})">Item ${idx + 1}</button>`;
+    }).join("");
+
+    const texto = PERGUNTAS[perguntaAtualIdx];
+    const valorAtual = respostas[perguntaAtualIdx] || "";
+    const acaoAtual = planosAcao[perguntaAtualIdx] || "";
+
+    boxEl.innerHTML = `
+      <div class="item-check">
+        <div class="item-header">${texto}</div>
+        <div class="opt-group">
+          <button type="button" class="opt-btn ${valorAtual === "Conforme" ? "sel-ok" : ""}" onclick="marcar(${perguntaAtualIdx}, 'Conforme')">Conforme</button>
+          <button type="button" class="opt-btn ${valorAtual === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcar(${perguntaAtualIdx}, 'Nao Conforme')">Nao Conforme</button>
+          <button type="button" class="opt-btn ${valorAtual === "N/A" ? "sel-na" : ""}" onclick="marcar(${perguntaAtualIdx}, 'N/A')">Nao se Aplica</button>
+        </div>
+        <div class="nc-box ${valorAtual === "Nao Conforme" ? "" : "hidden"}" id="nc_${perguntaAtualIdx}">
+          <label style="color:#fca5a5;">Acao Corretiva / Prazo para o Produtor:</label>
+          <input type="text" id="acao_${perguntaAtualIdx}" value="${acaoAtual.replace(/"/g, "&quot;")}" placeholder="Ex.: Adequar deposito ate dia 20/12" oninput="planosAcao[${perguntaAtualIdx}] = this.value" />
+        </div>
+      </div>
+    `;
+
+    const sub = document.getElementById("resumoEtapaSub");
+    if (sub && etapaCampoAtual === 2) {
+      sub.textContent = `Etapa 2 de 3 • Pergunta ${perguntaAtualIdx + 1} de ${PERGUNTAS.length}`;
+    }
+
+    document.getElementById("btnPerguntaAnterior").disabled = perguntaAtualIdx === 0;
+    const btnProx = document.getElementById("btnPerguntaProxima");
+    if (perguntaAtualIdx === PERGUNTAS.length - 1) {
+      btnProx.textContent = "Ir para Foto e Finalizar →";
+    } else {
+      btnProx.textContent = "Proxima Pergunta →";
+    }
+  }
+
+  function selecionarPergunta(idx) {
+    perguntaAtualIdx = idx;
+    renderizarPerguntaAtual();
+  }
+
+  function navegarPergunta(delta) {
+    if (delta > 0 && perguntaAtualIdx === PERGUNTAS.length - 1) {
+      irParaEtapaCampo(3);
+      return;
+    }
+    const proximo = Math.max(0, Math.min(PERGUNTAS.length - 1, perguntaAtualIdx + delta));
+    perguntaAtualIdx = proximo;
+    renderizarPerguntaAtual();
   }
 
   function iniciarChecklist() {
-    const container = document.getElementById("listaPerguntas");
-    container.innerHTML = "";
     respostas = {};
     planosAcao = {};
-
-    PERGUNTAS.forEach((texto, idx) => {
-      const div = document.createElement("div");
-      div.className = "item-check";
-      div.innerHTML = `
-        <div class="item-header">${texto}</div>
-        <div class="opt-group">
-          <button type="button" class="opt-btn" id="btn_${idx}_OK" onclick="marcar(${idx}, 'Conforme')">Conforme</button>
-          <button type="button" class="opt-btn" id="btn_${idx}_NC" onclick="marcar(${idx}, 'Nao Conforme')">Nao Conforme</button>
-          <button type="button" class="opt-btn" id="btn_${idx}_NA" onclick="marcar(${idx}, 'N/A')">Nao se Aplica</button>
-        </div>
-        <div class="nc-box hidden" id="nc_${idx}">
-          <label style="color:#fca5a5;">Acao Corretiva / Prazo para o Produtor:</label>
-          <input type="text" id="acao_${idx}" placeholder="Ex.: Adequar deposito ate dia 20/12" oninput="planosAcao[${idx}] = this.value" />
-        </div>
-      `;
-      container.appendChild(div);
-    });
+    perguntaAtualIdx = 0;
+    atualizarContadorChecklist();
+    renderizarPerguntaAtual();
   }
 
   function marcar(idx, valor, acaoSalva = "") {
-    respostas[idx] = valor;
-    ["OK", "NC", "NA"].forEach(s => {
-      document.getElementById(`btn_${idx}_${s}`).className = "opt-btn";
-    });
-    const ncBox = document.getElementById(`nc_${idx}`);
-    const inputAcao = document.getElementById(`acao_${idx}`);
+    respostas[idx] = valor === "Nao se Aplica" ? "N/A" : valor;
+    if (respostas[idx] === "Nao Conforme") {
+      if (acaoSalva) planosAcao[idx] = acaoSalva;
+    } else {
+      delete planosAcao[idx];
+    }
+    atualizarContadorChecklist();
+    renderizarPerguntaAtual();
 
-    if (valor === "Conforme") {
-      document.getElementById(`btn_${idx}_OK`).classList.add("sel-ok");
-      ncBox.classList.add("hidden");
-      if (inputAcao) inputAcao.value = "";
-      delete planosAcao[idx];
-    } else if (valor === "Nao Conforme") {
-      document.getElementById(`btn_${idx}_NC`).classList.add("sel-nc");
-      ncBox.classList.remove("hidden");
-      if (inputAcao) {
-        if (acaoSalva) {
-          inputAcao.value = acaoSalva;
-          planosAcao[idx] = acaoSalva;
-        }
-        setTimeout(() => inputAcao.focus(), 40);
-      }
-    } else if (valor === "N/A" || valor === "Nao se Aplica") {
-      respostas[idx] = "N/A";
-      document.getElementById(`btn_${idx}_NA`).classList.add("sel-na");
-      ncBox.classList.add("hidden");
-      if (inputAcao) inputAcao.value = "";
-      delete planosAcao[idx];
+    if (respostas[idx] === "Nao Conforme") {
+      setTimeout(() => {
+        const inputAcao = document.getElementById(`acao_${idx}`);
+        if (inputAcao) inputAcao.focus();
+      }, 40);
     }
   }
 
@@ -1414,6 +1753,7 @@
     document.getElementById("observacoes").value = "";
     document.getElementById("fotoInput").value = "";
     iniciarChecklist();
+    irParaEtapaCampo(1);
   }
 
   function abrirModalVisita(idVisita) {
@@ -1663,6 +2003,7 @@
     const fazenda = document.getElementById("fazenda").value.trim();
     if (!tecnico || !fazenda) {
       mostrarToast("Preencha o nome da fazenda / produtor.");
+      irParaEtapaCampo(1);
       return;
     }
 
@@ -2034,6 +2375,7 @@
     } else if (aba === "campo" && perfilLogado === "tecnico") {
       atualizarTravaCampoTecnico();
       renderizarSelectFazendas();
+      irParaEtapaCampo(etapaCampoAtual);
     }
   }
 

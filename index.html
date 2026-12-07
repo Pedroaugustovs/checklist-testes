@@ -218,22 +218,18 @@
       color: #38bdf8;
     }
 
-    /* Abas de navegação */
+    /* Abas de navegação (Técnico) */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       padding: 10px 14px;
       background: #0c1528;
       border-bottom: 1px solid var(--border);
     }
 
-    .tabs.cols-2 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
     @media (max-width: 640px) {
-      .tabs, .tabs.cols-2 {
+      .tabs {
         grid-template-columns: 1fr;
         gap: 6px;
         padding: 10px 12px;
@@ -434,22 +430,6 @@
       background: #070d1a;
     }
 
-    /* Faixa de edição */
-    .edit-banner {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid var(--warn);
-      color: #fde68a;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-weight: 600;
-    }
-
     /* Ações e status */
     .action-group {
       display: flex;
@@ -493,6 +473,38 @@
     .pill-warn {
       color: #fbbf24;
       font-weight: 800;
+    }
+
+    /* Modal de visualização detalhada (Gestor) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.82);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    .detalhe-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #091224;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
     }
 
     /* Login gestor */
@@ -622,7 +634,7 @@
       <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
         <span class="role-tag gestor">Administracao &amp; Revisao</span>
         <span class="role-title">Gestor</span>
-        <span class="role-sub">Revisar visitas recebidas, editar checklists, devolver para correcao e concluir registros.</span>
+        <span class="role-sub">Analisar fila do dia, visualizar checklists enviados, devolver para correcao ou concluir.</span>
       </button>
     </div>
   </div>
@@ -699,28 +711,23 @@
 
 <!-- AREA LOGADA DO SISTEMA -->
 <div id="appPrincipal" class="hidden">
-  <div id="barraAbas" class="tabs">
+  <!-- ABAS EXCLUSIVAS DO TECNICO -->
+  <div id="barraAbasTecnico" class="tabs">
     <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">1. Nova Visita em Campo</button>
     <button class="tab" id="tabAcompanhamento" onclick="mudarAba('acompanhamento')">2. Acompanhamento &amp; Correcoes</button>
-    <button class="tab" id="tabGestor" onclick="mudarAba('gestor')">3. Painel do Gestor (Fila &amp; Historico)</button>
   </div>
 
   <main>
-    <!-- 1. ABA CAMPO (NOVA VISITA) -->
+    <!-- 1. ABA CAMPO (TECNICO) -->
     <section id="secCampo">
       <div class="card">
-        <div id="editBanner" class="edit-banner hidden">
-          <span id="editBannerTexto">Editando registro da visita...</span>
-          <button type="button" class="btn-secondary btn-sm" onclick="cancelarEdicao()">Cancelar Edicao</button>
-        </div>
-
-        <h2 id="tituloFormulario">Nova Visita Tecnica</h2>
+        <h2>Nova Visita Tecnica</h2>
         <p class="sub-desc">Preencha os dados da propriedade do produtor, marque os itens e finalize. Se faltar sinal, fica salvo no aparelho.</p>
 
         <div class="grid-2">
           <div>
             <label>Tecnico / Responsavel</label>
-            <input type="text" id="tecnico" placeholder="Ex.: Joao Silva" />
+            <input type="text" id="tecnico" readonly />
           </div>
           <div>
             <label>Fazendas Salvas</label>
@@ -761,13 +768,13 @@
         <label>Evidencia Fotografica (Opcional - salva no Google Drive)</label>
         <input type="file" id="fotoInput" accept="image/*" capture="environment" />
 
-        <button id="btnSalvarVisita" class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
+        <button class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
           Finalizar Visita Tecnica
         </button>
       </div>
     </section>
 
-    <!-- 2. ABA ACOMPANHAMENTO (VISITAS ENVIADAS / CORRECOES) -->
+    <!-- 2. ABA ACOMPANHAMENTO (TECNICO) -->
     <section id="secAcompanhamento" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -835,7 +842,7 @@
       </div>
     </section>
 
-    <!-- 3. ABA GESTOR -->
+    <!-- 3. PAINEL EXCLUSIVO DO GESTOR -->
     <section id="secGestor" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
@@ -850,7 +857,6 @@
 
       <div class="filter-bar">
         <button class="btn-primary btn-sm" id="btnFiltroPendente" onclick="definirFiltro('Pendente')">Pendentes (Fila do Dia)</button>
-        <button class="btn-secondary btn-sm" id="btnFiltroCorrecao" onclick="definirFiltro('Em Correcao')">Voltou p/ Tecnico</button>
         <button class="btn-secondary btn-sm" id="btnFiltroConcluido" onclick="definirFiltro('Concluido')">Concluidas (Historico)</button>
       </div>
 
@@ -873,6 +879,17 @@
       </div>
     </section>
   </main>
+</div>
+
+<!-- MODAL DE VISUALIZAÇÃO DA VISITA (GESTOR) -->
+<div id="modalVerVisita" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalVisita()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <h2 id="modalTituloVisita" style="margin:0;">Detalhes da Visita</h2>
+      <button type="button" class="btn-secondary btn-sm" onclick="fecharModalVisita()">Fechar</button>
+    </div>
+    <div id="modalCorpoVisita"></div>
+  </div>
 </div>
 
 <div id="toast" class="toast hidden"></div>
@@ -931,7 +948,6 @@
   let todasVisitas = [];
   let filtroAtual = "Pendente";
   let filtroProdutorAtual = "Todos";
-  let visitaEmEdicao = null;
   let correcaoAbertaId = null;
   let perfilLogado = ""; // "tecnico" | "gestor" | ""
   let gestorUsuarioAtivo = "";
@@ -978,13 +994,8 @@
   function atualizarTravaCampoTecnico() {
     const campoTec = document.getElementById("tecnico");
     if (!campoTec) return;
-
-    if (perfilLogado === "tecnico") {
-      campoTec.value = tecnicoUsuarioAtivo;
-      campoTec.readOnly = true;
-    } else {
-      campoTec.readOnly = false;
-    }
+    campoTec.value = tecnicoUsuarioAtivo || "";
+    campoTec.readOnly = true;
   }
 
   function selecionarTipoLogin(tipo) {
@@ -1019,26 +1030,23 @@
     }
 
     const ehGestor = perfilLogado === "gestor";
-    const barraAbas = document.getElementById("barraAbas");
-    const tabGestor = document.getElementById("tabGestor");
+    document.getElementById("barraAbasTecnico").classList.toggle("hidden", ehGestor);
 
-    barraAbas.classList.remove("hidden");
-    barraAbas.classList.toggle("cols-2", !ehGestor);
-    tabGestor.classList.toggle("hidden", !ehGestor);
-    atualizarTravaCampoTecnico();
-
-    const infoTec = document.getElementById("tecnicoSessaoInfo");
-    if (infoTec && perfilLogado === "tecnico") {
-      const escopo = tecnicoFazendaFixa ? ` • Propriedade: ${tecnicoFazendaFixa}` : "";
-      infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
+    if (ehGestor) {
+      const infoGestor = document.getElementById("gestorSessaoInfo");
+      if (infoGestor) {
+        infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao automatica a cada 1 min`;
+      }
+      mudarAba("gestor");
+    } else {
+      atualizarTravaCampoTecnico();
+      const infoTec = document.getElementById("tecnicoSessaoInfo");
+      if (infoTec) {
+        const escopo = tecnicoFazendaFixa ? ` • Propriedade: ${tecnicoFazendaFixa}` : "";
+        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Atualizacao automatica a cada 1 min`;
+      }
+      mudarAba("campo");
     }
-
-    const infoGestor = document.getElementById("gestorSessaoInfo");
-    if (infoGestor && ehGestor) {
-      infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao automatica a cada 1 min`;
-    }
-
-    mudarAba("campo");
   }
 
   function sairGeral() {
@@ -1047,12 +1055,10 @@
     tecnicoUsuarioAtivo = "";
     tecnicoFazendaFixa = "";
     correcaoAbertaId = null;
+    fecharModalVisita();
 
     const campoTec = document.getElementById("tecnico");
-    if (campoTec) {
-      campoTec.readOnly = false;
-      campoTec.value = "";
-    }
+    if (campoTec) campoTec.value = "";
 
     const filtroInput = document.getElementById("filtroProdutorTexto");
     const filtroArea = document.getElementById("filtroAcompanhamentoArea");
@@ -1282,11 +1288,7 @@
     tecnicoFazendaFixa = (conta.fazendaFiltro || "").trim();
     document.getElementById("loginTecnicoSenha").value = "";
 
-    const campoTec = document.getElementById("tecnico");
-    if (campoTec) {
-      campoTec.value = tecnicoUsuarioAtivo;
-      campoTec.readOnly = true;
-    }
+    atualizarTravaCampoTecnico();
 
     if (tecnicoFazendaFixa) {
       registrarFazenda(tecnicoFazendaFixa);
@@ -1404,33 +1406,7 @@
     }
   }
 
-  function atualizarModoFormulario() {
-    const banner = document.getElementById("editBanner");
-    const bannerTexto = document.getElementById("editBannerTexto");
-    const titulo = document.getElementById("tituloFormulario");
-    const btnSalvar = document.getElementById("btnSalvarVisita");
-
-    if (visitaEmEdicao) {
-      banner.classList.remove("hidden");
-      bannerTexto.textContent = `Editando registro: ${visitaEmEdicao.fazenda || visitaEmEdicao.id_visita}`;
-      titulo.textContent = "Editar Visita Tecnica";
-      btnSalvar.textContent = "Salvar Edicao";
-    } else {
-      banner.classList.add("hidden");
-      titulo.textContent = "Nova Visita Tecnica";
-      btnSalvar.textContent = "Finalizar Visita Tecnica";
-    }
-  }
-
-  function limparFormulario(manterTecnico = true) {
-    const campoTec = document.getElementById("tecnico");
-    const tecnicoAtual = perfilLogado === "tecnico" ? tecnicoUsuarioAtivo : campoTec.value;
-    visitaEmEdicao = null;
-    if (!manterTecnico && perfilLogado !== "tecnico") {
-      campoTec.value = "";
-    } else {
-      campoTec.value = tecnicoAtual;
-    }
+  function limparFormulario() {
     atualizarTravaCampoTecnico();
     document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
     atualizarSelecaoFazenda();
@@ -1438,63 +1414,68 @@
     document.getElementById("observacoes").value = "";
     document.getElementById("fotoInput").value = "";
     iniciarChecklist();
-    atualizarModoFormulario();
   }
 
-  function cancelarEdicao() {
-    limparFormulario(true);
-    mostrarToast("Edicao cancelada.");
-  }
-
-  function iniciarEdicaoVisita(idVisita) {
-    if (perfilLogado !== "gestor") {
-      mostrarToast("Acesso exclusivo do gestor.");
-      return;
-    }
+  function abrirModalVisita(idVisita) {
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
     if (!visita) {
       mostrarToast("Visita nao encontrada.");
       return;
     }
 
-    iniciarChecklist();
-    visitaEmEdicao = {
-      id_visita: visita.id_visita || visita.id,
-      fazenda: visita.fazenda || "",
-      data_visita: visita.data_visita || new Date().toISOString().slice(0, 10),
-      data_hora_visita: visita.data_hora_visita || new Date().toLocaleString("pt-BR"),
-      status: visita.status || "Pendente",
-      data_conclusao: visita.data_conclusao || "",
-      motivo_correcao: visita.motivo_correcao || "",
-      fotos_links: visita.fotos_links || ""
-    };
-
-    document.getElementById("tecnico").value = visita.tecnico_ou_produtor || "";
-    document.getElementById("fazenda").value = visita.fazenda || "";
-    if (visita.fazenda) registrarFazenda(visita.fazenda);
-    atualizarSelecaoFazenda();
-
-    const lat = visita.latitude ? String(visita.latitude).trim() : "";
-    const lng = visita.longitude ? String(visita.longitude).trim() : "";
-    document.getElementById("gps").value = (lat && lng) ? `${lat}, ${lng}` : (lat || lng || "");
-    document.getElementById("observacoes").value = visita.observacoes || "";
-    document.getElementById("fotoInput").value = "";
+    document.getElementById("modalTituloVisita").textContent = visita.fazenda || "Detalhes da Visita";
 
     const listaResp = Array.isArray(visita.respostas) ? visita.respostas : [];
     const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
 
-    PERGUNTAS.forEach((pergunta, idx) => {
-      const encontrada = listaResp.find(r => r.pergunta === pergunta) || listaResp[idx];
+    const itensHtml = PERGUNTAS.map((pergunta, idx) => {
+      const resp = listaResp.find(r => r.pergunta === pergunta) || listaResp[idx] || {};
+      const statusItem = resp.status || "Nao respondido";
       const plano = listaPlanos.find(p => p.item === pergunta);
-      if (encontrada && encontrada.status && encontrada.status !== "Nao respondido") {
-        marcar(idx, encontrada.status, plano ? plano.acao : "");
-      }
-    });
 
-    atualizarModoFormulario();
-    mudarAba("campo");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    mostrarToast("Registro carregado para edicao.");
+      let cor = "var(--muted)";
+      if (statusItem === "Conforme") cor = "#4ade80";
+      if (statusItem === "Nao Conforme") cor = "#fca5a5";
+
+      return `
+        <div class="detalhe-item">
+          <div style="font-weight:700; font-size:0.9rem;">${pergunta}</div>
+          <div style="color:${cor}; font-weight:700; font-size:0.84rem; margin-top:4px;">${statusItem}</div>
+          ${plano && plano.acao ? `<div style="color:#fbbf24; font-size:0.82rem; margin-top:4px;">Acao corretiva: ${plano.acao}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const linkFoto = visita.fotos_links
+      ? `<a href="${visita.fotos_links.split(" | ")[0]}" target="_blank" style="color:#38bdf8; font-weight:700;">Abrir Evidencia Fotografica</a>`
+      : `<span style="color:var(--muted);">Sem foto anexada</span>`;
+
+    document.getElementById("modalCorpoVisita").innerHTML = `
+      <div class="grid-2" style="margin-bottom:12px; font-size:0.88rem;">
+        <div class="detalhe-item">
+          <div style="color:var(--muted); font-size:0.78rem;">Tecnico / Responsavel</div>
+          <strong>${visita.tecnico_ou_produtor || "-"}</strong>
+        </div>
+        <div class="detalhe-item">
+          <div style="color:var(--muted); font-size:0.78rem;">Data / Hora &amp; Conformidade</div>
+          <strong>${visita.data_hora_visita || "-"} • ${Number(visita.conformidade_pct || 0)}%</strong>
+        </div>
+      </div>
+      <div class="detalhe-item" style="margin-bottom:12px; font-size:0.86rem;">
+        <div><strong>GPS:</strong> ${visita.latitude ? `${visita.latitude}, ${visita.longitude}` : "Nao informado"}</div>
+        <div style="margin-top:4px;"><strong>Foto:</strong> ${linkFoto}</div>
+        ${visita.observacoes ? `<div style="margin-top:6px;"><strong>Observacoes:</strong> ${visita.observacoes}</div>` : ""}
+        ${visita.motivo_correcao ? `<div style="margin-top:6px; color:#fbbf24;"><strong>Correcao solicitada:</strong> ${visita.motivo_correcao}</div>` : ""}
+      </div>
+      <div style="font-weight:700; margin-bottom:8px; color:var(--text-soft);">Respostas do Checklist</div>
+      ${itensHtml}
+    `;
+
+    document.getElementById("modalVerVisita").classList.remove("hidden");
+  }
+
+  function fecharModalVisita() {
+    document.getElementById("modalVerVisita").classList.add("hidden");
   }
 
   function abrirCaixaCorrecaoProdutor(idVisita) {
@@ -1508,7 +1489,7 @@
     const inputMotivo = document.getElementById(`motivo_${idVisita}`);
     const motivo = inputMotivo ? inputMotivo.value.trim() : "";
     if (!motivo) {
-      mostrarToast("Informe o que o tecnico/produtor precisa verificar ou corrigir.");
+      mostrarToast("Informe a descricao do que deve ser corrigido.");
       if (inputMotivo) inputMotivo.focus();
       return;
     }
@@ -1542,12 +1523,12 @@
       });
       const json = await resp.json();
       if (json.status === "ok") {
-        mostrarToast("Visita devolvida para verificacao em campo.");
+        mostrarToast("Visita devolvida para correcao do tecnico.");
       } else {
         mostrarToast("Marcado localmente como Em Correcao.");
       }
     } catch (e) {
-      mostrarToast("Sem conexao agora; marcado como Em Correcao no painel.");
+      mostrarToast("Sem conexao agora; marcado como Em Correcao.");
     }
   }
 
@@ -1602,7 +1583,7 @@
     const fila = lerFila();
     const btn = document.getElementById("syncBtn");
     const clearBtn = document.getElementById("clearQueueBtn");
-    if (fila.length > 0 && perfilLogado) {
+    if (fila.length > 0 && perfilLogado === "tecnico") {
       btn.classList.remove("hidden");
       btn.textContent = `Sincronizar (${fila.length})`;
       clearBtn.classList.remove("hidden");
@@ -1674,16 +1655,14 @@
   }
 
   async function salvarVisita() {
-    if (!perfilLogado) {
-      mostrarToast("Faca login primeiro.");
+    if (perfilLogado !== "tecnico") {
+      mostrarToast("Acesso exclusivo do tecnico.");
       return;
     }
-    const tecnico = perfilLogado === "tecnico"
-      ? tecnicoUsuarioAtivo
-      : document.getElementById("tecnico").value.trim();
+    const tecnico = tecnicoUsuarioAtivo;
     const fazenda = document.getElementById("fazenda").value.trim();
     if (!tecnico || !fazenda) {
-      mostrarToast("Preencha o nome do tecnico e da fazenda.");
+      mostrarToast("Preencha o nome da fazenda / produtor.");
       return;
     }
 
@@ -1704,20 +1683,19 @@
     const fotos = await lerFotoBase64(file);
 
     const agora = new Date();
-    const editando = Boolean(visitaEmEdicao);
-    const idRegistro = editando ? visitaEmEdicao.id_visita : ("VIS-" + agora.getTime());
+    const idRegistro = "VIS-" + agora.getTime();
 
     const payload = {
-      acao: editando ? "editar" : "criar",
+      acao: "criar",
       id: idRegistro,
       id_visita: idRegistro,
-      data_visita: editando && visitaEmEdicao.data_visita ? visitaEmEdicao.data_visita : agora.toISOString().slice(0, 10),
-      data_hora_visita: editando && visitaEmEdicao.data_hora_visita ? visitaEmEdicao.data_hora_visita : agora.toLocaleString("pt-BR"),
-      data_hora_edicao: editando ? agora.toLocaleString("pt-BR") : "",
-      status: editando ? visitaEmEdicao.status : "Pendente",
-      data_conclusao: editando ? visitaEmEdicao.data_conclusao : "",
-      motivo_correcao: editando ? visitaEmEdicao.motivo_correcao : "",
-      fotos_links: editando ? visitaEmEdicao.fotos_links : "",
+      data_visita: agora.toISOString().slice(0, 10),
+      data_hora_visita: agora.toLocaleString("pt-BR"),
+      data_hora_edicao: "",
+      status: "Pendente",
+      data_conclusao: "",
+      motivo_correcao: "",
+      fotos_links: "",
       tecnico_ou_produtor: tecnico,
       fazenda: fazenda,
       latitude: (gpsTexto[0] || "").trim(),
@@ -1735,20 +1713,15 @@
     atualizarVisitaLocal(payload);
 
     const fila = lerFila();
-    const filaSemDuplicata = editando
-      ? fila.filter(item => String(item.id_visita || item.id) !== String(idRegistro))
-      : fila;
-    filaSemDuplicata.push(payload);
-    salvarFila(filaSemDuplicata);
+    fila.push(payload);
+    salvarFila(fila);
 
-    limparFormulario(true);
+    limparFormulario();
 
     if (estaOnline()) {
       await sincronizarFila();
     } else {
-      mostrarToast(editando
-        ? "Edicao salva offline! Sera enviada quando pegar sinal."
-        : "Salvo offline no aparelho! Sera enviado quando pegar sinal.");
+      mostrarToast("Salvo offline no aparelho! Sera enviado quando pegar sinal.");
     }
   }
 
@@ -1841,7 +1814,6 @@
   function definirFiltro(status) {
     filtroAtual = status;
     document.getElementById("btnFiltroPendente").className = status === "Pendente" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
-    document.getElementById("btnFiltroCorrecao").className = status === "Em Correcao" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
     document.getElementById("btnFiltroConcluido").className = status === "Concluido" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
     renderizarTabela();
   }
@@ -1862,7 +1834,7 @@
   }
 
   function renderizarVisaoAcompanhamento() {
-    if (!perfilLogado) return;
+    if (perfilLogado !== "tecnico") return;
     const tbodyProd = document.getElementById("tabelaProdutor");
     if (!tbodyProd) return;
 
@@ -1905,7 +1877,7 @@
 
       const detalhes = [];
       if (v.motivo_correcao) {
-        detalhes.push(`<span class="pill-corr">Verificar: ${v.motivo_correcao}</span>`);
+        detalhes.push(`<span class="pill-corr">Correcao: ${v.motivo_correcao}</span>`);
       }
       if (v.observacoes) {
         detalhes.push(`<small style="color:var(--muted);">${v.observacoes}</small>`);
@@ -1942,9 +1914,9 @@
     });
 
     if (filtradas.length === 0) {
-      let msg = "Nenhuma visita pendente na fila de hoje! Tudo concluido.";
-      if (filtroAtual === "Em Correcao") msg = "Nenhuma visita aguardando verificacao em campo no momento.";
-      if (filtroAtual === "Concluido") msg = "Nenhuma visita concluida no historico ainda.";
+      const msg = filtroAtual === "Concluido"
+        ? "Nenhuma visita concluida no historico ainda."
+        : "Nenhuma visita pendente na fila de hoje! Tudo concluido.";
       tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">${msg}</td></tr>`;
       return;
     }
@@ -1958,19 +1930,19 @@
         : `<span style="color:var(--muted);">Sem foto</span>`;
 
       const motivoHtml = v.motivo_correcao
-        ? `<br><span class="pill-corr">Verificar em campo: ${v.motivo_correcao}</span>`
+        ? `<br><span class="pill-corr">Correcao: ${v.motivo_correcao}</span>`
         : "";
 
-      const btnEditar = `<button class="btn-secondary btn-sm" onclick="iniciarEdicaoVisita('${idReg}')">Editar</button>`;
-      const btnVoltarProdutor = `<button class="btn-warn btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Voltar p/ Correcao</button>`;
+      const btnVer = `<button class="btn-secondary btn-sm" onclick="abrirModalVisita('${idReg}')">Ver</button>`;
+      const btnVoltarCorrecao = `<button class="btn-warn btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Voltar p/ Correcao</button>`;
 
       const caixaCorrecao = correcaoAbertaId === idReg
         ? `
           <div class="corr-box">
-            <input type="text" id="motivo_${idReg}" value="${(v.motivo_correcao || "").replace(/"/g, "&quot;")}" placeholder="O que deve ser verificado/ajustado?" />
+            <input type="text" id="motivo_${idReg}" value="${(v.motivo_correcao || "").replace(/"/g, "&quot;")}" placeholder="Descricao do que o tecnico deve corrigir..." />
             <div class="action-group">
-              <button class="btn-warn btn-sm" onclick="voltarParaCorrecaoProdutor('${idReg}', this)">Devolver p/ Campo</button>
-              <button class="btn-secondary btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Fechar</button>
+              <button class="btn-warn btn-sm" onclick="voltarParaCorrecaoProdutor('${idReg}', this)">Enviar Correcao</button>
+              <button class="btn-secondary btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Cancelar</button>
             </div>
           </div>
         `
@@ -1980,16 +1952,8 @@
       if (filtroAtual === "Pendente") {
         colunaAcao = `
           <div class="action-group">
-            ${btnEditar}
-            ${btnVoltarProdutor}
-            <button class="btn-primary btn-sm" onclick="concluirVisita('${idReg}', this)">Concluir (OK)</button>
-          </div>
-          ${caixaCorrecao}
-        `;
-      } else if (filtroAtual === "Em Correcao") {
-        colunaAcao = `
-          <div class="action-group">
-            ${btnEditar}
+            ${btnVer}
+            ${btnVoltarCorrecao}
             <button class="btn-primary btn-sm" onclick="concluirVisita('${idReg}', this)">Concluir (OK)</button>
           </div>
           ${caixaCorrecao}
@@ -1997,11 +1961,9 @@
       } else {
         colunaAcao = `
           <div class="action-group">
-            ${btnEditar}
-            ${btnVoltarProdutor}
+            ${btnVer}
             <span style="color:#4ade80; font-size:0.82rem; font-weight:700;">OK em ${v.data_conclusao || "-"}</span>
           </div>
-          ${caixaCorrecao}
         `;
       }
 
@@ -2050,24 +2012,26 @@
   }
 
   function mudarAba(aba) {
-    if (perfilLogado === "tecnico" && aba === "gestor") {
+    if (perfilLogado === "gestor") {
+      aba = "gestor";
+    } else if (perfilLogado === "tecnico" && aba === "gestor") {
       aba = "campo";
     }
+
     abaAtiva = aba;
     document.getElementById("secCampo").classList.toggle("hidden", aba !== "campo");
     document.getElementById("secAcompanhamento").classList.toggle("hidden", aba !== "acompanhamento");
     document.getElementById("secGestor").classList.toggle("hidden", aba !== "gestor");
     document.getElementById("tabCampo").classList.toggle("active", aba === "campo");
     document.getElementById("tabAcompanhamento").classList.toggle("active", aba === "acompanhamento");
-    document.getElementById("tabGestor").classList.toggle("active", aba === "gestor");
 
     if (aba === "gestor" && perfilLogado === "gestor") {
       if (estaOnline()) carregarVisitasNuvem(false);
       else renderizarTabela();
-    } else if (aba === "acompanhamento" && perfilLogado) {
+    } else if (aba === "acompanhamento" && perfilLogado === "tecnico") {
       if (estaOnline()) carregarVisitasNuvem(false);
       else renderizarTabela();
-    } else if (aba === "campo") {
+    } else if (aba === "campo" && perfilLogado === "tecnico") {
       atualizarTravaCampoTecnico();
       renderizarSelectFazendas();
     }

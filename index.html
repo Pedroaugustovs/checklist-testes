@@ -1290,7 +1290,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-06-v4";
+    const VERSAO_ATUAL = "2026-12-06-v5";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -1372,6 +1372,56 @@
   const STATUS_CACHE_KEY = "Checklist testes_status_visitas_cache";
   const GESTOR_AUTH_KEY = "Checklist testes_gestor_cache";
   const TECNICO_AUTH_KEY = "Checklist testes_tecnico_cache";
+  const SESSAO_KEY = "Checklist testes_sessao_ativa";
+
+  function salvarSessaoAtual() {
+    try {
+      if (perfilLogado === "tecnico") {
+        localStorage.setItem(SESSAO_KEY, JSON.stringify({
+          perfilLogado: "tecnico",
+          tecnicoUsuarioLogin,
+          tecnicoUsuarioAtivo,
+          tecnicoFazendaFixa,
+          abaAtiva
+        }));
+      } else {
+        localStorage.removeItem(SESSAO_KEY);
+      }
+    } catch {}
+  }
+
+  function restaurarSessaoTecnico() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SESSAO_KEY) || "null");
+      if (!raw || raw.perfilLogado !== "tecnico" || !raw.tecnicoUsuarioAtivo) return false;
+
+      perfilLogado = "tecnico";
+      tecnicoUsuarioLogin = raw.tecnicoUsuarioLogin || "";
+      tecnicoUsuarioAtivo = raw.tecnicoUsuarioAtivo;
+      tecnicoFazendaFixa = (raw.tecnicoFazendaFixa || "").trim();
+      abaAtiva = raw.abaAtiva === "acompanhamento" ? "acompanhamento" : "campo";
+
+      atualizarTravaCampoTecnico();
+      if (tecnicoFazendaFixa) {
+        registrarFazenda(tecnicoFazendaFixa, tecnicoUsuarioAtivo);
+        document.getElementById("fazenda").value = tecnicoFazendaFixa;
+      }
+
+      const filtroInput = document.getElementById("filtroProdutorTexto");
+      const filtroArea = document.getElementById("filtroAcompanhamentoArea");
+      if (filtroInput) {
+        filtroInput.value = tecnicoFazendaFixa;
+        filtroInput.readOnly = Boolean(tecnicoFazendaFixa);
+      }
+      if (filtroArea) {
+        filtroArea.classList.toggle("hidden", Boolean(tecnicoFazendaFixa));
+      }
+
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   function formatarDataHoraCurta(valor) {
     if (!valor) return "-";
@@ -1700,7 +1750,7 @@
         const escopo = tecnicoFazendaFixa ? ` • Propriedade: ${tecnicoFazendaFixa}` : "";
         infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Sincronizacao celular/PC a cada 1 min`;
       }
-      mudarAba("campo");
+      mudarAba(abaAtiva || "campo");
     }
   }
 
@@ -1752,7 +1802,9 @@
     tecnicoUsuarioAtivo = "";
     tecnicoUsuarioLogin = "";
     tecnicoFazendaFixa = "";
+    abaAtiva = "campo";
     correcaoAbertaId = null;
+    try { localStorage.removeItem(SESSAO_KEY); } catch {}
     fecharModalVisita();
 
     const campoTec = document.getElementById("tecnico");
@@ -2106,6 +2158,7 @@
     tecnicoUsuarioLogin = conta.usuario;
     tecnicoUsuarioAtivo = conta.nome || conta.usuario;
     tecnicoFazendaFixa = (conta.fazendaFiltro || "").trim();
+    abaAtiva = "campo";
     document.getElementById("loginTecnicoSenha").value = "";
 
     atualizarTravaCampoTecnico();
@@ -2128,6 +2181,7 @@
       filtroArea.classList.toggle("hidden", Boolean(tecnicoFazendaFixa));
     }
 
+    salvarSessaoAtual();
     aplicarEstadoSessao();
   }
 
@@ -2158,6 +2212,7 @@
     gestorUsuarioAtivo = conta.usuario;
     document.getElementById("loginSenha").value = "";
     document.getElementById("loginTotp").value = "";
+    salvarSessaoAtual();
     aplicarEstadoSessao();
   }
 
@@ -3052,6 +3107,7 @@
     }
 
     abaAtiva = aba;
+    salvarSessaoAtual();
     document.getElementById("secCampo").classList.toggle("hidden", aba !== "campo");
     document.getElementById("secAcompanhamento").classList.toggle("hidden", aba !== "acompanhamento");
     document.getElementById("secGestor").classList.toggle("hidden", aba !== "gestor");
@@ -3096,8 +3152,12 @@
   renderizarSelectFazendas();
   renderizarPreviewFotos();
   onAlterarDadosEtapa1();
+  restaurarSessaoTecnico();
   aplicarEstadoSessao();
   atualizarStatusRede();
+  if (estaOnline()) {
+    carregarVisitasNuvem(true);
+  }
 </script>
 </body>
 </html>

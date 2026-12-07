@@ -1289,6 +1289,15 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
+  (function forcarVersaoAtual() {
+    const VERSAO_ATUAL = "2026-12-06-v4";
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("v") !== VERSAO_ATUAL) {
+      url.searchParams.set("v", VERSAO_ATUAL);
+      window.location.replace(url.toString());
+    }
+  })();
+
   const API_URL = "https://script.google.com/macros/s/AKfycbywA6L3N69n3KOSmmSoS4e6aCgtqJaoJlYHEVnsTxn5q_Tyi_dzIBiPbnINTNhOLFho/exec";
   const USUARIOS_AUTORIZADOS = [
     {
@@ -2792,7 +2801,7 @@
     }
 
     try {
-      const resp = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const resp = await fetch(`${API_URL}?v=${Date.now()}&r=${Math.random()}`, { cache: "no-store" });
       const json = await resp.json();
       const filaLocal = lerFila();
       const nuvem = (json.visitas || []).reverse();
@@ -2991,7 +3000,7 @@
 
       return `
         <tr>
-          <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
+          <td class="data-hora-cell">${formatarDataHoraCurta(v.data_hora_visita)}</td>
           <td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.observacoes || ""}</small>${motivoHtml}</td>
           <td>${v.tecnico_ou_produtor || "-"}</td>
           <td class="${classe}">${pct}%</td>

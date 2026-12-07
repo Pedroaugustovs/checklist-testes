@@ -606,6 +606,61 @@
       margin-top: 12px;
     }
 
+    /* Painel interativo de fotos */
+    .photo-box {
+      background: #091224;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .photo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .photo-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .photo-card {
+      background: #070d1a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .photo-thumb {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .photo-meta {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* Ações e status */
     .action-group {
       display: flex;
@@ -649,6 +704,13 @@
     .pill-warn {
       color: #fbbf24;
       font-weight: 800;
+    }
+
+    .data-hora-cell {
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text-soft);
     }
 
     /* Modal de visualização detalhada (Gestor) */
@@ -929,7 +991,7 @@
             <h2 style="margin-bottom:2px;">Nova Visita Tecnica</h2>
             <p id="resumoEtapaSub" class="sub-desc" style="margin:0;">Etapa 1 de 3 • Dados da propriedade e GPS</p>
           </div>
-          <span id="contadorRespondidasBadge" class="badge online">0/5 itens marcados</span>
+          <span id="contadorRespondidasBadge" class="badge online">0/5 itens concluidos</span>
         </div>
 
         <!-- SELETOR DE ETAPAS -->
@@ -1006,12 +1068,33 @@
           <label>Observacoes Gerais e Recomendacoes ao Produtor</label>
           <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..."></textarea>
 
-          <label>Evidencia Fotografica (Opcional - salva no Google Drive)</label>
-          <input type="file" id="fotoInput" accept="image/*" capture="environment" />
+          <div class="photo-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:700; font-size:0.92rem;">Evidencias Fotograficas (Multiplas Fotos)</div>
+                <div style="color:var(--muted); font-size:0.8rem;">Tire nova foto na camera ou escolha varias fotos da galeria/arquivos.</div>
+              </div>
+              <span id="contadorFotosBadge" class="badge online">0 fotos anexadas</span>
+            </div>
+
+            <div class="photo-actions">
+              <button type="button" class="btn-secondary" onclick="document.getElementById('fotoCameraInput').click()">
+                Tirar Nova Foto (Camera)
+              </button>
+              <button type="button" class="btn-secondary" onclick="document.getElementById('fotoGaleriaInput').click()">
+                Escolher da Galeria / Arquivos (Varias)
+              </button>
+            </div>
+
+            <input type="file" id="fotoCameraInput" class="hidden" accept="image/*" capture="environment" onchange="adicionarArquivosFoto(this.files)" />
+            <input type="file" id="fotoGaleriaInput" class="hidden" accept="image/*" multiple onchange="adicionarArquivosFoto(this.files)" />
+
+            <div id="previewFotosGrid" class="photo-grid"></div>
+          </div>
 
           <div class="nav-step-bar" style="margin-bottom:12px;">
             <button type="button" class="btn-secondary" onclick="irParaEtapaCampo(2)">← Voltar ao Checklist</button>
-            <span></span>
+            <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Fotos</button>
           </div>
 
           <button class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
@@ -1192,6 +1275,7 @@
 
   let respostas = {};
   let planosAcao = {};
+  let fotosAnexadas = [];
   let todasVisitas = [];
   let filtroAtual = "Pendente";
   let filtroProdutorAtual = "Todos";
@@ -1210,6 +1294,38 @@
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
   const GESTOR_AUTH_KEY = "Checklist testes_gestor_cache";
   const TECNICO_AUTH_KEY = "Checklist testes_tecnico_cache";
+
+  function formatarDataHoraCurta(valor) {
+    if (!valor) return "-";
+    const texto = String(valor).trim();
+
+    let dataObj = null;
+    if (/^\d{4}-\d{2}-\d{2}T/.test(texto) || /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(texto)) {
+      const parsed = new Date(texto);
+      if (!Number.isNaN(parsed.getTime())) dataObj = parsed;
+    } else {
+      const brMatch = texto.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:[,\s-]+(\d{2}):(\d{2})(?::\d{2})?)?$/);
+      if (brMatch) {
+        const dia = brMatch[1];
+        const mes = brMatch[2];
+        const ano = brMatch[3].length === 4 ? brMatch[3].slice(2) : brMatch[3];
+        const hora = brMatch[4] || "00";
+        const min = brMatch[5] || "00";
+        return `${dia}/${mes}/${ano} - ${hora}:${min}`;
+      }
+      const parsed = new Date(texto);
+      if (!Number.isNaN(parsed.getTime())) dataObj = parsed;
+    }
+
+    if (!dataObj) return texto;
+
+    const dia = String(dataObj.getDate()).padStart(2, "0");
+    const mes = String(dataObj.getMonth() + 1).padStart(2, "0");
+    const ano = String(dataObj.getFullYear()).slice(-2);
+    const hora = String(dataObj.getHours()).padStart(2, "0");
+    const min = String(dataObj.getMinutes()).padStart(2, "0");
+    return `${dia}/${mes}/${ano} - ${hora}:${min}`;
+  }
 
   function salvarCacheGestores() {
     try {
@@ -1768,12 +1884,14 @@
     if (sub) {
       if (etapa === 1) sub.textContent = "Etapa 1 de 3 • Propriedade e localizacao GPS";
       if (etapa === 2) sub.textContent = `Etapa 2 de 3 • Pergunta ${perguntaAtualIdx + 1} de ${PERGUNTAS.length}`;
-      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Observacoes, foto e envio";
+      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Observacoes, fotos e envio";
     }
 
     if (etapa === 2) {
       perguntaAtualIdx = Math.min(perguntaAtualIdx, maiorPerguntaLiberada());
       renderizarPerguntaAtual();
+    } else if (etapa === 3) {
+      renderizarPreviewFotos();
     }
   }
 
@@ -1888,15 +2006,136 @@
     }
   }
 
+  function comprimirArquivoImagem(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve(null);
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxLado = 800;
+          let largura = img.width;
+          let altura = img.height;
+
+          if (largura > maxLado || altura > maxLado) {
+            if (largura >= altura) {
+              altura = Math.round((altura * maxLado) / largura);
+              largura = maxLado;
+            } else {
+              largura = Math.round((largura * maxLado) / altura);
+              altura = maxLado;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = largura;
+          canvas.height = altura;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, largura, altura);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.6);
+          const base64Puro = dataUrl.split(",")[1] || dataUrl;
+          const kbAprox = Math.max(1, Math.round((base64Puro.length * 0.75) / 1024));
+
+          resolve({
+            id: "FOTO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+            base64: dataUrl,
+            base64Puro: base64Puro,
+            nome: file.name || `foto_${Date.now()}.jpg`,
+            tipo: "image/jpeg",
+            tamanhoKb: kbAprox
+          });
+        };
+        img.onerror = () => resolve(null);
+        img.src = reader.result;
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function adicionarArquivosFoto(fileList) {
+    const arquivos = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith("image/"));
+    if (arquivos.length === 0) return;
+
+    mostrarToast(`Processando ${arquivos.length} foto(s)...`);
+    for (const arq of arquivos) {
+      const fotoObj = await comprimirArquivoImagem(arq);
+      if (fotoObj) {
+        fotosAnexadas.push(fotoObj);
+      }
+    }
+
+    document.getElementById("fotoCameraInput").value = "";
+    document.getElementById("fotoGaleriaInput").value = "";
+    renderizarPreviewFotos();
+    mostrarToast(`${fotosAnexadas.length} foto(s) pronta(s) na visita.`);
+  }
+
+  function removerFotoAnexada(fotoId) {
+    fotosAnexadas = fotosAnexadas.filter(f => f.id !== fotoId);
+    renderizarPreviewFotos();
+  }
+
+  function limparFotosAnexadas() {
+    fotosAnexadas = [];
+    document.getElementById("fotoCameraInput").value = "";
+    document.getElementById("fotoGaleriaInput").value = "";
+    renderizarPreviewFotos();
+    mostrarToast("Fotos removidas.");
+  }
+
+  function renderizarPreviewFotos() {
+    const badge = document.getElementById("contadorFotosBadge");
+    const grid = document.getElementById("previewFotosGrid");
+    const btnLimpar = document.getElementById("btnLimparFotos");
+    if (!badge || !grid) return;
+
+    badge.textContent = `${fotosAnexadas.length} ${fotosAnexadas.length === 1 ? "foto anexada" : "fotos anexadas"}`;
+    if (btnLimpar) btnLimpar.disabled = fotosAnexadas.length === 0;
+
+    if (fotosAnexadas.length === 0) {
+      grid.innerHTML = `<div style="color:var(--muted); font-size:0.82rem;">Nenhuma foto anexada ainda. Use os botoes acima para tirar foto ou anexar varias.</div>`;
+      return;
+    }
+
+    grid.innerHTML = fotosAnexadas.map(f => `
+      <div class="photo-card">
+        <img src="${f.base64}" alt="${f.nome}" class="photo-thumb" />
+        <div class="photo-meta" title="${f.nome}">${f.nome}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span style="color:var(--muted); font-size:0.74rem;">~${f.tamanhoKb} KB</span>
+          <button type="button" class="btn-danger-outline btn-sm" style="padding:4px 8px; min-height:28px; font-size:0.75rem;" onclick="removerFotoAnexada('${f.id}')">Remover</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
   function limparFormulario() {
     atualizarTravaCampoTecnico();
     document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
     document.getElementById("gps").value = "";
     document.getElementById("observacoes").value = "";
-    document.getElementById("fotoInput").value = "";
+    fotosAnexadas = [];
+    document.getElementById("fotoCameraInput").value = "";
+    document.getElementById("fotoGaleriaInput").value = "";
+    renderizarPreviewFotos();
     onAlterarDadosEtapa1();
     iniciarChecklist();
     irParaEtapaCampo(1);
+  }
+
+  function montarLinksFotosHtml(fotosLinksStr) {
+    if (!fotosLinksStr) return `<span style="color:var(--muted);">Sem foto</span>`;
+    const links = String(fotosLinksStr)
+      .split(" | ")
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (links.length === 0) return `<span style="color:var(--muted);">Sem foto</span>`;
+    return links
+      .map((url, idx) => `<a href="${url}" target="_blank" style="color:#38bdf8; font-weight:700;">Ver Foto ${links.length > 1 ? idx + 1 : ""}</a>`)
+      .join(" • ");
   }
 
   function abrirModalVisita(idVisita) {
@@ -1929,9 +2168,14 @@
       `;
     }).join("");
 
-    const linkFoto = visita.fotos_links
-      ? `<a href="${visita.fotos_links.split(" | ")[0]}" target="_blank" style="color:#38bdf8; font-weight:700;">Abrir Evidencia Fotografica</a>`
-      : `<span style="color:var(--muted);">Sem foto anexada</span>`;
+    let fotosHtml = `<span style="color:var(--muted);">Sem foto anexada</span>`;
+    if (visita.fotos_links) {
+      fotosHtml = montarLinksFotosHtml(visita.fotos_links);
+    } else if (Array.isArray(visita.fotos) && visita.fotos.length > 0) {
+      fotosHtml = visita.fotos
+        .map(f => `<img src="${f.base64}" alt="${f.nome || "Evidencia"}" style="width:120px; height:90px; object-fit:cover; border-radius:8px; margin-right:8px; border:1px solid var(--border);" />`)
+        .join("");
+    }
 
     document.getElementById("modalCorpoVisita").innerHTML = `
       <div class="grid-2" style="margin-bottom:12px; font-size:0.88rem;">
@@ -1941,12 +2185,12 @@
         </div>
         <div class="detalhe-item">
           <div style="color:var(--muted); font-size:0.78rem;">Data / Hora &amp; Conformidade</div>
-          <strong>${visita.data_hora_visita || "-"} • ${Number(visita.conformidade_pct || 0)}%</strong>
+          <strong>${formatarDataHoraCurta(visita.data_hora_visita)} • ${Number(visita.conformidade_pct || 0)}%</strong>
         </div>
       </div>
       <div class="detalhe-item" style="margin-bottom:12px; font-size:0.86rem;">
         <div><strong>GPS:</strong> ${visita.latitude ? `${visita.latitude}, ${visita.longitude}` : "Nao informado"}</div>
-        <div style="margin-top:4px;"><strong>Foto:</strong> ${linkFoto}</div>
+        <div style="margin-top:6px;"><strong>Fotos:</strong> ${fotosHtml}</div>
         ${visita.observacoes ? `<div style="margin-top:6px;"><strong>Observacoes:</strong> ${visita.observacoes}</div>` : ""}
         ${visita.motivo_correcao ? `<div style="margin-top:6px; color:#fbbf24;"><strong>Correcao solicitada:</strong> ${visita.motivo_correcao}</div>` : ""}
       </div>
@@ -1982,7 +2226,7 @@
       btn.textContent = "Enviando...";
     }
 
-    const agoraTexto = new Date().toLocaleString("pt-BR");
+    const agoraTexto = formatarDataHoraCurta(new Date().toISOString());
     const alvo = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
     if (alvo) {
       alvo.status = "Em Correcao";
@@ -2084,51 +2328,6 @@
     }
   }
 
-  function lerFotoBase64(file) {
-    return new Promise((resolve) => {
-      if (!file) return resolve([]);
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxLado = 800;
-          let largura = img.width;
-          let altura = img.height;
-
-          if (largura > maxLado || altura > maxLado) {
-            if (largura >= altura) {
-              altura = Math.round((altura * maxLado) / largura);
-              largura = maxLado;
-            } else {
-              largura = Math.round((largura * maxLado) / altura);
-              altura = maxLado;
-            }
-          }
-
-          const canvas = document.createElement("canvas");
-          canvas.width = largura;
-          canvas.height = altura;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, largura, altura);
-
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.6);
-          const base64Puro = dataUrl.split(",")[1] || dataUrl;
-          resolve([{
-            base64: dataUrl,
-            base64Puro: base64Puro,
-            nome: file.name || `foto_${Date.now()}.jpg`,
-            tipo: "image/jpeg"
-          }]);
-        };
-        img.onerror = () => resolve([]);
-        img.src = reader.result;
-      };
-      reader.onerror = () => resolve([]);
-      reader.readAsDataURL(file);
-    });
-  }
-
   function atualizarVisitaLocal(payload) {
     const idx = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(payload.id_visita || payload.id));
     const registroTabela = {
@@ -2177,18 +2376,23 @@
 
     const pct = totalValidas > 0 ? Math.round((totalConformes / totalValidas) * 100) : 100;
     const gpsTexto = document.getElementById("gps").value.split(",");
-    const file = document.getElementById("fotoInput").files[0];
-    const fotos = await lerFotoBase64(file);
+    const fotosPayload = fotosAnexadas.map(f => ({
+      base64: f.base64,
+      base64Puro: f.base64Puro,
+      nome: f.nome,
+      tipo: f.tipo
+    }));
 
     const agora = new Date();
     const idRegistro = "VIS-" + agora.getTime();
+    const dataHoraCurta = formatarDataHoraCurta(agora.toISOString());
 
     const payload = {
       acao: "criar",
       id: idRegistro,
       id_visita: idRegistro,
       data_visita: agora.toISOString().slice(0, 10),
-      data_hora_visita: agora.toLocaleString("pt-BR"),
+      data_hora_visita: dataHoraCurta,
       data_hora_edicao: "",
       status: "Pendente",
       data_conclusao: "",
@@ -2205,7 +2409,7 @@
         acao: acao
       })),
       observacoes: document.getElementById("observacoes").value.trim(),
-      fotos: fotos
+      fotos: fotosPayload
     };
 
     atualizarVisitaLocal(payload);
@@ -2381,7 +2585,7 @@
         detalhes.push(`<small style="color:var(--muted);">${v.observacoes}</small>`);
       }
       if (st === "Concluido" && v.data_conclusao) {
-        detalhes.push(`<small style="color:#4ade80;">Concluido em ${v.data_conclusao}</small>`);
+        detalhes.push(`<small style="color:#4ade80;">Concluido em ${formatarDataHoraCurta(v.data_conclusao)}</small>`);
       }
       if (detalhes.length === 0) {
         detalhes.push(`<small style="color:var(--muted);">${st === "Pendente" ? "Na fila para avaliacao e OK do gestor." : "-"}</small>`);
@@ -2389,7 +2593,7 @@
 
       return `
         <tr>
-          <td>${v.data_hora_visita || "-"}</td>
+          <td class="data-hora-cell">${formatarDataHoraCurta(v.data_hora_visita)}</td>
           <td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">Tecnico: ${v.tecnico_ou_produtor || "-"}</small></td>
           <td>${situacaoHtml}</td>
           <td class="${classePct}">${pct}%</td>
@@ -2424,8 +2628,10 @@
       const pct = Number(v.conformidade_pct || 0);
       const classe = pct >= 80 ? "pill-ok" : "pill-warn";
       const linkFoto = v.fotos_links
-        ? `<a href="${v.fotos_links.split(" | ")[0]}" target="_blank" style="color:#38bdf8; font-weight:700;">Ver Foto</a>`
-        : `<span style="color:var(--muted);">Sem foto</span>`;
+        ? montarLinksFotosHtml(v.fotos_links)
+        : (Array.isArray(v.fotos) && v.fotos.length > 0
+            ? `<span style="color:#38bdf8; font-weight:700;">${v.fotos.length} foto(s) anexada(s)</span>`
+            : `<span style="color:var(--muted);">Sem foto</span>`);
 
       const motivoHtml = v.motivo_correcao
         ? `<br><span class="pill-corr">Correcao: ${v.motivo_correcao}</span>`
@@ -2460,14 +2666,14 @@
         colunaAcao = `
           <div class="action-group">
             ${btnVer}
-            <span style="color:#4ade80; font-size:0.82rem; font-weight:700;">OK em ${v.data_conclusao || "-"}</span>
+            <span style="color:#4ade80; font-size:0.82rem; font-weight:700;">OK em ${formatarDataHoraCurta(v.data_conclusao)}</span>
           </div>
         `;
       }
 
       return `
         <tr>
-          <td>${v.data_hora_visita || "-"}</td>
+          <td class="data-hora-cell">${formatarDataHoraCurta(v.data_hora_visita)}</td>
           <td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.observacoes || ""}</small>${motivoHtml}</td>
           <td>${v.tecnico_ou_produtor || "-"}</td>
           <td class="${classe}">${pct}%</td>
@@ -2493,7 +2699,7 @@
         const alvo = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
         if (alvo) {
           alvo.status = "Concluido";
-          alvo.data_conclusao = new Date().toLocaleString("pt-BR");
+          alvo.data_conclusao = formatarDataHoraCurta(new Date().toISOString());
         }
         renderizarTabela();
         mostrarToast("Visita marcada como concluida e movida para o historico!");
@@ -2532,6 +2738,7 @@
     } else if (aba === "campo" && perfilLogado === "tecnico") {
       atualizarTravaCampoTecnico();
       renderizarSelectFazendas();
+      renderizarPreviewFotos();
       onAlterarDadosEtapa1();
       irParaEtapaCampo(etapaCampoAtual);
     }
@@ -2558,6 +2765,7 @@
 
   iniciarChecklist();
   renderizarSelectFazendas();
+  renderizarPreviewFotos();
   onAlterarDadosEtapa1();
   aplicarEstadoSessao();
   atualizarStatusRede();

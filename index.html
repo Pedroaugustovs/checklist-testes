@@ -319,6 +319,13 @@
       min-height: 44px;
     }
 
+    input[readonly] {
+      background: #0d172c;
+      color: var(--text-soft);
+      border-color: var(--border);
+      cursor: not-allowed;
+    }
+
     input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--primary);
@@ -968,6 +975,18 @@
     return TECNICOS_AUTORIZADOS;
   }
 
+  function atualizarTravaCampoTecnico() {
+    const campoTec = document.getElementById("tecnico");
+    if (!campoTec) return;
+
+    if (perfilLogado === "tecnico") {
+      campoTec.value = tecnicoUsuarioAtivo;
+      campoTec.readOnly = true;
+    } else {
+      campoTec.readOnly = false;
+    }
+  }
+
   function selecionarTipoLogin(tipo) {
     document.getElementById("cardEscolhaPerfil").classList.add("hidden");
     document.getElementById("cardLoginTecnico").classList.toggle("hidden", tipo !== "tecnico");
@@ -1006,6 +1025,7 @@
     barraAbas.classList.remove("hidden");
     barraAbas.classList.toggle("cols-2", !ehGestor);
     tabGestor.classList.toggle("hidden", !ehGestor);
+    atualizarTravaCampoTecnico();
 
     const infoTec = document.getElementById("tecnicoSessaoInfo");
     if (infoTec && perfilLogado === "tecnico") {
@@ -1027,6 +1047,12 @@
     tecnicoUsuarioAtivo = "";
     tecnicoFazendaFixa = "";
     correcaoAbertaId = null;
+
+    const campoTec = document.getElementById("tecnico");
+    if (campoTec) {
+      campoTec.readOnly = false;
+      campoTec.value = "";
+    }
 
     const filtroInput = document.getElementById("filtroProdutorTexto");
     const filtroArea = document.getElementById("filtroAcompanhamentoArea");
@@ -1257,8 +1283,9 @@
     document.getElementById("loginTecnicoSenha").value = "";
 
     const campoTec = document.getElementById("tecnico");
-    if (campoTec && !campoTec.value.trim()) {
+    if (campoTec) {
       campoTec.value = tecnicoUsuarioAtivo;
+      campoTec.readOnly = true;
     }
 
     if (tecnicoFazendaFixa) {
@@ -1396,13 +1423,15 @@
   }
 
   function limparFormulario(manterTecnico = true) {
-    const tecnicoAtual = document.getElementById("tecnico").value;
+    const campoTec = document.getElementById("tecnico");
+    const tecnicoAtual = perfilLogado === "tecnico" ? tecnicoUsuarioAtivo : campoTec.value;
     visitaEmEdicao = null;
-    if (!manterTecnico) {
-      document.getElementById("tecnico").value = "";
+    if (!manterTecnico && perfilLogado !== "tecnico") {
+      campoTec.value = "";
     } else {
-      document.getElementById("tecnico").value = tecnicoAtual;
+      campoTec.value = tecnicoAtual;
     }
+    atualizarTravaCampoTecnico();
     document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
     atualizarSelecaoFazenda();
     document.getElementById("gps").value = "";
@@ -1649,7 +1678,9 @@
       mostrarToast("Faca login primeiro.");
       return;
     }
-    const tecnico = document.getElementById("tecnico").value.trim();
+    const tecnico = perfilLogado === "tecnico"
+      ? tecnicoUsuarioAtivo
+      : document.getElementById("tecnico").value.trim();
     const fazenda = document.getElementById("fazenda").value.trim();
     if (!tecnico || !fazenda) {
       mostrarToast("Preencha o nome do tecnico e da fazenda.");
@@ -2037,6 +2068,7 @@
       if (estaOnline()) carregarVisitasNuvem(false);
       else renderizarTabela();
     } else if (aba === "campo") {
+      atualizarTravaCampoTecnico();
       renderizarSelectFazendas();
     }
   }

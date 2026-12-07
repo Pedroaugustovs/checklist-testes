@@ -999,19 +999,13 @@
       <h2 style="margin:0;">Login do Gestor</h2>
       <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
     </div>
-    <p class="sub-desc">Informe usuario gestor, e-mail autorizado, senha e codigo de 6 digitos do Microsoft Authenticator.</p>
+    <p class="sub-desc">Informe usuario ou e-mail autorizado, senha e codigo de 6 digitos do Microsoft Authenticator.</p>
 
     <div id="loginLayout" class="login-layout single-col">
       <div>
-        <div class="grid-2" style="gap:10px;">
-          <div>
-            <label>Usuario do Gestor</label>
-            <input type="text" id="loginUsuario" placeholder="Digite o usuario" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-          </div>
-          <div>
-            <label>E-mail Autorizado do Gestor</label>
-            <input type="email" id="loginEmail" placeholder="Ex.: gestor@empresa.com" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-          </div>
+        <div>
+          <label>Usuario ou E-mail Autorizado</label>
+          <input type="text" id="loginIdentificadorGestor" placeholder="Ex.: pedro ou gestor@empresa.com" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
         </div>
 
         <div class="grid-2" style="gap:10px;">
@@ -1637,7 +1631,7 @@
     if (tipo === "tecnico") {
       setTimeout(() => document.getElementById("loginTecnicoUsuario").focus(), 40);
     } else if (tipo === "gestor") {
-      setTimeout(() => document.getElementById("loginUsuario").focus(), 40);
+      setTimeout(() => document.getElementById("loginIdentificadorGestor").focus(), 40);
     }
   }
 
@@ -1693,22 +1687,24 @@
     mostrarToast("Sessao encerrada.");
   }
 
-  function obterGestorAutorizadoParaQr() {
-    const usuarioDigitado = (document.getElementById("loginUsuario").value || "").trim().toLowerCase();
-    const emailDigitado = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
+  function obterGestorPorIdentificador(identificador) {
+    const limpo = String(identificador || "").trim().toLowerCase();
+    if (!limpo) return null;
+    return lerGestoresDisponiveis().find(u =>
+      u.role === "gestor" &&
+      (u.usuario.toLowerCase() === limpo || (u.emailAutorizado && u.emailAutorizado.toLowerCase() === limpo))
+    ) || null;
+  }
 
-    if (!emailDigitado) {
-      return { erro: "Digite o e-mail autorizado para liberar o QR Code." };
+  function obterGestorAutorizadoParaQr() {
+    const identificador = (document.getElementById("loginIdentificadorGestor").value || "").trim();
+    if (!identificador) {
+      return { erro: "Digite o usuario ou e-mail autorizado para liberar o QR Code." };
     }
 
-    const gestor = lerGestoresDisponiveis().find(u =>
-      u.role === "gestor" &&
-      u.emailAutorizado.toLowerCase() === emailDigitado &&
-      (!usuarioDigitado || u.usuario.toLowerCase() === usuarioDigitado)
-    );
-
+    const gestor = obterGestorPorIdentificador(identificador);
     if (!gestor) {
-      return { erro: "QR Code bloqueado: este e-mail nao esta autorizado." };
+      return { erro: "QR Code bloqueado: este usuario ou e-mail nao esta autorizado." };
     }
 
     return { gestor };
@@ -1986,27 +1982,19 @@
   }
 
   async function fazerLoginGestor() {
-    const usuario = (document.getElementById("loginUsuario").value || "").trim().toLowerCase();
-    const email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
+    const identificador = (document.getElementById("loginIdentificadorGestor").value || "").trim().toLowerCase();
     const senha = (document.getElementById("loginSenha").value || "").trim();
     const codigoTotp = (document.getElementById("loginTotp").value || "").trim();
 
     const conta = lerGestoresDisponiveis().find(
-      u => u.usuario.toLowerCase() === usuario && u.senha === senha
+      u =>
+        u.role === "gestor" &&
+        u.senha === senha &&
+        (u.usuario.toLowerCase() === identificador || (u.emailAutorizado && u.emailAutorizado.toLowerCase() === identificador))
     );
 
     if (!conta) {
-      mostrarToast("Usuario ou senha invalidos.");
-      return;
-    }
-
-    if (conta.role !== "gestor") {
-      mostrarToast("Acesso negado: este usuario nao possui permissao de gestor.");
-      return;
-    }
-
-    if (!conta.emailAutorizado || conta.emailAutorizado.toLowerCase() !== email) {
-      mostrarToast("E-mail nao autorizado para este gestor.");
+      mostrarToast("Usuario/e-mail ou senha invalidos.");
       return;
     }
 

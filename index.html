@@ -1301,6 +1301,7 @@
   </div>
   <div class="status-bar">
     <span id="netBadge" class="badge online">Online</span>
+    <span id="syncRascunhoBadge" class="badge info-pill hidden">Sync 30s</span>
     <button id="syncBtn" class="btn-warn btn-sm hidden" onclick="sincronizarFila()">Sincronizar (0)</button>
     <button id="clearQueueBtn" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
     <button id="btnTrocarConta" class="btn-secondary btn-sm hidden" onclick="sairGeral()">Sair</button>
@@ -1349,7 +1350,7 @@
       <button type="button" class="role-card" onclick="selecionarTipoLogin('tecnico')">
         <span class="role-tag">Visita em Campo</span>
         <span class="role-title">Tecnico</span>
-        <span class="role-sub">Aplicar checklists com informativo (i), sincronizar rascunhos entre celular e PC e pontuar ate 100.</span>
+        <span class="role-sub">Aplicar checklists com informativo (i), sincronizar rascunhos a cada 30s entre celular e PC e pontuar ate 100.</span>
       </button>
 
       <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
@@ -1604,16 +1605,16 @@
       </div>
     </section>
 
-    <!-- 2. ABA RASCUNHOS SALVOS (SINCRONIZADOS ENTRE CELULAR E PC) -->
+    <!-- 2. ABA RASCUNHOS SALVOS (SINCRONIZADOS A CADA 30S ENTRE CELULAR E PC) -->
     <section id="secRascunhos" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
             <h2 style="margin-bottom:2px;">Rascunhos Sincronizados (Celular &amp; PC)</h2>
-            <p class="sub-desc" style="margin:0;">Salvos no perfil do tecnico para continuar no celular ou no PC.</p>
+            <p id="statusSyncRascunhoTexto" class="sub-desc" style="margin:0;">Sincronizacao automatica a cada 30s no perfil do tecnico.</p>
           </div>
           <div class="action-group">
-            <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar Agora</button>
             <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Novo</button>
           </div>
         </div>
@@ -1643,7 +1644,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
             <h2 style="margin-bottom:2px;">Acompanhamento &amp; Historico</h2>
-            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Sincronizacao celular/PC a cada 1 min.</p>
+            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Sincronizacao celular/PC a cada 30s.</p>
           </div>
           <div class="action-group">
             <button class="btn-secondary btn-sm" onclick="mudarAba('campo')">+ Nova Visita</button>
@@ -1937,7 +1938,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-08-v12";
+    const VERSAO_ATUAL = "2026-12-08-v13";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -1955,6 +1956,7 @@
     { usuario: "tecnico1", senha: "123", nome: "Tecnico 1", fazendaFiltro: "" },
     { usuario: "fazenda1", senha: "456", nome: "Tecnico Fazenda Santa Rita", fazendaFiltro: "Fazenda Santa Rita" }
   ];
+  const INTERVALO_SYNC_RASCUNHO_MS = 30000;
   const INTERVALO_AUTO_MS = 60000;
 
   const MODELOS_PADRAO = [
@@ -2146,6 +2148,7 @@
   let perguntaAtualIdx = 0;
   let atualizandoDados = false;
   let sincronizandoRascunhos = false;
+  let autoSaveDebounceTimer = null;
   let splashTimer = null;
   let splashRetornoTimer = null;
   let telaEnvioTravada = false;
@@ -2169,6 +2172,7 @@
   const SESSAO_KEY = "Checklist testes_sessao_ativa";
   const MODELOS_CUSTOM_KEY = "Checklist testes_modelos_personalizados";
   const RASCUNHOS_KEY = "Checklist testes_rascunhos_em_andamento";
+  const RASCUNHOS_EXCLUIDOS_KEY = "Checklist testes_rascunhos_excluidos";
 
   function alternarMenuCargos() {
     const menu = document.getElementById("menuCargosDropdown");
@@ -2386,7 +2390,7 @@
     mostrarToast(`Modelo: ${obterModeloAtivo().nome}`);
   }
 
-  /* RASCUNHOS SINCRONIZADOS (CELULAR + PC) */
+  /* RASCUNHOS SINCRONIZADOS A CADA 30S (CELULAR + PC) */
   function lerRascunhos() {
     try {
       const raw = JSON.parse(localStorage.getItem(RASCUNHOS_KEY) || "[]");
@@ -2401,15 +2405,50 @@
     atualizarBadgeRascunhos();
   }
 
+  function lerRascunhosExcluidos() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RASCUNHOS_EXCLUIDOS_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch { return {}; }
+  }
+
+  function marcarRascunhoExcluido(idRascunho, ts = Date.now()) {
+    if (!idRascunho) return;
+    const mapa = lerRascunhosExcluidos();
+    mapa[String(idRascunho)] = Number(ts || Date.now());
+    try { localStorage.setItem(RASCUNHOS_EXCLUIDOS_KEY, JSON.stringify(mapa)); } catch {}
+  }
+
+  function desmarcarRascunhoExcluido(idRascunho) {
+    if (!idRascunho) return;
+    const mapa = lerRascunhosExcluidos();
+    if (mapa[String(idRascunho)]) {
+      delete mapa[String(idRascunho)];
+      try { localStorage.setItem(RASCUNHOS_EXCLUIDOS_KEY, JSON.stringify(mapa)); } catch {}
+    }
+  }
+
   function atualizarBadgeRascunhos() {
     const el = document.getElementById("badgeQtdRascunhos");
     if (el) el.textContent = lerRascunhos().length;
   }
 
+  function atualizarIndicadorSyncRascunho(texto) {
+    const badge = document.getElementById("syncRascunhoBadge");
+    const sub = document.getElementById("statusSyncRascunhoTexto");
+    if (badge) {
+      badge.classList.toggle("hidden", perfilLogado !== "tecnico");
+      if (texto) badge.textContent = texto;
+    }
+    if (sub && texto) {
+      sub.textContent = `${texto} • Celular e PC sincronizados a cada 30s.`;
+    }
+  }
+
   async function enviarRascunhoParaNuvem(registro, acao = "salvar_rascunho") {
-    if (!estaOnline() || !registro) return;
+    if (!estaOnline() || !registro) return false;
     try {
-      await fetch(API_URL, {
+      const resp = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
@@ -2417,20 +2456,25 @@
           id_rascunho: registro.id,
           id: registro.id,
           tecnico: registro.tecnico || tecnicoUsuarioAtivo || "",
+          timestamp: Number(registro.timestamp || Date.now()),
           rascunho: registro
         })
       });
-    } catch {}
+      return resp.ok;
+    } catch {
+      return false;
+    }
   }
 
   async function sincronizarRascunhosNuvem(silencioso = true) {
-    if (!estaOnline() || sincronizandoRascunhos) return;
+    if (perfilLogado !== "tecnico" || !estaOnline() || sincronizandoRascunhos) return;
     sincronizandoRascunhos = true;
     try {
       const tecParam = encodeURIComponent(tecnicoUsuarioAtivo || tecnicoUsuarioLogin || "");
       const resp = await fetch(`${API_URL}?acao=listar_rascunhos&tecnico=${tecParam}&v=${Date.now()}`, { cache: "no-store" });
       const json = await resp.json().catch(() => null);
       const nuvemLista = Array.isArray(json?.rascunhos) ? json.rascunhos : [];
+      const excluidos = lerRascunhosExcluidos();
 
       const locais = lerRascunhos();
       const mapa = new Map();
@@ -2440,12 +2484,25 @@
       });
 
       nuvemLista.forEach(item => {
-        const obj = item && item.rascunho && typeof item.rascunho === "object" ? item.rascunho : item;
-        const id = String(obj?.id || obj?.id_rascunho || "").trim();
+        let obj = item && item.rascunho && typeof item.rascunho === "object" ? item.rascunho : item;
+        if (typeof obj === "string") {
+          try { obj = JSON.parse(obj); } catch { obj = null; }
+        }
+        const id = String(obj?.id || obj?.id_rascunho || item?.id_rascunho || item?.id || "").trim();
         if (!id) return;
-        const normalizado = { ...obj, id };
+
+        const tsNuvem = Number(obj?.timestamp || item?.timestamp || 0);
+        const tsExcluido = Number(excluidos[id] || 0);
+        if (tsExcluido > 0 && tsExcluido >= tsNuvem) {
+          return;
+        }
+        if (tsExcluido > 0 && tsNuvem > tsExcluido) {
+          desmarcarRascunhoExcluido(id);
+        }
+
+        const normalizado = { ...obj, id, timestamp: tsNuvem || Date.now() };
         const existente = mapa.get(id);
-        if (!existente || Number(normalizado.timestamp || 0) >= Number(existente.timestamp || 0)) {
+        if (!existente || Number(normalizado.timestamp || 0) > Number(existente.timestamp || 0)) {
           mapa.set(id, normalizado);
         }
       });
@@ -2453,6 +2510,9 @@
       const mesclados = Array.from(mapa.values()).sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
       salvarListaRascunhos(mesclados);
       renderizarTabelaRascunhos();
+
+      const horaCurta = formatarDataHoraCurta(new Date().toISOString()).split(" - ")[1] || "";
+      atualizarIndicadorSyncRascunho(horaCurta ? `Sync ${horaCurta}` : "Sync 30s");
 
       if (!silencioso) {
         mostrarToast("Rascunhos sincronizados entre celular e PC!");
@@ -2483,6 +2543,7 @@
     if (!rascunhoAtivoId) {
       rascunhoAtivoId = "RASC-" + Date.now();
     }
+    desmarcarRascunhoExcluido(rascunhoAtivoId);
 
     const modelo = obterModeloAtivo();
     const itens = obterItensAtivos();
@@ -2520,21 +2581,29 @@
     enviarRascunhoParaNuvem(registro, "salvar_rascunho");
 
     if (notificar) {
-      mostrarToast("Rascunho salvo e sincronizado!");
+      mostrarToast("Rascunho salvo e sincronizado com celular e PC!");
     }
   }
 
   function autoSalvarRascunhoSilencioso() {
-    salvarRascunhoAtual(false);
+    clearTimeout(autoSaveDebounceTimer);
+    autoSaveDebounceTimer = setTimeout(() => {
+      salvarRascunhoAtual(false);
+    }, 800);
   }
 
   function removerRascunhoPorId(idRascunho) {
     if (!idRascunho) return;
-    const alvo = lerRascunhos().find(r => r.id === idRascunho) || { id: idRascunho, tecnico: tecnicoUsuarioAtivo };
+    const agoraTs = Date.now();
+    marcarRascunhoExcluido(idRascunho, agoraTs);
+    if (rascunhoAtivoId === idRascunho) {
+      rascunhoAtivoId = "";
+    }
+    const alvo = lerRascunhos().find(r => r.id === idRascunho) || { id: idRascunho, tecnico: tecnicoUsuarioAtivo, timestamp: agoraTs };
     const filtrados = lerRascunhos().filter(r => r.id !== idRascunho);
     salvarListaRascunhos(filtrados);
     renderizarTabelaRascunhos();
-    enviarRascunhoParaNuvem(alvo, "excluir_rascunho");
+    enviarRascunhoParaNuvem({ ...alvo, timestamp: agoraTs }, "excluir_rascunho");
   }
 
   function continuarRascunho(idRascunho) {
@@ -3094,7 +3163,7 @@
       const infoTec = document.getElementById("tecnicoSessaoInfo");
       if (infoTec) {
         const escopo = tecnicoFazendaFixa ? ` • ${tecnicoFazendaFixa}` : "";
-        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Sincronizacao celular/PC a cada 1 min`;
+        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Sincronizacao celular/PC a cada 30s`;
       }
       mudarAba(abaAtiva || "campo");
     }
@@ -3123,6 +3192,7 @@
     document.getElementById("telaInicialLogin").classList.toggle("hidden", logado);
     document.getElementById("appPrincipal").classList.toggle("hidden", !logado);
     document.getElementById("btnTrocarConta").classList.toggle("hidden", !logado);
+    atualizarIndicadorSyncRascunho();
 
     if (!logado) {
       voltarEscolhaPerfil();
@@ -4716,6 +4786,12 @@
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => t.classList.add("hidden"), 4000);
   }
+
+  /* Sincronizacao automatica de rascunhos a cada 30s no perfil do tecnico */
+  setInterval(() => {
+    if (!estaOnline() || perfilLogado !== "tecnico" || telaEnvioTravada) return;
+    sincronizarRascunhosNuvem(true);
+  }, INTERVALO_SYNC_RASCUNHO_MS);
 
   setInterval(() => {
     if (!estaOnline() || atualizandoDados || !perfilLogado || telaEnvioTravada) return;

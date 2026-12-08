@@ -1950,7 +1950,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-08-v16";
+    const VERSAO_ATUAL = "2026-12-08-v17";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -2054,10 +2054,42 @@
   const RASCUNHOS_EXCLUIDOS_KEY = "Checklist testes_rascunhos_excluidos";
 
   function normalizarNotaSegura(valor) {
-    const limpo = String(valor ?? "").replace(/[^\d.-]/g, "");
+    if (valor === null || valor === undefined || valor === "") return null;
+    const limpo = String(valor).replace(",", ".").replace(/[^\d.-]/g, "");
+    if (!limpo || limpo === "-" || limpo === ".") return null;
     const num = Number(limpo);
-    if (!Number.isFinite(num)) return 0;
+    if (!Number.isFinite(num)) return null;
     return Math.max(0, Math.min(100, Math.round(num)));
+  }
+
+  function obterNotaVisita(visita) {
+    const direta = normalizarNotaSegura(visita && visita.conformidade_pct);
+    const listaResp = Array.isArray(visita && visita.respostas) ? visita.respostas : [];
+
+    if (listaResp.length > 0) {
+      const itens = listaResp.map((r) => ({
+        tipo: r.tipo || "texto",
+        peso: Number(r.peso !== undefined ? r.peso : 10)
+      }));
+      const mapaResp = {};
+      let temResposta = false;
+      listaResp.forEach((r, i) => {
+        const st = String(r.status || "").trim();
+        if (st && st !== "Nao respondido") {
+          mapaResp[i] = st;
+          if (st !== "N/A") temResposta = true;
+        }
+      });
+
+      if (temResposta) {
+        const calculada = calcularPontuacaoChecklist(itens, mapaResp).nota100;
+        if (direta === null || (direta === 0 && calculada > 0)) {
+          return calculada;
+        }
+      }
+    }
+
+    return direta ?? 0;
   }
 
   /* PONTUACAO PROPORCIONAL SEMPRE NORMALIZADA ENTRE 0 E 100 */
@@ -2104,8 +2136,8 @@
       : 0;
 
     return {
-      nota100: notaFinal,
-      pontosObtidos: notaFinal,
+      nota100: notaFinal ?? 0,
+      pontosObtidos: notaFinal ?? 0,
       pontosPossiveis: 100,
       pesoPorItem: Number((100 / itens.length).toFixed(1))
     };
@@ -2221,7 +2253,7 @@
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
     if (!visita) return;
 
-    const nota = normalizarNotaSegura(visita.conformidade_pct);
+    const nota = obterNotaVisita(visita);
     const listaResp = Array.isArray(visita.respostas) ? visita.respostas : [];
     const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
     const linksFotos = visita.fotos_links
@@ -2632,7 +2664,7 @@
         if (tsExcluido > 0 && tsExcluido >= tsNuvem) return;
         if (tsExcluido > 0 && tsNuvem > tsExcluido) desmarcarRascunhoExcluido(id);
 
-        const normalizado = { ...obj, id, timestamp: tsNuvem || Date.now(), nota100: normalizarNotaSegura(obj?.nota100) };
+        const normalizado = { ...obj, id, timestamp: tsNuvem || Date.now(), nota100: normalizarNotaSegura(obj?.nota100) ?? 0 };
         const existente = mapa.get(id);
         if (!existente || Number(normalizado.timestamp || 0) > Number(existente.timestamp || 0)) {
           mapa.set(id, normalizado);
@@ -3068,7 +3100,7 @@
 
   function mesclarVisitaComCacheStatus(visita) {
     const id = String(visita.id_visita || visita.id || "").trim();
-    const base = { ...visita, conformidade_pct: normalizarNotaSegura(visita.conformidade_pct) };
+    const base = { ...visita, conformidade_pct: obterNotaVisita(visita) };
     if (!id) return base;
     const cache = lerCacheStatusVisitas()[id];
     if (!cache) return base;
@@ -4037,7 +4069,7 @@
         </div>
         <div class="detalhe-item">
           <div style="color:var(--muted); font-size:0.78rem;">Data / Hora &amp; Nota Final</div>
-          <strong>${formatarDataHoraCurta(visita.data_hora_visita)} • ${normalizarNotaSegura(visita.conformidade_pct)} / 100 pts</strong>
+          <strong>${formatarDataHoraCurta(visita.data_hora_visita)} • ${obterNotaVisita(visita)} / 100 pts</strong>
         </div>
       </div>
 
@@ -4691,7 +4723,7 @@
 
     tbodyProd.innerHTML = listaExibir.map(v => {
       const st = (v.status || "Pendente").trim();
-      const nota = normalizarNotaSegura(v.conformidade_pct);
+      const nota = obterNotaVisita(v);
       const classePct = nota >= 80 ? "pill-ok" : "pill-warn";
 
       let situacaoHtml = `<span class="situacao-badge situacao-fila">Aguardando</span>`;
@@ -4769,7 +4801,7 @@
 
     tbody.innerHTML = filtradas.map(v => {
       const idReg = String(v.id_visita || v.id || "");
-      const nota = normalizarNotaSegura(v.conformidade_pct);
+      const nota = obterNotaVisita(v);
       const classe = nota >= 80 ? "pill-ok" : "pill-warn";
       const linkFoto = v.fotos_links ? montarLinksFotosHtml(v.fotos_links) : `<span style="color:var(--muted);">Sem foto</span>`;
       const entrInfo = v.entrevistado_nome

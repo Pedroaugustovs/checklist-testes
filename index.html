@@ -983,13 +983,13 @@
       border: 1px solid rgba(34, 197, 94, 0.45);
     }
 
-    /* Pasta / Caixa Organizada de Observacoes & Etapas */
+    /* Caixa Organizada de Registros */
     .obs-folder-box {
       background: #070d1a;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       padding: 9px 11px;
-      min-width: 230px;
+      min-width: 210px;
     }
 
     .obs-folder-toggle {
@@ -1178,6 +1178,10 @@
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
     }
 
+    .modal-confirm-card {
+      max-width: 440px;
+    }
+
     .detalhe-item {
       padding: 10px 12px;
       border-radius: var(--radius-sm);
@@ -1339,7 +1343,7 @@
       <button type="button" class="role-card" onclick="selecionarTipoLogin('tecnico')">
         <span class="role-tag">Visita em Campo</span>
         <span class="role-title">Tecnico</span>
-        <span class="role-sub">Aplicar checklists com informativo (i), rascunhos salvos automaticamente e sincronizados a cada 30s.</span>
+        <span class="role-sub">Aplicar checklists com informativo (i) e rascunhos salvos automaticamente.</span>
       </button>
 
       <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
@@ -1431,7 +1435,7 @@
   </div>
 
   <main>
-    <!-- 1. ABA CAMPO (ENXUTA NO CELULAR E NO PC) -->
+    <!-- 1. ABA CAMPO -->
     <section id="secCampo">
       <div class="card">
         <div class="modelo-toolbar">
@@ -1449,14 +1453,13 @@
           </div>
         </div>
 
-        <!-- SELETOR DE ETAPAS COMPACTO -->
         <div class="stepper">
           <button type="button" class="step-btn active" id="btnEtapa1" onclick="irParaEtapaCampo(1)">1. Dados &amp; GPS</button>
           <button type="button" class="step-btn locked" id="btnEtapa2" onclick="irParaEtapaCampo(2)">2. Perguntas</button>
           <button type="button" class="step-btn locked" id="btnEtapa3" onclick="irParaEtapaCampo(3)">3. Fotos &amp; Envio</button>
         </div>
 
-        <!-- ETAPA 1: PROPRIEDADE, ENTREVISTADO E GPS -->
+        <!-- ETAPA 1 -->
         <div id="etapaCampo1">
           <div class="grid-2">
             <div>
@@ -1522,7 +1525,7 @@
           </div>
         </div>
 
-        <!-- ETAPA 2: CHECKLIST INTERATIVO POR ITEM (SEM PONTUACAO DURANTE O PREENCHIMENTO) -->
+        <!-- ETAPA 2 -->
         <div id="etapaCampo2" class="hidden">
           <div class="q-progress-wrap">
             <div class="q-progress-top">
@@ -1543,7 +1546,7 @@
           </div>
         </div>
 
-        <!-- ETAPA 3: PONTUACAO FINAL, OBSERVACOES, FOTOS E FINALIZACAO -->
+        <!-- ETAPA 3 -->
         <div id="etapaCampo3" class="hidden">
           <div class="summary-box" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
@@ -1585,13 +1588,13 @@
       </div>
     </section>
 
-    <!-- 2. ABA RASCUNHOS SALVOS AUTOMATICAMENTE (SINCRONIZADOS A CADA 30S) -->
+    <!-- 2. ABA RASCUNHOS AUTOMATICOS -->
     <section id="secRascunhos" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h2 style="margin-bottom:2px;">Rascunhos Automaticos (Celular &amp; PC)</h2>
-            <p id="statusSyncRascunhoTexto" class="sub-desc" style="margin:0;">Salvos automaticamente ao digitar ou sair da tela • Sync a cada 30s.</p>
+            <h2 style="margin-bottom:2px;">Rascunhos Automaticos</h2>
+            <p id="statusSyncRascunhoTexto" class="sub-desc" style="margin:0;">Salvos automaticamente ao digitar ou sair da tela.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar Agora</button>
@@ -1624,7 +1627,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
             <h2 style="margin-bottom:2px;">Acompanhamento &amp; Historico</h2>
-            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Sincronizacao celular/PC a cada 30s.</p>
+            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Visitas enviadas e status da revisao.</p>
           </div>
           <div class="action-group">
             <button class="btn-secondary btn-sm" onclick="mudarAba('campo')">+ Nova Visita</button>
@@ -1678,7 +1681,7 @@
               <th>Fazenda &amp; Entrevistado</th>
               <th>Situacao</th>
               <th>Nota</th>
-              <th>Observacoes &amp; Etapas</th>
+              <th>Registros</th>
             </tr>
           </thead>
           <tbody id="tabelaProdutor">
@@ -1693,7 +1696,7 @@
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
           <h2 style="margin-bottom:2px;">Controle Diario de Visitas</h2>
-          <span id="gestorSessaoInfo" style="color:var(--muted); font-size:0.8rem;">Gestor autenticado • Atualizacao a cada 1 min</span>
+          <span id="gestorSessaoInfo" style="color:var(--muted); font-size:0.8rem;">Gestor autenticado</span>
         </div>
         <div class="action-group">
           <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
@@ -1712,7 +1715,7 @@
             <tr>
               <th>Data/Hora</th>
               <th>Fazenda &amp; Entrevistado</th>
-              <th>Observacoes &amp; Etapas</th>
+              <th>Registros</th>
               <th>Nota &amp; Foto</th>
               <th>Acao</th>
             </tr>
@@ -1838,6 +1841,20 @@
   </main>
 </div>
 
+<!-- MODAL DE CONFIRMACAO AO CONCLUIR VISITA -->
+<div id="modalConfirmarConclusao" class="modal-backdrop hidden" onclick="if(event.target===this) cancelarConfirmacaoConclusao()">
+  <div class="modal-card modal-confirm-card">
+    <h2 style="margin:0 0 8px 0;">Confirmar Conclusao</h2>
+    <p id="textoConfirmarConclusao" class="sub-desc" style="color:var(--text-soft); font-size:0.9rem; margin-bottom:14px;">
+      Deseja realmente concluir esta visita?
+    </p>
+    <div class="action-group" style="justify-content:flex-end;">
+      <button type="button" class="btn-secondary" onclick="cancelarConfirmacaoConclusao()">Cancelar</button>
+      <button type="button" id="btnConfirmarConclusaoDefinitiva" class="btn-primary" onclick="confirmarConclusaoDefinitiva()">Sim, Concluir</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL DE VISUALIZAÇÃO DA VISITA (GESTOR) -->
 <div id="modalVerVisita" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalVisita()">
   <div class="modal-card">
@@ -1918,7 +1935,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-08-v14";
+    const VERSAO_ATUAL = "2026-12-08-v15";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -2118,6 +2135,7 @@
   let filtroAtual = "Pendente";
   let filtroProdutorAtual = "Todos";
   let correcaoAbertaId = null;
+  let pendenciaConclusao = null;
   let perfilLogado = "";
   let gestorUsuarioAtivo = "";
   let tecnicoUsuarioAtivo = "";
@@ -2153,6 +2171,13 @@
   const MODELOS_CUSTOM_KEY = "Checklist testes_modelos_personalizados";
   const RASCUNHOS_KEY = "Checklist testes_rascunhos_em_andamento";
   const RASCUNHOS_EXCLUIDOS_KEY = "Checklist testes_rascunhos_excluidos";
+
+  function normalizarNotaSegura(valor) {
+    const limpo = String(valor ?? "").replace(/[^\d.-]/g, "");
+    const num = Number(limpo);
+    if (!Number.isFinite(num)) return 0;
+    return Math.max(0, Math.min(100, Math.round(num)));
+  }
 
   function alternarMenuCargos() {
     const menu = document.getElementById("menuCargosDropdown");
@@ -2266,7 +2291,7 @@
             ${ev.detalhe ? `<div class="timeline-detail">${ev.detalhe}</div>` : ""}
           </div>
         `).join("")
-      : `<div style="color:var(--muted); font-size:0.78rem;">Aguardando movimentacao.</div>`;
+      : `<div style="color:var(--muted); font-size:0.78rem;">Sem registros adicionais.</div>`;
 
     const botaoCorrigirTec = (perfilLogado === "tecnico" && st === "Em Correcao")
       ? `<button type="button" class="btn-warn btn-sm" style="width:100%; margin-top:8px;" onclick="abrirModalEdicaoCorrecao('${idBase}', 'tecnico')">Corrigir e Reenviar Agora</button>`
@@ -2274,10 +2299,10 @@
 
     return `
       <div class="obs-folder-box">
-        <button type="button" class="obs-folder-toggle ${expandida ? "" : "minimizado"}" onclick="alternarEtapasPasta('${chavePasta}')" title="Clique na seta para expandir ou minimizar as etapas">
-          <span>OBSERVACOES &amp; ETAPAS</span>
+        <button type="button" class="obs-folder-toggle ${expandida ? "" : "minimizado"}" onclick="alternarEtapasPasta('${chavePasta}')" title="Clique na seta para expandir ou minimizar">
+          <span>REGISTROS</span>
           <span class="obs-folder-right">
-            <span>${historico.length} REG.</span>
+            <span>${historico.length}</span>
             <span class="obs-seta">${expandida ? "▾" : "▸"}</span>
           </span>
         </button>
@@ -2313,14 +2338,15 @@
       } else if (item.tipo === "sim_nao") {
         if (val === "Sim") pontosObtidosBrutos += peso;
       } else if (item.tipo === "numero") {
-        if (val !== "" && !Number.isNaN(Number(val))) pontosObtidosBrutos += peso;
+        const numVal = Number(val.replace(",", "."));
+        if (val !== "" && Number.isFinite(numVal)) pontosObtidosBrutos += peso;
       } else if (item.tipo === "texto") {
         if (val.length >= 2) pontosObtidosBrutos += peso;
       }
     });
 
     const nota100 = pontosPossiveisBrutos > 0
-      ? Math.min(100, Math.round((pontosObtidosBrutos / pontosPossiveisBrutos) * 100))
+      ? normalizarNotaSegura((pontosObtidosBrutos / pontosPossiveisBrutos) * 100)
       : 100;
 
     return {
@@ -2431,7 +2457,7 @@
       if (texto) badge.textContent = texto;
     }
     if (sub && texto) {
-      sub.textContent = `${texto} • Salvo automaticamente ao sair ou digitar • Sync a cada 30s.`;
+      sub.textContent = `${texto} • Salvo automaticamente ao digitar ou sair da tela.`;
     }
   }
 
@@ -2490,7 +2516,7 @@
           desmarcarRascunhoExcluido(id);
         }
 
-        const normalizado = { ...obj, id, timestamp: tsNuvem || Date.now() };
+        const normalizado = { ...obj, id, timestamp: tsNuvem || Date.now(), nota100: normalizarNotaSegura(obj?.nota100) };
         const existente = mapa.get(id);
         if (!existente || Number(normalizado.timestamp || 0) > Number(existente.timestamp || 0)) {
           mapa.set(id, normalizado);
@@ -2502,10 +2528,10 @@
       renderizarTabelaRascunhos();
 
       const horaCurta = formatarDataHoraCurta(new Date().toISOString()).split(" - ")[1] || "";
-      atualizarIndicadorSyncRascunho(horaCurta ? `Auto-sync ${horaCurta}` : "Auto-sync 30s");
+      atualizarIndicadorSyncRascunho(horaCurta ? `Auto-sync ${horaCurta}` : "Auto-sync");
 
       if (!silencioso) {
-        mostrarToast("Rascunhos sincronizados entre celular e PC!");
+        mostrarToast("Rascunhos sincronizados!");
       }
     } catch {
       if (!silencioso) {
@@ -2673,7 +2699,7 @@
   function adicionarPerguntaNoConstrutor() {
     if (perfilLogado !== "gestor") return;
     const texto = (document.getElementById("novaPerguntaTexto").value || "").trim();
-    const peso = Math.max(0, Number(document.getElementById("novaPerguntaPeso").value || 0));
+    const peso = Math.max(0, Math.min(100, Number(document.getElementById("novaPerguntaPeso").value || 0)));
     const dica = (document.getElementById("novaPerguntaDica").value || "").trim();
     const tipo = document.getElementById("novaPerguntaTipo").value;
     const planoModo = document.getElementById("novaPerguntaPlano").value;
@@ -2940,48 +2966,49 @@
 
   function mesclarVisitaComCacheStatus(visita) {
     const id = String(visita.id_visita || visita.id || "").trim();
-    if (!id) return visita;
+    const base = { ...visita, conformidade_pct: normalizarNotaSegura(visita.conformidade_pct) };
+    if (!id) return base;
     const cache = lerCacheStatusVisitas()[id];
-    if (!cache) return visita;
+    if (!cache) return base;
 
-    const stNuvem = String(visita.status || "Pendente").trim();
+    const stNuvem = String(base.status || "Pendente").trim();
     const stCache = String(cache.status || "").trim();
 
     if (cache.reenviadoEm) {
       if (stNuvem === "Pendente" || stNuvem === "Concluido") {
         removerCacheStatusVisita(id);
-        return visita;
+        return base;
       }
       return {
-        ...visita,
+        ...base,
         status: "Pendente",
-        data_hora_edicao: cache.data_hora_edicao || visita.data_hora_edicao || "",
-        historico_etapas: cache.historico_etapas || visita.historico_etapas || []
+        data_hora_edicao: cache.data_hora_edicao || base.data_hora_edicao || "",
+        historico_etapas: cache.historico_etapas || base.historico_etapas || []
       };
     }
 
     if (stCache === "Concluido") {
       return {
-        ...visita,
+        ...base,
         status: "Concluido",
-        data_conclusao: cache.data_conclusao || visita.data_conclusao || formatarDataHoraCurta(new Date().toISOString()),
-        historico_etapas: cache.historico_etapas || visita.historico_etapas || []
+        data_conclusao: cache.data_conclusao || base.data_conclusao || formatarDataHoraCurta(new Date().toISOString()),
+        historico_etapas: cache.historico_etapas || base.historico_etapas || []
       };
     }
 
     if (stCache === "Em Correcao" && stNuvem !== "Concluido" && stNuvem !== "Pendente") {
       return {
-        ...visita,
+        ...base,
         status: "Em Correcao",
-        motivo_correcao: cache.motivo_correcao || visita.motivo_correcao || "",
-        data_correcao: cache.data_correcao || visita.data_correcao || "",
-        historico_etapas: cache.historico_etapas || visita.historico_etapas || []
+        motivo_correcao: cache.motivo_correcao || base.motivo_correcao || "",
+        data_correcao: cache.data_correcao || base.data_correcao || "",
+        historico_etapas: cache.historico_etapas || base.historico_etapas || []
       };
     }
 
     return {
-      ...visita,
-      historico_etapas: cache.historico_etapas || visita.historico_etapas || []
+      ...base,
+      historico_etapas: cache.historico_etapas || base.historico_etapas || []
     };
   }
 
@@ -3147,14 +3174,14 @@
 
     if (ehGestor) {
       const infoGestor = document.getElementById("gestorSessaoInfo");
-      if (infoGestor) infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao a cada 1 min`;
+      if (infoGestor) infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo}`;
       mudarAba("gestor");
     } else {
       atualizarTravaCampoTecnico();
       const infoTec = document.getElementById("tecnicoSessaoInfo");
       if (infoTec) {
         const escopo = tecnicoFazendaFixa ? ` • ${tecnicoFazendaFixa}` : "";
-        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Sincronizacao celular/PC a cada 30s`;
+        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo}`;
       }
       mudarAba(abaAtiva || "campo");
     }
@@ -3206,7 +3233,9 @@
     tecnicoFazendaFixa = "";
     abaAtiva = "campo";
     correcaoAbertaId = null;
+    pendenciaConclusao = null;
     try { localStorage.removeItem(SESSAO_KEY); } catch {}
+    cancelarConfirmacaoConclusao();
     fecharModalVisita();
     fecharModalEdicaoCorrecao();
     aplicarEstadoSessao();
@@ -3895,7 +3924,7 @@
         </div>
         <div class="detalhe-item">
           <div style="color:var(--muted); font-size:0.78rem;">Data / Hora &amp; Nota Final</div>
-          <strong>${formatarDataHoraCurta(visita.data_hora_visita)} • ${Number(visita.conformidade_pct || 0)} / 100 pts</strong>
+          <strong>${formatarDataHoraCurta(visita.data_hora_visita)} • ${normalizarNotaSegura(visita.conformidade_pct)} / 100 pts</strong>
         </div>
       </div>
 
@@ -3942,7 +3971,7 @@
     editItensModelo = listaResp.map((r, idx) => ({
       texto: r.pergunta || `Item ${idx + 1}`,
       tipo: r.tipo || (r.status === "Sim" || r.status === "Nao" ? "sim_nao" : (r.status === "Conforme" || r.status === "Nao Conforme" || r.status === "N/A" ? "conformidade" : "texto")),
-      peso: Number(r.peso !== undefined ? r.peso : 20),
+      peso: Math.max(0, Math.min(100, Number(r.peso !== undefined ? r.peso : 20))),
       planoModo: r.planoModo || "sempre"
     }));
 
@@ -4545,7 +4574,7 @@
 
     tbodyProd.innerHTML = listaExibir.map(v => {
       const st = (v.status || "Pendente").trim();
-      const nota = Number(v.conformidade_pct || 0);
+      const nota = normalizarNotaSegura(v.conformidade_pct);
       const classePct = nota >= 80 ? "pill-ok" : "pill-warn";
 
       let situacaoHtml = `<span class="situacao-badge situacao-fila">Aguardando</span>`;
@@ -4623,7 +4652,7 @@
 
     tbody.innerHTML = filtradas.map(v => {
       const idReg = String(v.id_visita || v.id || "");
-      const nota = Number(v.conformidade_pct || 0);
+      const nota = normalizarNotaSegura(v.conformidade_pct);
       const classe = nota >= 80 ? "pill-ok" : "pill-warn";
       const linkFoto = v.fotos_links ? montarLinksFotosHtml(v.fotos_links) : `<span style="color:var(--muted);">Sem foto</span>`;
       const entrInfo = v.entrevistado_nome
@@ -4650,7 +4679,7 @@
             <button class="btn-secondary btn-sm" onclick="abrirModalVisita('${idReg}')">Ver</button>
             <button class="btn-info btn-sm" onclick="abrirModalEdicaoCorrecao('${idReg}', 'gestor')">Editar</button>
             <button class="btn-warn btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Correcao</button>
-            <button class="btn-primary btn-sm" onclick="concluirVisita('${idReg}', this)">Concluir</button>
+            <button class="btn-primary btn-sm" id="btnConcluir_${idReg}" onclick="solicitarConfirmacaoConclusao('${idReg}', this)">Concluir</button>
           </div>
           ${caixaCorrecao}
         `
@@ -4680,10 +4709,31 @@
     }).join("");
   }
 
+  function solicitarConfirmacaoConclusao(idVisita, btn) {
+    if (perfilLogado !== "gestor") return;
+    const alvo = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
+    const nomeFaz = alvo && alvo.fazenda ? alvo.fazenda : "esta visita";
+    pendenciaConclusao = { idVisita: String(idVisita), btn };
+    document.getElementById("textoConfirmarConclusao").textContent =
+      `Deseja mesmo concluir a visita de "${nomeFaz}"?`;
+    document.getElementById("modalConfirmarConclusao").classList.remove("hidden");
+  }
+
+  function cancelarConfirmacaoConclusao() {
+    document.getElementById("modalConfirmarConclusao").classList.add("hidden");
+    pendenciaConclusao = null;
+  }
+
+  async function confirmarConclusaoDefinitiva() {
+    if (!pendenciaConclusao) return;
+    const { idVisita, btn } = pendenciaConclusao;
+    cancelarConfirmacaoConclusao();
+    await concluirVisita(idVisita, btn);
+  }
+
   async function concluirVisita(idVisita, btn) {
     if (perfilLogado !== "gestor") return;
-    btn.disabled = true;
-    btn.textContent = "Salvando...";
+    if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
     const dataOk = formatarDataHoraCurta(new Date().toISOString());
     const alvo = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
     const histAtual = alvo ? construirHistoricoEtapas(alvo) : [];
@@ -4723,13 +4773,15 @@
         });
         renderizarTabela();
         mostrarToast(`Concluida em ${dataOk}!`);
-      } else {
+      } else if (btn) {
         btn.disabled = false;
         btn.textContent = "Concluir";
       }
     } catch {
-      btn.disabled = false;
-      btn.textContent = "Concluir";
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Concluir";
+      }
     }
   }
 
@@ -4787,7 +4839,6 @@
     window._toastTimer = setTimeout(() => t.classList.add("hidden"), 4000);
   }
 
-  /* Salvamento automatico ao sair da aba, minimizar ou fechar o aplicativo */
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && perfilLogado === "tecnico") {
       salvarRascunhoAutomatico(true);
@@ -4808,7 +4859,6 @@
     }
   });
 
-  /* Sincronizacao automatica de rascunhos a cada 30s no perfil do tecnico */
   setInterval(() => {
     if (!estaOnline() || perfilLogado !== "tecnico" || telaEnvioTravada) return;
     sincronizarRascunhosNuvem(true);
@@ -4816,7 +4866,7 @@
 
   setInterval(() => {
     if (!estaOnline() || atualizandoDados || !perfilLogado || telaEnvioTravada) return;
-    if (correcaoAbertaId !== null || editVisitaId !== null) return;
+    if (correcaoAbertaId !== null || editVisitaId !== null || pendenciaConclusao !== null) return;
     if (abaAtiva === "acompanhamento" || abaAtiva === "gestor" || abaAtiva === "planos_gestor" || abaAtiva === "rascunhos") {
       carregarVisitasNuvem(true);
     }

@@ -458,7 +458,6 @@
       min-height: 42px;
     }
 
-    /* Campo Cargo com botão de setinha que abre lista no celular e no PC */
     .cargo-picker-wrap {
       position: relative;
       margin-bottom: 10px;
@@ -707,16 +706,6 @@
       background: rgba(56, 189, 248, 0.14);
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .item-pts-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
     }
 
     .info-i-btn {
@@ -994,7 +983,7 @@
       border: 1px solid rgba(34, 197, 94, 0.45);
     }
 
-    /* Pasta / Caixa Organizada de Observacoes & Etapas (Minimizada com Seta) */
+    /* Pasta / Caixa Organizada de Observacoes & Etapas */
     .obs-folder-box {
       background: #070d1a;
       border: 1px solid var(--border-strong);
@@ -1301,7 +1290,7 @@
   </div>
   <div class="status-bar">
     <span id="netBadge" class="badge online">Online</span>
-    <span id="syncRascunhoBadge" class="badge info-pill hidden">Sync 30s</span>
+    <span id="syncRascunhoBadge" class="badge info-pill hidden">Auto-rascunho</span>
     <button id="syncBtn" class="btn-warn btn-sm hidden" onclick="sincronizarFila()">Sincronizar (0)</button>
     <button id="clearQueueBtn" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
     <button id="btnTrocarConta" class="btn-secondary btn-sm hidden" onclick="sairGeral()">Sair</button>
@@ -1324,7 +1313,7 @@
 
     <div class="splash-steps">
       <div id="chipEtapa1" class="splash-chip">1. Validando credenciais e perfil de acesso</div>
-      <div id="chipEtapa2" class="splash-chip">2. Sincronizando modelos, rascunhos e dados</div>
+      <div id="chipEtapa2" class="splash-chip">2. Sincronizando rascunhos e dados</div>
       <div id="chipEtapa3" class="splash-chip">3. Liberando painel operacional</div>
     </div>
 
@@ -1350,13 +1339,13 @@
       <button type="button" class="role-card" onclick="selecionarTipoLogin('tecnico')">
         <span class="role-tag">Visita em Campo</span>
         <span class="role-title">Tecnico</span>
-        <span class="role-sub">Aplicar checklists com informativo (i), sincronizar rascunhos a cada 30s entre celular e PC e pontuar ate 100.</span>
+        <span class="role-sub">Aplicar checklists com informativo (i), rascunhos salvos automaticamente e sincronizados a cada 30s.</span>
       </button>
 
       <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
         <span class="role-tag gestor">Administracao &amp; Revisao</span>
         <span class="role-title">Gestor</span>
-        <span class="role-sub">Analisar fila do dia, editar visitas recebidas, devolver para correcao e concluir visitas.</span>
+        <span class="role-sub">Analisar fila do dia, criar abas/modelos, editar visitas, devolver para correcao e concluir.</span>
       </button>
     </div>
   </div>
@@ -1427,12 +1416,11 @@
 
 <!-- AREA LOGADA DO SISTEMA -->
 <div id="appPrincipal" class="hidden">
-  <!-- ABAS DO TECNICO -->
+  <!-- ABAS DO TECNICO: APENAS NOVA VISITA, RASCUNHOS E ACOMPANHAMENTO -->
   <div id="barraAbasTecnico" class="tabs">
     <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">Nova Visita</button>
     <button class="tab" id="tabRascunhos" onclick="mudarAba('rascunhos')">Rascunhos (<span id="badgeQtdRascunhos">0</span>)</button>
     <button class="tab" id="tabAcompanhamento" onclick="mudarAba('acompanhamento')">Acompanhamento</button>
-    <button class="tab" id="tabModelosTec" onclick="mudarAba('modelos')">Abas</button>
   </div>
 
   <!-- ABAS DO GESTOR -->
@@ -1448,7 +1436,7 @@
       <div class="card">
         <div class="modelo-toolbar">
           <select id="selectModeloCampo" aria-label="Modelo do checklist" onchange="selecionarModeloChecklist(this.value)"></select>
-          <button type="button" class="btn-secondary btn-sm" onclick="mudarAba('modelos')">+ Abas</button>
+          <button type="button" id="btnAtalhoAbasGestor" class="btn-secondary btn-sm hidden" onclick="mudarAba('modelos')">+ Abas</button>
         </div>
 
         <div class="campo-topo-compacto">
@@ -1457,9 +1445,7 @@
             <div id="resumoEtapaSub" style="color:var(--muted); font-size:0.78rem;">Etapa 1 de 3 • Dados da visita</div>
           </div>
           <div class="campo-metricas-linha">
-            <span id="pontuacaoTempoRealBadge" class="badge info-pill">0/100 pts</span>
             <span id="contadorRespondidasBadge" class="badge online">0/11</span>
-            <button type="button" class="btn-warn btn-sm" onclick="salvarRascunhoAtual(true)">Salvar Rascunho</button>
           </div>
         </div>
 
@@ -1536,7 +1522,7 @@
           </div>
         </div>
 
-        <!-- ETAPA 2: CHECKLIST INTERATIVO POR ITEM -->
+        <!-- ETAPA 2: CHECKLIST INTERATIVO POR ITEM (SEM PONTUACAO DURANTE O PREENCHIMENTO) -->
         <div id="etapaCampo2" class="hidden">
           <div class="q-progress-wrap">
             <div class="q-progress-top">
@@ -1552,19 +1538,16 @@
           <div id="containerPerguntaAtual"></div>
 
           <div class="nav-step-bar">
-            <div class="action-group">
-              <button type="button" class="btn-secondary" id="btnPerguntaAnterior" onclick="navegarPergunta(-1)">← Anterior</button>
-              <button type="button" class="btn-warn btn-sm" onclick="salvarRascunhoAtual(true)">Salvar Rascunho</button>
-            </div>
+            <button type="button" class="btn-secondary" id="btnPerguntaAnterior" onclick="navegarPergunta(-1)">← Anterior</button>
             <button type="button" class="btn-primary" id="btnPerguntaProxima" disabled onclick="navegarPergunta(1)">Proxima →</button>
           </div>
         </div>
 
-        <!-- ETAPA 3: OBSERVACOES, FOTOS E FINALIZACAO -->
+        <!-- ETAPA 3: PONTUACAO FINAL, OBSERVACOES, FOTOS E FINALIZACAO -->
         <div id="etapaCampo3" class="hidden">
           <div class="summary-box" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-              <div style="color:var(--muted); font-size:0.76rem; font-weight:700;">PONTUACAO (0 A 100)</div>
+              <div style="color:var(--muted); font-size:0.76rem; font-weight:700;">PONTUACAO FINAL</div>
               <div id="resumoNotaEtapa3" class="summary-num pill-ok">0 / 100 pts</div>
             </div>
             <div id="resumoPlanosEtapa3" style="color:var(--text-soft); font-size:0.82rem;"></div>
@@ -1592,10 +1575,7 @@
 
           <div class="nav-step-bar" style="margin-bottom:10px;">
             <button type="button" class="btn-secondary" onclick="irParaEtapaCampo(2)">← Perguntas</button>
-            <div class="action-group">
-              <button type="button" class="btn-warn btn-sm" onclick="salvarRascunhoAtual(true)">Salvar Rascunho</button>
-              <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Fotos</button>
-            </div>
+            <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Fotos</button>
           </div>
 
           <button class="btn-primary" style="width:100%; padding:13px; font-size:1rem;" onclick="salvarVisita()">
@@ -1605,13 +1585,13 @@
       </div>
     </section>
 
-    <!-- 2. ABA RASCUNHOS SALVOS (SINCRONIZADOS A CADA 30S ENTRE CELULAR E PC) -->
+    <!-- 2. ABA RASCUNHOS SALVOS AUTOMATICAMENTE (SINCRONIZADOS A CADA 30S) -->
     <section id="secRascunhos" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h2 style="margin-bottom:2px;">Rascunhos Sincronizados (Celular &amp; PC)</h2>
-            <p id="statusSyncRascunhoTexto" class="sub-desc" style="margin:0;">Sincronizacao automatica a cada 30s no perfil do tecnico.</p>
+            <h2 style="margin-bottom:2px;">Rascunhos Automaticos (Celular &amp; PC)</h2>
+            <p id="statusSyncRascunhoTexto" class="sub-desc" style="margin:0;">Salvos automaticamente ao digitar ou sair da tela • Sync a cada 30s.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar Agora</button>
@@ -1774,12 +1754,12 @@
       </div>
     </section>
 
-    <!-- 6. ABAS PERSONALIZADAS / CRIADOR DE MODELOS -->
+    <!-- 6. ABAS PERSONALIZADAS / CRIADOR DE MODELOS (EXCLUSIVO DO GESTOR) -->
     <section id="secModelos" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h2 style="margin-bottom:2px;">Abas Personalizadas</h2>
+            <h2 style="margin-bottom:2px;">Abas Personalizadas (Gestor)</h2>
             <p class="sub-desc" style="margin:0;">Crie modelos com perguntas, info (i), plano de acao e peso (0-100).</p>
           </div>
           <button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()">Voltar</button>
@@ -1938,7 +1918,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-08-v13";
+    const VERSAO_ATUAL = "2026-12-08-v14";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -2352,7 +2332,18 @@
     };
   }
 
+  function atualizarPermissoesGestorUi() {
+    const ehGestor = perfilLogado === "gestor";
+    const btnAtalho = document.getElementById("btnAtalhoAbasGestor");
+    if (btnAtalho) btnAtalho.classList.toggle("hidden", !ehGestor);
+
+    if (!ehGestor && abaAtiva === "modelos") {
+      abaAtiva = "campo";
+    }
+  }
+
   function renderizarAbasModelos() {
+    atualizarPermissoesGestorUi();
     const sel = document.getElementById("selectModeloCampo");
     const modelos = obterTodosModelos();
     if (!modelos.some(m => m.id === modeloAtivoId)) {
@@ -2361,8 +2352,7 @@
 
     if (sel) {
       sel.innerHTML = modelos.map(m => {
-        const somaPesos = (m.itens || []).reduce((acc, it) => acc + Number(it.peso || 0), 0);
-        return `<option value="${m.id}">${m.nome} (${(m.itens || []).length} itens • ${somaPesos} pts)</option>`;
+        return `<option value="${m.id}">${m.nome} (${(m.itens || []).length} itens)</option>`;
       }).join("");
       sel.value = modeloAtivoId;
     }
@@ -2375,7 +2365,7 @@
   function selecionarModeloChecklist(novoModeloId) {
     if (!novoModeloId || novoModeloId === modeloAtivoId) return;
     if (Object.keys(respostas).length > 0 || (document.getElementById("fazenda").value || "").trim()) {
-      salvarRascunhoAtual(false);
+      salvarRascunhoAutomatico(false);
     }
     modeloAtivoId = novoModeloId;
     rascunhoAtivoId = "";
@@ -2390,7 +2380,7 @@
     mostrarToast(`Modelo: ${obterModeloAtivo().nome}`);
   }
 
-  /* RASCUNHOS SINCRONIZADOS A CADA 30S (CELULAR + PC) */
+  /* RASCUNHOS AUTOMATICOS E SINCRONIZADOS A CADA 30S (CELULAR + PC) */
   function lerRascunhos() {
     try {
       const raw = JSON.parse(localStorage.getItem(RASCUNHOS_KEY) || "[]");
@@ -2441,7 +2431,7 @@
       if (texto) badge.textContent = texto;
     }
     if (sub && texto) {
-      sub.textContent = `${texto} • Celular e PC sincronizados a cada 30s.`;
+      sub.textContent = `${texto} • Salvo automaticamente ao sair ou digitar • Sync a cada 30s.`;
     }
   }
 
@@ -2512,7 +2502,7 @@
       renderizarTabelaRascunhos();
 
       const horaCurta = formatarDataHoraCurta(new Date().toISOString()).split(" - ")[1] || "";
-      atualizarIndicadorSyncRascunho(horaCurta ? `Sync ${horaCurta}` : "Sync 30s");
+      atualizarIndicadorSyncRascunho(horaCurta ? `Auto-sync ${horaCurta}` : "Auto-sync 30s");
 
       if (!silencioso) {
         mostrarToast("Rascunhos sincronizados entre celular e PC!");
@@ -2526,17 +2516,19 @@
     }
   }
 
-  function salvarRascunhoAtual(notificar = false) {
-    if (perfilLogado !== "tecnico") return;
-    const fazenda = (document.getElementById("fazenda").value || "").trim();
+  function salvarRascunhoAutomatico(enviarNuvem = true) {
+    if (perfilLogado !== "tecnico" || telaEnvioTravada) return;
+    const fazendaInput = document.getElementById("fazenda");
+    if (!fazendaInput) return;
+
+    const fazenda = (fazendaInput.value || "").trim();
     const entrNome = (document.getElementById("entrevistadoNome").value || "").trim();
     const entrCargo = (document.getElementById("entrevistadoCargo").value || "").trim();
     const gps = (document.getElementById("gps").value || "").trim();
     const obs = (document.getElementById("observacoes").value || "").trim();
     const qtdResp = Object.keys(respostas).filter(k => String(respostas[k] || "").trim() !== "").length;
 
-    if (!fazenda && !entrNome && qtdResp === 0 && !obs) {
-      if (notificar) mostrarToast("Preencha a fazenda ou uma pergunta para salvar o rascunho.");
+    if (!fazenda && !entrNome && !entrCargo && !gps && qtdResp === 0 && !obs) {
       return;
     }
 
@@ -2554,7 +2546,7 @@
       id: rascunhoAtivoId,
       atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()),
       timestamp: agoraTs,
-      tecnico: tecnicoUsuarioAtivo,
+      tecnico: tecnicoUsuarioAtivo || tecnicoUsuarioLogin || "",
       modeloId: modelo.id,
       modeloNome: modelo.nome,
       fazenda: fazenda || "Propriedade sem nome",
@@ -2577,19 +2569,20 @@
     else lista.unshift(registro);
 
     salvarListaRascunhos(lista);
-    renderizarTabelaRascunhos();
-    enviarRascunhoParaNuvem(registro, "salvar_rascunho");
-
-    if (notificar) {
-      mostrarToast("Rascunho salvo e sincronizado com celular e PC!");
+    if (abaAtiva === "rascunhos") {
+      renderizarTabelaRascunhos();
+    }
+    if (enviarNuvem) {
+      enviarRascunhoParaNuvem(registro, "salvar_rascunho");
     }
   }
 
   function autoSalvarRascunhoSilencioso() {
+    salvarRascunhoAutomatico(false);
     clearTimeout(autoSaveDebounceTimer);
     autoSaveDebounceTimer = setTimeout(() => {
-      salvarRascunhoAtual(false);
-    }, 800);
+      salvarRascunhoAutomatico(true);
+    }, 600);
   }
 
   function removerRascunhoPorId(idRascunho) {
@@ -2634,10 +2627,11 @@
 
     const etapaDestino = etapa1Completa() ? (rasc.etapaCampoAtual || 2) : 1;
     irParaEtapaCampo(etapaDestino);
-    mostrarToast(`Rascunho carregado: ${rasc.fazenda}`);
+    mostrarToast(`Rascunho retomado: ${rasc.fazenda}`);
   }
 
   function iniciarNovoRascunhoLimpo() {
+    salvarRascunhoAutomatico(true);
     rascunhoAtivoId = "";
     limparFormulario();
     mudarAba("campo");
@@ -2663,10 +2657,7 @@
           <td class="data-hora-cell">${formatarDataHoraDuasLinhas(r.atualizadoEm)}</td>
           <td><span class="item-area-tag">${r.modeloNome || "Checklist"}</span></td>
           <td><strong>${r.fazenda}</strong><br><small style="color:var(--muted);">${entr}</small></td>
-          <td>
-            <span class="pill-fila">${r.qtdRespondidas}/${r.totalItens}</span><br>
-            <small style="color:var(--text-soft);">Nota: ${r.nota100}/100</small>
-          </td>
+          <td><span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span></td>
           <td>
             <div class="action-group">
               <button type="button" class="btn-primary btn-sm" onclick="continuarRascunho('${r.id}')">Continuar</button>
@@ -2678,8 +2669,9 @@
     }).join("");
   }
 
-  /* CRIADOR DE ABAS PERSONALIZADAS */
+  /* CRIADOR DE ABAS PERSONALIZADAS (APENAS GESTOR) */
   function adicionarPerguntaNoConstrutor() {
+    if (perfilLogado !== "gestor") return;
     const texto = (document.getElementById("novaPerguntaTexto").value || "").trim();
     const peso = Math.max(0, Number(document.getElementById("novaPerguntaPeso").value || 0));
     const dica = (document.getElementById("novaPerguntaDica").value || "").trim();
@@ -2709,6 +2701,7 @@
   }
 
   function removerPerguntaConstrutor(idx) {
+    if (perfilLogado !== "gestor") return;
     perguntasConstrutorTemp.splice(idx, 1);
     renderizarConstrutorModelo();
   }
@@ -2749,6 +2742,7 @@
   }
 
   function salvarNovoModeloPersonalizado() {
+    if (perfilLogado !== "gestor") return;
     const nome = (document.getElementById("novoModeloNome").value || "").trim();
     if (!nome) {
       mostrarToast("Informe o nome da aba / modelo.");
@@ -2783,10 +2777,11 @@
     modeloAtivoId = novoModelo.id;
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
-    mostrarToast(`Aba "${nome}" criada e selecionada!`);
+    mostrarToast(`Aba "${nome}" criada pelo gestor!`);
   }
 
   function excluirModeloPersonalizado(idModelo) {
+    if (perfilLogado !== "gestor") return;
     let custom = [];
     try {
       const raw = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]");
@@ -2819,17 +2814,11 @@
             </div>
           </div>
           <div class="action-group">
-            ${perfilLogado === "tecnico" ? `<button type="button" class="btn-primary btn-sm" onclick="usarModeloNoCampo('${m.id}')">Usar</button>` : ""}
-            ${!m.padraoSistema ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${m.id}')">Excluir</button>` : `<span style="color:var(--muted); font-size:0.74rem;">Padrao</span>`}
+            ${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${m.id}')">Excluir</button>` : `<span style="color:var(--muted); font-size:0.74rem;">Padrao</span>`}
           </div>
         </div>
       `;
     }).join("");
-  }
-
-  function usarModeloNoCampo(idModelo) {
-    selecionarModeloChecklist(idModelo);
-    mudarAba("campo");
   }
 
   function voltarParaTelaPrincipalPerfil() {
@@ -2840,12 +2829,13 @@
   function salvarSessaoAtual() {
     try {
       if (perfilLogado === "tecnico") {
+        const abaSegura = abaAtiva === "modelos" ? "campo" : abaAtiva;
         localStorage.setItem(SESSAO_KEY, JSON.stringify({
           perfilLogado: "tecnico",
           tecnicoUsuarioLogin,
           tecnicoUsuarioAtivo,
           tecnicoFazendaFixa,
-          abaAtiva
+          abaAtiva: abaSegura
         }));
       } else {
         localStorage.removeItem(SESSAO_KEY);
@@ -2862,7 +2852,7 @@
       tecnicoUsuarioLogin = raw.tecnicoUsuarioLogin || "";
       tecnicoUsuarioAtivo = raw.tecnicoUsuarioAtivo;
       tecnicoFazendaFixa = (raw.tecnicoFazendaFixa || "").trim();
-      abaAtiva = raw.abaAtiva || "campo";
+      abaAtiva = raw.abaAtiva === "modelos" ? "campo" : (raw.abaAtiva || "campo");
 
       atualizarTravaCampoTecnico();
       if (tecnicoFazendaFixa) {
@@ -3086,7 +3076,7 @@
     pill.className = "splash-pill";
 
     document.getElementById("splashBoasVindas").textContent = `Enviando visita: ${nomeFazenda}`;
-    document.getElementById("splashStatusTexto").textContent = `Enviando pontuacao, planos de acao e ${qtdFotos} foto(s)...`;
+    document.getElementById("splashStatusTexto").textContent = `Enviando pontuacao final, planos de acao e ${qtdFotos} foto(s)...`;
 
     const barra = document.getElementById("splashBarra");
     const pctLabel = document.getElementById("splashPercentual");
@@ -3149,6 +3139,7 @@
       return;
     }
 
+    atualizarPermissoesGestorUi();
     document.getElementById("appPrincipal").classList.remove("hidden");
     const ehGestor = perfilLogado === "gestor";
     document.getElementById("barraAbasTecnico").classList.toggle("hidden", ehGestor);
@@ -3192,6 +3183,7 @@
     document.getElementById("telaInicialLogin").classList.toggle("hidden", logado);
     document.getElementById("appPrincipal").classList.toggle("hidden", !logado);
     document.getElementById("btnTrocarConta").classList.toggle("hidden", !logado);
+    atualizarPermissoesGestorUi();
     atualizarIndicadorSyncRascunho();
 
     if (!logado) {
@@ -3202,7 +3194,7 @@
   }
 
   function sairGeral() {
-    if (perfilLogado === "tecnico") salvarRascunhoAtual(false);
+    if (perfilLogado === "tecnico") salvarRascunhoAutomatico(true);
     salvarFazendaAutomatica();
     clearInterval(splashTimer);
     clearTimeout(splashRetornoTimer);
@@ -3328,6 +3320,7 @@
     const input = document.getElementById("fazenda");
     if (!input || !input.value.trim()) return;
     registrarFazenda(input.value.trim(), tecnicoUsuarioAtivo);
+    salvarRascunhoAutomatico(true);
   }
 
   function adicionarFazendaManual() {
@@ -3339,6 +3332,7 @@
     }
     registrarFazenda(nome, tecnicoUsuarioAtivo);
     onAlterarDadosEtapa1();
+    salvarRascunhoAutomatico(true);
     mostrarToast(`Fazenda "${nome}" salva.`);
   }
 
@@ -3347,6 +3341,7 @@
     document.getElementById("fazenda").value = valor;
     registrarFazenda(valor, tecnicoUsuarioAtivo);
     onAlterarDadosEtapa1();
+    salvarRascunhoAutomatico(true);
   }
 
   function renderizarSelectFazendas() {
@@ -3491,9 +3486,6 @@
     const badge = document.getElementById("contadorRespondidasBadge");
     if (badge) badge.textContent = `${totalMarcadas}/${itens.length}`;
 
-    const notaBadge = document.getElementById("pontuacaoTempoRealBadge");
-    if (notaBadge) notaBadge.textContent = `${calc.nota100}/100 pts`;
-
     const progLabel = document.getElementById("qProgressoLabel");
     const progFill = document.getElementById("qProgressoFill");
     if (progLabel) progLabel.textContent = `${pctProgresso}% (${totalMarcadas}/${itens.length})`;
@@ -3508,7 +3500,7 @@
     const qtdPlanos = Object.values(planosAcao).filter(v => String(v || "").trim()).length;
     const resumoPlanos3 = document.getElementById("resumoPlanosEtapa3");
     if (resumoPlanos3) {
-      resumoPlanos3.innerHTML = `<strong>${qtdPlanos}</strong> plano(s) de acao<br>Peso bruto: ${calc.brutoObtido}/${calc.brutoPossivel}`;
+      resumoPlanos3.innerHTML = `<strong>${qtdPlanos}</strong> plano(s) de acao<br>${totalMarcadas}/${itens.length} respondidas`;
     }
 
     atualizarBotoesEtapaCampo();
@@ -3531,13 +3523,14 @@
     document.getElementById("etapaCampo3").classList.toggle("hidden", etapa !== 3);
 
     atualizarContadorChecklist();
+    salvarRascunhoAutomatico(true);
 
     const itens = obterItensAtivos();
     const sub = document.getElementById("resumoEtapaSub");
     if (sub) {
       if (etapa === 1) sub.textContent = "Etapa 1 de 3 • Propriedade, entrevistado e GPS";
       if (etapa === 2) sub.textContent = `Etapa 2 de 3 • Pergunta ${perguntaAtualIdx + 1} de ${itens.length}`;
-      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Observacoes, fotos e envio";
+      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Pontuacao final, fotos e envio";
     }
 
     if (etapa === 2) {
@@ -3594,7 +3587,7 @@
     respostas[idx] = valor === "Nao se Aplica" ? "N/A" : valor;
     atualizarContadorChecklist();
     renderizarPerguntaAtual();
-    autoSalvarRascunhoSilencioso();
+    salvarRascunhoAutomatico(true);
 
     if (respostas[idx] === "Nao Conforme" || respostas[idx] === "Nao") {
       setTimeout(() => {
@@ -3681,7 +3674,6 @@
         <div class="item-top-meta">
           <div class="item-meta-left">
             <span class="item-area-tag">${item.area || "Checklist"}</span>
-            <span class="item-pts-tag">${Number(item.peso || 0)} pts</span>
           </div>
           <button type="button" class="info-i-btn ${infoAberta ? "aberto" : ""}" title="Informativo da pergunta" onclick="alternarInformativoPergunta(${perguntaAtualIdx})">i</button>
         </div>
@@ -3719,6 +3711,7 @@
     }
     perguntaAtualIdx = idx;
     renderizarPerguntaAtual();
+    salvarRascunhoAutomatico(false);
   }
 
   function navegarPergunta(delta) {
@@ -3733,6 +3726,7 @@
     }
     perguntaAtualIdx = Math.max(0, Math.min(itens.length - 1, perguntaAtualIdx + delta));
     renderizarPerguntaAtual();
+    salvarRascunhoAutomatico(false);
   }
 
   function iniciarChecklist() {
@@ -3870,7 +3864,6 @@
     const itensHtml = listaResp.map((resp, idx) => {
       const pergunta = resp.pergunta || `Item ${idx + 1}`;
       const statusItem = resp.status || "Nao respondido";
-      const pesoTxt = resp.peso !== undefined ? ` (${resp.peso} pts)` : "";
       const plano = listaPlanos.find(p => p.item === pergunta);
 
       let cor = "var(--info)";
@@ -3879,7 +3872,7 @@
 
       return `
         <div class="detalhe-item">
-          <div style="font-weight:700; font-size:0.9rem;">${pergunta} <span style="color:var(--muted); font-size:0.78rem;">${pesoTxt}</span></div>
+          <div style="font-weight:700; font-size:0.9rem;">${pergunta}</div>
           <div style="color:${cor}; font-weight:700; font-size:0.86rem; margin-top:4px;">${statusItem}</div>
           ${plano && plano.acao ? `<div style="color:#fbbf24; font-size:0.82rem; margin-top:4px;">Plano de Acao: ${plano.acao}</div>` : ""}
         </div>
@@ -3901,7 +3894,7 @@
           <span style="color:#7dd3fc;">Entrevistado: ${entrTexto}</span>
         </div>
         <div class="detalhe-item">
-          <div style="color:var(--muted); font-size:0.78rem;">Data / Hora &amp; Nota (Escala 0-100)</div>
+          <div style="color:var(--muted); font-size:0.78rem;">Data / Hora &amp; Nota Final</div>
           <strong>${formatarDataHoraCurta(visita.data_hora_visita)} • ${Number(visita.conformidade_pct || 0)} / 100 pts</strong>
         </div>
       </div>
@@ -4035,7 +4028,7 @@
 
       return `
         <div class="item-check">
-          <div class="item-header">${it.texto} (${it.peso} pts)</div>
+          <div class="item-header">${it.texto}</div>
           ${ctrl}
           <div class="nc-box" style="margin-top:8px;">
             <label style="color:#fcd34d;">Plano de Acao / Prazo:</label>
@@ -4278,8 +4271,8 @@
     campo.value = "Obtendo coordenadas...";
     onAlterarDadosEtapa1();
     navigator.geolocation.getCurrentPosition(
-      (pos) => { campo.value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`; onAlterarDadosEtapa1(); },
-      () => { campo.value = "-20.916800, -46.983100 (Simulado)"; onAlterarDadosEtapa1(); },
+      (pos) => { campo.value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`; onAlterarDadosEtapa1(); salvarRascunhoAutomatico(true); },
+      () => { campo.value = "-20.916800, -46.983100 (Simulado)"; onAlterarDadosEtapa1(); salvarRascunhoAutomatico(true); },
       { timeout: 6000 }
     );
   }
@@ -4741,6 +4734,14 @@
   }
 
   function mudarAba(aba) {
+    if (perfilLogado !== "gestor" && aba === "modelos") {
+      aba = "campo";
+    }
+
+    if (perfilLogado === "tecnico" && abaAtiva === "campo" && aba !== "campo") {
+      salvarRascunhoAutomatico(true);
+    }
+
     abaAtiva = aba;
     salvarSessaoAtual();
 
@@ -4749,13 +4750,12 @@
     document.getElementById("secAcompanhamento").classList.toggle("hidden", aba !== "acompanhamento");
     document.getElementById("secGestor").classList.toggle("hidden", aba !== "gestor");
     document.getElementById("secPlanosGestor").classList.toggle("hidden", aba !== "planos_gestor");
-    document.getElementById("secModelos").classList.toggle("hidden", aba !== "modelos");
+    document.getElementById("secModelos").classList.toggle("hidden", aba !== "modelos" || perfilLogado !== "gestor");
 
     if (perfilLogado === "tecnico") {
       document.getElementById("tabCampo").classList.toggle("active", aba === "campo");
       document.getElementById("tabRascunhos").classList.toggle("active", aba === "rascunhos");
       document.getElementById("tabAcompanhamento").classList.toggle("active", aba === "acompanhamento");
-      document.getElementById("tabModelosTec").classList.toggle("active", aba === "modelos");
     } else if (perfilLogado === "gestor") {
       document.getElementById("tabGestorFila").classList.toggle("active", aba === "gestor");
       document.getElementById("tabGestorPlanos").classList.toggle("active", aba === "planos_gestor");
@@ -4765,7 +4765,7 @@
     if (aba === "rascunhos") {
       renderizarTabelaRascunhos();
       if (estaOnline()) sincronizarRascunhosNuvem(true);
-    } else if (aba === "modelos") {
+    } else if (aba === "modelos" && perfilLogado === "gestor") {
       renderizarConstrutorModelo();
       renderizarListaModelosExistentes();
     } else if (aba === "gestor" || aba === "planos_gestor" || aba === "acompanhamento") {
@@ -4787,6 +4787,27 @@
     window._toastTimer = setTimeout(() => t.classList.add("hidden"), 4000);
   }
 
+  /* Salvamento automatico ao sair da aba, minimizar ou fechar o aplicativo */
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && perfilLogado === "tecnico") {
+      salvarRascunhoAutomatico(true);
+    } else if (!document.hidden && perfilLogado === "tecnico" && estaOnline()) {
+      sincronizarRascunhosNuvem(true);
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (perfilLogado === "tecnico") {
+      salvarRascunhoAutomatico(true);
+    }
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (perfilLogado === "tecnico") {
+      salvarRascunhoAutomatico(false);
+    }
+  });
+
   /* Sincronizacao automatica de rascunhos a cada 30s no perfil do tecnico */
   setInterval(() => {
     if (!estaOnline() || perfilLogado !== "tecnico" || telaEnvioTravada) return;
@@ -4804,7 +4825,10 @@
   window.addEventListener("online", () => {
     atualizarStatusRede();
     sincronizarFila();
-    if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
+    if (perfilLogado === "tecnico") {
+      salvarRascunhoAutomatico(true);
+      sincronizarRascunhosNuvem(true);
+    }
   });
   window.addEventListener("offline", atualizarStatusRede);
 

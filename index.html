@@ -47,17 +47,17 @@
       background: rgba(7, 12, 24, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: var(--text);
       display: flex;
       align-items: center;
@@ -65,8 +65,8 @@
     }
 
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--primary);
       box-shadow: 0 0 10px var(--primary);
@@ -75,14 +75,14 @@
     .status-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .badge {
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.01em;
     }
@@ -162,9 +162,9 @@
     }
 
     .btn-sm {
-      padding: 7px 11px;
-      font-size: 0.81rem;
-      min-height: 35px;
+      padding: 6px 10px;
+      font-size: 0.79rem;
+      min-height: 34px;
     }
 
     /* Splash / Carregamento */
@@ -345,20 +345,21 @@
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 14px;
+      gap: 6px;
+      padding: 8px 12px;
       background: #0c1528;
       border-bottom: 1px solid var(--border);
     }
 
     .tab {
-      flex: 1 1 180px;
+      flex: 1 1 130px;
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
       text-align: center;
-      font-size: 0.86rem;
-      padding: 10px 12px;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      min-height: 36px;
     }
 
     .tab.active {
@@ -368,84 +369,161 @@
       box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35);
     }
 
-    /* Abas personalizadas de Modelos */
-    .model-tabs-bar {
+    /* Barra enxuta de seleção de modelo */
+    .modelo-toolbar {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      align-items: center;
+      margin-bottom: 12px;
     }
 
-    .model-tab-btn {
-      background: #091224;
-      color: var(--text-soft);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.83rem;
-      min-height: 36px;
-    }
-
-    .model-tab-btn.active {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border-color: var(--primary);
+    .modelo-toolbar select {
+      flex: 1;
+      margin-bottom: 0;
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
     }
 
     main {
       max-width: 1120px;
-      margin: 16px auto;
-      padding: 0 14px;
+      margin: 12px auto;
+      padding: 0 12px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
     @media (max-width: 640px) {
       .card {
-        padding: 14px;
+        padding: 12px;
         border-radius: 12px;
+        margin-bottom: 10px;
       }
     }
 
     h2 {
-      margin: 0 0 6px 0;
-      font-size: 1.18rem;
+      margin: 0 0 4px 0;
+      font-size: 1.1rem;
       color: var(--text);
     }
 
     .sub-desc {
       color: var(--muted);
-      font-size: 0.86rem;
-      margin: 0 0 14px 0;
+      font-size: 0.82rem;
+      margin: 0 0 10px 0;
+    }
+
+    .campo-topo-compacto {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .campo-metricas-linha {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-soft);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     input, textarea, select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: #081020;
       color: var(--text);
-      margin-bottom: 12px;
-      font-size: 0.95rem;
-      min-height: 44px;
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+      min-height: 42px;
+    }
+
+    /* Campo Cargo com botão de setinha que abre lista no celular e no PC */
+    .cargo-picker-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .cargo-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .cargo-input-row input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .cargo-arrow-btn {
+      min-height: 42px;
+      width: 44px;
+      padding: 0;
+      background: var(--surface-2);
+      color: var(--info);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cargo-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: #0b162c;
+      border: 1px solid var(--info);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .cargo-option-item {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .cargo-option-item:last-child {
+      border-bottom: none;
+    }
+
+    .cargo-option-item:hover {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
     }
 
     input[readonly] {
@@ -464,14 +542,14 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     @media (max-width: 780px) {
@@ -484,26 +562,26 @@
       background: #091224;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 14px;
+      padding: 12px;
     }
 
     .summary-num {
-      font-size: 1.5rem;
+      font-size: 1.4rem;
       font-weight: 800;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     /* Etapas da Nova Visita */
     .stepper {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
     @media (max-width: 560px) {
       .stepper {
-        grid-template-columns: 1fr;
+        gap: 5px;
       }
     }
 
@@ -511,11 +589,11 @@
       background: #091224;
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 8px 8px;
       border-radius: var(--radius-sm);
-      text-align: left;
-      font-size: 0.84rem;
-      min-height: 44px;
+      text-align: center;
+      font-size: 0.78rem;
+      min-height: 38px;
     }
 
     .step-btn.active {
@@ -536,21 +614,23 @@
 
     /* Barra de progresso do questionario */
     .q-progress-wrap {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .q-progress-top {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
       color: var(--text-soft);
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .q-progress-bar {
       width: 100%;
-      height: 8px;
+      height: 7px;
       border-radius: 999px;
       background: #070d1a;
       border: 1px solid var(--border);
@@ -565,17 +645,17 @@
 
     .q-dots {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .q-dot-btn {
-      min-width: 36px;
-      min-height: 34px;
-      padding: 5px 9px;
-      border-radius: 8px;
-      font-size: 0.8rem;
+      min-width: 32px;
+      min-height: 30px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      font-size: 0.76rem;
       background: #091224;
       color: var(--muted);
       border: 1px solid var(--border);
@@ -585,7 +665,6 @@
       border-color: var(--info);
       color: #e0f2fe;
       background: rgba(56, 189, 248, 0.16);
-      transform: translateY(-1px);
     }
 
     .q-dot-btn.respondido {
@@ -598,16 +677,10 @@
     .item-check {
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
       background: linear-gradient(180deg, #0b152a 0%, #081020 100%);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
-      animation: fadeSlideIn 0.22s ease;
-    }
-
-    @keyframes fadeSlideIn {
-      from { opacity: 0.4; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .item-top-meta {
@@ -616,20 +689,20 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .item-meta-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .item-area-tag {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.14);
       color: #7dd3fc;
@@ -637,9 +710,9 @@
     }
 
     .item-pts-tag {
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.14);
       color: #86efac;
@@ -647,9 +720,9 @@
     }
 
     .info-i-btn {
-      width: 34px;
-      height: 34px;
-      min-height: 34px;
+      width: 32px;
+      height: 32px;
+      min-height: 32px;
       padding: 0;
       border-radius: 50%;
       background: rgba(56, 189, 248, 0.16);
@@ -658,7 +731,7 @@
       font-family: Georgia, serif;
       font-style: italic;
       font-weight: 900;
-      font-size: 1rem;
+      font-size: 0.95rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -672,8 +745,8 @@
     }
 
     .info-drawer {
-      margin-bottom: 12px;
-      padding: 12px 14px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
       border-radius: var(--radius-sm);
       background: rgba(56, 189, 248, 0.1);
       border-left: 4px solid var(--info);
@@ -681,29 +754,29 @@
       border-right: 1px solid rgba(56, 189, 248, 0.3);
       border-bottom: 1px solid rgba(56, 189, 248, 0.3);
       color: #e0f2fe;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
     }
 
     .info-drawer-title {
       font-weight: 800;
       color: #7dd3fc;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .item-header {
       font-weight: 800;
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       color: var(--text);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .opt-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
     }
 
     .opt-group.two-cols {
@@ -718,13 +791,13 @@
 
     .opt-btn {
       width: 100%;
-      padding: 14px 12px;
+      padding: 12px 10px;
       border-radius: var(--radius-sm);
       background: var(--surface);
       color: var(--text-soft);
       border: 1px solid var(--border-strong);
-      font-size: 0.96rem;
-      min-height: 54px;
+      font-size: 0.92rem;
+      min-height: 48px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -740,14 +813,12 @@
       background: rgba(34, 197, 94, 0.24);
       color: #86efac;
       border: 2px solid var(--primary);
-      box-shadow: 0 0 16px rgba(34, 197, 94, 0.2);
     }
 
     .opt-btn.sel-nc {
       background: rgba(239, 68, 68, 0.24);
       color: #fca5a5;
       border: 2px solid var(--danger);
-      box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
     }
 
     .opt-btn.sel-na {
@@ -758,36 +829,36 @@
 
     .num-interactive-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .num-interactive-row input {
-      flex: 1 1 160px;
+      flex: 1 1 140px;
       margin-bottom: 0;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
     }
 
     .num-step-btns {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .num-step-btn {
-      padding: 8px 11px;
-      min-height: 44px;
+      padding: 8px 10px;
+      min-height: 42px;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border-strong);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
     .nc-box {
-      margin-top: 12px;
-      padding: 12px;
+      margin-top: 10px;
+      padding: 10px;
       border-radius: var(--radius-sm);
       background: rgba(245, 158, 11, 0.1);
       border: 1px solid rgba(245, 158, 11, 0.5);
@@ -799,7 +870,7 @@
     }
 
     .nc-box input {
-      margin-bottom: 4px;
+      margin-bottom: 2px;
       background: #070d1a;
     }
 
@@ -807,9 +878,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     /* Fotos */
@@ -817,14 +888,14 @@
       background: #091224;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
 
     .photo-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
       margin-top: 8px;
     }
 
@@ -838,35 +909,35 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .file-chip {
       background: #070d1a;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 9px 12px;
+      padding: 8px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .file-chip-info {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
       flex: 1;
     }
 
     .file-chip-icon {
-      padding: 5px 8px;
-      border-radius: 7px;
+      padding: 4px 7px;
+      border-radius: 6px;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: var(--info);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       flex-shrink: 0;
     }
@@ -876,7 +947,7 @@
     }
 
     .file-chip-name {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--text);
       white-space: nowrap;
@@ -885,7 +956,7 @@
     }
 
     .file-chip-size {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
@@ -894,14 +965,14 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .situacao-badge {
       display: inline-block;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
     }
 
@@ -928,8 +999,8 @@
       background: #070d1a;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      min-width: 250px;
+      padding: 9px 11px;
+      min-width: 230px;
     }
 
     .obs-folder-toggle {
@@ -945,7 +1016,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -973,7 +1044,6 @@
       display: inline-block;
       font-size: 0.82rem;
       color: #7dd3fc;
-      transition: transform 0.2s ease;
     }
 
     .obs-folder-body {
@@ -1070,7 +1140,7 @@
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.55);
       color: #fcd34d;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 0.88rem;
     }
 
@@ -1092,7 +1162,7 @@
     .data-hora-cell {
       white-space: nowrap;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--text-soft);
     }
 
@@ -1104,7 +1174,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
     }
 
     .modal-card {
@@ -1115,7 +1185,7 @@
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
     }
 
@@ -1177,27 +1247,27 @@
 
     .filter-bar {
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     th, td {
       text-align: left;
-      padding: 12px 10px;
+      padding: 10px 8px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
 
     th {
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       background: #091224;
@@ -1205,20 +1275,20 @@
 
     .toast {
       position: fixed;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
       max-width: 540px;
       margin: 0 auto;
       background: #070d1a;
       border: 1px solid var(--primary);
       color: var(--text);
-      padding: 13px 16px;
+      padding: 12px 14px;
       border-radius: var(--radius-sm);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
       z-index: 99;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
   </style>
 </head>
@@ -1227,13 +1297,13 @@
 <header>
   <div class="brand">
     <span class="brand-dot"></span>
-    <span>Checklist testes • Campo &amp; Gestao</span>
+    <span>Checklist testes</span>
   </div>
   <div class="status-bar">
     <span id="netBadge" class="badge online">Online</span>
     <button id="syncBtn" class="btn-warn btn-sm hidden" onclick="sincronizarFila()">Sincronizar (0)</button>
     <button id="clearQueueBtn" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
-    <button id="btnTrocarConta" class="btn-secondary btn-sm hidden" onclick="sairGeral()">Sair / Trocar Perfil</button>
+    <button id="btnTrocarConta" class="btn-secondary btn-sm hidden" onclick="sairGeral()">Sair</button>
   </div>
 </header>
 
@@ -1253,7 +1323,7 @@
 
     <div class="splash-steps">
       <div id="chipEtapa1" class="splash-chip">1. Validando credenciais e perfil de acesso</div>
-      <div id="chipEtapa2" class="splash-chip">2. Carregando modelos, rascunhos e sincronizacao</div>
+      <div id="chipEtapa2" class="splash-chip">2. Sincronizando modelos, rascunhos e dados</div>
       <div id="chipEtapa3" class="splash-chip">3. Liberando painel operacional</div>
     </div>
 
@@ -1279,7 +1349,7 @@
       <button type="button" class="role-card" onclick="selecionarTipoLogin('tecnico')">
         <span class="role-tag">Visita em Campo</span>
         <span class="role-title">Tecnico</span>
-        <span class="role-sub">Aplicar checklists interativos com informativo (i), salvar rascunhos, pontuar ate 100 e ver historico.</span>
+        <span class="role-sub">Aplicar checklists com informativo (i), sincronizar rascunhos entre celular e PC e pontuar ate 100.</span>
       </button>
 
       <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
@@ -1296,7 +1366,7 @@
       <h2 style="margin:0;">Login do Tecnico</h2>
       <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
     </div>
-    <p class="sub-desc">Entre com seu usuario e senha de tecnico para iniciar ou continuar rascunhos de visita.</p>
+    <p class="sub-desc">Entre com seu usuario e senha de tecnico.</p>
 
     <div class="grid-2" style="gap:10px;">
       <div>
@@ -1358,63 +1428,56 @@
 <div id="appPrincipal" class="hidden">
   <!-- ABAS DO TECNICO -->
   <div id="barraAbasTecnico" class="tabs">
-    <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">1. Nova Visita em Campo</button>
-    <button class="tab" id="tabRascunhos" onclick="mudarAba('rascunhos')">2. Rascunhos Salvos (<span id="badgeQtdRascunhos">0</span>)</button>
-    <button class="tab" id="tabAcompanhamento" onclick="mudarAba('acompanhamento')">3. Acompanhamento &amp; Historico</button>
-    <button class="tab" id="tabModelosTec" onclick="mudarAba('modelos')">4. Abas Personalizadas</button>
+    <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">Nova Visita</button>
+    <button class="tab" id="tabRascunhos" onclick="mudarAba('rascunhos')">Rascunhos (<span id="badgeQtdRascunhos">0</span>)</button>
+    <button class="tab" id="tabAcompanhamento" onclick="mudarAba('acompanhamento')">Acompanhamento</button>
+    <button class="tab" id="tabModelosTec" onclick="mudarAba('modelos')">Abas</button>
   </div>
 
   <!-- ABAS DO GESTOR -->
   <div id="barraAbasGestor" class="tabs hidden">
-    <button class="tab active" id="tabGestorFila" onclick="mudarAba('gestor')">1. Controle Diario &amp; Fila</button>
-    <button class="tab" id="tabGestorPlanos" onclick="mudarAba('planos_gestor')">2. Planos de Acao</button>
-    <button class="tab" id="tabGestorModelos" onclick="mudarAba('modelos')">3. Abas Personalizadas (Modelos)</button>
+    <button class="tab active" id="tabGestorFila" onclick="mudarAba('gestor')">Fila do Dia</button>
+    <button class="tab" id="tabGestorPlanos" onclick="mudarAba('planos_gestor')">Planos de Acao</button>
+    <button class="tab" id="tabGestorModelos" onclick="mudarAba('modelos')">Abas / Modelos</button>
   </div>
 
   <main>
-    <!-- 1. ABA CAMPO -->
+    <!-- 1. ABA CAMPO (ENXUTA NO CELULAR E NO PC) -->
     <section id="secCampo">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <span style="font-size:0.8rem; font-weight:700; color:var(--muted); text-transform:uppercase;">Selecione a Aba / Modelo do Checklist:</span>
-          <button type="button" class="btn-info btn-sm" onclick="mudarAba('modelos')">+ Criar / Editar Abas</button>
+        <div class="modelo-toolbar">
+          <select id="selectModeloCampo" aria-label="Modelo do checklist" onchange="selecionarModeloChecklist(this.value)"></select>
+          <button type="button" class="btn-secondary btn-sm" onclick="mudarAba('modelos')">+ Abas</button>
         </div>
-        <div id="barraModelosCampo" class="model-tabs-bar"></div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div class="campo-topo-compacto">
           <div>
-            <h2 id="tituloModeloCampo" style="margin-bottom:2px;">Visita Tecnica</h2>
-            <p id="resumoEtapaSub" class="sub-desc" style="margin:0;">Etapa 1 de 3 • Dados da propriedade, entrevistado e GPS</p>
+            <h2 id="tituloModeloCampo" style="margin:0;">Visita Tecnica - Pecuaria</h2>
+            <div id="resumoEtapaSub" style="color:var(--muted); font-size:0.78rem;">Etapa 1 de 3 • Dados da visita</div>
           </div>
-          <div class="action-group">
-            <span id="pontuacaoTempoRealBadge" class="badge info-pill">Nota: 0 / 100 pts</span>
-            <span id="contadorRespondidasBadge" class="badge online">0/0 itens</span>
+          <div class="campo-metricas-linha">
+            <span id="pontuacaoTempoRealBadge" class="badge info-pill">0/100 pts</span>
+            <span id="contadorRespondidasBadge" class="badge online">0/11</span>
             <button type="button" class="btn-warn btn-sm" onclick="salvarRascunhoAtual(true)">Salvar Rascunho</button>
           </div>
         </div>
 
-        <!-- SELETOR DE ETAPAS -->
+        <!-- SELETOR DE ETAPAS COMPACTO -->
         <div class="stepper">
-          <button type="button" class="step-btn active" id="btnEtapa1" onclick="irParaEtapaCampo(1)">
-            <strong>Etapa 1</strong> • Propriedade, Entrevistado &amp; GPS
-          </button>
-          <button type="button" class="step-btn locked" id="btnEtapa2" onclick="irParaEtapaCampo(2)">
-            <strong>Etapa 2</strong> • Questionario Interativo
-          </button>
-          <button type="button" class="step-btn locked" id="btnEtapa3" onclick="irParaEtapaCampo(3)">
-            <strong>Etapa 3</strong> • Fotos &amp; Finalizar
-          </button>
+          <button type="button" class="step-btn active" id="btnEtapa1" onclick="irParaEtapaCampo(1)">1. Dados &amp; GPS</button>
+          <button type="button" class="step-btn locked" id="btnEtapa2" onclick="irParaEtapaCampo(2)">2. Perguntas</button>
+          <button type="button" class="step-btn locked" id="btnEtapa3" onclick="irParaEtapaCampo(3)">3. Fotos &amp; Envio</button>
         </div>
 
         <!-- ETAPA 1: PROPRIEDADE, ENTREVISTADO E GPS -->
         <div id="etapaCampo1">
           <div class="grid-2">
             <div>
-              <label>Tecnico / Responsavel</label>
+              <label>Tecnico</label>
               <input type="text" id="tecnico" readonly />
             </div>
             <div>
-              <label>Fazendas / Unidades Salvas</label>
+              <label>Fazendas Salvas</label>
               <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)">
                 <option value="">-- Escolha uma fazenda salva --</option>
               </select>
@@ -1427,7 +1490,7 @@
               <input type="text" id="fazenda" placeholder="Ex.: Fazenda Santa Rita - Jose" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
             </div>
             <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="adicionarFazendaManual()">
+              <button type="button" class="btn-secondary" style="width:100%; margin-bottom:10px;" onclick="adicionarFazendaManual()">
                 Salvar Fazenda na Lista
               </button>
             </div>
@@ -1438,16 +1501,19 @@
               <label>Nome do Entrevistado *</label>
               <input type="text" id="entrevistadoNome" placeholder="Ex.: Joao Carlos da Silva" oninput="onAlterarDadosEtapa1()" />
             </div>
-            <div>
+            <div class="cargo-picker-wrap">
               <label>Cargo / Funcao do Entrevistado *</label>
-              <input type="text" id="entrevistadoCargo" list="sugestoesCargos" placeholder="Ex.: Proprietario, Gerente, Encarregado..." oninput="onAlterarDadosEtapa1()" />
-              <datalist id="sugestoesCargos">
-                <option value="Proprietario / Produtor"></option>
-                <option value="Gerente da Fazenda"></option>
-                <option value="Encarregado / Capataz"></option>
-                <option value="Vaqueiro / Operador"></option>
-                <option value="Agronomo / Veterinario"></option>
-              </datalist>
+              <div class="cargo-input-row">
+                <input type="text" id="entrevistadoCargo" placeholder="Digite ou toque na setinha ▾" oninput="onAlterarDadosEtapa1()" />
+                <button type="button" class="cargo-arrow-btn" aria-label="Abrir lista de cargos" title="Abrir lista de cargos" onclick="alternarMenuCargos()">▾</button>
+              </div>
+              <div id="menuCargosDropdown" class="cargo-dropdown-menu hidden">
+                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Proprietario / Produtor')">Proprietario / Produtor</button>
+                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Gerente da Fazenda')">Gerente da Fazenda</button>
+                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Encarregado / Capataz')">Encarregado / Capataz</button>
+                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Vaqueiro / Operador')">Vaqueiro / Operador</button>
+                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Agronomo / Veterinario')">Agronomo / Veterinario</button>
+              </div>
             </div>
           </div>
 
@@ -1457,15 +1523,15 @@
               <input type="text" id="gps" readonly placeholder="Toque em Capturar GPS" />
             </div>
             <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="capturarGPS()">Capturar Localizacao GPS</button>
+              <button type="button" class="btn-secondary" style="width:100%; margin-bottom:10px;" onclick="capturarGPS()">Capturar Localizacao GPS</button>
             </div>
           </div>
 
           <div class="nav-step-bar">
-            <span id="avisoEtapa1" style="color:var(--warn); font-size:0.82rem; font-weight:600;">
-              Preencha fazenda, nome/cargo do entrevistado e GPS para liberar o questionario.
+            <span id="avisoEtapa1" style="color:var(--warn); font-size:0.8rem; font-weight:600;">
+              Preencha fazenda, nome/cargo do entrevistado e GPS.
             </span>
-            <button type="button" id="btnAvancarEtapa2" class="btn-primary" disabled onclick="irParaEtapaCampo(2)">Avancar para Questionario →</button>
+            <button type="button" id="btnAvancarEtapa2" class="btn-primary" disabled onclick="irParaEtapaCampo(2)">Avancar →</button>
           </div>
         </div>
 
@@ -1474,7 +1540,7 @@
           <div class="q-progress-wrap">
             <div class="q-progress-top">
               <span id="qProgressoLabel">Progresso: 0%</span>
-              <span style="color:var(--info);">Toque no botao "i" da pergunta para ver orientacoes</span>
+              <span style="color:var(--info);">Toque no "i" para orientacao</span>
             </div>
             <div class="q-progress-bar">
               <div id="qProgressoFill" class="q-progress-fill" style="width:0%;"></div>
@@ -1487,41 +1553,34 @@
           <div class="nav-step-bar">
             <div class="action-group">
               <button type="button" class="btn-secondary" id="btnPerguntaAnterior" onclick="navegarPergunta(-1)">← Anterior</button>
-              <button type="button" class="btn-warn btn-sm" onclick="salvarRascunhoAtual(true)">Salvar Rascunho e Sair</button>
+              <button type="button" class="btn-warn btn-sm" onclick="salvarRascunhoAtual(true)">Salvar Rascunho</button>
             </div>
-            <button type="button" class="btn-primary" id="btnPerguntaProxima" disabled onclick="navegarPergunta(1)">Proxima Pergunta →</button>
+            <button type="button" class="btn-primary" id="btnPerguntaProxima" disabled onclick="navegarPergunta(1)">Proxima →</button>
           </div>
         </div>
 
         <!-- ETAPA 3: OBSERVACOES, FOTOS E FINALIZACAO -->
         <div id="etapaCampo3" class="hidden">
-          <div class="summary-box" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div class="summary-box" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-              <div style="color:var(--muted); font-size:0.8rem; font-weight:700;">PONTUACAO FINAL DO QUESTIONARIO (ESCALA ATE 100)</div>
+              <div style="color:var(--muted); font-size:0.76rem; font-weight:700;">PONTUACAO (0 A 100)</div>
               <div id="resumoNotaEtapa3" class="summary-num pill-ok">0 / 100 pts</div>
             </div>
-            <div id="resumoPlanosEtapa3" style="color:var(--text-soft); font-size:0.85rem;"></div>
+            <div id="resumoPlanosEtapa3" style="color:var(--text-soft); font-size:0.82rem;"></div>
           </div>
 
-          <label>Observacoes Gerais e Recomendacoes ao Produtor</label>
+          <label>Observacoes Gerais</label>
           <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..." oninput="autoSalvarRascunhoSilencioso()"></textarea>
 
           <div class="photo-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div>
-                <div style="font-weight:700; font-size:0.92rem;">Evidencias Fotograficas (Arquivos Anexados)</div>
-                <div style="color:var(--muted); font-size:0.8rem;">Tire nova foto na camera ou anexe varias fotos como arquivo.</div>
-              </div>
-              <span id="contadorFotosBadge" class="badge online">0 arquivos anexados</span>
+              <div style="font-weight:700; font-size:0.88rem;">Evidencias Fotograficas</div>
+              <span id="contadorFotosBadge" class="badge online">0 arquivos</span>
             </div>
 
             <div class="photo-actions">
-              <button type="button" class="btn-secondary" onclick="document.getElementById('fotoCameraInput').click()">
-                Tirar Nova Foto (Camera)
-              </button>
-              <button type="button" class="btn-secondary" onclick="document.getElementById('fotoGaleriaInput').click()">
-                Anexar Arquivos de Foto (Varias)
-              </button>
+              <button type="button" class="btn-secondary" onclick="document.getElementById('fotoCameraInput').click()">Tirar Foto</button>
+              <button type="button" class="btn-secondary" onclick="document.getElementById('fotoGaleriaInput').click()">Anexar Fotos</button>
             </div>
 
             <input type="file" id="fotoCameraInput" class="hidden" accept="image/*" capture="environment" onchange="adicionarArquivosFoto(this.files)" />
@@ -1530,45 +1589,48 @@
             <div id="previewFotosGrid" class="file-chip-list"></div>
           </div>
 
-          <div class="nav-step-bar" style="margin-bottom:12px;">
-            <button type="button" class="btn-secondary" onclick="irParaEtapaCampo(2)">← Voltar ao Questionario</button>
+          <div class="nav-step-bar" style="margin-bottom:10px;">
+            <button type="button" class="btn-secondary" onclick="irParaEtapaCampo(2)">← Perguntas</button>
             <div class="action-group">
               <button type="button" class="btn-warn btn-sm" onclick="salvarRascunhoAtual(true)">Salvar Rascunho</button>
-              <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Arquivos</button>
+              <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Fotos</button>
             </div>
           </div>
 
-          <button class="btn-primary" style="width:100%; padding:14px; font-size:1.02rem;" onclick="salvarVisita()">
+          <button class="btn-primary" style="width:100%; padding:13px; font-size:1rem;" onclick="salvarVisita()">
             Finalizar Visita Tecnica
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 2. ABA RASCUNHOS SALVOS -->
+    <!-- 2. ABA RASCUNHOS SALVOS (SINCRONIZADOS ENTRE CELULAR E PC) -->
     <section id="secRascunhos" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h2 style="margin-bottom:4px;">Rascunhos Salvos (Checklists em Andamento)</h2>
-            <p class="sub-desc" style="margin:0;">Mesmo que voce saia antes de responder todas as perguntas, o progresso fica salvo aqui para continuar depois.</p>
+            <h2 style="margin-bottom:2px;">Rascunhos Sincronizados (Celular &amp; PC)</h2>
+            <p class="sub-desc" style="margin:0;">Salvos no perfil do tecnico para continuar no celular ou no PC.</p>
           </div>
-          <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Iniciar Novo Checklist</button>
+          <div class="action-group">
+            <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar</button>
+            <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Novo</button>
+          </div>
         </div>
 
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>Ultima Atualizacao</th>
-                <th>Modelo / Aba</th>
+                <th>Atualizado</th>
+                <th>Modelo</th>
                 <th>Fazenda &amp; Entrevistado</th>
-                <th>Progresso &amp; Nota</th>
+                <th>Progresso</th>
                 <th>Acao</th>
               </tr>
             </thead>
             <tbody id="tabelaRascunhos">
-              <tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho em andamento no momento.</td></tr>
+              <tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1578,50 +1640,50 @@
     <!-- 3. ABA ACOMPANHAMENTO & HISTORICO (TECNICO) -->
     <section id="secAcompanhamento" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h2 style="margin-bottom:4px;">Acompanhamento &amp; Historico das Visitas</h2>
-            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Sincronizacao entre celular e PC a cada 1 min.</p>
+            <h2 style="margin-bottom:2px;">Acompanhamento &amp; Historico</h2>
+            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Sincronizacao celular/PC a cada 1 min.</p>
           </div>
           <div class="action-group">
             <button class="btn-secondary btn-sm" onclick="mudarAba('campo')">+ Nova Visita</button>
-            <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar Dados</button>
+            <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
           </div>
         </div>
 
         <div class="acomp-panel">
-          <div id="filtroAcompanhamentoArea" class="grid-2" style="margin-bottom:10px;">
+          <div id="filtroAcompanhamentoArea" class="grid-2" style="margin-bottom:8px;">
             <div>
-              <label>Selecionar Fazenda / Produtor</label>
+              <label>Fazenda / Produtor</label>
               <select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)">
-                <option value="">Todas as fazendas / produtores</option>
+                <option value="">Todas as fazendas</option>
               </select>
             </div>
             <div>
-              <label>Buscar por fazenda, produtor ou entrevistado</label>
-              <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita ou Joao" oninput="renderizarVisaoAcompanhamento()" />
+              <label>Buscar fazenda ou entrevistado</label>
+              <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita" oninput="renderizarVisaoAcompanhamento()" />
             </div>
           </div>
 
           <div class="filter-bar" style="margin-bottom:0;">
             <button class="btn-primary btn-sm" id="btnProdTodos" onclick="definirFiltroProdutor('Todos')">Todas</button>
-            <button class="btn-secondary btn-sm" id="btnProdFila" onclick="definirFiltroProdutor('Pendente')">Aguardando Gestor</button>
-            <button class="btn-secondary btn-sm" id="btnProdCorrecao" onclick="definirFiltroProdutor('Em Correcao')">Voltou p/ Correcao</button>
+            <button class="btn-secondary btn-sm" id="btnProdFila" onclick="definirFiltroProdutor('Pendente')">Aguardando</button>
+            <button class="btn-secondary btn-sm" id="btnProdCorrecao" onclick="definirFiltroProdutor('Em Correcao')">Correcao</button>
             <button class="btn-secondary btn-sm" id="btnProdConcluido" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
           </div>
         </div>
 
         <div class="grid-3" style="margin-bottom:0;">
           <div class="summary-box">
-            <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Fila p/ Concluido do Gestor</div>
+            <div style="color:var(--muted); font-size:0.78rem; font-weight:600;">Aguardando Gestor</div>
             <div id="qtdFilaGestor" class="summary-num pill-fila">0</div>
           </div>
           <div class="summary-box">
-            <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Voltou p/ Correcao</div>
+            <div style="color:var(--muted); font-size:0.78rem; font-weight:600;">Voltou p/ Correcao</div>
             <div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div>
           </div>
           <div class="summary-box">
-            <div style="color:var(--muted); font-size:0.82rem; font-weight:600;">Concluidas</div>
+            <div style="color:var(--muted); font-size:0.78rem; font-weight:600;">Concluidas</div>
             <div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div>
           </div>
         </div>
@@ -1634,12 +1696,12 @@
               <th>Data / Hora</th>
               <th>Fazenda &amp; Entrevistado</th>
               <th>Situacao</th>
-              <th>Nota (0-100)</th>
+              <th>Nota</th>
               <th>Observacoes &amp; Etapas</th>
             </tr>
           </thead>
           <tbody id="tabelaProdutor">
-            <tr><td colspan="5" style="color:var(--muted);">Clique em "Atualizar Dados" ou aguarde a atualizacao automatica de 1 min.</td></tr>
+            <tr><td colspan="5" style="color:var(--muted);">Carregando visitas...</td></tr>
           </tbody>
         </table>
       </div>
@@ -1647,20 +1709,20 @@
 
     <!-- 4. PAINEL DO GESTOR -->
     <section id="secGestor" class="hidden">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
-          <h2 style="margin-bottom:4px;">Controle Diario de Visitas</h2>
-          <span id="gestorSessaoInfo" style="color:var(--muted); font-size:0.84rem;">Gestor autenticado • Atualizacao automatica a cada 1 min</span>
+          <h2 style="margin-bottom:2px;">Controle Diario de Visitas</h2>
+          <span id="gestorSessaoInfo" style="color:var(--muted); font-size:0.8rem;">Gestor autenticado • Atualizacao a cada 1 min</span>
         </div>
         <div class="action-group">
-          <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar Dados</button>
+          <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
           <button class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
         </div>
       </div>
 
       <div class="filter-bar">
-        <button class="btn-primary btn-sm" id="btnFiltroPendente" onclick="definirFiltro('Pendente')">Pendentes (Fila do Dia)</button>
-        <button class="btn-secondary btn-sm" id="btnFiltroConcluido" onclick="definirFiltro('Concluido')">Concluidas (Historico)</button>
+        <button class="btn-primary btn-sm" id="btnFiltroPendente" onclick="definirFiltro('Pendente')">Pendentes</button>
+        <button class="btn-secondary btn-sm" id="btnFiltroConcluido" onclick="definirFiltro('Concluido')">Concluidas</button>
       </div>
 
       <div class="card" style="overflow-x:auto;">
@@ -1675,7 +1737,7 @@
             </tr>
           </thead>
           <tbody id="tabelaVisitas">
-            <tr><td colspan="5" style="color:var(--muted);">Clique em "Atualizar Dados" ou aguarde a atualizacao automatica de 1 min.</td></tr>
+            <tr><td colspan="5" style="color:var(--muted);">Carregando visitas...</td></tr>
           </tbody>
         </table>
       </div>
@@ -1684,12 +1746,12 @@
     <!-- 5. PLANOS DE ACAO CONSOLIDADOS (GESTOR) -->
     <section id="secPlanosGestor" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h2 style="margin-bottom:4px;">Planos de Acao das Visitas</h2>
-            <p class="sub-desc" style="margin:0;">Todas as acoes corretivas registradas nas perguntas dos checklists enviados.</p>
+            <h2 style="margin-bottom:2px;">Planos de Acao</h2>
+            <p class="sub-desc" style="margin:0;">Acoes corretivas registradas nas perguntas.</p>
           </div>
-          <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar Dados</button>
+          <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
         </div>
 
         <div style="overflow-x:auto;">
@@ -1698,13 +1760,13 @@
               <tr>
                 <th>Data</th>
                 <th>Fazenda / Entrevistado</th>
-                <th>Pergunta / Item</th>
-                <th>Plano de Acao &amp; Prazo</th>
-                <th>Status Visita</th>
+                <th>Pergunta</th>
+                <th>Plano de Acao</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody id="tabelaPlanosGestor">
-              <tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao registrado ainda.</td></tr>
+              <tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao registrado.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1714,45 +1776,45 @@
     <!-- 6. ABAS PERSONALIZADAS / CRIADOR DE MODELOS -->
     <section id="secModelos" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h2 style="margin-bottom:4px;">Abas Personalizadas (Modelos de Checklist)</h2>
-            <p class="sub-desc" style="margin:0;">Crie abas personalizadas com perguntas, informativo (i), plano de acao e pontuacao (normalizada ate 100 pontos).</p>
+            <h2 style="margin-bottom:2px;">Abas Personalizadas</h2>
+            <p class="sub-desc" style="margin:0;">Crie modelos com perguntas, info (i), plano de acao e peso (0-100).</p>
           </div>
-          <button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()">Voltar ao Painel</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()">Voltar</button>
         </div>
 
         <div class="grid-2">
           <div>
-            <label>Nome da Aba / Modelo de Checklist *</label>
+            <label>Nome da Aba / Modelo *</label>
             <input type="text" id="novoModeloNome" placeholder="Ex.: Vistoria de Pastagem &amp; Cerca" />
           </div>
           <div>
-            <label>Area / Setor Padrao</label>
-            <input type="text" id="novoModeloArea" placeholder="Ex.: Visita Mensal / Pecuaria / Lavoura" value="Visita Tecnica" />
+            <label>Area Padrao</label>
+            <input type="text" id="novoModeloArea" placeholder="Ex.: Visita Tecnica" value="Visita Tecnica" />
           </div>
         </div>
 
         <div class="acomp-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <strong style="font-size:0.92rem;">Perguntas desta Aba Personalizada</strong>
-            <span id="somaPesosCriadorBadge" class="badge info-pill">Soma dos pesos: 0 pts (Escala final: 0 a 100)</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:0.88rem;">Perguntas da Aba</strong>
+            <span id="somaPesosCriadorBadge" class="badge info-pill">Soma: 0 pts (0-100)</span>
           </div>
 
           <div class="grid-3" style="margin-bottom:8px;">
             <div style="grid-column: span 2;">
               <label>Texto da Pergunta *</label>
-              <input type="text" id="novaPerguntaTexto" placeholder="Ex.: O cocho de sal mineral esta coberto e abastecido?" />
+              <input type="text" id="novaPerguntaTexto" placeholder="Ex.: O cocho de sal mineral esta coberto?" />
             </div>
             <div>
-              <label>Pontuacao / Peso da Pergunta</label>
+              <label>Peso da Pergunta</label>
               <input type="number" id="novaPerguntaPeso" min="0" max="100" step="1" value="10" />
             </div>
           </div>
 
           <div>
             <label>Informativo da Pergunta (Botao "i")</label>
-            <input type="text" id="novaPerguntaDica" placeholder="Explique o que deve ser verificado nesta pergunta quando o tecnico clicar no (i)..." />
+            <input type="text" id="novaPerguntaDica" placeholder="O que verificar ao clicar no (i)..." />
           </div>
 
           <div class="grid-3" style="margin-bottom:8px;">
@@ -1761,20 +1823,20 @@
               <select id="novaPerguntaTipo">
                 <option value="sim_nao">Sim / Nao</option>
                 <option value="conformidade">Conforme / Nao Conforme / N/A</option>
-                <option value="numero">Numerico (Quantidade / Valor)</option>
-                <option value="texto">Texto Livre / Observacao</option>
+                <option value="numero">Numerico</option>
+                <option value="texto">Texto Livre</option>
               </select>
             </div>
             <div>
-              <label>Plano de Acao na Pergunta</label>
+              <label>Plano de Acao</label>
               <select id="novaPerguntaPlano">
                 <option value="negativo">Obrigatorio se Nao / Nao Conforme</option>
-                <option value="sempre">Sempre disponivel (opcional)</option>
-                <option value="nao">Nao usar plano de acao</option>
+                <option value="sempre">Sempre disponivel</option>
+                <option value="nao">Nao usar</option>
               </select>
             </div>
             <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-info" style="width:100%; margin-bottom:12px;" onclick="adicionarPerguntaNoConstrutor()">+ Adicionar Pergunta</button>
+              <button type="button" class="btn-info" style="width:100%; margin-bottom:10px;" onclick="adicionarPerguntaNoConstrutor()">+ Adicionar Pergunta</button>
             </div>
           </div>
 
@@ -1782,13 +1844,13 @@
         </div>
 
         <div class="action-group" style="justify-content:flex-end;">
-          <button type="button" class="btn-secondary" onclick="limparConstrutorModelo()">Limpar Formulario</button>
-          <button type="button" class="btn-primary" onclick="salvarNovoModeloPersonalizado()">Salvar Aba Personalizada</button>
+          <button type="button" class="btn-secondary" onclick="limparConstrutorModelo()">Limpar</button>
+          <button type="button" class="btn-primary" onclick="salvarNovoModeloPersonalizado()">Salvar Aba</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>Abas / Modelos Disponiveis no Sistema</h2>
+        <h2>Modelos Disponiveis</h2>
         <div id="listaModelosExistentes" class="file-chip-list"></div>
       </div>
     </section>
@@ -1809,7 +1871,7 @@
   </div>
 </div>
 
-<!-- MODAL DE EDIÇÃO UNIFICADA (CORREÇÃO DO TÉCNICO OU EDIÇÃO DO GESTOR) -->
+<!-- MODAL DE EDIÇÃO UNIFICADA -->
 <div id="modalEditarCorrecao" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalEdicaoCorrecao()">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
@@ -1826,8 +1888,8 @@
       <div>
         <label>Coordenadas GPS</label>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="editGps" placeholder="Latitude, Longitude" style="margin-bottom:12px;" />
-          <button type="button" class="btn-secondary btn-sm" style="height:44px; flex-shrink:0;" onclick="capturarGpsEdicao()">GPS</button>
+          <input type="text" id="editGps" placeholder="Latitude, Longitude" style="margin-bottom:10px;" />
+          <button type="button" class="btn-secondary btn-sm" style="height:42px; flex-shrink:0;" onclick="capturarGpsEdicao()">GPS</button>
         </div>
       </div>
     </div>
@@ -1845,21 +1907,18 @@
 
     <div id="modalEditItens"></div>
 
-    <div style="margin-top:12px;">
-      <label id="labelEditObservacoes">Observacoes Gerais / Ajustes Realizados</label>
+    <div style="margin-top:10px;">
+      <label id="labelEditObservacoes">Observacoes Gerais</label>
       <textarea id="editObservacoes" rows="3" placeholder="Descreva as observacoes ou ajustes realizados..."></textarea>
     </div>
 
-    <div class="photo-box" style="margin-bottom:14px;">
+    <div class="photo-box" style="margin-bottom:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div>
-          <div style="font-weight:700; font-size:0.9rem;">Anexar Novas Fotos</div>
-          <div style="color:var(--muted); font-size:0.78rem;">Adicione novas fotos se necessario (as fotos anteriores permanecem).</div>
-        </div>
-        <span id="editContadorFotosBadge" class="badge online">0 novas fotos</span>
+        <div style="font-weight:700; font-size:0.88rem;">Anexar Novas Fotos</div>
+        <span id="editContadorFotosBadge" class="badge online">0 novas</span>
       </div>
       <div class="photo-actions">
-        <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('editFotoCameraInput').click()">Tirar Nova Foto</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('editFotoCameraInput').click()">Tirar Foto</button>
         <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('editFotoGaleriaInput').click()">Anexar Arquivos</button>
       </div>
       <input type="file" id="editFotoCameraInput" class="hidden" accept="image/*" capture="environment" onchange="adicionarFotosEdicao(this.files)" />
@@ -1878,7 +1937,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-08-v11";
+    const VERSAO_ATUAL = "2026-12-08-v12";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -1898,7 +1957,6 @@
   ];
   const INTERVALO_AUTO_MS = 60000;
 
-  /* MODELOS PADRAO COM INFORMATIVOS DETALHADOS NO BOTAO (i) */
   const MODELOS_PADRAO = [
     {
       id: "mod_pecuaria_planilha",
@@ -1912,7 +1970,7 @@
           tipo: "sim_nao",
           peso: 20,
           planoModo: "negativo",
-          dica: "Confirme se o atendimento presencial na propriedade foi concluido. Caso nao tenha ocorrido (ex.: produtor ausente ou estrada bloqueada), marque 'Nao' e registre o motivo e nova data no Plano de Acao."
+          dica: "Confirme se o atendimento presencial na propriedade foi concluido. Caso nao tenha ocorrido, marque 'Nao' e registre o motivo e nova data no Plano de Acao."
         },
         {
           id: "pec_2",
@@ -1921,7 +1979,7 @@
           tipo: "texto",
           peso: 10,
           planoModo: "sempre",
-          dica: "Informe de forma objetiva o manejo nutricional, sanitario ou de pastagem orientado ao produtor durante esta visita (equivale ao receituario deixado na fazenda)."
+          dica: "Informe de forma objetiva o manejo nutricional, sanitario ou de pastagem orientado ao produtor durante esta visita."
         },
         {
           id: "pec_3",
@@ -1951,7 +2009,7 @@
           unidade: "vacas",
           peso: 5,
           planoModo: "nao",
-          dica: "Quantidade exata de vacas sendo ordenhadas diariamente no momento da visita. Ao preencher este campo e a producao diaria, a media por vaca e calculada automaticamente."
+          dica: "Quantidade exata de vacas sendo ordenhadas diariamente no momento da visita."
         },
         {
           id: "pec_6",
@@ -1961,7 +2019,7 @@
           unidade: "litros/dia",
           peso: 10,
           planoModo: "sempre",
-          dica: "Volume total de leite produzido por dia na propriedade (somando primeira e segunda ordenha, incluindo leite destinado a bezerros ou consumo interno)."
+          dica: "Volume total de leite produzido por dia na propriedade (somando ordenhas do dia)."
         },
         {
           id: "pec_7",
@@ -1971,7 +2029,7 @@
           unidade: "L/vaca/dia",
           peso: 5,
           planoModo: "nao",
-          dica: "Media diaria em litros por vaca em lactacao (Producao diaria dividida pelas vacas em lactacao). Voce pode manter o calculo automatico ou ajustar manualmente."
+          dica: "Media diaria em litros por vaca em lactacao. Calculado automaticamente quando vacas em lactacao e producao diaria sao preenchidas."
         },
         {
           id: "pec_8",
@@ -1981,7 +2039,7 @@
           unidade: "R$",
           peso: 5,
           planoModo: "nao",
-          dica: "Faturamento bruto mensal obtido com a venda do leite ao laticinio ou cooperativa (Volume mensal x Preco pago por litro)."
+          dica: "Faturamento bruto mensal obtido com a venda do leite."
         },
         {
           id: "pec_9",
@@ -1991,7 +2049,7 @@
           unidade: "R$/L",
           peso: 5,
           planoModo: "sempre",
-          dica: "Valor liquido ou bruto recebido por litro no ultimo fechamento do laticinio (ex.: 2.45). Se houver penalidade por qualidade/CCS, registre no Plano de Acao."
+          dica: "Valor por litro recebido no ultimo fechamento (ex.: 2.45)."
         },
         {
           id: "pec_10",
@@ -2000,7 +2058,7 @@
           tipo: "sim_nao",
           peso: 15,
           planoModo: "negativo",
-          dica: "Verifique se ha silo trincheira, superficie ou bolsa abastecido para reserva alimentar na seca. Se 'Nao', defina um plano de acao para planejamento forrageiro."
+          dica: "Verifique se ha silo abastecido para reserva alimentar na seca."
         },
         {
           id: "pec_11",
@@ -2009,7 +2067,7 @@
           tipo: "sim_nao",
           peso: 15,
           planoModo: "negativo",
-          dica: "Avalie se o produtor executou as orientacoes deixadas na visita anterior. Caso 'Nao', registre no Plano de Acao o que ficou pendente e o novo prazo."
+          dica: "Avalie se o produtor executou as orientacoes deixadas na visita anterior."
         }
       ]
     },
@@ -2025,7 +2083,7 @@
           tipo: "conformidade",
           peso: 20,
           planoModo: "negativo",
-          dica: "Inspecione se o deposito possui ventilacao, piso impermeavel, tranca, sinalizacao de perigo e separacao de sementes/racoes, alem da triplice lavagem das embalagens."
+          dica: "Inspecione se o deposito possui ventilacao, piso impermeavel, tranca, sinalizacao e embalagens lavadas."
         },
         {
           id: "agr_2",
@@ -2034,7 +2092,7 @@
           tipo: "conformidade",
           peso: 20,
           planoModo: "negativo",
-          dica: "Verifique se os aplicadores utilizam jaleco, calca hidrorrepelente, luvas nitrilicas, botas, viseira/oculos e respirador com filtro valido durante o preparo e aplicacao."
+          dica: "Verifique o uso correto de EPIs completos durante preparo e aplicacao."
         },
         {
           id: "agr_3",
@@ -2043,7 +2101,7 @@
           tipo: "conformidade",
           peso: 20,
           planoModo: "negativo",
-          dica: "Observe a existencia e manutencao de curvas de nivel, terracos, bacias de contencao (barraginhas) e ausencia de sulcos profundos de erosao nos talhoes."
+          dica: "Observe curvas de nivel, terracos, bacias de contencao e ausencia de erosoes."
         },
         {
           id: "agr_4",
@@ -2052,7 +2110,7 @@
           tipo: "conformidade",
           peso: 20,
           planoModo: "negativo",
-          dica: "Confira se as datas, produtos, doses, talhoes e periodos de carencia estao anotados no caderno de campo ou planilha da propriedade."
+          dica: "Confira se datas, produtos, doses e carencias estao registrados."
         },
         {
           id: "agr_5",
@@ -2061,7 +2119,7 @@
           tipo: "conformidade",
           peso: 20,
           planoModo: "negativo",
-          dica: "Avalie a vazao dos bicos, ausencia de vazamentos, manometro funcionando e afericao da taxa de aplicacao (L/ha) do pulverizador."
+          dica: "Avalie vazao dos bicos, ausencia de vazamentos, manometro e calibracao."
         }
       ]
     }
@@ -2087,6 +2145,7 @@
   let etapaCampoAtual = 1;
   let perguntaAtualIdx = 0;
   let atualizandoDados = false;
+  let sincronizandoRascunhos = false;
   let splashTimer = null;
   let splashRetornoTimer = null;
   let telaEnvioTravada = false;
@@ -2111,6 +2170,27 @@
   const MODELOS_CUSTOM_KEY = "Checklist testes_modelos_personalizados";
   const RASCUNHOS_KEY = "Checklist testes_rascunhos_em_andamento";
 
+  function alternarMenuCargos() {
+    const menu = document.getElementById("menuCargosDropdown");
+    if (menu) menu.classList.toggle("hidden");
+  }
+
+  function escolherCargoLista(cargo) {
+    const input = document.getElementById("entrevistadoCargo");
+    if (input) input.value = cargo;
+    const menu = document.getElementById("menuCargosDropdown");
+    if (menu) menu.classList.add("hidden");
+    onAlterarDadosEtapa1();
+  }
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.querySelector(".cargo-picker-wrap");
+    const menu = document.getElementById("menuCargosDropdown");
+    if (menu && wrap && !wrap.contains(e.target)) {
+      menu.classList.add("hidden");
+    }
+  });
+
   function obterTodosModelos() {
     let custom = [];
     try {
@@ -2130,7 +2210,6 @@
     return Array.isArray(mod.itens) ? mod.itens : [];
   }
 
-  /* NORMALIZACAO DO HISTORICO DE ETAPAS */
   function construirHistoricoEtapas(visita) {
     if (Array.isArray(visita.historico_etapas) && visita.historico_etapas.length > 0) {
       return visita.historico_etapas;
@@ -2232,7 +2311,6 @@
     `;
   }
 
-  /* PONTUACAO ATE 100 */
   function calcularPontuacaoChecklist(itens, mapaRespostas) {
     let pontosPossiveisBrutos = 0;
     let pontosObtidosBrutos = 0;
@@ -2271,22 +2349,19 @@
   }
 
   function renderizarAbasModelos() {
-    const bar = document.getElementById("barraModelosCampo");
-    if (!bar) return;
+    const sel = document.getElementById("selectModeloCampo");
     const modelos = obterTodosModelos();
     if (!modelos.some(m => m.id === modeloAtivoId)) {
       modeloAtivoId = modelos[0].id;
     }
 
-    bar.innerHTML = modelos.map(m => {
-      const ativo = m.id === modeloAtivoId;
-      const somaPesos = (m.itens || []).reduce((acc, it) => acc + Number(it.peso || 0), 0);
-      return `
-        <button type="button" class="model-tab-btn ${ativo ? "active" : ""}" onclick="selecionarModeloChecklist('${m.id}')">
-          ${m.nome} (${(m.itens || []).length} itens • ${somaPesos} pts)
-        </button>
-      `;
-    }).join("");
+    if (sel) {
+      sel.innerHTML = modelos.map(m => {
+        const somaPesos = (m.itens || []).reduce((acc, it) => acc + Number(it.peso || 0), 0);
+        return `<option value="${m.id}">${m.nome} (${(m.itens || []).length} itens • ${somaPesos} pts)</option>`;
+      }).join("");
+      sel.value = modeloAtivoId;
+    }
 
     const atual = obterModeloAtivo();
     const tit = document.getElementById("tituloModeloCampo");
@@ -2294,7 +2369,7 @@
   }
 
   function selecionarModeloChecklist(novoModeloId) {
-    if (novoModeloId === modeloAtivoId) return;
+    if (!novoModeloId || novoModeloId === modeloAtivoId) return;
     if (Object.keys(respostas).length > 0 || (document.getElementById("fazenda").value || "").trim()) {
       salvarRascunhoAtual(false);
     }
@@ -2308,10 +2383,10 @@
     renderizarAbasModelos();
     atualizarContadorChecklist();
     irParaEtapaCampo(1);
-    mostrarToast(`Aba selecionada: ${obterModeloAtivo().nome}`);
+    mostrarToast(`Modelo: ${obterModeloAtivo().nome}`);
   }
 
-  /* RASCUNHOS SALVOS */
+  /* RASCUNHOS SINCRONIZADOS (CELULAR + PC) */
   function lerRascunhos() {
     try {
       const raw = JSON.parse(localStorage.getItem(RASCUNHOS_KEY) || "[]");
@@ -2331,6 +2406,66 @@
     if (el) el.textContent = lerRascunhos().length;
   }
 
+  async function enviarRascunhoParaNuvem(registro, acao = "salvar_rascunho") {
+    if (!estaOnline() || !registro) return;
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          acao,
+          id_rascunho: registro.id,
+          id: registro.id,
+          tecnico: registro.tecnico || tecnicoUsuarioAtivo || "",
+          rascunho: registro
+        })
+      });
+    } catch {}
+  }
+
+  async function sincronizarRascunhosNuvem(silencioso = true) {
+    if (!estaOnline() || sincronizandoRascunhos) return;
+    sincronizandoRascunhos = true;
+    try {
+      const tecParam = encodeURIComponent(tecnicoUsuarioAtivo || tecnicoUsuarioLogin || "");
+      const resp = await fetch(`${API_URL}?acao=listar_rascunhos&tecnico=${tecParam}&v=${Date.now()}`, { cache: "no-store" });
+      const json = await resp.json().catch(() => null);
+      const nuvemLista = Array.isArray(json?.rascunhos) ? json.rascunhos : [];
+
+      const locais = lerRascunhos();
+      const mapa = new Map();
+
+      locais.forEach(r => {
+        if (r && r.id) mapa.set(String(r.id), r);
+      });
+
+      nuvemLista.forEach(item => {
+        const obj = item && item.rascunho && typeof item.rascunho === "object" ? item.rascunho : item;
+        const id = String(obj?.id || obj?.id_rascunho || "").trim();
+        if (!id) return;
+        const normalizado = { ...obj, id };
+        const existente = mapa.get(id);
+        if (!existente || Number(normalizado.timestamp || 0) >= Number(existente.timestamp || 0)) {
+          mapa.set(id, normalizado);
+        }
+      });
+
+      const mesclados = Array.from(mapa.values()).sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+      salvarListaRascunhos(mesclados);
+      renderizarTabelaRascunhos();
+
+      if (!silencioso) {
+        mostrarToast("Rascunhos sincronizados entre celular e PC!");
+      }
+    } catch {
+      if (!silencioso) {
+        renderizarTabelaRascunhos();
+      }
+    } finally {
+      sincronizandoRascunhos = false;
+    }
+  }
+
   function salvarRascunhoAtual(notificar = false) {
     if (perfilLogado !== "tecnico") return;
     const fazenda = (document.getElementById("fazenda").value || "").trim();
@@ -2341,7 +2476,7 @@
     const qtdResp = Object.keys(respostas).filter(k => String(respostas[k] || "").trim() !== "").length;
 
     if (!fazenda && !entrNome && qtdResp === 0 && !obs) {
-      if (notificar) mostrarToast("Preencha pelo menos a fazenda ou uma pergunta para salvar o rascunho.");
+      if (notificar) mostrarToast("Preencha a fazenda ou uma pergunta para salvar o rascunho.");
       return;
     }
 
@@ -2352,11 +2487,12 @@
     const modelo = obterModeloAtivo();
     const itens = obterItensAtivos();
     const calc = calcularPontuacaoChecklist(itens, respostas);
+    const agoraTs = Date.now();
 
     const registro = {
       id: rascunhoAtivoId,
-      atualizadoEm: formatarDataHoraCurta(new Date().toISOString()),
-      timestamp: Date.now(),
+      atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()),
+      timestamp: agoraTs,
       tecnico: tecnicoUsuarioAtivo,
       modeloId: modelo.id,
       modeloNome: modelo.nome,
@@ -2381,9 +2517,10 @@
 
     salvarListaRascunhos(lista);
     renderizarTabelaRascunhos();
+    enviarRascunhoParaNuvem(registro, "salvar_rascunho");
 
     if (notificar) {
-      mostrarToast("Rascunho salvo! Voce pode continuar de onde parou a qualquer momento.");
+      mostrarToast("Rascunho salvo e sincronizado!");
     }
   }
 
@@ -2393,9 +2530,11 @@
 
   function removerRascunhoPorId(idRascunho) {
     if (!idRascunho) return;
+    const alvo = lerRascunhos().find(r => r.id === idRascunho) || { id: idRascunho, tecnico: tecnicoUsuarioAtivo };
     const filtrados = lerRascunhos().filter(r => r.id !== idRascunho);
     salvarListaRascunhos(filtrados);
     renderizarTabelaRascunhos();
+    enviarRascunhoParaNuvem(alvo, "excluir_rascunho");
   }
 
   function continuarRascunho(idRascunho) {
@@ -2433,7 +2572,7 @@
     rascunhoAtivoId = "";
     limparFormulario();
     mudarAba("campo");
-    mostrarToast("Novo checklist em branco iniciado.");
+    mostrarToast("Novo checklist iniciado.");
   }
 
   function renderizarTabelaRascunhos() {
@@ -2442,7 +2581,7 @@
     const lista = lerRascunhos();
 
     if (lista.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho em andamento no momento.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>`;
       return;
     }
 
@@ -2456,8 +2595,8 @@
           <td><span class="item-area-tag">${r.modeloNome || "Checklist"}</span></td>
           <td><strong>${r.fazenda}</strong><br><small style="color:var(--muted);">${entr}</small></td>
           <td>
-            <span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span><br>
-            <small style="color:var(--text-soft);">Nota parcial: ${r.nota100}/100</small>
+            <span class="pill-fila">${r.qtdRespondidas}/${r.totalItens}</span><br>
+            <small style="color:var(--text-soft);">Nota: ${r.nota100}/100</small>
           </td>
           <td>
             <div class="action-group">
@@ -2489,7 +2628,7 @@
       id: "perg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       area,
       texto,
-      dica: dica || "Avalie este item conforme os criterios tecnicos da propriedade e registre evidencias se necessario.",
+      dica: dica || "Avalie este item conforme os criterios tecnicos da propriedade.",
       tipo,
       peso,
       planoModo
@@ -2519,19 +2658,12 @@
     if (!listaEl || !somaBadge) return;
 
     const soma = perguntasConstrutorTemp.reduce((acc, p) => acc + Number(p.peso || 0), 0);
-    somaBadge.textContent = `Soma dos pesos: ${soma} pts (Escala final: 0 a 100)`;
+    somaBadge.textContent = `Soma: ${soma} pts (0-100)`;
 
     if (perguntasConstrutorTemp.length === 0) {
-      listaEl.innerHTML = `<div style="color:var(--muted); font-size:0.82rem;">Nenhuma pergunta adicionada ainda. Adicione acima para montar sua aba personalizada.</div>`;
+      listaEl.innerHTML = `<div style="color:var(--muted); font-size:0.82rem;">Nenhuma pergunta adicionada ainda.</div>`;
       return;
     }
-
-    const labelsTipo = {
-      sim_nao: "Sim / Nao",
-      conformidade: "Conforme / Nao Conforme / N/A",
-      numero: "Numerico",
-      texto: "Texto Livre"
-    };
 
     listaEl.innerHTML = perguntasConstrutorTemp.map((p, idx) => `
       <div class="file-chip">
@@ -2539,7 +2671,7 @@
           <span class="file-chip-icon">${p.peso} pts</span>
           <div class="file-chip-text">
             <div class="file-chip-name">${idx + 1}. ${p.texto}</div>
-            <div class="file-chip-size">${labelsTipo[p.tipo] || p.tipo} • Info (i): ${p.dica}</div>
+            <div class="file-chip-size">${p.dica}</div>
           </div>
         </div>
         <button type="button" class="btn-danger-outline btn-sm" style="padding:5px 9px; min-height:30px;" onclick="removerPerguntaConstrutor(${idx})">Remover</button>
@@ -2550,12 +2682,12 @@
   function salvarNovoModeloPersonalizado() {
     const nome = (document.getElementById("novoModeloNome").value || "").trim();
     if (!nome) {
-      mostrarToast("Informe o nome da aba / modelo de checklist.");
+      mostrarToast("Informe o nome da aba / modelo.");
       document.getElementById("novoModeloNome").focus();
       return;
     }
     if (perguntasConstrutorTemp.length === 0) {
-      mostrarToast("Adicione pelo menos 1 pergunta na aba personalizada.");
+      mostrarToast("Adicione pelo menos 1 pergunta na aba.");
       return;
     }
 
@@ -2582,7 +2714,7 @@
     modeloAtivoId = novoModelo.id;
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
-    mostrarToast(`Aba personalizada "${nome}" criada e selecionada!`);
+    mostrarToast(`Aba "${nome}" criada e selecionada!`);
   }
 
   function excluirModeloPersonalizado(idModelo) {
@@ -2614,12 +2746,12 @@
             <span class="file-chip-icon">${(m.itens || []).length} itens</span>
             <div class="file-chip-text">
               <div class="file-chip-name">${m.nome}</div>
-              <div class="file-chip-size">Soma dos pesos: ${soma} pts • Normalizado de 0 a 100 pts</div>
+              <div class="file-chip-size">Pesos: ${soma} pts • Escala 0-100</div>
             </div>
           </div>
           <div class="action-group">
-            ${perfilLogado === "tecnico" ? `<button type="button" class="btn-primary btn-sm" onclick="usarModeloNoCampo('${m.id}')">Usar Aba</button>` : ""}
-            ${!m.padraoSistema ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${m.id}')">Excluir</button>` : `<span style="color:var(--muted); font-size:0.76rem;">Padrao</span>`}
+            ${perfilLogado === "tecnico" ? `<button type="button" class="btn-primary btn-sm" onclick="usarModeloNoCampo('${m.id}')">Usar</button>` : ""}
+            ${!m.padraoSistema ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${m.id}')">Excluir</button>` : `<span style="color:var(--muted); font-size:0.74rem;">Padrao</span>`}
           </div>
         </div>
       `;
@@ -2830,6 +2962,10 @@
       ? `Bem-vindo, Tecnico ${tecnicoUsuarioAtivo}`
       : `Bem-vindo, Gestor ${gestorUsuarioAtivo}`;
 
+    if (ehTecnico && estaOnline()) {
+      sincronizarRascunhosNuvem(true);
+    }
+
     const barra = document.getElementById("splashBarra");
     const pctLabel = document.getElementById("splashPercentual");
     const statusTxt = document.getElementById("splashStatusTexto");
@@ -2842,7 +2978,7 @@
     c1.className = "splash-chip active";
     c2.className = "splash-chip";
     c3.className = "splash-chip";
-    statusTxt.textContent = "Carregando abas personalizadas, rascunhos e sincronizacao...";
+    statusTxt.textContent = "Sincronizando rascunhos, fazendas e dados do perfil...";
 
     let progresso = 15;
     splashTimer = setInterval(() => {
@@ -2859,9 +2995,9 @@
         c3.className = "splash-chip done";
         statusTxt.textContent = "Tudo pronto! Abrindo sistema...";
         clearInterval(splashTimer);
-        splashRetornoTimer = setTimeout(() => concluirCarregamentoAgora(), 450);
+        splashRetornoTimer = setTimeout(() => concluirCarregamentoAgora(), 400);
       }
-    }, 350);
+    }, 320);
   }
 
   function mostrarTelaEnvioVisita(nomeFazenda, qtdFotos) {
@@ -2881,7 +3017,7 @@
     pill.className = "splash-pill";
 
     document.getElementById("splashBoasVindas").textContent = `Enviando visita: ${nomeFazenda}`;
-    document.getElementById("splashStatusTexto").textContent = `Consolidando pontuacao (0-100), planos de acao e ${qtdFotos} foto(s)...`;
+    document.getElementById("splashStatusTexto").textContent = `Enviando pontuacao, planos de acao e ${qtdFotos} foto(s)...`;
 
     const barra = document.getElementById("splashBarra");
     const pctLabel = document.getElementById("splashPercentual");
@@ -2907,8 +3043,8 @@
     document.getElementById("chipEtapa2").className = "splash-chip done";
     document.getElementById("chipEtapa3").className = "splash-chip done";
 
-    document.getElementById("splashBoasVindas").textContent = sincronizadoComSucesso ? "Visita concluida!" : "Visita salva localmente na fila!";
-    document.getElementById("splashStatusTexto").textContent = "Escolha ir para Acompanhamento agora ou iniciar Nova visita.";
+    document.getElementById("splashBoasVindas").textContent = sincronizadoComSucesso ? "Visita concluida!" : "Visita salva na fila local!";
+    document.getElementById("splashStatusTexto").textContent = "Escolha o proximo passo:";
 
     document.getElementById("btnEnvioAcompanhamento").disabled = false;
     document.getElementById("btnEnvioNovaVisita").disabled = false;
@@ -2951,13 +3087,13 @@
 
     if (ehGestor) {
       const infoGestor = document.getElementById("gestorSessaoInfo");
-      if (infoGestor) infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao automatica a cada 1 min`;
+      if (infoGestor) infoGestor.textContent = `Gestor: ${gestorUsuarioAtivo} • Atualizacao a cada 1 min`;
       mudarAba("gestor");
     } else {
       atualizarTravaCampoTecnico();
       const infoTec = document.getElementById("tecnicoSessaoInfo");
       if (infoTec) {
-        const escopo = tecnicoFazendaFixa ? ` • Propriedade: ${tecnicoFazendaFixa}` : "";
+        const escopo = tecnicoFazendaFixa ? ` • ${tecnicoFazendaFixa}` : "";
         infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo} • Sincronizacao celular/PC a cada 1 min`;
       }
       mudarAba(abaAtiva || "campo");
@@ -3015,7 +3151,6 @@
     mostrarToast("Sessao encerrada.");
   }
 
-  /* TOTP MICROSOFT AUTHENTICATOR */
   function obterGestorPorIdentificador(identificador) {
     const limpo = String(identificador || "").trim().toLowerCase();
     if (!limpo) return null;
@@ -3088,7 +3223,6 @@
     }
   }
 
-  /* FAZENDAS */
   function chavePerfilTecnico(nomeTecnico) {
     return String(nomeTecnico || tecnicoUsuarioAtivo || "__padrao__").trim().toLowerCase();
   }
@@ -3130,12 +3264,12 @@
     const input = document.getElementById("fazenda");
     const nome = input.value.trim();
     if (!nome) {
-      mostrarToast("Digite o nome da fazenda / produtor para salvar na lista.");
+      mostrarToast("Digite o nome da fazenda / produtor.");
       return;
     }
     registrarFazenda(nome, tecnicoUsuarioAtivo);
     onAlterarDadosEtapa1();
-    mostrarToast(`Fazenda "${nome}" salva na lista.`);
+    mostrarToast(`Fazenda "${nome}" salva.`);
   }
 
   function selecionarFazendaSalva(valor) {
@@ -3160,13 +3294,12 @@
     }
     if (selectProd) {
       const valProd = selectProd.value;
-      selectProd.innerHTML = `<option value="">Todas as fazendas / produtores</option>` +
+      selectProd.innerHTML = `<option value="">Todas as fazendas</option>` +
         combinadas.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join("");
       if (combinadas.includes(valProd)) selectProd.value = valProd;
     }
   }
 
-  /* LOGIN */
   function fazerLoginTecnico() {
     const usuario = (document.getElementById("loginTecnicoUsuario").value || "").trim().toLowerCase();
     const senha = (document.getElementById("loginTecnicoSenha").value || "").trim();
@@ -3214,7 +3347,6 @@
     aplicarEstadoSessao();
   }
 
-  /* VALIDACAO DAS ETAPAS */
   function onAlterarDadosEtapa1() {
     atualizarBotoesEtapaCampo();
     autoSalvarRascunhoSilencioso();
@@ -3265,8 +3397,8 @@
     if (btnAvancar2) btnAvancar2.disabled = !ok1;
     if (aviso1) {
       aviso1.textContent = ok1
-        ? "Etapa 1 concluida! Voce ja pode avancar para o questionario."
-        : "Preencha fazenda, nome/cargo do entrevistado e GPS para liberar o questionario.";
+        ? "Dados prontos! Avance para as perguntas."
+        : "Preencha fazenda, nome/cargo do entrevistado e GPS.";
       aviso1.style.color = ok1 ? "#4ade80" : "var(--warn)";
     }
 
@@ -3287,14 +3419,14 @@
     const pctProgresso = itens.length > 0 ? Math.round((totalMarcadas / itens.length) * 100) : 0;
 
     const badge = document.getElementById("contadorRespondidasBadge");
-    if (badge) badge.textContent = `${totalMarcadas}/${itens.length} itens`;
+    if (badge) badge.textContent = `${totalMarcadas}/${itens.length}`;
 
     const notaBadge = document.getElementById("pontuacaoTempoRealBadge");
-    if (notaBadge) notaBadge.textContent = `Nota: ${calc.nota100} / 100 pts`;
+    if (notaBadge) notaBadge.textContent = `${calc.nota100}/100 pts`;
 
     const progLabel = document.getElementById("qProgressoLabel");
     const progFill = document.getElementById("qProgressoFill");
-    if (progLabel) progLabel.textContent = `Progresso: ${pctProgresso}% (${totalMarcadas} de ${itens.length} respondidas)`;
+    if (progLabel) progLabel.textContent = `${pctProgresso}% (${totalMarcadas}/${itens.length})`;
     if (progFill) progFill.style.width = `${pctProgresso}%`;
 
     const resumoEtapa3 = document.getElementById("resumoNotaEtapa3");
@@ -3306,7 +3438,7 @@
     const qtdPlanos = Object.values(planosAcao).filter(v => String(v || "").trim()).length;
     const resumoPlanos3 = document.getElementById("resumoPlanosEtapa3");
     if (resumoPlanos3) {
-      resumoPlanos3.innerHTML = `<strong>${qtdPlanos}</strong> plano(s) de acao registrado(s)<br>Peso bruto: ${calc.brutoObtido}/${calc.brutoPossivel} pts`;
+      resumoPlanos3.innerHTML = `<strong>${qtdPlanos}</strong> plano(s) de acao<br>Peso bruto: ${calc.brutoObtido}/${calc.brutoPossivel}`;
     }
 
     atualizarBotoesEtapaCampo();
@@ -3314,12 +3446,12 @@
 
   function irParaEtapaCampo(etapa) {
     if (etapa >= 2 && !etapa1Completa()) {
-      mostrarToast("Conclua a Etapa 1 (Fazenda, Nome/Cargo do Entrevistado e GPS) antes de avancar.");
+      mostrarToast("Preencha Fazenda, Nome/Cargo do Entrevistado e GPS antes de avancar.");
       return;
     }
     if (etapa >= 2) salvarFazendaAutomatica();
     if (etapa >= 3 && !etapa2Completa()) {
-      mostrarToast("Responda todos os itens do questionario antes de prosseguir.");
+      mostrarToast("Responda todas as perguntas antes de ir para Fotos & Envio.");
       return;
     }
 
@@ -3333,9 +3465,9 @@
     const itens = obterItensAtivos();
     const sub = document.getElementById("resumoEtapaSub");
     if (sub) {
-      if (etapa === 1) sub.textContent = "Etapa 1 de 3 • Propriedade, entrevistado e localizacao GPS";
+      if (etapa === 1) sub.textContent = "Etapa 1 de 3 • Propriedade, entrevistado e GPS";
       if (etapa === 2) sub.textContent = `Etapa 2 de 3 • Pergunta ${perguntaAtualIdx + 1} de ${itens.length}`;
-      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Resumo da nota (0-100), fotos e envio";
+      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Observacoes, fotos e envio";
     }
 
     if (etapa === 2) {
@@ -3433,7 +3565,7 @@
         <div class="opt-group">
           <button type="button" class="opt-btn ${valorAtual === "Conforme" ? "sel-ok" : ""}" onclick="marcar(${perguntaAtualIdx}, 'Conforme')">✓ Conforme</button>
           <button type="button" class="opt-btn ${valorAtual === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcar(${perguntaAtualIdx}, 'Nao Conforme')">✕ Nao Conforme</button>
-          <button type="button" class="opt-btn ${valorAtual === "N/A" ? "sel-na" : ""}" onclick="marcar(${perguntaAtualIdx}, 'N/A')">— Nao se Aplica</button>
+          <button type="button" class="opt-btn ${valorAtual === "N/A" ? "sel-na" : ""}" onclick="marcar(${perguntaAtualIdx}, 'N/A')">— N/A</button>
         </div>
       `;
     } else if (item.tipo === "sim_nao") {
@@ -3445,9 +3577,9 @@
       `;
     } else if (item.tipo === "numero") {
       controlesHtml = `
-        <label>Informe o valor numerico ${item.unidade ? "(" + item.unidade + ")" : ""}:</label>
+        <label>Valor ${item.unidade ? "(" + item.unidade + ")" : ""}:</label>
         <div class="num-interactive-row">
-          <input type="number" step="any" value="${valorAtual.replace(/"/g, "&quot;")}" placeholder="Digite ou ajuste ao lado..." oninput="responderTextoOuNumero(${perguntaAtualIdx}, this.value)" />
+          <input type="number" step="any" value="${valorAtual.replace(/"/g, "&quot;")}" placeholder="Digite o valor..." oninput="responderTextoOuNumero(${perguntaAtualIdx}, this.value)" />
           <div class="num-step-btns">
             <button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx}, -10)">-10</button>
             <button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx}, -1)">-1</button>
@@ -3458,8 +3590,8 @@
       `;
     } else {
       controlesHtml = `
-        <label>Resposta / Descricao Tecnica:</label>
-        <textarea rows="3" placeholder="Digite a recomendacao ou observacao..." oninput="responderTextoOuNumero(${perguntaAtualIdx}, this.value)">${valorAtual}</textarea>
+        <label>Resposta / Orientacao:</label>
+        <textarea rows="3" placeholder="Digite aqui..." oninput="responderTextoOuNumero(${perguntaAtualIdx}, this.value)">${valorAtual}</textarea>
       `;
     }
 
@@ -3467,9 +3599,9 @@
       ? `
         <div class="nc-box ${exigePlanoNegativo ? "obrigatorio" : ""}">
           <label style="color:${exigePlanoNegativo ? "#fca5a5" : "#fcd34d"};">
-            Plano de Acao / Prazo ${exigePlanoNegativo ? "(obrigatorio para resposta negativa)" : "(opcional nesta pergunta)"}:
+            Plano de Acao / Prazo ${exigePlanoNegativo ? "(obrigatorio)" : "(opcional)"}:
           </label>
-          <input type="text" id="acao_${perguntaAtualIdx}" value="${acaoAtual.replace(/"/g, "&quot;")}" placeholder="Ex.: Implantar ajuste ate dia 25/12 - Responsavel: Produtor" oninput="atualizarAcaoCorretiva(${perguntaAtualIdx}, this.value)" />
+          <input type="text" id="acao_${perguntaAtualIdx}" value="${acaoAtual.replace(/"/g, "&quot;")}" placeholder="Ex.: Ajustar ate dia 25/12..." oninput="atualizarAcaoCorretiva(${perguntaAtualIdx}, this.value)" />
         </div>
       `
       : "";
@@ -3479,14 +3611,14 @@
         <div class="item-top-meta">
           <div class="item-meta-left">
             <span class="item-area-tag">${item.area || "Checklist"}</span>
-            <span class="item-pts-tag">Peso: ${Number(item.peso || 0)} pts</span>
+            <span class="item-pts-tag">${Number(item.peso || 0)} pts</span>
           </div>
-          <button type="button" class="info-i-btn ${infoAberta ? "aberto" : ""}" title="O que avaliar nesta pergunta" onclick="alternarInformativoPergunta(${perguntaAtualIdx})">i</button>
+          <button type="button" class="info-i-btn ${infoAberta ? "aberto" : ""}" title="Informativo da pergunta" onclick="alternarInformativoPergunta(${perguntaAtualIdx})">i</button>
         </div>
 
         ${infoAberta ? `
           <div class="info-drawer">
-            <div class="info-drawer-title">Informativo da Pergunta</div>
+            <div class="info-drawer-title">Informativo</div>
             <div>${textoInfo}</div>
           </div>
         ` : ""}
@@ -3506,8 +3638,8 @@
     const btnProx = document.getElementById("btnPerguntaProxima");
     btnProx.disabled = !perguntaEstaCompleta(perguntaAtualIdx);
     btnProx.textContent = perguntaAtualIdx === itens.length - 1
-      ? "Ir para Foto e Finalizar →"
-      : "Proxima Pergunta →";
+      ? "Fotos & Envio →"
+      : "Proxima →";
   }
 
   function selecionarPergunta(idx) {
@@ -3522,7 +3654,7 @@
   function navegarPergunta(delta) {
     const itens = obterItensAtivos();
     if (delta > 0 && !perguntaEstaCompleta(perguntaAtualIdx)) {
-      mostrarToast("Conclua a pergunta atual (e o plano de acao se obrigatorio) antes de avancar.");
+      mostrarToast("Conclua a pergunta atual antes de avancar.");
       return;
     }
     if (delta > 0 && perguntaAtualIdx === itens.length - 1) {
@@ -3543,7 +3675,6 @@
     renderizarPerguntaAtual();
   }
 
-  /* FOTOS */
   function comprimirArquivoImagem(file) {
     return new Promise((resolve) => {
       if (!file) return resolve(null);
@@ -3614,11 +3745,11 @@
     const btnLimpar = document.getElementById("btnLimparFotos");
     if (!badge || !grid) return;
 
-    badge.textContent = `${fotosAnexadas.length} ${fotosAnexadas.length === 1 ? "arquivo anexado" : "arquivos anexados"}`;
+    badge.textContent = `${fotosAnexadas.length} arq.`;
     if (btnLimpar) btnLimpar.disabled = fotosAnexadas.length === 0;
 
     if (fotosAnexadas.length === 0) {
-      grid.innerHTML = `<div style="color:var(--muted); font-size:0.82rem;">Nenhum arquivo de foto anexado ainda.</div>`;
+      grid.innerHTML = `<div style="color:var(--muted); font-size:0.8rem;">Nenhuma foto anexada.</div>`;
       return;
     }
 
@@ -3628,7 +3759,7 @@
           <span class="file-chip-icon">IMG ${idx + 1}</span>
           <div class="file-chip-text">
             <div class="file-chip-name">${f.nome}</div>
-            <div class="file-chip-size">Arquivo JPG • ~${f.tamanhoKb} KB</div>
+            <div class="file-chip-size">JPG • ~${f.tamanhoKb} KB</div>
           </div>
         </div>
         <button type="button" class="btn-danger-outline btn-sm" style="padding:5px 9px; min-height:30px;" onclick="removerFotoAnexada('${f.id}')">Remover</button>
@@ -3657,7 +3788,6 @@
     return links.map((url, idx) => `<a href="${url}" target="_blank" style="color:#38bdf8; font-weight:700;">Ver Foto ${links.length > 1 ? idx + 1 : ""}</a>`).join(" • ");
   }
 
-  /* MODAL VISUALIZAR DETALHES (GESTOR) */
   function abrirModalVisita(idVisita) {
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
     if (!visita) return;
@@ -3733,7 +3863,6 @@
     modalDetalhesVisitaId = null;
   }
 
-  /* MODAL DE EDIÇÃO UNIFICADA (TÉCNICO CORRIGINDO OU GESTOR EDITANDO) */
   function abrirModalEdicaoCorrecao(idVisita, modo = "tecnico") {
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
     if (!visita) return;
@@ -3769,14 +3898,14 @@
 
     const motivoBox = document.getElementById("modalEditMotivoBox");
     if (ehGestor) {
-      motivoBox.innerHTML = `<strong>Modo Edicao do Gestor:</strong> Altere respostas, entrevistado, planos de acao ou observacoes diretamente. A modificacao ficara registrada na linha do tempo da visita.`;
+      motivoBox.innerHTML = `<strong>Modo Edicao do Gestor:</strong> Altere respostas, entrevistado, planos de acao ou observacoes diretamente.`;
     } else {
-      motivoBox.innerHTML = `<strong>Motivo da Correcao Solicitada pelo Gestor:</strong><br>${visita.motivo_correcao || "Ajuste solicitado pelo gestor."}`;
+      motivoBox.innerHTML = `<strong>Motivo da Correcao:</strong><br>${visita.motivo_correcao || "Ajuste solicitado pelo gestor."}`;
     }
 
     document.getElementById("btnSalvarEdicaoCorrecao").textContent = ehGestor
-      ? "Salvar Edicao do Gestor"
-      : "Reenviar Correcao ao Gestor";
+      ? "Salvar Edicao"
+      : "Reenviar Correcao";
 
     document.getElementById("editFazendaNome").value = visita.fazenda || "";
     document.getElementById("editEntrevistadoNome").value = visita.entrevistado_nome || "";
@@ -3820,7 +3949,7 @@
           <div class="opt-group">
             <button type="button" class="opt-btn ${atual === "Conforme" ? "sel-ok" : ""}" onclick="marcarEdicao(${idx}, 'Conforme')">✓ Conforme</button>
             <button type="button" class="opt-btn ${atual === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcarEdicao(${idx}, 'Nao Conforme')">✕ Nao Conforme</button>
-            <button type="button" class="opt-btn ${atual === "N/A" ? "sel-na" : ""}" onclick="marcarEdicao(${idx}, 'N/A')">— Nao se Aplica</button>
+            <button type="button" class="opt-btn ${atual === "N/A" ? "sel-na" : ""}" onclick="marcarEdicao(${idx}, 'N/A')">— N/A</button>
           </div>
         `;
       } else if (it.tipo === "sim_nao") {
@@ -3876,9 +4005,9 @@
     const badge = document.getElementById("editContadorFotosBadge");
     const grid = document.getElementById("editPreviewFotosGrid");
     if (!badge || !grid) return;
-    badge.textContent = `${editFotosNovas.length} nova(s) foto(s)`;
+    badge.textContent = `${editFotosNovas.length} nova(s)`;
     grid.innerHTML = editFotosNovas.length === 0
-      ? `<div style="color:var(--muted); font-size:0.8rem;">Nenhuma foto nova adicionada.</div>`
+      ? `<div style="color:var(--muted); font-size:0.8rem;">Nenhuma foto nova.</div>`
       : editFotosNovas.map((f, idx) => `
         <div class="file-chip">
           <div class="file-chip-info">
@@ -3984,9 +4113,7 @@
           removerCacheStatusVisita(editVisitaId);
           renderizarTabela();
           fecharModalEdicaoCorrecao();
-          mostrarToast(ehGestor
-            ? "Alteracoes do gestor salvas e registradas no historico!"
-            : "Correcao reenviada ao gestor! Visita voltou para a fila.");
+          mostrarToast("Alteracoes salvas!");
           return;
         }
       }
@@ -3994,20 +4121,19 @@
       fila.push(payloadEdicao);
       salvarFila(fila);
       fecharModalEdicaoCorrecao();
-      mostrarToast("Salvo na fila para sincronizacao com a planilha.");
+      mostrarToast("Salvo na fila para sincronizacao.");
     } catch {
       const fila = lerFila();
       fila.push(payloadEdicao);
       salvarFila(fila);
       fecharModalEdicaoCorrecao();
-      mostrarToast("Sem conexao; edicao adicionada a fila.");
+      mostrarToast("Sem conexao; edicao salva na fila.");
     } finally {
       btn.disabled = false;
-      btn.textContent = ehGestor ? "Salvar Edicao do Gestor" : "Reenviar Correcao ao Gestor";
+      btn.textContent = ehGestor ? "Salvar Edicao" : "Reenviar Correcao";
     }
   }
 
-  /* GESTOR: DEVOLVER PARA CORRECAO E CONCLUIR */
   function abrirCaixaCorrecaoProdutor(idVisita) {
     if (perfilLogado !== "gestor") return;
     correcaoAbertaId = correcaoAbertaId === String(idVisita) ? null : String(idVisita);
@@ -4066,9 +4192,9 @@
           historico_etapas: histNovo
         })
       });
-      mostrarToast("Visita devolvida para correcao do tecnico.");
+      mostrarToast("Visita devolvida para correcao.");
     } catch {
-      mostrarToast("Marcado como Em Correcao localmente.");
+      mostrarToast("Marcado como Em Correcao.");
     }
   }
 
@@ -4092,7 +4218,7 @@
 
   function atualizarStatusRede() {
     const badge = document.getElementById("netBadge");
-    badge.textContent = estaOnline() ? "Online" : "Offline (Salvando Local)";
+    badge.textContent = estaOnline() ? "Online" : "Offline";
     badge.className = estaOnline() ? "badge online" : "badge offline";
     atualizarBotaoFila();
   }
@@ -4140,12 +4266,12 @@
   async function salvarVisita() {
     if (perfilLogado !== "tecnico") return;
     if (!etapa1Completa()) {
-      mostrarToast("Conclua a Etapa 1 (Fazenda, Nome/Cargo do Entrevistado e GPS) antes de finalizar.");
+      mostrarToast("Preencha Fazenda, Nome/Cargo do Entrevistado e GPS antes de finalizar.");
       irParaEtapaCampo(1);
       return;
     }
     if (!etapa2Completa()) {
-      mostrarToast("Conclua todas as perguntas do questionario antes de finalizar.");
+      mostrarToast("Conclua todas as perguntas antes de finalizar.");
       irParaEtapaCampo(2);
       return;
     }
@@ -4261,7 +4387,7 @@
     }
 
     salvarFila(pendentes);
-    if (!silencioso && pendentes.length === 0) mostrarToast("Sincronizado com sucesso na planilha e Google Drive!");
+    if (!silencioso && pendentes.length === 0) mostrarToast("Sincronizado com sucesso!");
     return pendentes.length === 0;
   }
 
@@ -4269,6 +4395,9 @@
     if (atualizandoDados) return;
     atualizandoDados = true;
     try {
+      if (perfilLogado === "tecnico") {
+        await sincronizarRascunhosNuvem(true);
+      }
       const resp = await fetch(`${API_URL}?v=${Date.now()}&r=${Math.random()}`, { cache: "no-store" });
       const json = await resp.json();
       const filaLocal = lerFila();
@@ -4356,12 +4485,12 @@
       const nota = Number(v.conformidade_pct || 0);
       const classePct = nota >= 80 ? "pill-ok" : "pill-warn";
 
-      let situacaoHtml = `<span class="situacao-badge situacao-fila">Aguardando Gestor</span>`;
-      if (st === "Em Correcao") situacaoHtml = `<span class="situacao-badge situacao-correcao">Voltou p/ Correcao</span>`;
-      else if (st === "Concluido") situacaoHtml = `<span class="situacao-badge situacao-concluido">Concluido em ${formatarDataHoraCurta(v.data_conclusao)}</span>`;
+      let situacaoHtml = `<span class="situacao-badge situacao-fila">Aguardando</span>`;
+      if (st === "Em Correcao") situacaoHtml = `<span class="situacao-badge situacao-correcao">Correcao</span>`;
+      else if (st === "Concluido") situacaoHtml = `<span class="situacao-badge situacao-concluido">Concluido ${formatarDataHoraCurta(v.data_conclusao)}</span>`;
 
       const entrInfo = v.entrevistado_nome
-        ? `<br><small style="color:#7dd3fc;">Entrevistado: ${v.entrevistado_nome}${v.entrevistado_cargo ? " (" + v.entrevistado_cargo + ")" : ""}</small>`
+        ? `<br><small style="color:#7dd3fc;">${v.entrevistado_nome}${v.entrevistado_cargo ? " (" + v.entrevistado_cargo + ")" : ""}</small>`
         : "";
 
       const pastaObsHtml = renderizarPastaObservacoesHtml(v, "acomp");
@@ -4371,7 +4500,7 @@
           <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
           <td><strong>${v.fazenda || "-"}</strong>${entrInfo}<br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td>
           <td>${situacaoHtml}</td>
-          <td class="${classePct}">${nota} / 100</td>
+          <td class="${classePct}">${nota}/100</td>
           <td>${pastaObsHtml}</td>
         </tr>
       `;
@@ -4399,7 +4528,7 @@
     });
 
     if (linhas.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao registrado ainda.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao registrado.</td></tr>`;
       return;
     }
 
@@ -4435,7 +4564,7 @@
       const classe = nota >= 80 ? "pill-ok" : "pill-warn";
       const linkFoto = v.fotos_links ? montarLinksFotosHtml(v.fotos_links) : `<span style="color:var(--muted);">Sem foto</span>`;
       const entrInfo = v.entrevistado_nome
-        ? `<br><small style="color:#7dd3fc;">Entrevistado: ${v.entrevistado_nome}${v.entrevistado_cargo ? " (" + v.entrevistado_cargo + ")" : ""}</small>`
+        ? `<br><small style="color:#7dd3fc;">${v.entrevistado_nome}${v.entrevistado_cargo ? " (" + v.entrevistado_cargo + ")" : ""}</small>`
         : "";
 
       const pastaObsHtml = renderizarPastaObservacoesHtml(v, "gestor");
@@ -4443,7 +4572,7 @@
       const caixaCorrecao = correcaoAbertaId === idReg
         ? `
           <div class="corr-box">
-            <input type="text" id="motivo_${idReg}" value="${(v.motivo_correcao || "").replace(/"/g, "&quot;")}" placeholder="Descricao do que o tecnico deve corrigir..." />
+            <input type="text" id="motivo_${idReg}" value="${(v.motivo_correcao || "").replace(/"/g, "&quot;")}" placeholder="Descricao do que corrigir..." />
             <div class="action-group">
               <button class="btn-warn btn-sm" onclick="voltarParaCorrecaoProdutor('${idReg}', this)">Enviar Correcao</button>
               <button class="btn-secondary btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Cancelar</button>
@@ -4457,8 +4586,8 @@
           <div class="action-group">
             <button class="btn-secondary btn-sm" onclick="abrirModalVisita('${idReg}')">Ver</button>
             <button class="btn-info btn-sm" onclick="abrirModalEdicaoCorrecao('${idReg}', 'gestor')">Editar</button>
-            <button class="btn-warn btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Voltar p/ Correcao</button>
-            <button class="btn-primary btn-sm" onclick="concluirVisita('${idReg}', this)">Concluir (OK)</button>
+            <button class="btn-warn btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Correcao</button>
+            <button class="btn-primary btn-sm" onclick="concluirVisita('${idReg}', this)">Concluir</button>
           </div>
           ${caixaCorrecao}
         `
@@ -4467,7 +4596,7 @@
             <button class="btn-secondary btn-sm" onclick="abrirModalVisita('${idReg}')">Ver</button>
             <button class="btn-info btn-sm" onclick="abrirModalEdicaoCorrecao('${idReg}', 'gestor')">Editar</button>
           </div>
-          <div style="color:#4ade80; font-size:0.8rem; font-weight:800; margin-top:6px;">Concluido em ${formatarDataHoraCurta(v.data_conclusao)}</div>
+          <div style="color:#4ade80; font-size:0.78rem; font-weight:800; margin-top:4px;">Concluido ${formatarDataHoraCurta(v.data_conclusao)}</div>
         `;
 
       return `
@@ -4479,8 +4608,8 @@
           </td>
           <td>${pastaObsHtml}</td>
           <td>
-            <div class="${classe}" style="font-size:1rem;">${nota} / 100</div>
-            <div style="margin-top:4px;">${linkFoto}</div>
+            <div class="${classe}" style="font-size:0.96rem;">${nota}/100</div>
+            <div style="margin-top:3px;">${linkFoto}</div>
           </td>
           <td>${colunaAcao}</td>
         </tr>
@@ -4530,14 +4659,14 @@
           historico_etapas: histNovo
         });
         renderizarTabela();
-        mostrarToast(`Visita marcada como concluida em ${dataOk}!`);
+        mostrarToast(`Concluida em ${dataOk}!`);
       } else {
         btn.disabled = false;
-        btn.textContent = "Concluir (OK)";
+        btn.textContent = "Concluir";
       }
     } catch {
       btn.disabled = false;
-      btn.textContent = "Concluir (OK)";
+      btn.textContent = "Concluir";
     }
   }
 
@@ -4565,6 +4694,7 @@
 
     if (aba === "rascunhos") {
       renderizarTabelaRascunhos();
+      if (estaOnline()) sincronizarRascunhosNuvem(true);
     } else if (aba === "modelos") {
       renderizarConstrutorModelo();
       renderizarListaModelosExistentes();
@@ -4584,18 +4714,22 @@
     t.textContent = msg;
     t.classList.remove("hidden");
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.classList.add("hidden"), 4500);
+    window._toastTimer = setTimeout(() => t.classList.add("hidden"), 4000);
   }
 
   setInterval(() => {
     if (!estaOnline() || atualizandoDados || !perfilLogado || telaEnvioTravada) return;
     if (correcaoAbertaId !== null || editVisitaId !== null) return;
-    if (abaAtiva === "acompanhamento" || abaAtiva === "gestor" || abaAtiva === "planos_gestor") {
+    if (abaAtiva === "acompanhamento" || abaAtiva === "gestor" || abaAtiva === "planos_gestor" || abaAtiva === "rascunhos") {
       carregarVisitasNuvem(true);
     }
   }, INTERVALO_AUTO_MS);
 
-  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarFila(); });
+  window.addEventListener("online", () => {
+    atualizarStatusRede();
+    sincronizarFila();
+    if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
+  });
   window.addEventListener("offline", atualizarStatusRede);
 
   iniciarChecklist();

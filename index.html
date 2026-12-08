@@ -923,7 +923,7 @@
       border: 1px solid rgba(34, 197, 94, 0.45);
     }
 
-    /* Pasta / Caixa Organizada de Observacoes & Historico de Etapas */
+    /* Pasta / Caixa Organizada de Observacoes & Etapas (Minimizada com Seta) */
     .obs-folder-box {
       background: #070d1a;
       border: 1px solid var(--border-strong);
@@ -932,19 +932,52 @@
       min-width: 250px;
     }
 
-    .obs-folder-header {
+    .obs-folder-toggle {
+      width: 100%;
+      min-height: 0;
+      padding: 0 0 6px 0;
+      margin: 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.75rem;
+      gap: 8px;
+      font-size: 0.76rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--info);
+      text-align: left;
+    }
+
+    .obs-folder-toggle.minimizado {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .obs-folder-toggle:hover {
+      color: #bae6fd;
+    }
+
+    .obs-folder-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .obs-seta {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: #7dd3fc;
+      transition: transform 0.2s ease;
+    }
+
+    .obs-folder-body {
+      margin-top: 8px;
     }
 
     .obs-text-block {
@@ -1602,7 +1635,7 @@
               <th>Fazenda &amp; Entrevistado</th>
               <th>Situacao</th>
               <th>Nota (0-100)</th>
-              <th>Pasta de Observacoes &amp; Historico de Etapas</th>
+              <th>Observacoes &amp; Etapas</th>
             </tr>
           </thead>
           <tbody id="tabelaProdutor">
@@ -1636,7 +1669,7 @@
             <tr>
               <th>Data/Hora</th>
               <th>Fazenda &amp; Entrevistado</th>
-              <th>Pasta de Observacoes &amp; Historico</th>
+              <th>Observacoes &amp; Etapas</th>
               <th>Nota &amp; Foto</th>
               <th>Acao</th>
             </tr>
@@ -1845,7 +1878,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-08-v10";
+    const VERSAO_ATUAL = "2026-12-08-v11";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -2039,6 +2072,7 @@
   let respostas = {};
   let planosAcao = {};
   let infoAbertaPorPergunta = {};
+  let etapasExpandidasPorId = {};
   let fotosAnexadas = [];
   let todasVisitas = [];
   let filtroAtual = "Pendente";
@@ -2061,7 +2095,7 @@
   let perguntasConstrutorTemp = [];
 
   let editVisitaId = null;
-  let editModoPerfil = "tecnico"; // "tecnico" (correcao) ou "gestor" (edicao direta)
+  let editModoPerfil = "tecnico";
   let editItensModelo = [];
   let editRespostas = {};
   let editPlanos = {};
@@ -2144,7 +2178,19 @@
     return lista;
   }
 
-  function renderizarPastaObservacoesHtml(visita, compacto = false) {
+  function alternarEtapasPasta(chavePasta) {
+    etapasExpandidasPorId[chavePasta] = !etapasExpandidasPorId[chavePasta];
+    renderizarTabela();
+    if (modalDetalhesVisitaId) {
+      abrirModalVisita(modalDetalhesVisitaId);
+    }
+  }
+
+  function renderizarPastaObservacoesHtml(visita, contexto = "tabela") {
+    const idBase = String(visita.id_visita || visita.id || Math.random());
+    const chavePasta = `${contexto}_${idBase}`;
+    const expandida = Boolean(etapasExpandidasPorId[chavePasta]);
+
     const historico = construirHistoricoEtapas(visita);
     const obsTexto = String(visita.observacoes || "").trim();
     const st = String(visita.status || "Pendente").trim();
@@ -2160,20 +2206,28 @@
       : `<div style="color:var(--muted); font-size:0.78rem;">Aguardando movimentacao.</div>`;
 
     const botaoCorrigirTec = (perfilLogado === "tecnico" && st === "Em Correcao")
-      ? `<button type="button" class="btn-warn btn-sm" style="width:100%; margin-top:8px;" onclick="abrirModalEdicaoCorrecao('${String(visita.id_visita || visita.id)}', 'tecnico')">Corrigir e Reenviar Agora</button>`
+      ? `<button type="button" class="btn-warn btn-sm" style="width:100%; margin-top:8px;" onclick="abrirModalEdicaoCorrecao('${idBase}', 'tecnico')">Corrigir e Reenviar Agora</button>`
       : "";
 
     return `
       <div class="obs-folder-box">
-        <div class="obs-folder-header">
-          <span>Pasta: Observacoes &amp; Etapas</span>
-          <span>${historico.length} reg.</span>
-        </div>
-        ${obsTexto ? `<div class="obs-text-block"><strong>Obs.:</strong> ${obsTexto}</div>` : ""}
-        <div class="timeline-list">
-          ${stepsHtml}
-        </div>
-        ${botaoCorrigirTec}
+        <button type="button" class="obs-folder-toggle ${expandida ? "" : "minimizado"}" onclick="alternarEtapasPasta('${chavePasta}')" title="Clique na seta para expandir ou minimizar as etapas">
+          <span>OBSERVACOES &amp; ETAPAS</span>
+          <span class="obs-folder-right">
+            <span>${historico.length} REG.</span>
+            <span class="obs-seta">${expandida ? "▾" : "▸"}</span>
+          </span>
+        </button>
+
+        ${expandida ? `
+          <div class="obs-folder-body">
+            ${obsTexto ? `<div class="obs-text-block"><strong>Obs.:</strong> ${obsTexto}</div>` : ""}
+            <div class="timeline-list">
+              ${stepsHtml}
+            </div>
+            ${botaoCorrigirTec}
+          </div>
+        ` : ""}
       </div>
     `;
   }
@@ -3637,7 +3691,7 @@
       ? `${visita.entrevistado_nome}${visita.entrevistado_cargo ? " (" + visita.entrevistado_cargo + ")" : ""}`
       : "Nao informado";
 
-    const pastaObsHtml = renderizarPastaObservacoesHtml(visita, false);
+    const pastaObsHtml = renderizarPastaObservacoesHtml(visita, "modal");
 
     document.getElementById("modalCorpoVisita").innerHTML = `
       <div class="grid-2" style="margin-bottom:12px; font-size:0.88rem;">
@@ -4310,7 +4364,7 @@
         ? `<br><small style="color:#7dd3fc;">Entrevistado: ${v.entrevistado_nome}${v.entrevistado_cargo ? " (" + v.entrevistado_cargo + ")" : ""}</small>`
         : "";
 
-      const pastaObsHtml = renderizarPastaObservacoesHtml(v, true);
+      const pastaObsHtml = renderizarPastaObservacoesHtml(v, "acomp");
 
       return `
         <tr>
@@ -4384,7 +4438,7 @@
         ? `<br><small style="color:#7dd3fc;">Entrevistado: ${v.entrevistado_nome}${v.entrevistado_cargo ? " (" + v.entrevistado_cargo + ")" : ""}</small>`
         : "";
 
-      const pastaObsHtml = renderizarPastaObservacoesHtml(v, true);
+      const pastaObsHtml = renderizarPastaObservacoesHtml(v, "gestor");
 
       const caixaCorrecao = correcaoAbertaId === idReg
         ? `

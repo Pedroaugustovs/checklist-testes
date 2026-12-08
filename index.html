@@ -369,7 +369,6 @@
       box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35);
     }
 
-    /* Barra enxuta de seleção de modelo */
     .modelo-toolbar {
       display: flex;
       gap: 8px;
@@ -570,18 +569,11 @@
       margin-top: 2px;
     }
 
-    /* Etapas da Nova Visita */
     .stepper {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 12px;
-    }
-
-    @media (max-width: 560px) {
-      .stepper {
-        gap: 5px;
-      }
     }
 
     .step-btn {
@@ -611,7 +603,6 @@
       cursor: not-allowed;
     }
 
-    /* Barra de progresso do questionario */
     .q-progress-wrap {
       margin-bottom: 10px;
     }
@@ -672,7 +663,6 @@
       background: rgba(34, 197, 94, 0.14);
     }
 
-    /* Card Interativo da Pergunta + Botão "i" */
     .item-check {
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
@@ -872,7 +862,6 @@
       margin-top: 10px;
     }
 
-    /* Fotos */
     .photo-box {
       background: #091224;
       border: 1px solid var(--border-strong);
@@ -949,6 +938,24 @@
       color: var(--muted);
     }
 
+    /* Assinatura Digital */
+    .sig-pad-wrap {
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .sig-canvas {
+      display: block;
+      width: 100%;
+      height: 150px;
+      touch-action: none;
+      cursor: crosshair;
+      background: #ffffff;
+    }
+
     .acomp-panel {
       background: #091224;
       border: 1px solid var(--border);
@@ -983,13 +990,12 @@
       border: 1px solid rgba(34, 197, 94, 0.45);
     }
 
-    /* Caixa Organizada de Registros */
     .obs-folder-box {
       background: #070d1a;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       padding: 9px 11px;
-      min-width: 210px;
+      min-width: 185px;
     }
 
     .obs-folder-toggle {
@@ -1016,10 +1022,6 @@
     .obs-folder-toggle.minimizado {
       padding-bottom: 0;
       border-bottom: none;
-    }
-
-    .obs-folder-toggle:hover {
-      color: #bae6fd;
     }
 
     .obs-folder-right {
@@ -1343,13 +1345,13 @@
       <button type="button" class="role-card" onclick="selecionarTipoLogin('tecnico')">
         <span class="role-tag">Visita em Campo</span>
         <span class="role-title">Tecnico</span>
-        <span class="role-sub">Aplicar checklists com informativo (i) e rascunhos salvos automaticamente.</span>
+        <span class="role-sub">Aplicar checklists com informativo (i), assinatura digital e rascunhos automaticos.</span>
       </button>
 
       <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
         <span class="role-tag gestor">Administracao &amp; Revisao</span>
         <span class="role-title">Gestor</span>
-        <span class="role-sub">Analisar fila do dia, criar abas/modelos, editar visitas, devolver para correcao e concluir.</span>
+        <span class="role-sub">Analisar fila do dia, criar abas/modelos, gerar PDF com assinatura e concluir visitas.</span>
       </button>
     </div>
   </div>
@@ -1420,14 +1422,12 @@
 
 <!-- AREA LOGADA DO SISTEMA -->
 <div id="appPrincipal" class="hidden">
-  <!-- ABAS DO TECNICO: APENAS NOVA VISITA, RASCUNHOS E ACOMPANHAMENTO -->
   <div id="barraAbasTecnico" class="tabs">
     <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">Nova Visita</button>
     <button class="tab" id="tabRascunhos" onclick="mudarAba('rascunhos')">Rascunhos (<span id="badgeQtdRascunhos">0</span>)</button>
     <button class="tab" id="tabAcompanhamento" onclick="mudarAba('acompanhamento')">Acompanhamento</button>
   </div>
 
-  <!-- ABAS DO GESTOR -->
   <div id="barraAbasGestor" class="tabs hidden">
     <button class="tab active" id="tabGestorFila" onclick="mudarAba('gestor')">Fila do Dia</button>
     <button class="tab" id="tabGestorPlanos" onclick="mudarAba('planos_gestor')">Planos de Acao</button>
@@ -1450,13 +1450,14 @@
           </div>
           <div class="campo-metricas-linha">
             <span id="contadorRespondidasBadge" class="badge online">0/11</span>
+            <span id="notaAoVivoBadge" class="badge info-pill">0 / 100 pts</span>
           </div>
         </div>
 
         <div class="stepper">
           <button type="button" class="step-btn active" id="btnEtapa1" onclick="irParaEtapaCampo(1)">1. Dados &amp; GPS</button>
           <button type="button" class="step-btn locked" id="btnEtapa2" onclick="irParaEtapaCampo(2)">2. Perguntas</button>
-          <button type="button" class="step-btn locked" id="btnEtapa3" onclick="irParaEtapaCampo(3)">3. Fotos &amp; Envio</button>
+          <button type="button" class="step-btn locked" id="btnEtapa3" onclick="irParaEtapaCampo(3)">3. Fotos &amp; Assinatura</button>
         </div>
 
         <!-- ETAPA 1 -->
@@ -1556,13 +1557,13 @@
             <div id="resumoPlanosEtapa3" style="color:var(--text-soft); font-size:0.82rem;"></div>
           </div>
 
-          <label>Observacoes Gerais</label>
+          <label>Comentario / Observacoes Gerais</label>
           <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..." oninput="autoSalvarRascunhoSilencioso()"></textarea>
 
           <div class="photo-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div style="font-weight:700; font-size:0.88rem;">Evidencias Fotograficas</div>
-              <span id="contadorFotosBadge" class="badge online">0 arquivos</span>
+              <div style="font-weight:700; font-size:0.88rem;">Evidencias Fotograficas (Alta Nitidez)</div>
+              <span id="contadorFotosBadge" class="badge online">0 arq.</span>
             </div>
 
             <div class="photo-actions">
@@ -1576,12 +1577,25 @@
             <div id="previewFotosGrid" class="file-chip-list"></div>
           </div>
 
+          <div class="photo-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="font-weight:700; font-size:0.88rem;">Assinatura do Tecnico *</div>
+              <button type="button" class="btn-danger-outline btn-sm" onclick="limparAssinaturaTecnico()">Limpar Assinatura</button>
+            </div>
+            <div class="sig-pad-wrap">
+              <canvas id="canvasAssinatura" class="sig-canvas"></canvas>
+            </div>
+            <div id="statusAssinaturaLabel" style="color:var(--warn); font-size:0.78rem; margin-top:6px; font-weight:600;">
+              Assine no quadro acima para liberar o envio.
+            </div>
+          </div>
+
           <div class="nav-step-bar" style="margin-bottom:10px;">
             <button type="button" class="btn-secondary" onclick="irParaEtapaCampo(2)">← Perguntas</button>
             <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Fotos</button>
           </div>
 
-          <button class="btn-primary" style="width:100%; padding:13px; font-size:1rem;" onclick="salvarVisita()">
+          <button id="btnFinalizarVisita" class="btn-primary" style="width:100%; padding:13px; font-size:1rem;" onclick="salvarVisita()">
             Finalizar Visita Tecnica
           </button>
         </div>
@@ -1846,7 +1860,7 @@
   <div class="modal-card modal-confirm-card">
     <h2 style="margin:0 0 8px 0;">Confirmar Conclusao</h2>
     <p id="textoConfirmarConclusao" class="sub-desc" style="color:var(--text-soft); font-size:0.9rem; margin-bottom:14px;">
-      Deseja realmente concluir esta visita?
+      Deseja mesmo concluir esta visita?
     </p>
     <div class="action-group" style="justify-content:flex-end;">
       <button type="button" class="btn-secondary" onclick="cancelarConfirmacaoConclusao()">Cancelar</button>
@@ -1858,9 +1872,10 @@
 <!-- MODAL DE VISUALIZAÇÃO DA VISITA (GESTOR) -->
 <div id="modalVerVisita" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalVisita()">
   <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
       <h2 id="modalTituloVisita" style="margin:0;">Detalhes da Visita</h2>
       <div class="action-group">
+        <button type="button" class="btn-primary btn-sm" onclick="gerarRelatorioPdfVisita()">Gerar PDF</button>
         <button type="button" id="btnAbrirEditarDeDetalhes" class="btn-info btn-sm" onclick="abrirEdicaoGestorDoModal()">Editar Visita</button>
         <button type="button" class="btn-secondary btn-sm" onclick="fecharModalVisita()">Fechar</button>
       </div>
@@ -1935,7 +1950,7 @@
 
 <script>
   (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-08-v15";
+    const VERSAO_ATUAL = "2026-12-08-v16";
     const url = new URL(window.location.href);
     if (url.searchParams.get("v") !== VERSAO_ATUAL) {
       url.searchParams.set("v", VERSAO_ATUAL);
@@ -1962,112 +1977,17 @@
       nome: "Visita Tecnica - Pecuaria",
       padraoSistema: true,
       itens: [
-        {
-          id: "pec_1",
-          area: "Visita Mensal",
-          texto: "1. A visita tecnica foi realizada?",
-          tipo: "sim_nao",
-          peso: 20,
-          planoModo: "negativo",
-          dica: "Confirme se o atendimento presencial na propriedade foi concluido. Caso nao tenha ocorrido, marque 'Nao' e registre o motivo e nova data no Plano de Acao."
-        },
-        {
-          id: "pec_2",
-          area: "Visita Mensal",
-          texto: "2. Qual a recomendacao agronomica / zootecnica deixada?",
-          tipo: "texto",
-          peso: 10,
-          planoModo: "sempre",
-          dica: "Informe de forma objetiva o manejo nutricional, sanitario ou de pastagem orientado ao produtor durante esta visita."
-        },
-        {
-          id: "pec_3",
-          area: "Rebanho",
-          texto: "3. Qual e a quantidade total do rebanho (cabecas)?",
-          tipo: "numero",
-          unidade: "cabecas",
-          peso: 5,
-          planoModo: "sempre",
-          dica: "Considere a soma total de animais presentes na propriedade hoje (vacas em lactacao, vacas secas, novilhas, bezerras e touros)."
-        },
-        {
-          id: "pec_4",
-          area: "Rebanho",
-          texto: "4. Quantas vacas existem no rebanho?",
-          tipo: "numero",
-          unidade: "vacas",
-          peso: 5,
-          planoModo: "nao",
-          dica: "Informe apenas o total de matrizes adultas (vacas em lactacao + vacas secas), desconsiderando bezerros e novilhas."
-        },
-        {
-          id: "pec_5",
-          area: "Rebanho",
-          texto: "5. Quantas vacas estao em lactacao?",
-          tipo: "numero",
-          unidade: "vacas",
-          peso: 5,
-          planoModo: "nao",
-          dica: "Quantidade exata de vacas sendo ordenhadas diariamente no momento da visita."
-        },
-        {
-          id: "pec_6",
-          area: "Producao Leiteira",
-          texto: "6. Qual a producao diaria de leite (em litros)?",
-          tipo: "numero",
-          unidade: "litros/dia",
-          peso: 10,
-          planoModo: "sempre",
-          dica: "Volume total de leite produzido por dia na propriedade (somando ordenhas do dia)."
-        },
-        {
-          id: "pec_7",
-          area: "Producao Leiteira",
-          texto: "7. Qual a producao media diaria por animal (em litros)?",
-          tipo: "numero",
-          unidade: "L/vaca/dia",
-          peso: 5,
-          planoModo: "nao",
-          dica: "Media diaria em litros por vaca em lactacao. Calculado automaticamente quando vacas em lactacao e producao diaria sao preenchidas."
-        },
-        {
-          id: "pec_8",
-          area: "Financeiro Leite",
-          texto: "8. Qual a receita mensal do leite (R$)?",
-          tipo: "numero",
-          unidade: "R$",
-          peso: 5,
-          planoModo: "nao",
-          dica: "Faturamento bruto mensal obtido com a venda do leite."
-        },
-        {
-          id: "pec_9",
-          area: "Financeiro Leite",
-          texto: "9. Qual o preco de venda do leite atualmente (R$/litro)?",
-          tipo: "numero",
-          unidade: "R$/L",
-          peso: 5,
-          planoModo: "sempre",
-          dica: "Valor por litro recebido no ultimo fechamento (ex.: 2.45)."
-        },
-        {
-          id: "pec_10",
-          area: "Manejo & Execucao",
-          texto: "10. O produtor faz silagem?",
-          tipo: "sim_nao",
-          peso: 15,
-          planoModo: "negativo",
-          dica: "Verifique se ha silo abastecido para reserva alimentar na seca."
-        },
-        {
-          id: "pec_11",
-          area: "Manejo & Execucao",
-          texto: "11. As recomendacoes da visita passada foram implementadas?",
-          tipo: "sim_nao",
-          peso: 15,
-          planoModo: "negativo",
-          dica: "Avalie se o produtor executou as orientacoes deixadas na visita anterior."
-        }
+        { id: "pec_1", area: "Visita Mensal", texto: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Confirme se o atendimento presencial na propriedade foi concluido." },
+        { id: "pec_2", area: "Visita Mensal", texto: "2. Qual a recomendacao agronomica / zootecnica deixada?", tipo: "texto", peso: 10, planoModo: "sempre", dica: "Informe de forma objetiva o manejo nutricional, sanitario ou de pastagem orientado." },
+        { id: "pec_3", area: "Rebanho", texto: "3. Qual e a quantidade total do rebanho (cabecas)?", tipo: "numero", unidade: "cabecas", peso: 10, planoModo: "sempre", dica: "Soma total de animais presentes na propriedade hoje." },
+        { id: "pec_4", area: "Rebanho", texto: "4. Quantas vacas existem no rebanho?", tipo: "numero", unidade: "vacas", peso: 10, planoModo: "nao", dica: "Total de matrizes adultas (lactacao + secas)." },
+        { id: "pec_5", area: "Rebanho", texto: "5. Quantas vacas estao em lactacao?", tipo: "numero", unidade: "vacas", peso: 10, planoModo: "nao", dica: "Quantidade de vacas sendo ordenhadas diariamente." },
+        { id: "pec_6", area: "Producao Leiteira", texto: "6. Qual a producao diaria de leite (em litros)?", tipo: "numero", unidade: "litros/dia", peso: 10, planoModo: "sempre", dica: "Volume total de leite produzido por dia na propriedade." },
+        { id: "pec_7", area: "Producao Leiteira", texto: "7. Qual a producao media diaria por animal (em litros)?", tipo: "numero", unidade: "L/vaca/dia", peso: 10, planoModo: "nao", dica: "Media diaria em litros por vaca em lactacao." },
+        { id: "pec_8", area: "Financeiro Leite", texto: "8. Qual a receita mensal do leite (R$)?", tipo: "numero", unidade: "R$", peso: 10, planoModo: "nao", dica: "Faturamento bruto mensal obtido com a venda do leite." },
+        { id: "pec_9", area: "Financeiro Leite", texto: "9. Qual o preco de venda do leite atualmente (R$/litro)?", tipo: "numero", unidade: "R$/L", peso: 10, planoModo: "sempre", dica: "Valor por litro recebido no ultimo fechamento." },
+        { id: "pec_10", area: "Manejo & Execucao", texto: "10. O produtor faz silagem?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Verifique se ha silo abastecido para reserva alimentar na seca." },
+        { id: "pec_11", area: "Manejo & Execucao", texto: "11. As recomendacoes da visita passada foram implementadas?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Avalie se o produtor executou as orientacoes da visita anterior." }
       ]
     },
     {
@@ -2075,51 +1995,11 @@
       nome: "Checklist Agronomico Geral",
       padraoSistema: true,
       itens: [
-        {
-          id: "agr_1",
-          area: "Seguranca & Ambiental",
-          texto: "1. Armazenamento correto de defensivos e embalagens vazias?",
-          tipo: "conformidade",
-          peso: 20,
-          planoModo: "negativo",
-          dica: "Inspecione se o deposito possui ventilacao, piso impermeavel, tranca, sinalizacao e embalagens lavadas."
-        },
-        {
-          id: "agr_2",
-          area: "Seguranca & Ambiental",
-          texto: "2. Uso adequado de EPIs pela equipe da propriedade?",
-          tipo: "conformidade",
-          peso: 20,
-          planoModo: "negativo",
-          dica: "Verifique o uso correto de EPIs completos durante preparo e aplicacao."
-        },
-        {
-          id: "agr_3",
-          area: "Solo & Conservacao",
-          texto: "3. Controle de erosao e conservacao de estradas internas/carreadores?",
-          tipo: "conformidade",
-          peso: 20,
-          planoModo: "negativo",
-          dica: "Observe curvas de nivel, terracos, bacias de contencao e ausencia de erosoes."
-        },
-        {
-          id: "agr_4",
-          area: "Gestao & Rastreabilidade",
-          texto: "4. Registro de aplicacoes e caderno de campo atualizado?",
-          tipo: "conformidade",
-          peso: 20,
-          planoModo: "negativo",
-          dica: "Confira se datas, produtos, doses e carencias estao registrados."
-        },
-        {
-          id: "agr_5",
-          area: "Maquinas & Pulverizacao",
-          texto: "5. Calibracao de pulverizadores e equipamentos em dia?",
-          tipo: "conformidade",
-          peso: 20,
-          planoModo: "negativo",
-          dica: "Avalie vazao dos bicos, ausencia de vazamentos, manometro e calibracao."
-        }
+        { id: "agr_1", area: "Seguranca & Ambiental", texto: "1. Armazenamento correto de defensivos e embalagens vazias?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Inspecione deposito, ventilacao, piso impermeavel e embalagens lavadas." },
+        { id: "agr_2", area: "Seguranca & Ambiental", texto: "2. Uso adequado de EPIs pela equipe da propriedade?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Verifique o uso correto de EPIs completos durante preparo e aplicacao." },
+        { id: "agr_3", area: "Solo & Conservacao", texto: "3. Controle de erosao e conservacao de estradas internas/carreadores?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Observe curvas de nivel, terracos e ausencia de erosoes." },
+        { id: "agr_4", area: "Gestao & Rastreabilidade", texto: "4. Registro de aplicacoes e caderno de campo atualizado?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Confira se datas, produtos, doses e carencias estao registrados." },
+        { id: "agr_5", area: "Maquinas & Pulverizacao", texto: "5. Calibracao de pulverizadores e equipamentos em dia?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Avalie vazao dos bicos, ausencia de vazamentos e calibracao." }
       ]
     }
   ];
@@ -2131,6 +2011,8 @@
   let infoAbertaPorPergunta = {};
   let etapasExpandidasPorId = {};
   let fotosAnexadas = [];
+  let assinaturaTecnicoDataUrl = "";
+  let assinaturaDesenhada = false;
   let todasVisitas = [];
   let filtroAtual = "Pendente";
   let filtroProdutorAtual = "Todos";
@@ -2151,7 +2033,6 @@
   let splashRetornoTimer = null;
   let telaEnvioTravada = false;
   let modalDetalhesVisitaId = null;
-
   let perguntasConstrutorTemp = [];
 
   let editVisitaId = null;
@@ -2177,6 +2058,284 @@
     const num = Number(limpo);
     if (!Number.isFinite(num)) return 0;
     return Math.max(0, Math.min(100, Math.round(num)));
+  }
+
+  /* PONTUACAO PROPORCIONAL SEMPRE NORMALIZADA ENTRE 0 E 100 */
+  function calcularPontuacaoChecklist(itens, mapaRespostas) {
+    if (!Array.isArray(itens) || itens.length === 0) {
+      return { nota100: 0, pontosObtidos: 0, pontosPossiveis: 100, pesoPorItem: 0 };
+    }
+
+    const pesosBrutos = itens.map(it => {
+      const p = Number(it && it.peso !== undefined ? it.peso : 0);
+      return Number.isFinite(p) && p > 0 ? p : 1;
+    });
+    const somaPesosTotal = pesosBrutos.reduce((acc, p) => acc + p, 0);
+
+    let somaPesosAtivos = 0;
+    let somaPesosPontuados = 0;
+
+    itens.forEach((item, idx) => {
+      const val = String(mapaRespostas[idx] || "").trim();
+      const pesoNormalizado = (pesosBrutos[idx] / somaPesosTotal) * 100;
+
+      if (val === "N/A") {
+        return;
+      }
+
+      somaPesosAtivos += pesoNormalizado;
+
+      if (item.tipo === "conformidade") {
+        if (val === "Conforme") somaPesosPontuados += pesoNormalizado;
+      } else if (item.tipo === "sim_nao") {
+        if (val === "Sim") somaPesosPontuados += pesoNormalizado;
+      } else if (item.tipo === "numero") {
+        const numVal = Number(val.replace(",", "."));
+        if (val !== "" && Number.isFinite(numVal)) somaPesosPontuados += pesoNormalizado;
+      } else if (item.tipo === "texto") {
+        if (val.length >= 1) somaPesosPontuados += pesoNormalizado;
+      } else if (val !== "") {
+        somaPesosPontuados += pesoNormalizado;
+      }
+    });
+
+    const notaFinal = somaPesosAtivos > 0
+      ? normalizarNotaSegura((somaPesosPontuados / somaPesosAtivos) * 100)
+      : 0;
+
+    return {
+      nota100: notaFinal,
+      pontosObtidos: notaFinal,
+      pontosPossiveis: 100,
+      pesoPorItem: Number((100 / itens.length).toFixed(1))
+    };
+  }
+
+  /* ASSINATURA DIGITAL DO TECNICO */
+  function inicializarCanvasAssinatura() {
+    const canvas = document.getElementById("canvasAssinatura");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const largura = Math.max(280, Math.floor(rect.width || 420));
+    const altura = 150;
+    canvas.width = largura;
+    canvas.height = altura;
+
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, largura, altura);
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (assinaturaTecnicoDataUrl && assinaturaDesenhada) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, largura, altura);
+      img.src = assinaturaTecnicoDataUrl;
+    }
+
+    let desenhando = false;
+    let ultimoX = 0;
+    let ultimoY = 0;
+
+    function obterPos(evt) {
+      const r = canvas.getBoundingClientRect();
+      const toque = evt.touches && evt.touches[0];
+      const clienteX = toque ? toque.clientX : evt.clientX;
+      const clienteY = toque ? toque.clientY : evt.clientY;
+      return {
+        x: ((clienteX - r.left) / r.width) * canvas.width,
+        y: ((clienteY - r.top) / r.height) * canvas.height
+      };
+    }
+
+    function iniciarTraco(evt) {
+      evt.preventDefault();
+      desenhando = true;
+      const pos = obterPos(evt);
+      ultimoX = pos.x;
+      ultimoY = pos.y;
+      ctx.beginPath();
+      ctx.moveTo(ultimoX, ultimoY);
+    }
+
+    function moverTraco(evt) {
+      if (!desenhando) return;
+      evt.preventDefault();
+      const pos = obterPos(evt);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      ultimoX = pos.x;
+      ultimoY = pos.y;
+      assinaturaDesenhada = true;
+      atualizarStatusAssinaturaUi();
+    }
+
+    function encerrarTraco() {
+      if (!desenhando) return;
+      desenhando = false;
+      if (assinaturaDesenhada) {
+        assinaturaTecnicoDataUrl = canvas.toDataURL("image/png");
+        atualizarStatusAssinaturaUi();
+        autoSalvarRascunhoSilencioso();
+      }
+    }
+
+    canvas.onmousedown = iniciarTraco;
+    canvas.onmousemove = moverTraco;
+    window.addEventListener("mouseup", encerrarTraco);
+    canvas.ontouchstart = iniciarTraco;
+    canvas.ontouchmove = moverTraco;
+    canvas.ontouchend = encerrarTraco;
+    atualizarStatusAssinaturaUi();
+  }
+
+  function limparAssinaturaTecnico() {
+    const canvas = document.getElementById("canvasAssinatura");
+    assinaturaTecnicoDataUrl = "";
+    assinaturaDesenhada = false;
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    atualizarStatusAssinaturaUi();
+  }
+
+  function atualizarStatusAssinaturaUi() {
+    const lbl = document.getElementById("statusAssinaturaLabel");
+    if (!lbl) return;
+    if (assinaturaDesenhada && assinaturaTecnicoDataUrl) {
+      lbl.textContent = "Assinatura registrada com sucesso.";
+      lbl.style.color = "#4ade80";
+    } else {
+      lbl.textContent = "Assine no quadro acima para liberar o envio.";
+      lbl.style.color = "var(--warn)";
+    }
+  }
+
+  /* RELATORIO EM PDF PARA O GESTOR */
+  function gerarRelatorioPdfVisita() {
+    if (!modalDetalhesVisitaId) return;
+    const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
+    if (!visita) return;
+
+    const nota = normalizarNotaSegura(visita.conformidade_pct);
+    const listaResp = Array.isArray(visita.respostas) ? visita.respostas : [];
+    const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
+    const linksFotos = visita.fotos_links
+      ? String(visita.fotos_links).split(" | ").map(s => s.trim()).filter(Boolean)
+      : [];
+
+    const linhasRespHtml = listaResp.map((r, i) => {
+      const pl = listaPlanos.find(p => p.item === r.pergunta);
+      return `
+        <tr>
+          <td style="padding:7px 8px; border:1px solid #cbd5e1; font-weight:600;">${r.pergunta || `Item ${i + 1}`}</td>
+          <td style="padding:7px 8px; border:1px solid #cbd5e1; font-weight:700;">${r.status || "-"}</td>
+          <td style="padding:7px 8px; border:1px solid #cbd5e1; color:#92400e;">${pl && pl.acao ? pl.acao : "-"}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const fotosGridHtml = linksFotos.length > 0
+      ? `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+          ${linksFotos.map((url, idx) => `
+            <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px; text-align:center;">
+              <img src="${url}" alt="Foto ${idx + 1}" style="width:100%; max-height:220px; object-fit:cover; border-radius:4px;" />
+              <div style="font-size:11px; color:#475569; margin-top:4px;">Evidencia ${idx + 1}</div>
+            </div>
+          `).join("")}
+        </div>`
+      : `<div style="color:#64748b; font-size:12px;">Nenhuma foto anexada nesta visita.</div>`;
+
+    const assinaturaHtml = visita.assinatura_tecnico
+      ? `<img src="${visita.assinatura_tecnico}" alt="Assinatura do Tecnico" style="max-height:95px; border:1px solid #cbd5e1; padding:4px; background:#fff; border-radius:4px;" />`
+      : `<div style="border-bottom:1px solid #334155; width:240px; height:42px; margin-bottom:4px;"></div>`;
+
+    const htmlRelatorio = `
+      <!DOCTYPE html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8" />
+        <title>Relatorio de Visita - ${visita.fazenda || "Propriedade"}</title>
+        <style>
+          body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 24px; line-height: 1.4; }
+          .topo { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #166534; padding-bottom:12px; margin-bottom:16px; }
+          .titulo { font-size: 18px; font-weight: 800; color: #166534; margin: 0 0 4px 0; }
+          .sub { font-size: 12px; color: #475569; margin: 0; }
+          .nota-box { background:#f0fdf4; border:1px solid #16a34a; color:#166534; padding:8px 14px; border-radius:8px; font-weight:800; font-size:15px; text-align:center; }
+          .grid-info { display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:14px; font-size:12px; }
+          h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #1e293b; margin: 16px 0 8px 0; border-bottom:1px solid #e2e8f0; padding-bottom:4px; }
+          table { width:100%; border-collapse:collapse; font-size:12px; }
+          th { background:#f1f5f9; text-align:left; padding:7px 8px; border:1px solid #cbd5e1; font-size:11px; }
+          .obs-box { background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:10px; font-size:12px; }
+          .assinatura-bloco { margin-top: 24px; padding-top: 12px; border-top: 1px dashed #94a3b8; display:flex; justify-content:space-between; align-items:flex-end; }
+          @media print { .no-print { display: none; } body { margin: 10px; } }
+        </style>
+      </head>
+      <body>
+        <div class="no-print" style="margin-bottom:14px; text-align:right;">
+          <button onclick="window.print()" style="padding:8px 16px; background:#16a34a; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Salvar / Imprimir PDF</button>
+        </div>
+
+        <div class="topo">
+          <div>
+            <p class="titulo">${visita.modelo_nome || "Relatorio de Visita Tecnica"}</p>
+            <p class="sub">Propriedade / Unidade: <strong>${visita.fazenda || "-"}</strong> • ID: ${visita.id_visita || "-"}</p>
+          </div>
+          <div class="nota-box">Nota Final<br>${nota} / 100 pts</div>
+        </div>
+
+        <div class="grid-info">
+          <div><strong>Data / Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div>
+          <div><strong>Status:</strong> ${visita.status || "Pendente"}</div>
+          <div><strong>Tecnico Responsavel:</strong> ${visita.tecnico_ou_produtor || "-"}</div>
+          <div><strong>Entrevistado:</strong> ${visita.entrevistado_nome || "-"}${visita.entrevistado_cargo ? ` (${visita.entrevistado_cargo})` : ""}</div>
+          <div style="grid-column: span 2;"><strong>Coordenadas GPS:</strong> ${visita.latitude ? `${visita.latitude}, ${visita.longitude}` : "Nao informado"}</div>
+        </div>
+
+        <h3>Itens Avaliados &amp; Planos de Acao</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Pergunta / Item</th>
+              <th>Resposta</th>
+              <th>Plano de Acao</th>
+            </tr>
+          </thead>
+          <tbody>${linhasRespHtml}</tbody>
+        </table>
+
+        <h3>Evidencias Fotograficas</h3>
+        ${fotosGridHtml}
+
+        <h3>Comentario / Observacoes Gerais</h3>
+        <div class="obs-box">${visita.observacoes || "Sem observacoes adicionais registradas."}</div>
+
+        <div class="assinatura-bloco">
+          <div>
+            <div style="font-size:11px; color:#475569; margin-bottom:4px;">Assinatura do Tecnico Responsavel:</div>
+            ${assinaturaHtml}
+            <div style="font-size:12px; font-weight:700; margin-top:4px;">${visita.tecnico_ou_produtor || "Tecnico"}</div>
+          </div>
+          <div style="font-size:11px; color:#64748b; text-align:right;">
+            Emitido em ${formatarDataHoraCurta(new Date().toISOString())}
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const janelaPdf = window.open("", "_blank");
+    if (!janelaPdf) {
+      mostrarToast("Permita pop-ups para abrir o relatorio PDF.");
+      return;
+    }
+    janelaPdf.document.open();
+    janelaPdf.document.write(htmlRelatorio);
+    janelaPdf.document.close();
   }
 
   function alternarMenuCargos() {
@@ -2320,44 +2479,6 @@
     `;
   }
 
-  function calcularPontuacaoChecklist(itens, mapaRespostas) {
-    let pontosPossiveisBrutos = 0;
-    let pontosObtidosBrutos = 0;
-
-    itens.forEach((item, idx) => {
-      const peso = Math.max(0, Number(item.peso || 0));
-      if (peso <= 0) return;
-
-      const val = String(mapaRespostas[idx] || "").trim();
-      if (val === "N/A") return;
-
-      pontosPossiveisBrutos += peso;
-
-      if (item.tipo === "conformidade") {
-        if (val === "Conforme") pontosObtidosBrutos += peso;
-      } else if (item.tipo === "sim_nao") {
-        if (val === "Sim") pontosObtidosBrutos += peso;
-      } else if (item.tipo === "numero") {
-        const numVal = Number(val.replace(",", "."));
-        if (val !== "" && Number.isFinite(numVal)) pontosObtidosBrutos += peso;
-      } else if (item.tipo === "texto") {
-        if (val.length >= 2) pontosObtidosBrutos += peso;
-      }
-    });
-
-    const nota100 = pontosPossiveisBrutos > 0
-      ? normalizarNotaSegura((pontosObtidosBrutos / pontosPossiveisBrutos) * 100)
-      : 100;
-
-    return {
-      nota100,
-      pontosObtidos: nota100,
-      pontosPossiveis: 100,
-      brutoObtido: pontosObtidosBrutos,
-      brutoPossivel: pontosPossiveisBrutos
-    };
-  }
-
   function atualizarPermissoesGestorUi() {
     const ehGestor = perfilLogado === "gestor";
     const btnAtalho = document.getElementById("btnAtalhoAbasGestor");
@@ -2406,7 +2527,6 @@
     mostrarToast(`Modelo: ${obterModeloAtivo().nome}`);
   }
 
-  /* RASCUNHOS AUTOMATICOS E SINCRONIZADOS A CADA 30S (CELULAR + PC) */
   function lerRascunhos() {
     try {
       const raw = JSON.parse(localStorage.getItem(RASCUNHOS_KEY) || "[]");
@@ -2509,12 +2629,8 @@
 
         const tsNuvem = Number(obj?.timestamp || item?.timestamp || 0);
         const tsExcluido = Number(excluidos[id] || 0);
-        if (tsExcluido > 0 && tsExcluido >= tsNuvem) {
-          return;
-        }
-        if (tsExcluido > 0 && tsNuvem > tsExcluido) {
-          desmarcarRascunhoExcluido(id);
-        }
+        if (tsExcluido > 0 && tsExcluido >= tsNuvem) return;
+        if (tsExcluido > 0 && tsNuvem > tsExcluido) desmarcarRascunhoExcluido(id);
 
         const normalizado = { ...obj, id, timestamp: tsNuvem || Date.now(), nota100: normalizarNotaSegura(obj?.nota100) };
         const existente = mapa.get(id);
@@ -2530,13 +2646,9 @@
       const horaCurta = formatarDataHoraCurta(new Date().toISOString()).split(" - ")[1] || "";
       atualizarIndicadorSyncRascunho(horaCurta ? `Auto-sync ${horaCurta}` : "Auto-sync");
 
-      if (!silencioso) {
-        mostrarToast("Rascunhos sincronizados!");
-      }
+      if (!silencioso) mostrarToast("Rascunhos sincronizados!");
     } catch {
-      if (!silencioso) {
-        renderizarTabelaRascunhos();
-      }
+      if (!silencioso) renderizarTabelaRascunhos();
     } finally {
       sincronizandoRascunhos = false;
     }
@@ -2554,13 +2666,11 @@
     const obs = (document.getElementById("observacoes").value || "").trim();
     const qtdResp = Object.keys(respostas).filter(k => String(respostas[k] || "").trim() !== "").length;
 
-    if (!fazenda && !entrNome && !entrCargo && !gps && qtdResp === 0 && !obs) {
+    if (!fazenda && !entrNome && !entrCargo && !gps && qtdResp === 0 && !obs && !assinaturaTecnicoDataUrl) {
       return;
     }
 
-    if (!rascunhoAtivoId) {
-      rascunhoAtivoId = "RASC-" + Date.now();
-    }
+    if (!rascunhoAtivoId) rascunhoAtivoId = "RASC-" + Date.now();
     desmarcarRascunhoExcluido(rascunhoAtivoId);
 
     const modelo = obterModeloAtivo();
@@ -2582,6 +2692,7 @@
       observacoes: obs,
       respostas: { ...respostas },
       planosAcao: { ...planosAcao },
+      assinatura_tecnico: assinaturaTecnicoDataUrl || "",
       etapaCampoAtual,
       perguntaAtualIdx,
       qtdRespondidas: qtdResp,
@@ -2595,12 +2706,8 @@
     else lista.unshift(registro);
 
     salvarListaRascunhos(lista);
-    if (abaAtiva === "rascunhos") {
-      renderizarTabelaRascunhos();
-    }
-    if (enviarNuvem) {
-      enviarRascunhoParaNuvem(registro, "salvar_rascunho");
-    }
+    if (abaAtiva === "rascunhos") renderizarTabelaRascunhos();
+    if (enviarNuvem) enviarRascunhoParaNuvem(registro, "salvar_rascunho");
   }
 
   function autoSalvarRascunhoSilencioso() {
@@ -2615,9 +2722,7 @@
     if (!idRascunho) return;
     const agoraTs = Date.now();
     marcarRascunhoExcluido(idRascunho, agoraTs);
-    if (rascunhoAtivoId === idRascunho) {
-      rascunhoAtivoId = "";
-    }
+    if (rascunhoAtivoId === idRascunho) rascunhoAtivoId = "";
     const alvo = lerRascunhos().find(r => r.id === idRascunho) || { id: idRascunho, tecnico: tecnicoUsuarioAtivo, timestamp: agoraTs };
     const filtrados = lerRascunhos().filter(r => r.id !== idRascunho);
     salvarListaRascunhos(filtrados);
@@ -2644,6 +2749,8 @@
 
     respostas = { ...(rasc.respostas || {}) };
     planosAcao = { ...(rasc.planosAcao || {}) };
+    assinaturaTecnicoDataUrl = rasc.assinatura_tecnico || "";
+    assinaturaDesenhada = Boolean(assinaturaTecnicoDataUrl);
     infoAbertaPorPergunta = {};
     perguntaAtualIdx = Number(rasc.perguntaAtualIdx || 0);
 
@@ -2695,11 +2802,11 @@
     }).join("");
   }
 
-  /* CRIADOR DE ABAS PERSONALIZADAS (APENAS GESTOR) */
+  /* CRIADOR DE ABAS PERSONALIZADAS */
   function adicionarPerguntaNoConstrutor() {
     if (perfilLogado !== "gestor") return;
     const texto = (document.getElementById("novaPerguntaTexto").value || "").trim();
-    const peso = Math.max(0, Math.min(100, Number(document.getElementById("novaPerguntaPeso").value || 0)));
+    const peso = Math.max(0, Math.min(100, Number(document.getElementById("novaPerguntaPeso").value || 10)));
     const dica = (document.getElementById("novaPerguntaDica").value || "").trim();
     const tipo = document.getElementById("novaPerguntaTipo").value;
     const planoModo = document.getElementById("novaPerguntaPlano").value;
@@ -2815,9 +2922,7 @@
     } catch {}
     custom = custom.filter(m => m.id !== idModelo);
     localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom));
-    if (modeloAtivoId === idModelo) {
-      modeloAtivoId = MODELOS_PADRAO[0].id;
-    }
+    if (modeloAtivoId === idModelo) modeloAtivoId = MODELOS_PADRAO[0].id;
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
     mostrarToast("Aba personalizada removida.");
@@ -2851,7 +2956,6 @@
     mudarAba(perfilLogado === "gestor" ? "gestor" : "campo");
   }
 
-  /* SESSAO E UTILITARIOS */
   function salvarSessaoAtual() {
     try {
       if (perfilLogado === "tecnico") {
@@ -2892,9 +2996,7 @@
         filtroInput.value = tecnicoFazendaFixa;
         filtroInput.readOnly = Boolean(tecnicoFazendaFixa);
       }
-      if (filtroArea) {
-        filtroArea.classList.toggle("hidden", Boolean(tecnicoFazendaFixa));
-      }
+      if (filtroArea) filtroArea.classList.toggle("hidden", Boolean(tecnicoFazendaFixa));
       return true;
     } catch {
       return false;
@@ -3048,9 +3150,7 @@
       ? `Bem-vindo, Tecnico ${tecnicoUsuarioAtivo}`
       : `Bem-vindo, Gestor ${gestorUsuarioAtivo}`;
 
-    if (ehTecnico && estaOnline()) {
-      sincronizarRascunhosNuvem(true);
-    }
+    if (ehTecnico && estaOnline()) sincronizarRascunhosNuvem(true);
 
     const barra = document.getElementById("splashBarra");
     const pctLabel = document.getElementById("splashPercentual");
@@ -3103,7 +3203,7 @@
     pill.className = "splash-pill";
 
     document.getElementById("splashBoasVindas").textContent = `Enviando visita: ${nomeFazenda}`;
-    document.getElementById("splashStatusTexto").textContent = `Enviando pontuacao final, planos de acao e ${qtdFotos} foto(s)...`;
+    document.getElementById("splashStatusTexto").textContent = `Enviando pontuacao final, assinatura e ${qtdFotos} foto(s)...`;
 
     const barra = document.getElementById("splashBarra");
     const pctLabel = document.getElementById("splashPercentual");
@@ -3515,9 +3615,12 @@
     const badge = document.getElementById("contadorRespondidasBadge");
     if (badge) badge.textContent = `${totalMarcadas}/${itens.length}`;
 
+    const notaBadge = document.getElementById("notaAoVivoBadge");
+    if (notaBadge) notaBadge.textContent = `${calc.nota100} / 100 pts`;
+
     const progLabel = document.getElementById("qProgressoLabel");
     const progFill = document.getElementById("qProgressoFill");
-    if (progLabel) progLabel.textContent = `${pctProgresso}% (${totalMarcadas}/${itens.length})`;
+    if (progLabel) progLabel.textContent = `${pctProgresso}% (${totalMarcadas}/${itens.length}) • ${calc.nota100}/100 pts`;
     if (progFill) progFill.style.width = `${pctProgresso}%`;
 
     const resumoEtapa3 = document.getElementById("resumoNotaEtapa3");
@@ -3542,7 +3645,7 @@
     }
     if (etapa >= 2) salvarFazendaAutomatica();
     if (etapa >= 3 && !etapa2Completa()) {
-      mostrarToast("Responda todas as perguntas antes de ir para Fotos & Envio.");
+      mostrarToast("Responda todas as perguntas antes de ir para Fotos & Assinatura.");
       return;
     }
 
@@ -3559,7 +3662,7 @@
     if (sub) {
       if (etapa === 1) sub.textContent = "Etapa 1 de 3 • Propriedade, entrevistado e GPS";
       if (etapa === 2) sub.textContent = `Etapa 2 de 3 • Pergunta ${perguntaAtualIdx + 1} de ${itens.length}`;
-      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Pontuacao final, fotos e envio";
+      if (etapa === 3) sub.textContent = "Etapa 3 de 3 • Pontuacao, fotos e assinatura do tecnico";
     }
 
     if (etapa === 2) {
@@ -3567,6 +3670,7 @@
       renderizarPerguntaAtual();
     } else if (etapa === 3) {
       renderizarPreviewFotos();
+      setTimeout(() => inicializarCanvasAssinatura(), 40);
     }
   }
 
@@ -3729,7 +3833,7 @@
     const btnProx = document.getElementById("btnPerguntaProxima");
     btnProx.disabled = !perguntaEstaCompleta(perguntaAtualIdx);
     btnProx.textContent = perguntaAtualIdx === itens.length - 1
-      ? "Fotos & Envio →"
+      ? "Fotos & Assinatura →"
       : "Proxima →";
   }
 
@@ -3768,6 +3872,7 @@
     renderizarPerguntaAtual();
   }
 
+  /* COMPRESSAO DE FOTO COM ALTA QUALIDADE (1280px, JPEG 0.85) */
   function comprimirArquivoImagem(file) {
     return new Promise((resolve) => {
       if (!file) return resolve(null);
@@ -3775,7 +3880,7 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxLado = 800;
+          const maxLado = 1280;
           let largura = img.width;
           let altura = img.height;
           if (largura > maxLado || altura > maxLado) {
@@ -3790,8 +3895,11 @@
           const canvas = document.createElement("canvas");
           canvas.width = largura;
           canvas.height = altura;
-          canvas.getContext("2d").drawImage(img, 0, 0, largura, altura);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.6);
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, largura, altura);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
           const base64Puro = dataUrl.split(",")[1] || dataUrl;
           resolve({
             id: "FOTO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
@@ -3849,10 +3957,10 @@
     grid.innerHTML = fotosAnexadas.map((f, idx) => `
       <div class="file-chip">
         <div class="file-chip-info">
-          <span class="file-chip-icon">IMG ${idx + 1}</span>
+          <span class="file-chip-icon">HD ${idx + 1}</span>
           <div class="file-chip-text">
             <div class="file-chip-name">${f.nome}</div>
-            <div class="file-chip-size">JPG • ~${f.tamanhoKb} KB</div>
+            <div class="file-chip-size">JPG Alta Qualidade • ~${f.tamanhoKb} KB</div>
           </div>
         </div>
         <button type="button" class="btn-danger-outline btn-sm" style="padding:5px 9px; min-height:30px;" onclick="removerFotoAnexada('${f.id}')">Remover</button>
@@ -3868,6 +3976,7 @@
     document.getElementById("gps").value = "";
     document.getElementById("observacoes").value = "";
     fotosAnexadas = [];
+    limparAssinaturaTecnico();
     renderizarPreviewFotos();
     onAlterarDadosEtapa1();
     iniciarChecklist();
@@ -3913,6 +4022,10 @@
       ? `${visita.entrevistado_nome}${visita.entrevistado_cargo ? " (" + visita.entrevistado_cargo + ")" : ""}`
       : "Nao informado";
 
+    const assinaturaPreviewHtml = visita.assinatura_tecnico
+      ? `<img src="${visita.assinatura_tecnico}" alt="Assinatura" style="max-height:85px; background:#fff; padding:4px; border-radius:6px; margin-top:6px;" />`
+      : `<span style="color:var(--muted);">Assinatura nao registrada</span>`;
+
     const pastaObsHtml = renderizarPastaObservacoesHtml(visita, "modal");
 
     document.getElementById("modalCorpoVisita").innerHTML = `
@@ -3935,6 +4048,7 @@
       <div class="detalhe-item" style="margin-bottom:12px; font-size:0.86rem;">
         <div><strong>GPS:</strong> ${visita.latitude ? `${visita.latitude}, ${visita.longitude}` : "Nao informado"}</div>
         <div style="margin-top:6px;"><strong>Fotos:</strong> ${fotosHtml}</div>
+        <div style="margin-top:8px;"><strong>Assinatura do Tecnico:</strong><br>${assinaturaPreviewHtml}</div>
       </div>
 
       <div style="font-weight:700; margin-bottom:8px; color:var(--text-soft);">Respostas &amp; Planos de Acao</div>
@@ -3971,7 +4085,7 @@
     editItensModelo = listaResp.map((r, idx) => ({
       texto: r.pergunta || `Item ${idx + 1}`,
       tipo: r.tipo || (r.status === "Sim" || r.status === "Nao" ? "sim_nao" : (r.status === "Conforme" || r.status === "Nao Conforme" || r.status === "N/A" ? "conformidade" : "texto")),
-      peso: Math.max(0, Math.min(100, Number(r.peso !== undefined ? r.peso : 20))),
+      peso: Math.max(0, Math.min(100, Number(r.peso !== undefined ? r.peso : 10))),
       planoModo: r.planoModo || "sempre"
     }));
 
@@ -4367,6 +4481,10 @@
       irParaEtapaCampo(2);
       return;
     }
+    if (!assinaturaDesenhada || !assinaturaTecnicoDataUrl) {
+      mostrarToast("Assine no quadro de assinatura do tecnico antes de finalizar.");
+      return;
+    }
 
     const modelo = obterModeloAtivo();
     const itens = obterItensAtivos();
@@ -4407,7 +4525,7 @@
         tipo: "enviado",
         titulo: `Enviado pelo tecnico (${tecnico})`,
         dataHora: dataHoraCurta,
-        detalhe: obsTexto || "Checklist aplicado em campo."
+        detalhe: obsTexto || "Checklist aplicado e assinado em campo."
       }
     ];
 
@@ -4423,6 +4541,7 @@
       data_conclusao: "",
       motivo_correcao: "",
       fotos_links: "",
+      assinatura_tecnico: assinaturaTecnicoDataUrl,
       tecnico_ou_produtor: tecnico,
       fazenda,
       entrevistado_nome: entrNome,
@@ -4487,9 +4606,7 @@
     if (atualizandoDados) return;
     atualizandoDados = true;
     try {
-      if (perfilLogado === "tecnico") {
-        await sincronizarRascunhosNuvem(true);
-      }
+      if (perfilLogado === "tecnico") await sincronizarRascunhosNuvem(true);
       const resp = await fetch(`${API_URL}?v=${Date.now()}&r=${Math.random()}`, { cache: "no-store" });
       const json = await resp.json();
       const filaLocal = lerFila();
@@ -4786,9 +4903,7 @@
   }
 
   function mudarAba(aba) {
-    if (perfilLogado !== "gestor" && aba === "modelos") {
-      aba = "campo";
-    }
+    if (perfilLogado !== "gestor" && aba === "modelos") aba = "campo";
 
     if (perfilLogado === "tecnico" && abaAtiva === "campo" && aba !== "campo") {
       salvarRascunhoAutomatico(true);
@@ -4848,15 +4963,11 @@
   });
 
   window.addEventListener("pagehide", () => {
-    if (perfilLogado === "tecnico") {
-      salvarRascunhoAutomatico(true);
-    }
+    if (perfilLogado === "tecnico") salvarRascunhoAutomatico(true);
   });
 
   window.addEventListener("beforeunload", () => {
-    if (perfilLogado === "tecnico") {
-      salvarRascunhoAutomatico(false);
-    }
+    if (perfilLogado === "tecnico") salvarRascunhoAutomatico(false);
   });
 
   setInterval(() => {

@@ -20,7 +20,6 @@
       --primary-hover: #15803d;
       --primary-ink: #ffffff;
       --warn: #d97706;
-      --warn-soft: #fffbeb;
       --warn-ink: #ffffff;
       --danger: #dc2626;
       --info: #0284c7;
@@ -179,10 +178,9 @@
     .btn-sm {
       padding: 6px 10px;
       font-size: 0.79rem;
-      min-height: 34px;
+      min-height: 32px;
     }
 
-    /* Splash / Carregamento */
     .splash-wrap {
       max-width: 580px;
       margin: 42px auto;
@@ -290,7 +288,6 @@
       background: #f0fdf4;
     }
 
-    /* Login */
     .welcome-wrap {
       max-width: 720px;
       margin: 28px auto;
@@ -357,7 +354,6 @@
       color: #0369a1;
     }
 
-    /* Abas de navegação estilo barra clara */
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -959,7 +955,6 @@
       color: var(--muted);
     }
 
-    /* Assinatura Digital */
     .sig-pad-wrap {
       background: #ffffff;
       border: 1px solid var(--border-strong);
@@ -1179,6 +1174,10 @@
       color: var(--text-soft);
     }
 
+    .tec-acao-esq {
+      margin-top: 8px;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1333,7 +1332,6 @@
   </div>
 </header>
 
-<!-- TELA DE CARREGAMENTO / ENVIO -->
 <div id="telaCarregamento" class="splash-wrap hidden">
   <div class="splash-card">
     <div class="splash-top">
@@ -1365,7 +1363,6 @@
   </div>
 </div>
 
-<!-- TELA INICIAL DE SELECAO DE PERFIL E LOGIN -->
 <div id="telaInicialLogin" class="welcome-wrap">
   <div id="cardEscolhaPerfil" class="card">
     <h2>Bem-vindo ao Checklist testes</h2>
@@ -1386,7 +1383,6 @@
     </div>
   </div>
 
-  <!-- LOGIN TECNICO -->
   <div id="cardLoginTecnico" class="card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
       <h2 style="margin:0;">Login do Tecnico</h2>
@@ -1408,7 +1404,6 @@
     <button class="btn-primary" style="width:100%;" onclick="fazerLoginTecnico()">Entrar como Tecnico</button>
   </div>
 
-  <!-- LOGIN GESTOR -->
   <div id="cardLoginGestor" class="card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
       <h2 style="margin:0;">Login do Gestor</h2>
@@ -1450,7 +1445,6 @@
   </div>
 </div>
 
-<!-- AREA LOGADA DO SISTEMA -->
 <div id="appPrincipal" class="hidden">
   <div id="barraAbasTecnico" class="tabs">
     <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">Nova Visita</button>
@@ -1465,7 +1459,6 @@
   </div>
 
   <main>
-    <!-- 1. ABA CAMPO -->
     <section id="secCampo">
       <div class="card">
         <div class="modelo-toolbar">
@@ -1490,7 +1483,6 @@
           <button type="button" class="step-btn locked" id="btnEtapa3" onclick="irParaEtapaCampo(3)">3. Fotos &amp; Assinatura</button>
         </div>
 
-        <!-- ETAPA 1 -->
         <div id="etapaCampo1">
           <div class="grid-2">
             <div>
@@ -1556,7 +1548,6 @@
           </div>
         </div>
 
-        <!-- ETAPA 2 -->
         <div id="etapaCampo2" class="hidden">
           <div class="q-progress-wrap">
             <div class="q-progress-top">
@@ -1577,7 +1568,6 @@
           </div>
         </div>
 
-        <!-- ETAPA 3 -->
         <div id="etapaCampo3" class="hidden">
           <div class="summary-box" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
@@ -1632,7 +1622,6 @@
       </div>
     </section>
 
-    <!-- 2. ABA RASCUNHOS AUTOMATICOS -->
     <section id="secRascunhos" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -1665,7 +1654,6 @@
       </div>
     </section>
 
-    <!-- 3. ABA ACOMPANHAMENTO & HISTORICO (TECNICO) -->
     <section id="secAcompanhamento" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -1735,7 +1723,6 @@
       </div>
     </section>
 
-    <!-- 4. PAINEL DO GESTOR -->
     <section id="secGestor" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
@@ -1771,7 +1758,6 @@
       </div>
     </section>
 
-    <!-- 5. PLANOS DE ACAO CONSOLIDADOS (GESTOR) -->
     <section id="secPlanosGestor" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -1801,7 +1787,6 @@
       </div>
     </section>
 
-    <!-- 6. ABAS PERSONALIZADAS / CRIADOR DE MODELOS (EXCLUSIVO DO GESTOR) -->
     <section id="secModelos" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -1885,7 +1870,6 @@
   </main>
 </div>
 
-<!-- MODAL DE CONFIRMACAO AO CONCLUIR VISITA -->
 <div id="modalConfirmarConclusao" class="modal-backdrop hidden" onclick="if(event.target===this) cancelarConfirmacaoConclusao()">
   <div class="modal-card modal-confirm-card">
     <h2 style="margin:0 0 8px 0;">Confirmar Conclusao</h2>
@@ -1899,13 +1883,12 @@
   </div>
 </div>
 
-<!-- MODAL DE VISUALIZAÇÃO DA VISITA (GESTOR) -->
 <div id="modalVerVisita" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalVisita()">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
       <h2 id="modalTituloVisita" style="margin:0;">Detalhes da Visita</h2>
       <div class="action-group">
-        <button type="button" class="btn-primary btn-sm" onclick="gerarRelatorioPdfVisita()">Gerar PDF</button>
+        <button type="button" id="btnGerarPdfModal" class="btn-primary btn-sm" onclick="gerarRelatorioPdfVisita()">Gerar PDF</button>
         <button type="button" id="btnAbrirEditarDeDetalhes" class="btn-info btn-sm" onclick="abrirEdicaoGestorDoModal()">Editar Visita</button>
         <button type="button" class="btn-secondary btn-sm" onclick="fecharModalVisita()">Fechar</button>
       </div>
@@ -1914,7 +1897,6 @@
   </div>
 </div>
 
-<!-- MODAL DE EDIÇÃO UNIFICADA -->
 <div id="modalEditarCorrecao" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalEdicaoCorrecao()">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
@@ -1979,12 +1961,12 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  (function forcarVersaoAtual() {
-    const VERSAO_ATUAL = "2026-12-08-v18";
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("v") !== VERSAO_ATUAL) {
-      url.searchParams.set("v", VERSAO_ATUAL);
-      window.location.replace(url.toString());
+  (function() {
+    const v = "2026-12-08-v19";
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("v") !== v) {
+      u.searchParams.set("v", v);
+      window.location.replace(u.toString());
     }
   })();
 
@@ -2122,7 +2104,6 @@
     return direta ?? 0;
   }
 
-  /* PONTUACAO PROPORCIONAL SEMPRE NORMALIZADA ENTRE 0 E 100 */
   function calcularPontuacaoChecklist(itens, mapaRespostas) {
     if (!Array.isArray(itens) || itens.length === 0) {
       return { nota100: 0, pontosObtidos: 0, pontosPossiveis: 100, pesoPorItem: 0 };
@@ -2141,9 +2122,7 @@
       const val = String(mapaRespostas[idx] || "").trim();
       const pesoNormalizado = (pesosBrutos[idx] / somaPesosTotal) * 100;
 
-      if (val === "N/A") {
-        return;
-      }
+      if (val === "N/A") return;
 
       somaPesosAtivos += pesoNormalizado;
 
@@ -2173,7 +2152,6 @@
     };
   }
 
-  /* ASSINATURA DIGITAL DO TECNICO */
   function inicializarCanvasAssinatura() {
     const canvas = document.getElementById("canvasAssinatura");
     if (!canvas) return;
@@ -2277,7 +2255,6 @@
     }
   }
 
-  /* RELATORIO EM PDF PARA O GESTOR */
   function gerarRelatorioPdfVisita() {
     if (!modalDetalhesVisitaId) return;
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
@@ -2502,7 +2479,6 @@
 
     const historico = construirHistoricoEtapas(visita);
     const obsTexto = String(visita.observacoes || "").trim();
-    const st = String(visita.status || "Pendente").trim();
 
     const stepsHtml = historico.length > 0
       ? historico.map(ev => `
@@ -2513,10 +2489,6 @@
           </div>
         `).join("")
       : `<div style="color:var(--muted); font-size:0.78rem;">Sem registros adicionais.</div>`;
-
-    const botaoCorrigirTec = (perfilLogado === "tecnico" && st === "Em Correcao")
-      ? `<button type="button" class="btn-warn btn-sm" style="width:100%; margin-top:8px;" onclick="abrirModalEdicaoCorrecao('${idBase}', 'tecnico')">Corrigir e Reenviar Agora</button>`
-      : "";
 
     return `
       <div class="obs-folder-box">
@@ -2534,7 +2506,6 @@
             <div class="timeline-list">
               ${stepsHtml}
             </div>
-            ${botaoCorrigirTec}
           </div>
         ` : ""}
       </div>
@@ -2864,7 +2835,6 @@
     }).join("");
   }
 
-  /* CRIADOR DE ABAS PERSONALIZADAS */
   function adicionarPerguntaNoConstrutor() {
     if (perfilLogado !== "gestor") return;
     const texto = (document.getElementById("novaPerguntaTexto").value || "").trim();
@@ -3934,7 +3904,6 @@
     renderizarPerguntaAtual();
   }
 
-  /* COMPRESSAO DE FOTO COM ALTA QUALIDADE (1280px, JPEG 0.85) */
   function comprimirArquivoImagem(file) {
     return new Promise((resolve) => {
       if (!file) return resolve(null);
@@ -4057,6 +4026,12 @@
     if (!visita) return;
     modalDetalhesVisitaId = String(visita.id_visita || visita.id);
 
+    const ehGestor = perfilLogado === "gestor";
+    const btnPdf = document.getElementById("btnGerarPdfModal");
+    const btnEditModal = document.getElementById("btnAbrirEditarDeDetalhes");
+    if (btnPdf) btnPdf.classList.toggle("hidden", !ehGestor);
+    if (btnEditModal) btnEditModal.classList.toggle("hidden", !ehGestor);
+
     document.getElementById("modalTituloVisita").textContent = `${visita.fazenda || "Detalhes"} • ${visita.modelo_nome || "Checklist"}`;
     const listaResp = Array.isArray(visita.respostas) ? visita.respostas : [];
     const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
@@ -4113,7 +4088,7 @@
         <div style="margin-top:8px;"><strong>Assinatura do Tecnico:</strong><br>${assinaturaPreviewHtml}</div>
       </div>
 
-      <div style="font-weight:700; margin-bottom:8px; color:var(--text-soft);">Respostas &amp; Planos de Acao</div>
+      <div style="font-weight:700; margin-bottom:8px; color:var(--text-soft);">Questionario &amp; Planos de Acao</div>
       ${itensHtml}
     `;
     document.getElementById("modalVerVisita").classList.remove("hidden");
@@ -4162,7 +4137,7 @@
     const ehGestor = modo === "gestor";
     document.getElementById("modalEditTitulo").textContent = ehGestor
       ? `Editar Visita (Gestor) • ${visita.fazenda || "Propriedade"}`
-      : `Corrigir Visita (Tecnico) • ${visita.fazenda || "Propriedade"}`;
+      : `Editar / Corrigir Visita • ${visita.fazenda || "Propriedade"}`;
 
     const motivoBox = document.getElementById("modalEditMotivoBox");
     if (ehGestor) {
@@ -4752,6 +4727,7 @@
     }
 
     tbodyProd.innerHTML = listaExibir.map(v => {
+      const idReg = String(v.id_visita || v.id || "");
       const st = (v.status || "Pendente").trim();
       const nota = obterNotaVisita(v);
       const classePct = nota >= 80 ? "pill-ok" : "pill-warn";
@@ -4759,6 +4735,10 @@
       let situacaoHtml = `<span class="situacao-badge situacao-fila">Aguardando</span>`;
       if (st === "Em Correcao") situacaoHtml = `<span class="situacao-badge situacao-correcao">Correcao</span>`;
       else if (st === "Concluido") situacaoHtml = `<span class="situacao-badge situacao-concluido">Concluido ${formatarDataHoraCurta(v.data_conclusao)}</span>`;
+
+      const botaoEsquerda = st === "Em Correcao"
+        ? `<button type="button" class="btn-warn btn-sm" onclick="abrirModalEdicaoCorrecao('${idReg}', 'tecnico')">Editar</button>`
+        : `<button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${idReg}')">Ver</button>`;
 
       const entrInfo = v.entrevistado_nome
         ? `<br><small style="color:#0369a1;">${v.entrevistado_nome}${v.entrevistado_cargo ? " (" + v.entrevistado_cargo + ")" : ""}</small>`
@@ -4768,7 +4748,10 @@
 
       return `
         <tr>
-          <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
+          <td class="data-hora-cell">
+            ${formatarDataHoraDuasLinhas(v.data_hora_visita)}
+            <div class="tec-acao-esq">${botaoEsquerda}</div>
+          </td>
           <td><strong>${v.fazenda || "-"}</strong>${entrInfo}<br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td>
           <td>${situacaoHtml}</td>
           <td class="${classePct}">${nota}/100</td>

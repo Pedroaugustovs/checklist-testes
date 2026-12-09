@@ -7,1763 +7,818 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #eef2f6;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --surface-nav: #f4f7fa;
-      --border: #dce3ec;
-      --border-strong: #c5d1e0;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
       --text: #0f172a;
       --text-soft: #334155;
       --muted: #64748b;
       --primary: #16a34a;
       --primary-hover: #15803d;
-      --primary-ink: #ffffff;
-      --warn: #d97706;
-      --warn-ink: #ffffff;
+      --primary-soft: #f0fdf4;
+      --primary-border: #86efac;
       --danger: #dc2626;
-      --info: #0284c7;
-      --radius: 12px;
-      --radius-sm: 8px;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 54px;
-      line-height: 1.45;
-    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
     header {
+      background: var(--surface);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
+      z-index: 30;
       gap: 8px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
+    .header-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dot-brand { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); display: inline-block; box-shadow: 0 0 0 3px #dcfce7; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid transparent; }
+    .badge.online { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .badge.offline { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .badge.sync { background: #e0f2fe; color: #075985; border-color: #bae6fd; font-size: 0.7rem; }
 
-    .brand {
-      font-weight: 800;
-      font-size: 1rem;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .container { max-width: 1020px; margin: 14px auto; padding: 0 12px; }
+    .card { background: var(--surface); border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border-soft); box-shadow: var(--shadow); }
+    .card-header-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    h2 { margin: 0; font-size: 1.05rem; color: var(--text); }
+    h3 { margin: 0 0 8px 0; font-size: 0.94rem; color: var(--text-soft); }
 
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--primary);
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
-    }
-
-    .status-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-
-    .online {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-
-    .offline {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-    }
-
-    .info-pill {
-      background: #e0f2fe;
-      color: #075985;
-      border: 1px solid #7dd3fc;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid transparent;
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-      min-height: 40px;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: var(--primary-ink);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #e2e8f0;
-    }
-
-    .btn-warn {
-      background: var(--warn);
-      color: var(--warn-ink);
-    }
-
-    .btn-warn:hover:not(:disabled) {
-      background: #b45309;
-    }
-
-    .btn-info {
-      background: #e0f2fe;
-      color: #0369a1;
-      border-color: #7dd3fc;
-    }
-
-    .btn-info:hover:not(:disabled) {
-      background: #bae6fd;
-    }
-
-    .btn-danger-outline {
-      background: #fef2f2;
-      color: #b91c1c;
-      border-color: #fecaca;
-    }
-
-    .btn-danger-outline:hover:not(:disabled) {
-      background: #fee2e2;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.79rem;
-      min-height: 32px;
-    }
-
-    .splash-wrap {
-      max-width: 580px;
-      margin: 42px auto;
-      padding: 0 14px;
-    }
-
-    .splash-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px 22px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-    }
-
-    .splash-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .splash-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-
-    .splash-pill.concluido {
-      background: #bbf7d0;
-      color: #14532d;
-      border-color: var(--primary);
-    }
-
-    .splash-pct {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--info);
-    }
-
-    .splash-title {
-      margin: 0 0 8px 0;
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .splash-sub {
-      margin: 0 0 18px 0;
-      color: var(--text-soft);
-      font-size: 0.94rem;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 11px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      border: 1px solid var(--border);
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #16a34a, #0284c7);
-      transition: width 0.55s ease;
-    }
-
-    .splash-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .splash-chip {
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      transition: all 0.3s ease;
-    }
-
-    .splash-chip.active {
-      color: #0369a1;
-      border-color: #7dd3fc;
-      background: #f0f9ff;
-    }
-
-    .splash-chip.done {
-      color: #166534;
-      border-color: #86efac;
-      background: #f0fdf4;
-    }
-
-    .welcome-wrap {
-      max-width: 720px;
-      margin: 28px auto;
-      padding: 0 14px;
-    }
-
-    .role-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 16px;
-    }
-
-    @media (max-width: 600px) {
-      .role-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .role-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 22px 18px;
-      text-align: left;
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 130px;
-    }
-
-    .role-card:hover {
-      border-color: var(--primary);
-      background: #f0fdf4;
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.1);
-    }
-
-    .role-title {
-      font-size: 1.18rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .role-sub {
-      font-size: 0.86rem;
-      font-weight: 400;
-      color: var(--muted);
-    }
-
-    .role-tag {
-      display: inline-block;
-      width: fit-content;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .role-tag.gestor {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px 16px;
-      background: var(--surface-nav);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tab {
-      flex: 1 1 130px;
-      background: var(--surface);
-      color: var(--text-soft);
-      border: 1px solid var(--border);
-      text-align: center;
-      font-size: 0.82rem;
-      padding: 8px 10px;
-      min-height: 36px;
-    }
-
-    .tab:hover {
-      background: #f8fafc;
-      border-color: var(--border-strong);
-    }
-
-    .tab.active {
-      background: #dcfce7;
-      color: #14532d;
-      border-color: var(--primary);
-    }
-
-    .modelo-toolbar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .modelo-toolbar select {
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
       flex: 1;
-      margin-bottom: 0;
-      min-height: 40px;
-      padding: 8px 10px;
-      font-size: 0.88rem;
-    }
-
-    main {
-      max-width: 1120px;
-      margin: 14px auto;
-      padding: 0 14px;
-    }
-
-    .card {
-      background: var(--surface);
+      min-width: 120px;
+      padding: 11px;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    @media (max-width: 640px) {
-      .card {
-        padding: 12px;
-        border-radius: 10px;
-        margin-bottom: 10px;
-      }
-    }
-
-    h2 {
-      margin: 0 0 4px 0;
-      font-size: 1.1rem;
-      color: var(--text);
-    }
-
-    .sub-desc {
-      color: var(--muted);
-      font-size: 0.82rem;
-      margin: 0 0 10px 0;
-    }
-
-    .campo-topo-compacto {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .campo-metricas-linha {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
+      border-radius: 10px;
+      background: var(--surface);
       color: var(--text-soft);
-      margin-bottom: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
+    .tab-btn:hover { background: var(--surface-alt); }
+    .tab-btn.active { background: var(--primary-soft); border-color: var(--primary); color: #166534; font-weight: 700; }
 
-    input, textarea, select {
+    label { display: block; font-size: 0.82rem; color: var(--text-soft); font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
-      margin-bottom: 10px;
       font-size: 0.94rem;
-      min-height: 40px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-
-    .cargo-picker-wrap {
-      position: relative;
-      margin-bottom: 10px;
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
     }
+    input[readonly] { background: #f1f5f9; color: var(--muted); }
 
-    .cargo-input-row {
-      display: flex;
-      gap: 6px;
-      align-items: stretch;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .cargo-input-row input {
-      flex: 1;
-      margin-bottom: 0;
-    }
-
-    .cargo-arrow-btn {
-      min-height: 40px;
-      width: 44px;
-      padding: 0;
-      background: var(--surface-2);
-      color: var(--info);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      font-size: 1rem;
+    .btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      gap: 6px;
+      transition: all 0.15s ease;
     }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text-soft); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-warn { background: #d97706; color: #ffffff; }
+    .btn-warn:hover:not(:disabled) { background: #b45309; }
+    .btn-danger-outline { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 7px; min-height: 34px; }
+    .btn-full { width: 100%; }
 
+    .stepper-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .step-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .step-btn.active { background: var(--primary-soft); border-color: var(--primary); color: #166534; }
+    .step-btn.done { border-color: #86efac; color: #15803d; background: #ffffff; }
+    .step-btn.locked { opacity: 0.55; }
+    .step-num { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.85; }
+
+    .fazenda-picker-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+    .fazenda-picker-row select { flex: 1; font-size: 0.86rem; padding: 8px 10px; }
+
+    .cargo-picker-wrap { position: relative; }
+    .cargo-input-row { display: flex; gap: 6px; align-items: center; }
     .cargo-dropdown-menu {
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      z-index: 35;
-      background: var(--surface);
-      border: 1px solid var(--info);
-      border-radius: var(--radius-sm);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
-      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      z-index: 40;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px;
     }
-
     .cargo-option-item {
       width: 100%;
-      min-height: 40px;
-      padding: 9px 12px;
-      border: none;
-      border-bottom: 1px solid var(--border);
-      border-radius: 0;
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 600;
       text-align: left;
-    }
-
-    .cargo-option-item:last-child {
-      border-bottom: none;
-    }
-
-    .cargo-option-item:hover {
-      background: #f0f9ff;
-      color: #0369a1;
-    }
-
-    input[readonly] {
-      background: #f1f5f9;
-      color: var(--text-soft);
-      border-color: var(--border);
-      cursor: not-allowed;
-    }
-
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 780px) {
-      .grid-2, .grid-3 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .summary-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-    }
-
-    .summary-num {
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .step-btn {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 8px;
-      border-radius: var(--radius-sm);
-      text-align: center;
-      font-size: 0.78rem;
-      min-height: 38px;
-    }
-
-    .step-btn.active {
-      background: #dcfce7;
-      color: #14532d;
-      border-color: var(--primary);
-    }
-
-    .step-btn.done {
-      border-color: #86efac;
-      color: #166534;
-      background: #f0fdf4;
-    }
-
-    .step-btn.locked {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .q-progress-wrap {
-      margin-bottom: 10px;
-    }
-
-    .q-progress-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 0.78rem;
-      color: var(--text-soft);
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-
-    .q-progress-bar {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .q-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #16a34a, #0284c7);
-      transition: width 0.25s ease;
-    }
-
-    .q-dots {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .q-dot-btn {
-      min-width: 32px;
-      min-height: 30px;
-      padding: 4px 7px;
+      background: transparent;
+      border: none;
+      padding: 9px 10px;
       border-radius: 7px;
-      font-size: 0.76rem;
-      background: var(--surface-2);
-      color: var(--muted);
+      font-size: 0.86rem;
+      color: var(--text);
+      cursor: pointer;
+      display: block;
+    }
+    .cargo-option-item:hover { background: var(--primary-soft); color: #166534; font-weight: 600; }
+
+    .q-progress-wrap { margin-bottom: 12px; }
+    .q-progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .q-progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .q-progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.2s ease; }
+
+    .q-dots { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .q-dot-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-    }
-
-    .q-dot-btn.atual {
-      border-color: var(--info);
-      color: #0369a1;
-      background: #e0f2fe;
-    }
-
-    .q-dot-btn.respondido {
-      border-color: #86efac;
-      color: #166534;
-      background: #dcfce7;
-    }
-
-    .item-check {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 10px;
-      background: #ffffff;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-
-    .item-top-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .item-meta-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .item-area-tag {
-      font-size: 0.72rem;
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
+      cursor: pointer;
     }
+    .q-dot-btn.respondido { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .q-dot-btn.atual { border: 2px solid var(--primary); background: var(--primary-soft); color: #14532d; }
+    .q-dot-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .item-check { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .item-top-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .item-meta-left { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .item-area-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; padding: 2px 8px; border-radius: 999px; }
 
     .info-i-btn {
-      width: 32px;
-      height: 32px;
-      min-height: 32px;
-      padding: 0;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: #f0f9ff;
-      color: #0284c7;
-      border: 1px solid #7dd3fc;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: 0.84rem;
       font-family: Georgia, serif;
       font-style: italic;
-      font-weight: 900;
-      font-size: 0.95rem;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-
-    .info-i-btn.aberto {
-      background: var(--info);
-      color: #ffffff;
-      border-color: var(--info);
-    }
+    .info-i-btn.aberto { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
 
     .info-drawer {
-      margin-bottom: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
       padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: #f0f9ff;
-      border-left: 4px solid var(--info);
-      border-top: 1px solid #bae6fd;
-      border-right: 1px solid #bae6fd;
-      border-bottom: 1px solid #bae6fd;
-      color: #0c4a6e;
+      margin-bottom: 10px;
       font-size: 0.83rem;
+      color: #1e3a8a;
+      line-height: 1.45;
     }
+    .info-drawer-title { font-weight: 700; margin-bottom: 3px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: #1d4ed8; }
 
-    .info-drawer-title {
-      font-weight: 800;
-      color: #0369a1;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 3px;
-    }
-
-    .item-header {
-      font-weight: 800;
-      font-size: 1.02rem;
-      color: var(--text);
-      margin-bottom: 12px;
-    }
-
-    .opt-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .opt-group.two-cols {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    @media (max-width: 520px) {
-      .opt-group, .opt-group.two-cols {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    .item-header { font-weight: 700; font-size: 0.98rem; margin-bottom: 10px; line-height: 1.4; color: var(--text); }
+    .opt-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opt-group.two-cols { grid-template-columns: repeat(2, 1fr); }
     .opt-btn {
-      width: 100%;
-      padding: 12px 10px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
+      padding: 12px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text-soft);
-      border: 1px solid var(--border-strong);
-      font-size: 0.92rem;
-      min-height: 46px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .opt-btn:hover {
-      border-color: var(--info);
-      background: #f0f9ff;
-    }
-
-    .opt-btn.sel-ok {
-      background: #dcfce7;
-      color: #14532d;
-      border: 2px solid var(--primary);
-    }
-
-    .opt-btn.sel-nc {
-      background: #fee2e2;
-      color: #7f1d1d;
-      border: 2px solid var(--danger);
-    }
-
-    .opt-btn.sel-na {
-      background: #e2e8f0;
-      color: #1e293b;
-      border: 2px solid #64748b;
-    }
-
-    .num-interactive-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-
-    .num-interactive-row input {
-      flex: 1 1 140px;
-      margin-bottom: 0;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .num-step-btns {
-      display: flex;
-      gap: 5px;
-    }
-
-    .num-step-btn {
-      padding: 8px 10px;
-      min-height: 40px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      font-size: 0.82rem;
-    }
-
-    .nc-box {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-    }
-
-    .nc-box.obrigatorio {
-      background: #fef2f2;
-      border-color: #fca5a5;
-    }
-
-    .nc-box input {
-      margin-bottom: 2px;
-      background: #ffffff;
-    }
-
-    .nav-step-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .photo-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .photo-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    @media (max-width: 560px) {
-      .photo-actions {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .file-chip-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .file-chip {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .file-chip-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .file-chip-icon {
-      padding: 4px 7px;
-      border-radius: 6px;
-      background: #e0f2fe;
-      border: 1px solid #bae6fd;
-      color: #0369a1;
-      font-size: 0.7rem;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .file-chip-text {
-      min-width: 0;
-    }
-
-    .file-chip-name {
       font-size: 0.84rem;
       font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      cursor: pointer;
+      text-align: center;
     }
+    .opt-btn.sel-ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .opt-btn.sel-nc { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .opt-btn.sel-na { background: #e2e8f0; border-color: #64748b; color: #1e293b; }
 
-    .file-chip-size {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
+    .num-interactive-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .num-interactive-row input { flex: 1; min-width: 120px; font-weight: 700; font-size: 1rem; }
+    .num-step-btns { display: flex; gap: 5px; }
+    .num-step-btn { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .num-step-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: #166534; }
 
-    .sig-pad-wrap {
-      background: #ffffff;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      margin-top: 6px;
-    }
+    .nc-box { margin-top: 10px; padding: 10px; background: var(--warn-soft); border: 1px solid var(--warn-border); border-radius: 8px; }
+    .nc-box.obrigatorio { background: #fef2f2; border-color: #fecaca; }
 
-    .sig-canvas {
-      display: block;
-      width: 100%;
-      height: 150px;
-      touch-action: none;
-      cursor: crosshair;
-      background: #ffffff;
-    }
+    .q-nav-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
 
-    .acomp-panel {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-
-    .filtro-minimizado-toggle {
-      width: 100%;
-      min-height: 34px;
-      padding: 2px 0;
-      margin: 0;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      color: #0369a1;
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      text-align: left;
-    }
-
-    .filtro-minimizado-body {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .situacao-badge {
-      display: inline-block;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-    }
-
-    .situacao-fila {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-    }
-
-    .situacao-correcao {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-    }
-
-    .situacao-concluido {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-
-    .obs-folder-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 9px 11px;
-      min-width: 185px;
-    }
-
-    .obs-folder-toggle {
-      width: 100%;
-      min-height: 0;
-      padding: 0 0 6px 0;
-      margin: 0;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid var(--border);
-      border-radius: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #0369a1;
-      text-align: left;
-    }
-
-    .obs-folder-toggle.minimizado {
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .obs-folder-right {
+    .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .photo-btn {
+      padding: 12px 10px;
+      border-radius: 8px;
+      border: 1px dashed #94a3b8;
+      background: var(--surface-alt);
+      color: var(--text-soft);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      flex-shrink: 0;
     }
-
-    .obs-seta {
-      display: inline-block;
-      font-size: 0.82rem;
-      color: #0284c7;
-    }
-
-    .obs-folder-body {
-      margin-top: 8px;
-    }
-
-    .obs-text-block {
-      background: #ffffff;
-      border: 1px solid var(--border);
+    .photo-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: #166534; }
+    .file-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .file-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
       border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 0.82rem;
+      padding: 8px 12px;
+    }
+    .file-chip-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .file-chip-icon { background: #dcfce7; color: #166534; border: 1px solid #86efac; font-weight: 700; font-size: 0.72rem; padding: 4px 8px; border-radius: 6px; flex-shrink: 0; }
+    .file-chip-text { min-width: 0; }
+    .file-chip-name { font-size: 0.84rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+    .file-chip-size { font-size: 0.74rem; color: var(--muted); }
+
+    .sig-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 10px;
+    }
+    .sig-canvas {
+      width: 100%;
+      height: 150px;
+      display: block;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      background: #ffffff;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .sig-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .summary-box { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; text-align: center; }
+    .summary-num { font-size: 1.35rem; font-weight: 800; }
+    .summary-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; background: var(--surface-alt); }
+    .data-hora-cell { white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.35; }
+    .tec-acao-esq { margin-top: 6px; }
+    .pill-ok { color: #15803d; font-weight: 700; }
+    .pill-warn { color: #b45309; font-weight: 700; }
+    .pill-fila { color: #0369a1; font-weight: 700; }
+
+    .situacao-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid transparent; }
+    .situacao-fila { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .situacao-correcao { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .situacao-concluido { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .corr-box { margin-top: 8px; padding: 10px; background: var(--warn-soft); border: 1px solid var(--warn-border); border-radius: 8px; }
+    .corr-box input { margin-bottom: 8px; font-size: 0.84rem; }
+
+    .obs-folder-box { min-width: 155px; max-width: 270px; }
+    .obs-folder-toggle {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+    }
+    .obs-folder-toggle:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .obs-folder-toggle.minimizado { background: #ffffff; }
+    .obs-folder-right { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--muted); }
+    .obs-seta { font-size: 0.85rem; color: var(--text-soft); font-weight: 800; }
+    .obs-folder-body {
+      margin-top: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+    .obs-text-block {
+      background: #f8fafc;
+      border-left: 3px solid #94a3b8;
+      padding: 5px 8px;
+      border-radius: 4px;
       color: var(--text-soft);
       margin-bottom: 8px;
-    }
-
-    .timeline-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      border-left: 2px solid var(--border-strong);
-      padding-left: 10px;
-      margin-left: 4px;
-    }
-
-    .timeline-step {
-      position: relative;
-      font-size: 0.79rem;
       line-height: 1.35;
     }
-
+    .timeline-list { display: flex; flex-direction: column; gap: 7px; border-left: 2px solid #cbd5e1; margin-left: 5px; padding-left: 10px; }
+    .timeline-step { position: relative; line-height: 1.3; }
     .timeline-step::before {
       content: "";
       position: absolute;
       left: -15px;
-      top: 5px;
+      top: 4px;
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--info);
+      background: #0284c7;
     }
-
-    .timeline-step.step-correcao::before { background: var(--warn); }
+    .timeline-step.step-correcao::before { background: #d97706; }
     .timeline-step.step-reenvio::before { background: #7c3aed; }
-    .timeline-step.step-edicao_gestor::before { background: var(--info); }
-    .timeline-step.step-concluido::before { background: var(--primary); }
+    .timeline-step.step-concluido::before { background: #16a34a; }
+    .timeline-title { font-weight: 700; color: var(--text); font-size: 0.76rem; }
+    .timeline-time { color: var(--muted); font-size: 0.71rem; }
+    .timeline-detail { color: var(--text-soft); font-size: 0.74rem; margin-top: 2px; }
 
-    .timeline-title {
-      font-weight: 800;
+    .splash-wrap { max-width: 500px; margin: 28px auto; padding: 0 12px; }
+    .splash-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; padding: 26px 20px; text-align: center; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08); }
+    .splash-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #dcfce7; color: #166534; border: 1px solid #86efac; margin-bottom: 12px; }
+    .splash-pill.concluido { background: #16a34a; color: #ffffff; border-color: #15803d; }
+    .splash-title { margin: 0 0 6px 0; font-size: 1.25rem; color: var(--text); }
+    .splash-sub { margin: 0 0 16px 0; font-size: 0.88rem; color: var(--muted); }
+    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+    .progress-fill { height: 100%; width: 12%; background: linear-gradient(90deg, #22c55e, #16a34a); border-radius: 999px; transition: width 0.3s ease; }
+    .splash-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 16px 0; }
+    .splash-chip { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 8px; padding: 8px 6px; font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .splash-chip.active { border-color: var(--primary); color: #166534; background: var(--primary-soft); }
+    .splash-chip.done { border-color: #86efac; color: #15803d; background: #f0fdf4; }
+
+    .login-wrap { max-width: 780px; margin: 22px auto; padding: 0 12px; }
+    .login-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
+    .login-grid.single-col { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+    @media (max-width: 720px) { .login-grid { grid-template-columns: 1fr; } }
+    .role-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 520px) { .role-choice-grid { grid-template-columns: 1fr; } }
+    .role-card-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 14px;
       color: var(--text);
-    }
-
-    .timeline-step.step-correcao .timeline-title { color: #b45309; }
-    .timeline-step.step-reenvio .timeline-title { color: #6d28d9; }
-    .timeline-step.step-concluido .timeline-title { color: #15803d; }
-
-    .timeline-time {
-      color: var(--muted);
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
-
-    .timeline-detail {
-      color: var(--text-soft);
-      font-size: 0.78rem;
-      margin-top: 2px;
-    }
-
-    .action-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .corr-box {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      background: #fffbeb;
-      border: 1px dashed var(--warn);
-    }
-
-    .corr-box input {
-      margin-bottom: 8px;
-      padding: 9px 10px;
-      font-size: 0.88rem;
-      min-height: 40px;
-      background: #ffffff;
-    }
-
-    .alerta-correcao-box {
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-    }
-
-    .pill-ok {
-      color: #15803d;
-      font-weight: 800;
-    }
-
-    .pill-warn {
-      color: #b45309;
-      font-weight: 800;
-    }
-
-    .pill-fila {
-      color: #0369a1;
-      font-weight: 800;
-    }
-
-    .data-hora-cell {
-      white-space: nowrap;
-      font-weight: 700;
-      font-size: 0.84rem;
-      color: var(--text-soft);
-    }
-
-    .tec-acao-esq {
-      margin-top: 8px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(2px);
-      z-index: 80;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 820px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
-    }
-
-    .modal-confirm-card {
-      max-width: 440px;
-    }
-
-    .detalhe-item {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-    }
-
-    .login-layout {
-      display: grid;
-      grid-template-columns: 1fr 220px;
-      gap: 18px;
-      align-items: center;
-    }
-
-    .login-layout.single-col {
-      grid-template-columns: 1fr;
-    }
-
-    @media (max-width: 720px) {
-      .login-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .qr-panel {
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-
-    .qr-holder {
-      display: inline-flex;
-      padding: 6px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin: 8px auto;
-    }
-
-    .secret-code {
-      font-family: monospace;
-      background: #dcfce7;
-      color: #166534;
-      padding: 4px 8px;
-      border-radius: 6px;
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .filtro-periodo-box {
-      display: inline-flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 4px 8px;
-    }
-
-    .filtro-periodo-box select {
-      width: auto;
-      min-width: 155px;
-      min-height: 32px;
-      padding: 4px 8px;
-      margin-bottom: 0;
-      font-size: 0.8rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th, td {
       text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
+    .role-card-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .role-card-title { font-size: 1rem; font-weight: 700; color: #166534; }
+    .role-card-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
+    .qr-box { background: #ffffff; padding: 12px; border-radius: 10px; display: inline-flex; justify-content: center; align-items: center; margin: 10px 0; border: 1px solid var(--border-soft); }
+    .secret-code { font-family: monospace; background: var(--surface-alt); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-soft); font-size: 0.85rem; color: #0369a1; word-break: break-all; }
 
-    th {
-      color: var(--muted);
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      background: var(--surface-2);
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; max-width: 700px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 16px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2); }
+    .detalhe-item { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
 
-    tbody tr:hover {
-      background: #f8fafc;
-    }
-
+    .hidden { display: none !important; }
     .toast {
       position: fixed;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      max-width: 540px;
-      margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--primary);
-      border-left: 4px solid var(--primary);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-      z-index: 99;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
       font-weight: 600;
-      font-size: 0.88rem;
+      z-index: 99;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
     }
   </style>
 </head>
-<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+<body>
 
 <header>
-  <div class="brand">
-    <span class="brand-dot"></span>
+  <div class="header-title">
+    <span class="dot-brand"></span>
     <span>Checklist testes</span>
   </div>
-  <div class="status-bar">
+  <div class="header-actions">
+    <span id="syncRascunhoBadge" class="badge sync hidden">Auto-sync</span>
     <span id="netBadge" class="badge online">Online</span>
-    <span id="syncRascunhoBadge" class="badge info-pill hidden">Auto-rascunho</span>
-    <button id="syncBtn" class="btn-warn btn-sm hidden" onclick="sincronizarFila()">Sincronizar (0)</button>
-    <button id="clearQueueBtn" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
-    <button id="btnTrocarConta" class="btn-secondary btn-sm hidden" onclick="sairGeral()">Sair</button>
+    <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
+    <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
+    <button id="btnTrocarConta" type="button" class="btn-secondary btn-sm hidden" onclick="sairGeral()">Sair</button>
   </div>
 </header>
 
-<div id="telaCarregamento" class="splash-wrap hidden">
+<section id="telaCarregamento" class="splash-wrap hidden">
   <div class="splash-card">
-    <div class="splash-top">
-      <div id="splashPill" class="splash-pill">● Iniciando Sistema</div>
-      <span id="splashPercentual" class="splash-pct">0%</span>
-    </div>
-    <h2 id="splashBoasVindas" class="splash-title">Bem-vindo</h2>
-    <p id="splashStatusTexto" class="splash-sub">Preparando ambiente de trabalho...</p>
+    <div id="splashPill" class="splash-pill">● Iniciando Sistema</div>
+    <h2 id="splashBoasVindas" class="splash-title">Carregando...</h2>
+    <p id="splashStatusTexto" class="splash-sub">Sincronizando dados...</p>
 
     <div class="progress-track">
       <div id="splashBarra" class="progress-fill"></div>
     </div>
+    <div style="font-size:0.8rem; color:#15803d; font-weight:700; margin-bottom:8px;" id="splashPercentual">0%</div>
 
     <div class="splash-steps">
-      <div id="chipEtapa1" class="splash-chip">1. Validando credenciais e perfil de acesso</div>
-      <div id="chipEtapa2" class="splash-chip">2. Sincronizando rascunhos e dados</div>
-      <div id="chipEtapa3" class="splash-chip">3. Liberando painel operacional</div>
+      <div id="chipEtapa1" class="splash-chip active">1. Perfil</div>
+      <div id="chipEtapa2" class="splash-chip">2. Checklist</div>
+      <div id="chipEtapa3" class="splash-chip">3. Painel</div>
     </div>
 
-    <div class="action-group" id="splashBotoesPadrao">
-      <button type="button" class="btn-primary" style="flex:1;" onclick="concluirCarregamentoAgora()">Entrar agora</button>
-      <button type="button" class="btn-secondary" onclick="reiniciarAnimacaoSplash()">Ver novamente</button>
+    <div id="splashBotoesPadrao" class="action-group" style="justify-content:center; margin-top:10px;">
+      <button type="button" class="btn-secondary btn-sm" onclick="reiniciarAnimacaoSplash()">Repetir Animacao</button>
+      <button type="button" class="btn-primary btn-sm" onclick="concluirCarregamentoAgora()">Entrar Agora</button>
     </div>
 
-    <div class="action-group hidden" id="splashBotoesEnvio">
-      <button type="button" id="btnEnvioAcompanhamento" class="btn-primary" style="flex:1;" disabled onclick="irParaAcompanhamentoAposEnvio()">Acompanhamento agora</button>
-      <button type="button" id="btnEnvioNovaVisita" class="btn-secondary" style="flex:1;" disabled onclick="irParaNovaVisitaAposEnvio()">Nova visita</button>
-    </div>
-  </div>
-</div>
-
-<div id="telaInicialLogin" class="welcome-wrap">
-  <div id="cardEscolhaPerfil" class="card">
-    <h2>Bem-vindo ao Checklist testes</h2>
-    <p class="sub-desc">Escolha como deseja acessar o sistema:</p>
-
-    <div class="role-grid">
-      <button type="button" class="role-card" onclick="selecionarTipoLogin('tecnico')">
-        <span class="role-tag">Visita em Campo</span>
-        <span class="role-title">Tecnico</span>
-        <span class="role-sub">Aplicar checklists com informativo (i), assinatura digital e rascunhos automaticos.</span>
-      </button>
-
-      <button type="button" class="role-card" onclick="selecionarTipoLogin('gestor')">
-        <span class="role-tag gestor">Administracao &amp; Revisao</span>
-        <span class="role-title">Gestor</span>
-        <span class="role-sub">Analisar fila do dia, criar abas/modelos, gerar PDF com assinatura e concluir visitas.</span>
-      </button>
+    <div id="splashBotoesEnvio" class="action-group hidden" style="justify-content:center; margin-top:12px;">
+      <button id="btnEnvioAcompanhamento" type="button" class="btn-primary" onclick="irParaAcompanhamentoAposEnvio()">Ir para Acompanhamento</button>
+      <button id="btnEnvioNovaVisita" type="button" class="btn-secondary" onclick="irParaNovaVisitaAposEnvio()">Nova Visita</button>
     </div>
   </div>
+</section>
 
-  <div id="cardLoginTecnico" class="card hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
-      <h2 style="margin:0;">Login do Tecnico</h2>
-      <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
+<section id="telaInicialLogin" class="login-wrap">
+  <div id="loginLayout" class="login-grid single-col">
+    <div id="cardEscolhaPerfil" class="card">
+      <h2>Entrar no Sistema</h2>
+      <p style="font-size:0.84rem; color:var(--muted); margin:6px 0 12px 0;">
+        Selecione seu perfil de acesso para continuar.
+      </p>
+      <div class="role-choice-grid">
+        <button type="button" class="role-card-btn" onclick="selecionarTipoLogin('tecnico')">
+          <span class="role-card-title">Tecnico</span>
+          <span class="role-card-desc">Aplicar checklists em campo, salvar rascunhos e acompanhar devolucoes.</span>
+        </button>
+        <button type="button" class="role-card-btn" onclick="selecionarTipoLogin('gestor')">
+          <span class="role-card-title">Gestor</span>
+          <span class="role-card-desc">Validar visitas, criar abas personalizadas e gerar relatorio PDF.</span>
+        </button>
+      </div>
     </div>
-    <p class="sub-desc">Entre com seu usuario e senha de tecnico.</p>
 
-    <div class="grid-2" style="gap:10px;">
-      <div>
+    <div id="cardLoginTecnico" class="card hidden">
+      <div class="card-header-flex">
+        <h2>Login do Tecnico</h2>
+        <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
+      </div>
+      <div style="margin-bottom:10px;">
         <label>Usuario do Tecnico</label>
-        <input type="text" id="loginTecnicoUsuario" placeholder="Digite seu usuario" onkeydown="if(event.key==='Enter') fazerLoginTecnico()" />
+        <input id="loginTecnicoUsuario" type="text" placeholder="Ex.: pedro" autocomplete="username" />
       </div>
-      <div>
+      <div style="margin-bottom:12px;">
         <label>Senha</label>
-        <input type="password" id="loginTecnicoSenha" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter') fazerLoginTecnico()" />
+        <input id="loginTecnicoSenha" type="password" placeholder="••••" autocomplete="current-password" />
+      </div>
+      <button type="button" class="btn btn-primary btn-full" onclick="fazerLoginTecnico()">Entrar como Tecnico</button>
+    </div>
+
+    <div id="cardLoginGestor" class="card hidden">
+      <div class="card-header-flex">
+        <h2>Login do Gestor</h2>
+        <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Usuario ou E-mail Autorizado</label>
+        <input id="loginIdentificadorGestor" type="text" placeholder="pedro ou pedro@empresa.com" autocomplete="username" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Senha</label>
+        <input id="loginSenha" type="password" placeholder="••••" autocomplete="current-password" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Codigo Authenticator (6 digitos)</label>
+        <input id="loginTotp" type="text" inputmode="numeric" maxlength="6" placeholder="000000" />
+      </div>
+      <div class="action-group" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="fazerLoginGestor()">Entrar como Gestor</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="alternarQrAuthenticator()">QR Code 2FA</button>
       </div>
     </div>
 
-    <button class="btn-primary" style="width:100%;" onclick="fazerLoginTecnico()">Entrar como Tecnico</button>
-  </div>
-
-  <div id="cardLoginGestor" class="card hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
-      <h2 style="margin:0;">Login do Gestor</h2>
-      <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button>
-    </div>
-    <p class="sub-desc">Informe usuario ou e-mail autorizado, senha e codigo de 6 digitos do Microsoft Authenticator.</p>
-
-    <div id="loginLayout" class="login-layout single-col">
+    <div id="qrAuthenticatorPanel" class="card hidden">
+      <h2>Configurar Microsoft Authenticator</h2>
+      <div class="qr-box"><div id="qrcodeContainer"></div></div>
       <div>
-        <div>
-          <label>Usuario ou E-mail Autorizado</label>
-          <input type="text" id="loginIdentificadorGestor" placeholder="Digite seu usuario ou e-mail" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-        </div>
-
-        <div class="grid-2" style="gap:10px;">
-          <div>
-            <label>Senha</label>
-            <input type="password" id="loginSenha" placeholder="Digite a senha" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-          </div>
-          <div>
-            <label>Codigo Microsoft Authenticator (6 digitos)</label>
-            <input type="text" id="loginTotp" inputmode="numeric" maxlength="6" placeholder="Ex.: 123456" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
-          </div>
-        </div>
-
-        <div class="action-group">
-          <button class="btn-primary" style="flex:1;" onclick="fazerLoginGestor()">Entrar como Gestor</button>
-          <button type="button" class="btn-secondary" onclick="alternarQrAuthenticator()">QR Code Authenticator</button>
-        </div>
-      </div>
-
-      <div id="qrAuthenticatorPanel" class="qr-panel hidden">
-        <div style="font-weight:700; font-size:0.86rem;">Vincular no Microsoft Authenticator</div>
-        <div style="color:var(--muted); font-size:0.76rem;">Escaneie ou use a chave:</div>
-        <div id="qrcodeContainer" class="qr-holder"></div>
-        <div><span id="qrSecretLabel" class="secret-code">JBSWY3DPEHPK3PXP</span></div>
+        <label>Chave Manual:</label>
+        <div id="qrSecretLabel" class="secret-code">---</div>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<div id="appPrincipal" class="hidden">
-  <div id="barraAbasTecnico" class="tabs">
-    <button class="tab active" id="tabCampo" onclick="mudarAba('campo')">Nova Visita</button>
-    <button class="tab" id="tabRascunhos" onclick="mudarAba('rascunhos')">Rascunhos (<span id="badgeQtdRascunhos">0</span>)</button>
-    <button class="tab" id="tabAcompanhamento" onclick="mudarAba('acompanhamento')">Acompanhamento</button>
+<div id="appPrincipal" class="container hidden">
+  <div id="barraAbasTecnico" class="tabs hidden">
+    <button id="tabCampo" class="tab-btn active" onclick="mudarAba('campo')">Checklist em Campo</button>
+    <button id="tabRascunhos" class="tab-btn" onclick="mudarAba('rascunhos')">Rascunhos (<span id="badgeQtdRascunhos">0</span>)</button>
+    <button id="tabAcompanhamento" class="tab-btn" onclick="mudarAba('acompanhamento')">Acompanhamento</button>
   </div>
 
   <div id="barraAbasGestor" class="tabs hidden">
-    <button class="tab active" id="tabGestorFila" onclick="mudarAba('gestor')">Fila do Dia</button>
-    <button class="tab" id="tabGestorPlanos" onclick="mudarAba('planos_gestor')">Planos de Acao</button>
-    <button class="tab" id="tabGestorModelos" onclick="mudarAba('modelos')">Abas / Modelos</button>
+    <button id="tabGestorFila" class="tab-btn active" onclick="mudarAba('gestor')">Fila do Dia</button>
+    <button id="tabGestorPlanos" class="tab-btn" onclick="mudarAba('planos_gestor')">Planos de Acao</button>
+    <button id="tabGestorModelos" class="tab-btn" onclick="mudarAba('modelos')">Abas / Modelos</button>
   </div>
 
-  <main>
-    <section id="secCampo">
-      <div class="card">
-        <div class="modelo-toolbar">
-          <select id="selectModeloCampo" aria-label="Modelo do checklist" onchange="selecionarModeloChecklist(this.value)"></select>
-          <button type="button" id="btnAtalhoAbasGestor" class="btn-secondary btn-sm hidden" onclick="mudarAba('modelos')">+ Abas</button>
+  <!-- ABA CAMPO (TECNICO) -->
+  <section id="secCampo">
+    <div class="card">
+      <div class="card-header-flex">
+        <div>
+          <h2 id="tituloModeloCampo">Checklist Agronomico Geral</h2>
+          <small id="resumoEtapaSub" style="color:var(--muted);">Etapa 1 de 3 • Propriedade, entrevistado e GPS</small>
         </div>
+        <div class="action-group">
+          <span id="notaAoVivoBadge" class="badge online">0 / 100 pts</span>
+          <span id="contadorRespondidasBadge" class="badge" style="background:#f1f5f9; color:var(--text-soft); border-color:var(--border);">0/5</span>
+        </div>
+      </div>
 
-        <div class="campo-topo-compacto">
+      <div style="margin-bottom:12px;">
+        <label>Aba / Modelo de Checklist</label>
+        <select id="selectModeloCampo" onchange="selecionarModeloChecklist(this.value)"></select>
+      </div>
+
+      <div class="stepper-bar">
+        <button type="button" id="btnEtapa1" class="step-btn active" onclick="irParaEtapaCampo(1)">
+          <span class="step-num">Etapa 1</span>
+          <span>Dados</span>
+        </button>
+        <button type="button" id="btnEtapa2" class="step-btn locked" onclick="irParaEtapaCampo(2)">
+          <span class="step-num">Etapa 2</span>
+          <span>Perguntas</span>
+        </button>
+        <button type="button" id="btnEtapa3" class="step-btn locked" onclick="irParaEtapaCampo(3)">
+          <span class="step-num">Etapa 3</span>
+          <span>Fotos &amp; Assinar</span>
+        </button>
+      </div>
+
+      <!-- ETAPA 1 -->
+      <div id="etapaCampo1">
+        <div class="grid-2">
           <div>
-            <h2 id="tituloModeloCampo" style="margin:0;">Visita Tecnica - Pecuaria</h2>
-            <div id="resumoEtapaSub" style="color:var(--muted); font-size:0.78rem;">Etapa 1 de 3 • Dados da visita</div>
+            <label>Tecnico Responsavel</label>
+            <input id="tecnico" type="text" readonly />
+            <small id="tecnicoSessaoInfo" style="color:var(--muted); font-size:0.75rem;"></small>
           </div>
-          <div class="campo-metricas-linha">
-            <span id="contadorRespondidasBadge" class="badge online">0/11</span>
-            <span id="notaAoVivoBadge" class="badge info-pill">0 / 100 pts</span>
-          </div>
-        </div>
-
-        <div class="stepper">
-          <button type="button" class="step-btn active" id="btnEtapa1" onclick="irParaEtapaCampo(1)">1. Dados &amp; GPS</button>
-          <button type="button" class="step-btn locked" id="btnEtapa2" onclick="irParaEtapaCampo(2)">2. Perguntas</button>
-          <button type="button" class="step-btn locked" id="btnEtapa3" onclick="irParaEtapaCampo(3)">3. Fotos &amp; Assinatura</button>
-        </div>
-
-        <div id="etapaCampo1">
-          <div class="grid-2">
-            <div>
-              <label>Tecnico</label>
-              <input type="text" id="tecnico" readonly />
-            </div>
-            <div>
-              <label>Fazendas Salvas</label>
+          <div>
+            <label>Fazenda / Produtor *</label>
+            <input id="fazenda" type="text" placeholder="Ex.: Fazenda Santa Luzia" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
+            <div class="fazenda-picker-row">
               <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)">
                 <option value="">-- Escolha uma fazenda salva --</option>
               </select>
+              <button type="button" class="btn-secondary btn-sm" onclick="adicionarFazendaManual()">Salvar</button>
             </div>
-          </div>
-
-          <div class="grid-2">
-            <div>
-              <label>Fazenda / Produtor Rural *</label>
-              <input type="text" id="fazenda" placeholder="Ex.: Fazenda Santa Rita - Jose" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-secondary" style="width:100%; margin-bottom:10px;" onclick="adicionarFazendaManual()">
-                Salvar Fazenda na Lista
-              </button>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div>
-              <label>Nome do Entrevistado *</label>
-              <input type="text" id="entrevistadoNome" placeholder="Ex.: Joao Carlos da Silva" oninput="onAlterarDadosEtapa1()" />
-            </div>
-            <div class="cargo-picker-wrap">
-              <label>Cargo / Funcao do Entrevistado *</label>
-              <div class="cargo-input-row">
-                <input type="text" id="entrevistadoCargo" placeholder="Digite ou toque na setinha ▾" oninput="onAlterarDadosEtapa1()" />
-                <button type="button" class="cargo-arrow-btn" aria-label="Abrir lista de cargos" title="Abrir lista de cargos" onclick="alternarMenuCargos()">▾</button>
-              </div>
-              <div id="menuCargosDropdown" class="cargo-dropdown-menu hidden">
-                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Proprietario / Produtor')">Proprietario / Produtor</button>
-                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Gerente da Fazenda')">Gerente da Fazenda</button>
-                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Encarregado / Capataz')">Encarregado / Capataz</button>
-                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Vaqueiro / Operador')">Vaqueiro / Operador</button>
-                <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Agronomo / Veterinario')">Agronomo / Veterinario</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div>
-              <label>Coordenadas GPS *</label>
-              <input type="text" id="gps" readonly placeholder="Toque em Capturar GPS" />
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-secondary" style="width:100%; margin-bottom:10px;" onclick="capturarGPS()">Capturar Localizacao GPS</button>
-            </div>
-          </div>
-
-          <div class="nav-step-bar">
-            <span id="avisoEtapa1" style="color:var(--warn); font-size:0.8rem; font-weight:700;">
-              Preencha fazenda, nome/cargo do entrevistado e GPS.
-            </span>
-            <button type="button" id="btnAvancarEtapa2" class="btn-primary" disabled onclick="irParaEtapaCampo(2)">Avancar →</button>
           </div>
         </div>
 
-        <div id="etapaCampo2" class="hidden">
-          <div class="q-progress-wrap">
-            <div class="q-progress-top">
-              <span id="qProgressoLabel">Progresso: 0%</span>
-              <span style="color:var(--info);">Toque no "i" para orientacao</span>
-            </div>
-            <div class="q-progress-bar">
-              <div id="qProgressoFill" class="q-progress-fill" style="width:0%;"></div>
-            </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>Nome do Entrevistado *</label>
+            <input id="entrevistadoNome" type="text" placeholder="Ex.: Joao da Silva" oninput="onAlterarDadosEtapa1()" />
           </div>
-
-          <div id="barraItensPergunta" class="q-dots"></div>
-          <div id="containerPerguntaAtual"></div>
-
-          <div class="nav-step-bar">
-            <button type="button" class="btn-secondary" id="btnPerguntaAnterior" onclick="navegarPergunta(-1)">← Anterior</button>
-            <button type="button" class="btn-primary" id="btnPerguntaProxima" disabled onclick="navegarPergunta(1)">Proxima →</button>
+          <div class="cargo-picker-wrap">
+            <label>Cargo / Funcao do Entrevistado *</label>
+            <div class="cargo-input-row">
+              <input id="entrevistadoCargo" type="text" placeholder="Digite ou selecione na lista..." oninput="onAlterarDadosEtapa1()" />
+              <button type="button" class="btn-secondary btn-sm" onclick="alternarMenuCargos()">Lista ▾</button>
+            </div>
+            <div id="menuCargosDropdown" class="cargo-dropdown-menu hidden">
+              <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Proprietario / Produtor')">Proprietario / Produtor</button>
+              <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Gerente de Fazenda')">Gerente de Fazenda</button>
+              <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Encarregado / Capataz')">Encarregado / Capataz</button>
+              <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Tecnico / Agronomo')">Tecnico / Agronomo</button>
+              <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Vaqueiro / Operador')">Vaqueiro / Operador</button>
+              <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Administrativo / Escritorio')">Administrativo / Escritorio</button>
+            </div>
           </div>
         </div>
 
-        <div id="etapaCampo3" class="hidden">
-          <div class="summary-box" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div>
-              <div style="color:var(--muted); font-size:0.76rem; font-weight:700;">PONTUACAO FINAL</div>
-              <div id="resumoNotaEtapa3" class="summary-num pill-ok">0 / 100 pts</div>
-            </div>
-            <div id="resumoPlanosEtapa3" style="color:var(--text-soft); font-size:0.82rem;"></div>
+        <div style="margin-top:10px;">
+          <label>Coordenadas GPS *</label>
+          <div style="display:flex; gap:8px;">
+            <input id="gps" type="text" placeholder="Clique em Capturar GPS" readonly />
+            <button type="button" class="btn-secondary" style="width:auto; white-space:nowrap;" onclick="capturarGPS()">Capturar GPS</button>
           </div>
+        </div>
 
+        <div class="q-nav-footer" style="margin-top:14px;">
+          <span id="avisoEtapa1" style="font-size:0.8rem; color:var(--warn); font-weight:600;">Preencha fazenda, nome/cargo do entrevistado e GPS.</span>
+          <button id="btnAvancarEtapa2" type="button" class="btn btn-primary" disabled onclick="irParaEtapaCampo(2)">Iniciar Perguntas →</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 2 -->
+      <div id="etapaCampo2" class="hidden">
+        <div class="q-progress-wrap">
+          <div class="q-progress-top">
+            <span>Progresso do Questionario</span>
+            <span id="qProgressoLabel">0% (0/5)</span>
+          </div>
+          <div class="q-progress-track">
+            <div id="qProgressoFill" class="q-progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="barraItensPergunta" class="q-dots"></div>
+        <div id="containerPerguntaAtual"></div>
+
+        <div class="q-nav-footer">
+          <button id="btnPerguntaAnterior" type="button" class="btn btn-secondary" onclick="navegarPergunta(-1)">← Anterior</button>
+          <button id="btnPerguntaProxima" type="button" class="btn btn-primary" onclick="navegarPergunta(1)">Proxima →</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3 -->
+      <div id="etapaCampo3" class="hidden">
+        <div class="summary-grid">
+          <div class="summary-box">
+            <div id="resumoNotaEtapa3" class="summary-num pill-ok">0 / 100 pts</div>
+            <div class="summary-lbl">Pontuacao Final</div>
+          </div>
+          <div class="summary-box">
+            <div id="resumoPlanosEtapa3" style="font-size:0.84rem; font-weight:700; color:var(--text);">0 plano(s)</div>
+            <div class="summary-lbl">Resumo do Checklist</div>
+          </div>
+          <div class="summary-box">
+            <div id="contadorFotosBadge" class="summary-num" style="font-size:1.1rem; color:#0369a1;">0 arq.</div>
+            <div class="summary-lbl">Fotos Anexadas</div>
+          </div>
+        </div>
+
+        <div class="card-header-flex" style="margin-bottom:6px;">
+          <label style="margin:0;">Fotos da Visita (opcional)</label>
+          <button id="btnLimparFotos" type="button" class="btn-danger-outline btn-sm" onclick="limparFotosAnexadas()" disabled>Limpar</button>
+        </div>
+        <div class="photo-actions">
+          <button type="button" class="photo-btn" onclick="document.getElementById('fotoCameraInput').click()">Tirar Foto (Camera)</button>
+          <button type="button" class="photo-btn" onclick="document.getElementById('fotoGaleriaInput').click()">Escolher da Galeria</button>
+        </div>
+        <input id="fotoCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="adicionarArquivosFoto(this.files)" />
+        <input id="fotoGaleriaInput" type="file" accept="image/*" multiple class="hidden" onchange="adicionarArquivosFoto(this.files)" />
+        <div id="previewFotosGrid" class="file-list"></div>
+
+        <div style="margin-top:12px;">
           <label>Comentario / Observacoes Gerais</label>
-          <textarea id="observacoes" rows="3" placeholder="Orientacoes tecnicas deixadas na propriedade..." oninput="autoSalvarRascunhoSilencioso()"></textarea>
+          <textarea id="observacoes" rows="3" placeholder="Recomendacoes finais da visita..." oninput="autoSalvarRascunhoSilencioso()"></textarea>
+        </div>
 
-          <div class="photo-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div style="font-weight:700; font-size:0.88rem;">Evidencias Fotograficas (Alta Nitidez)</div>
-              <span id="contadorFotosBadge" class="badge online">0 arq.</span>
-            </div>
-
-            <div class="photo-actions">
-              <button type="button" class="btn-secondary" onclick="document.getElementById('fotoCameraInput').click()">Tirar Foto</button>
-              <button type="button" class="btn-secondary" onclick="document.getElementById('fotoGaleriaInput').click()">Anexar Fotos</button>
-            </div>
-
-            <input type="file" id="fotoCameraInput" class="hidden" accept="image/*" capture="environment" onchange="adicionarArquivosFoto(this.files)" />
-            <input type="file" id="fotoGaleriaInput" class="hidden" accept="image/*" multiple onchange="adicionarArquivosFoto(this.files)" />
-
-            <div id="previewFotosGrid" class="file-chip-list"></div>
-          </div>
-
-          <div class="photo-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div style="font-weight:700; font-size:0.88rem;">Assinatura do Tecnico *</div>
-              <button type="button" class="btn-danger-outline btn-sm" onclick="limparAssinaturaTecnico()">Limpar Assinatura</button>
-            </div>
-            <div class="sig-pad-wrap">
-              <canvas id="canvasAssinatura" class="sig-canvas"></canvas>
-            </div>
-            <div id="statusAssinaturaLabel" style="color:var(--warn); font-size:0.78rem; margin-top:6px; font-weight:700;">
-              Assine no quadro acima para liberar o envio.
+        <div style="margin-top:12px;">
+          <label>Assinatura do Tecnico *</label>
+          <div class="sig-box">
+            <canvas id="canvasAssinatura" class="sig-canvas"></canvas>
+            <div class="sig-footer">
+              <span id="statusAssinaturaLabel" style="font-size:0.78rem; color:var(--warn); font-weight:600;">Assine no quadro acima para liberar o envio.</span>
+              <button type="button" class="btn-secondary btn-sm" onclick="limparAssinaturaTecnico()">Limpar Assinatura</button>
             </div>
           </div>
+        </div>
 
-          <div class="nav-step-bar" style="margin-bottom:10px;">
-            <button type="button" class="btn-secondary" onclick="irParaEtapaCampo(2)">← Perguntas</button>
-            <button type="button" class="btn-danger-outline btn-sm" id="btnLimparFotos" onclick="limparFotosAnexadas()">Limpar Fotos</button>
-          </div>
-
-          <button id="btnFinalizarVisita" class="btn-primary" style="width:100%; padding:13px; font-size:1rem;" onclick="salvarVisita()">
-            Finalizar Visita Tecnica
-          </button>
+        <div class="q-nav-footer" style="margin-top:14px;">
+          <button type="button" class="btn btn-secondary" onclick="irParaEtapaCampo(2)">← Voltar as Perguntas</button>
+          <button type="button" class="btn btn-primary" onclick="salvarVisita()">Finalizar e Enviar</button>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="secRascunhos" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div>
-            <h2 style="margin-bottom:2px;">Rascunhos Automaticos</h2>
-            <p id="statusSyncRascunhoTexto" class="sub-desc" style="margin:0;">Salvos automaticamente ao digitar ou sair da tela.</p>
-          </div>
-          <div class="action-group">
-            <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar Agora</button>
-            <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Novo</button>
-          </div>
+  <!-- ABA RASCUNHOS (TECNICO) -->
+  <section id="secRascunhos" class="hidden">
+    <div class="card">
+      <div class="card-header-flex">
+        <div>
+          <h2>Rascunhos em Andamento</h2>
+          <small id="statusSyncRascunhoTexto" style="color:var(--muted);">Salvo automaticamente ao digitar ou sair da tela.</small>
         </div>
-
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Atualizado</th>
-                <th>Modelo</th>
-                <th>Fazenda &amp; Entrevistado</th>
-                <th>Progresso</th>
-                <th>Acao</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaRascunhos">
-              <tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="secAcompanhamento" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div>
-            <h2 style="margin-bottom:2px;">Acompanhamento &amp; Historico</h2>
-            <p id="tecnicoSessaoInfo" class="sub-desc" style="margin:0;">Visitas enviadas e status da revisao.</p>
-          </div>
-          <div class="action-group">
-            <button class="btn-secondary btn-sm" onclick="mudarAba('campo')">+ Nova Visita</button>
-            <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
-          </div>
-        </div>
-
-        <div class="acomp-panel">
-          <button type="button" class="filtro-minimizado-toggle" onclick="alternarFiltroTecnicoMinimizado()">
-            <span>Filtros de Visitas</span>
-            <span id="setaFiltroTecnico">▸</span>
-          </button>
-
-          <div id="corpoFiltroTecnico" class="filtro-minimizado-body hidden">
-            <div id="filtroAcompanhamentoArea" class="grid-2" style="margin-bottom:8px;">
-              <div>
-                <label>Fazenda / Produtor</label>
-                <select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)">
-                  <option value="">Todas as fazendas</option>
-                </select>
-              </div>
-              <div>
-                <label>Buscar fazenda ou entrevistado</label>
-                <input type="text" id="filtroProdutorTexto" placeholder="Ex.: Fazenda Santa Rita" oninput="renderizarVisaoAcompanhamento()" />
-              </div>
-            </div>
-
-            <div class="filter-bar" style="margin-bottom:0;">
-              <button class="btn-primary btn-sm" id="btnProdTodos" onclick="definirFiltroProdutor('Todos')">Todas</button>
-              <button class="btn-secondary btn-sm" id="btnProdFila" onclick="definirFiltroProdutor('Pendente')">Aguardando</button>
-              <button class="btn-secondary btn-sm" id="btnProdCorrecao" onclick="definirFiltroProdutor('Em Correcao')">Correcao</button>
-              <button class="btn-secondary btn-sm" id="btnProdConcluido" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:0;">
-          <div class="summary-box">
-            <div style="color:var(--muted); font-size:0.78rem; font-weight:600;">Aguardando Gestor</div>
-            <div id="qtdFilaGestor" class="summary-num pill-fila">0</div>
-          </div>
-          <div class="summary-box">
-            <div style="color:var(--muted); font-size:0.78rem; font-weight:600;">Voltou p/ Correcao</div>
-            <div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div>
-          </div>
-          <div class="summary-box">
-            <div style="color:var(--muted); font-size:0.78rem; font-weight:600;">Concluidas</div>
-            <div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div>
-          </div>
+        <div class="action-group">
+          <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar Rascunhos</button>
+          <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Novo Checklist</button>
         </div>
       </div>
 
-      <div class="card" style="overflow-x:auto;">
+      <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>Data / Hora</th>
+              <th>Ultima Edicao</th>
+              <th>Aba / Modelo</th>
+              <th>Fazenda &amp; Entrevistado</th>
+              <th>Progresso</th>
+              <th>Acao</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaRascunhos">
+            <tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA ACOMPANHAMENTO (TECNICO) -->
+  <section id="secAcompanhamento" class="hidden">
+    <div class="card">
+      <div class="card-header-flex">
+        <h2>Acompanhamento de Visitas</h2>
+        <button type="button" class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
+      </div>
+
+      <div id="filtroAcompanhamentoArea" class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <label>Filtrar por Fazenda</label>
+          <select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)">
+            <option value="">Todas as fazendas</option>
+          </select>
+        </div>
+        <div>
+          <label>Buscar Fazenda ou Entrevistado</label>
+          <input id="filtroProdutorTexto" type="text" placeholder="Digite para filtrar..." oninput="renderizarVisaoAcompanhamento()" />
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div id="qtdFilaGestor" class="summary-num pill-fila">0</div>
+          <div class="summary-lbl">Na Fila</div>
+        </div>
+        <div class="summary-box">
+          <div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div>
+          <div class="summary-lbl">Devolvida p/ Correcao</div>
+        </div>
+        <div class="summary-box">
+          <div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div>
+          <div class="summary-lbl">Concluidas</div>
+        </div>
+      </div>
+
+      <div class="action-group" style="margin-bottom:12px;">
+        <button type="button" id="btnProdTodos" class="btn-primary btn-sm" onclick="definirFiltroProdutor('Todos')">Todas</button>
+        <button type="button" id="btnProdFila" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Pendente')">Na Fila</button>
+        <button type="button" id="btnProdCorrecao" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Em Correcao')">Devolvida</button>
+        <button type="button" id="btnProdConcluido" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
               <th>Fazenda &amp; Entrevistado</th>
               <th>Situacao</th>
               <th>Nota</th>
@@ -1775,32 +830,36 @@
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="secGestor" class="hidden">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+  <!-- ABA FILA DO DIA (GESTOR) -->
+  <section id="secGestor" class="hidden">
+    <div class="card">
+      <div class="card-header-flex">
         <div>
-          <h2 style="margin-bottom:2px;">Controle Diario de Visitas</h2>
-          <span id="gestorSessaoInfo" style="color:var(--muted); font-size:0.8rem;">Gestor autenticado</span>
+          <h2>Controle Diario de Visitas</h2>
+          <small id="gestorSessaoInfo" style="color:var(--muted);"></small>
         </div>
         <div class="action-group">
-          <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
-          <button class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
+          <button type="button" class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
         </div>
       </div>
 
-      <div class="filter-bar">
-        <button class="btn-primary btn-sm" id="btnFiltroPendente" onclick="definirFiltro('Pendente')">Pendentes</button>
-        <button class="btn-secondary btn-sm" id="btnFiltroConcluido" onclick="definirFiltro('Concluido')">Concluidas</button>
-
-        <div id="filtroPeriodoConcluidas" class="filtro-periodo-box hidden">
-          <span style="font-size:0.76rem; font-weight:700; color:var(--text-soft);">Mes/Ano:</span>
-          <select id="selectMesAnoConcluidas" aria-label="Filtrar concluidas por mes e ano" onchange="alterarMesAnoConcluidas(this.value)"></select>
-          <button type="button" class="btn-secondary btn-sm" id="btnTodosPeriodosConcluidas" onclick="alternarTodosPeriodosConcluidas()">Todos os meses</button>
-        </div>
+      <div class="action-group" style="margin-bottom:12px;">
+        <button type="button" id="btnFiltroPendente" class="btn-primary btn-sm" onclick="definirFiltro('Pendente')">Pendentes (<span id="badgeQtdPendentesGestor">0</span>)</button>
+        <button type="button" id="btnFiltroEnviadaCorrecao" class="btn-secondary btn-sm" onclick="definirFiltro('Em Correcao')">Enviadas p/ Correcao (<span id="badgeQtdCorrecaoGestor">0</span>)</button>
+        <button type="button" id="btnFiltroConcluido" class="btn-secondary btn-sm" onclick="definirFiltro('Concluido')">Concluidas (<span id="badgeQtdConcluidasGestor">0</span>)</button>
       </div>
 
-      <div class="card" style="overflow-x:auto;">
+      <div id="barraFiltroMesConcluidas" class="action-group hidden" style="margin-bottom:12px; padding:10px; background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:10px;">
+        <label for="selectMesAnoConcluidas" style="margin:0;">Mes das concluidas:</label>
+        <select id="selectMesAnoConcluidas" style="width:auto; min-width:175px; padding:6px 10px; font-size:0.82rem;" onchange="selecionarMesAnoConcluidas(this.value)"></select>
+        <button type="button" id="btnVerTodosMesesConcluidas" class="btn-secondary btn-sm" onclick="alternarTodosMesesConcluidas()">Mostrar Todos os Meses</button>
+      </div>
+
+      <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
@@ -1816,140 +875,129 @@
           </tbody>
         </table>
       </div>
-    </section>
-
-    <section id="secPlanosGestor" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div>
-            <h2 style="margin-bottom:2px;">Planos de Acao</h2>
-            <p class="sub-desc" style="margin:0;">Acoes corretivas registradas nas perguntas.</p>
-          </div>
-          <button class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Fazenda / Entrevistado</th>
-                <th>Pergunta</th>
-                <th>Plano de Acao</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaPlanosGestor">
-              <tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao registrado.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="secModelos" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div>
-            <h2 style="margin-bottom:2px;">Abas Personalizadas (Gestor)</h2>
-            <p class="sub-desc" style="margin:0;">Crie modelos com perguntas, info (i), plano de acao e peso (0-100).</p>
-          </div>
-          <button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()">Voltar</button>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label>Nome da Aba / Modelo *</label>
-            <input type="text" id="novoModeloNome" placeholder="Ex.: Vistoria de Pastagem &amp; Cerca" />
-          </div>
-          <div>
-            <label>Area Padrao</label>
-            <input type="text" id="novoModeloArea" placeholder="Ex.: Visita Tecnica" value="Visita Tecnica" />
-          </div>
-        </div>
-
-        <div class="acomp-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <strong style="font-size:0.88rem;">Perguntas da Aba</strong>
-            <span id="somaPesosCriadorBadge" class="badge info-pill">Soma: 0 pts (0-100)</span>
-          </div>
-
-          <div class="grid-3" style="margin-bottom:8px;">
-            <div style="grid-column: span 2;">
-              <label>Texto da Pergunta *</label>
-              <input type="text" id="novaPerguntaTexto" placeholder="Ex.: O cocho de sal mineral esta coberto?" />
-            </div>
-            <div>
-              <label>Peso da Pergunta</label>
-              <input type="number" id="novaPerguntaPeso" min="0" max="100" step="1" value="10" />
-            </div>
-          </div>
-
-          <div>
-            <label>Informativo da Pergunta (Botao "i")</label>
-            <input type="text" id="novaPerguntaDica" placeholder="O que verificar ao clicar no (i)..." />
-          </div>
-
-          <div class="grid-3" style="margin-bottom:8px;">
-            <div>
-              <label>Tipo de Resposta</label>
-              <select id="novaPerguntaTipo">
-                <option value="sim_nao">Sim / Nao</option>
-                <option value="conformidade">Conforme / Nao Conforme / N/A</option>
-                <option value="numero">Numerico</option>
-                <option value="texto">Texto Livre</option>
-              </select>
-            </div>
-            <div>
-              <label>Plano de Acao</label>
-              <select id="novaPerguntaPlano">
-                <option value="negativo">Obrigatorio se Nao / Nao Conforme</option>
-                <option value="sempre">Sempre disponivel</option>
-                <option value="nao">Nao usar</option>
-              </select>
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-info" style="width:100%; margin-bottom:10px;" onclick="adicionarPerguntaNoConstrutor()">+ Adicionar Pergunta</button>
-            </div>
-          </div>
-
-          <div id="listaPerguntasConstrutor" class="file-chip-list"></div>
-        </div>
-
-        <div class="action-group" style="justify-content:flex-end;">
-          <button type="button" class="btn-secondary" onclick="limparConstrutorModelo()">Limpar</button>
-          <button type="button" class="btn-primary" onclick="salvarNovoModeloPersonalizado()">Salvar Aba</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Modelos Disponiveis</h2>
-        <div id="listaModelosExistentes" class="file-chip-list"></div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<div id="modalConfirmarConclusao" class="modal-backdrop hidden" onclick="if(event.target===this) cancelarConfirmacaoConclusao()">
-  <div class="modal-card modal-confirm-card">
-    <h2 style="margin:0 0 8px 0;">Confirmar Conclusao</h2>
-    <p id="textoConfirmarConclusao" class="sub-desc" style="color:var(--text-soft); font-size:0.9rem; margin-bottom:14px;">
-      Deseja mesmo concluir esta visita?
-    </p>
-    <div class="action-group" style="justify-content:flex-end;">
-      <button type="button" class="btn-secondary" onclick="cancelarConfirmacaoConclusao()">Cancelar</button>
-      <button type="button" id="btnConfirmarConclusaoDefinitiva" class="btn-primary" onclick="confirmarConclusaoDefinitiva()">Sim, Concluir</button>
     </div>
-  </div>
+  </section>
+
+  <!-- ABA PLANOS DE ACAO (GESTOR) -->
+  <section id="secPlanosGestor" class="hidden">
+    <div class="card">
+      <div class="card-header-flex">
+        <div>
+          <h2>Planos de Acao Registrados</h2>
+          <small style="color:var(--muted);">Acoes corretivas registradas pelos tecnicos nas visitas</small>
+        </div>
+        <button type="button" class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Fazenda &amp; Entrevistado</th>
+              <th>Item Avaliado</th>
+              <th>Plano de Acao / Prazo</th>
+              <th>Situacao</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaPlanosGestor">
+            <tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao encontrado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA MODELOS PERSONALIZADOS (SOMENTE GESTOR) -->
+  <section id="secModelos" class="hidden">
+    <div class="card">
+      <div class="card-header-flex">
+        <div>
+          <h2>Criar Nova Aba / Checklist (Gestor)</h2>
+          <small style="color:var(--muted);">Pontuacao de 0 a 100 pontos</small>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()">Voltar ao Painel</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label>Nome da Aba / Modelo *</label>
+          <input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" />
+        </div>
+        <div>
+          <label>Categoria / Area Padrao</label>
+          <input id="novoModeloArea" type="text" placeholder="Ex.: Pecuaria Leiteira" value="Visita Tecnica" />
+        </div>
+      </div>
+
+      <div style="background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:10px; padding:12px; margin-bottom:12px;">
+        <h3>Adicionar Pergunta na Aba</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Texto da Pergunta *</label>
+            <input id="novaPerguntaTexto" type="text" placeholder="Ex.: Tanque de expansao higienizado e na temperatura correta?" />
+          </div>
+          <div>
+            <label>Peso da Pergunta (0 a 100)</label>
+            <input id="novaPerguntaPeso" type="number" min="0" max="100" value="20" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <label>Texto do Informativo (botao "i" da pergunta)</label>
+          <input id="novaPerguntaDica" type="text" placeholder="Ex.: Verificar se o termometro marca abaixo de 4 graus Celsius." />
+        </div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Tipo de Resposta</label>
+            <select id="novaPerguntaTipo">
+              <option value="conformidade">Conforme / Nao Conforme / N/A</option>
+              <option value="sim_nao">Sim / Nao</option>
+              <option value="numero">Numero / Indicador</option>
+              <option value="texto">Texto Livre / Orientacao</option>
+            </select>
+          </div>
+          <div>
+            <label>Plano de Acao</label>
+            <select id="novaPerguntaPlano">
+              <option value="negativo">Exigir quando Nao Conforme / Nao</option>
+              <option value="sempre">Sempre disponivel (opcional)</option>
+              <option value="nenhum">Nao exibir plano de acao</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn-secondary btn-sm" onclick="adicionarPerguntaNoConstrutor()">+ Adicionar Pergunta</button>
+      </div>
+
+      <div class="card-header-flex">
+        <h3>Perguntas desta Nova Aba</h3>
+        <span id="somaPesosCriadorBadge" class="badge online">Soma: 0 pts (0-100)</span>
+      </div>
+      <div id="listaPerguntasConstrutor" class="file-list" style="margin-bottom:12px;"></div>
+
+      <div class="action-group">
+        <button type="button" class="btn btn-primary" onclick="salvarNovoModeloPersonalizado()">Salvar Aba Personalizada</button>
+        <button type="button" class="btn btn-secondary" onclick="limparConstrutorModelo()">Limpar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Abas / Modelos Disponiveis</h2>
+      <div id="listaModelosExistentes" class="file-list"></div>
+    </div>
+  </section>
 </div>
 
+<!-- MODAL VER DETALHES DA VISITA -->
 <div id="modalVerVisita" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalVisita()">
   <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
-      <h2 id="modalTituloVisita" style="margin:0;">Detalhes da Visita</h2>
+    <div class="card-header-flex">
+      <h2 id="modalTituloVisita">Detalhes da Visita</h2>
       <div class="action-group">
-        <button type="button" id="btnGerarPdfModal" class="btn-primary btn-sm" onclick="gerarRelatorioPdfVisita()">Gerar PDF</button>
-        <button type="button" id="btnAbrirEditarDeDetalhes" class="btn-info btn-sm" onclick="abrirEdicaoGestorDoModal()">Editar Visita</button>
+        <button id="btnAbrirEditarDeDetalhes" type="button" class="btn-warn btn-sm hidden" onclick="abrirEdicaoGestorDoModal()">Editar Visita</button>
+        <button id="btnGerarPdfModal" type="button" class="btn-primary btn-sm hidden" onclick="gerarRelatorioPdfVisita()">Gerar PDF</button>
         <button type="button" class="btn-secondary btn-sm" onclick="fecharModalVisita()">Fechar</button>
       </div>
     </div>
@@ -1957,63 +1005,77 @@
   </div>
 </div>
 
+<!-- MODAL EDITAR / CORRIGIR VISITA -->
 <div id="modalEditarCorrecao" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalEdicaoCorrecao()">
   <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
-      <h2 id="modalEditTitulo" style="margin:0;">Editar Visita</h2>
+    <div class="card-header-flex">
+      <h2 id="modalEditTitulo">Editar Visita</h2>
       <button type="button" class="btn-secondary btn-sm" onclick="fecharModalEdicaoCorrecao()">Fechar</button>
     </div>
-    <div id="modalEditMotivoBox" class="alerta-correcao-box"></div>
 
-    <div class="grid-2">
+    <div id="modalEditMotivoBox" class="corr-box" style="margin-bottom:12px;"></div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
       <div>
-        <label>Fazenda / Produtor Rural</label>
-        <input type="text" id="editFazendaNome" placeholder="Nome da fazenda ou produtor" />
+        <label>Fazenda / Produtor</label>
+        <input id="editFazendaNome" type="text" />
       </div>
       <div>
         <label>Coordenadas GPS</label>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="editGps" placeholder="Latitude, Longitude" style="margin-bottom:10px;" />
-          <button type="button" class="btn-secondary btn-sm" style="height:40px; flex-shrink:0;" onclick="capturarGpsEdicao()">GPS</button>
+        <div style="display:flex; gap:6px;">
+          <input id="editGps" type="text" readonly />
+          <button type="button" class="btn-secondary btn-sm" onclick="capturarGpsEdicao()">Atualizar GPS</button>
         </div>
       </div>
     </div>
 
-    <div class="grid-2">
+    <div class="grid-2" style="margin-bottom:10px;">
       <div>
         <label>Nome do Entrevistado</label>
-        <input type="text" id="editEntrevistadoNome" placeholder="Nome do entrevistado" />
+        <input id="editEntrevistadoNome" type="text" />
       </div>
       <div>
-        <label>Cargo do Entrevistado</label>
-        <input type="text" id="editEntrevistadoCargo" placeholder="Cargo / Funcao" />
+        <label>Cargo / Funcao</label>
+        <input id="editEntrevistadoCargo" type="text" />
       </div>
     </div>
 
     <div id="modalEditItens"></div>
 
     <div style="margin-top:10px;">
-      <label id="labelEditObservacoes">Observacoes Gerais</label>
-      <textarea id="editObservacoes" rows="3" placeholder="Descreva as observacoes ou ajustes realizados..."></textarea>
-    </div>
-
-    <div class="photo-box" style="margin-bottom:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div style="font-weight:700; font-size:0.88rem;">Anexar Novas Fotos</div>
-        <span id="editContadorFotosBadge" class="badge online">0 novas</span>
+      <div class="card-header-flex" style="margin-bottom:6px;">
+        <label style="margin:0;">Anexar Novas Fotos</label>
+        <span id="editContadorFotosBadge" class="badge online">0 nova(s)</span>
       </div>
       <div class="photo-actions">
-        <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('editFotoCameraInput').click()">Tirar Foto</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('editFotoGaleriaInput').click()">Anexar Arquivos</button>
+        <button type="button" class="photo-btn" onclick="document.getElementById('editFotoCameraInput').click()">Camera</button>
+        <button type="button" class="photo-btn" onclick="document.getElementById('editFotoGaleriaInput').click()">Galeria</button>
       </div>
-      <input type="file" id="editFotoCameraInput" class="hidden" accept="image/*" capture="environment" onchange="adicionarFotosEdicao(this.files)" />
-      <input type="file" id="editFotoGaleriaInput" class="hidden" accept="image/*" multiple onchange="adicionarFotosEdicao(this.files)" />
-      <div id="editPreviewFotosGrid" class="file-chip-list"></div>
+      <input id="editFotoCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="adicionarFotosEdicao(this.files)" />
+      <input id="editFotoGaleriaInput" type="file" accept="image/*" multiple class="hidden" onchange="adicionarFotosEdicao(this.files)" />
+      <div id="editPreviewFotosGrid" class="file-list"></div>
     </div>
 
-    <div class="action-group" style="justify-content:flex-end;">
-      <button type="button" class="btn-secondary" onclick="fecharModalEdicaoCorrecao()">Cancelar</button>
-      <button type="button" id="btnSalvarEdicaoCorrecao" class="btn-primary" onclick="salvarEdicaoUnificada()">Salvar Alteracoes</button>
+    <div style="margin-top:10px;">
+      <label>Comentario / Observacoes Gerais</label>
+      <textarea id="editObservacoes" rows="3"></textarea>
+    </div>
+
+    <div class="action-group" style="margin-top:14px;">
+      <button id="btnSalvarEdicaoCorrecao" type="button" class="btn btn-primary" style="flex:1;" onclick="salvarEdicaoUnificada()">Salvar Alteracoes</button>
+      <button type="button" class="btn btn-secondary" onclick="fecharModalEdicaoCorrecao()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR CONCLUSAO -->
+<div id="modalConfirmarConclusao" class="modal-backdrop hidden" onclick="if(event.target===this) cancelarConfirmacaoConclusao()">
+  <div class="modal-card" style="max-width:410px; text-align:center;">
+    <h2 style="margin-bottom:8px;">Confirmar Conclusao</h2>
+    <p id="textoConfirmarConclusao" style="font-size:0.9rem; color:var(--text-soft); margin:0 0 16px 0;">Deseja mesmo concluir esta visita?</p>
+    <div class="action-group" style="justify-content:center;">
+      <button type="button" class="btn btn-primary" onclick="confirmarConclusaoDefinitiva()">Sim, Concluir</button>
+      <button type="button" class="btn btn-secondary" onclick="cancelarConfirmacaoConclusao()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -2021,456 +1083,437 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  (function() {
-    const _0x1a = ["keydown", "F12", "key", "ctrlKey", "shiftKey", "I", "J", "C", "U", "toUpperCase", "preventDefault", "stopPropagation"];
-    document.addEventListener(_0x1a[0], (e) => {
-      const k = String(e[_0x1a[2]] || "")[_0x1a[9]]();
-      if (e[_0x1a[1]] === _0x1a[1] || (e[_0x1a[3]] && e[_0x1a[4]] && (k === _0x1a[5] || k === _0x1a[6] || k === _0x1a[7])) || (e[_0x1a[3]] && k === _0x1a[8])) {
-        e[_0x1a[10]]();
-        e[_0x1a[11]]();
-        return false;
-      }
-    }, true);
-    setInterval(() => {
-      if (window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160) {
-        document.body.innerHTML = "";
-      }
-    }, 1000);
-  })();
+  const API_URL = "https://script.google.com/macros/s/AKfycbxM1t8N7r5c1f5e1518F2W853W145158c342_EXEMPLO_SEU_SCRIPT/exec";
+  const FILA_KEY = "checklist_visitas_fila_v5";
+  const STATUS_CACHE_KEY = "checklist_status_cache_v5";
+  const FAZENDAS_KEY = "checklist_fazendas_cadastradas_v5";
+  const FAZENDAS_POR_TECNICO_KEY = "checklist_fazendas_por_tecnico_v5";
+  const RASCUNHOS_KEY = "checklist_rascunhos_v5";
+  const RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v5";
+  const MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v5";
+  const SESSAO_KEY = "checklist_sessao_tecnico_v5";
+  const ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v5";
+  const INTERVALO_AUTO_MS = 10000;
+  const INTERVALO_SYNC_RASCUNHO_MS = 12000;
 
-  (function() {
-    const v = "2026-12-09-v25";
-    const u = new URL(window.location.href);
-    if (u.searchParams.get("v") !== v) {
-      u.searchParams.set("v", v);
-      window.location.replace(u.toString());
-    }
-  })();
-
-  const API_URL = "https://script.google.com/macros/s/AKfycbziB5DOzcGyU1pu5xwanNUbdPiP_CXG-KAXPPcBQgV6SjEa4ATQBiIJvlTs6WbpGmIb/exec";
-  const _g1 = "cGVkcm8=";
-  const _g2 = "d2VzbGV5";
-  const _s1 = "MTIz";
   const USUARIOS_AUTORIZADOS = [
-    { usuario: atob(_g1), senha: atob(_s1), emailAutorizado: "pedrosouzassp.contato@gmail.com", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" },
-    { usuario: atob(_g2), senha: atob(_s1), emailAutorizado: "wesley@empresa.com", role: "gestor", totpSecret: "KBSWY3DPEHPK3PXQ" }
+    { usuario: "pedro", emailAutorizado: "pedro@empresa.com", senha: "123", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" }
   ];
-  const _t1 = "cGVkcm8=";
+
   const TECNICOS_AUTORIZADOS = [
-    { usuario: atob(_t1), senha: atob(_s1), nome: "Pedro", fazendaFiltro: "" }
+    { usuario: "pedro", nome: "Pedro", senha: "123", fazendaFiltro: "" },
+    { usuario: "joao", nome: "Joao Silva", senha: "123", fazendaFiltro: "" }
   ];
-  const INTERVALO_SYNC_RASCUNHO_MS = 30000;
-  const INTERVALO_AUTO_MS = 60000;
-  const PREFIXO_ASSINATURA_EMBUTIDA = "__ASS_TEC__:";
-  const PERGUNTA_ASSINATURA_EMBUTIDA = "Assinatura Digital do Tecnico";
 
   const MODELOS_PADRAO = [
-    {
-      id: "mod_pecuaria_planilha",
-      nome: "Visita Tecnica - Pecuaria",
-      padraoSistema: true,
-      itens: [
-        { id: "pec_1", area: "Visita Mensal", texto: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Confirme se o atendimento presencial na propriedade foi concluido." },
-        { id: "pec_2", area: "Visita Mensal", texto: "2. Qual a recomendacao agronomica / zootecnica deixada?", tipo: "texto", peso: 10, planoModo: "sempre", dica: "Informe de forma objetiva o manejo nutricional, sanitario ou de pastagem orientado." },
-        { id: "pec_3", area: "Rebanho", texto: "3. Qual e a quantidade total do rebanho (cabecas)?", tipo: "numero", unidade: "cabecas", peso: 10, planoModo: "sempre", dica: "Soma total de animais presentes na propriedade hoje." },
-        { id: "pec_4", area: "Rebanho", texto: "4. Quantas vacas existem no rebanho?", tipo: "numero", unidade: "vacas", peso: 10, planoModo: "nao", dica: "Total de matrizes adultas (lactacao + secas)." },
-        { id: "pec_5", area: "Rebanho", texto: "5. Quantas vacas estao em lactacao?", tipo: "numero", unidade: "vacas", peso: 10, planoModo: "nao", dica: "Quantidade de vacas sendo ordenhadas diariamente." },
-        { id: "pec_6", area: "Producao Leiteira", texto: "6. Qual a producao diaria de leite (em litros)?", tipo: "numero", unidade: "litros/dia", peso: 10, planoModo: "sempre", dica: "Volume total de leite produzido por dia na propriedade." },
-        { id: "pec_7", area: "Producao Leiteira", texto: "7. Qual a producao media diaria por animal (em litros)?", tipo: "numero", unidade: "L/vaca/dia", peso: 10, planoModo: "nao", dica: "Media diaria em litros por vaca em lactacao." },
-        { id: "pec_8", area: "Financeiro Leite", texto: "8. Qual a receita mensal do leite (R$)?", tipo: "numero", unidade: "R$", peso: 10, planoModo: "nao", dica: "Faturamento bruto mensal obtido com a venda do leite." },
-        { id: "pec_9", area: "Financeiro Leite", texto: "9. Qual o preco de venda do leite atualmente (R$/litro)?", tipo: "numero", unidade: "R$/L", peso: 10, planoModo: "sempre", dica: "Valor por litro recebido no ultimo fechamento." },
-        { id: "pec_10", area: "Manejo & Execucao", texto: "10. O produtor faz silagem?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Verifique se ha silo abastecido para reserva alimentar na seca." },
-        { id: "pec_11", area: "Manejo & Execucao", texto: "11. As recomendacoes da visita passada foram implementadas?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Avalie se o produtor executou as orientacoes da visita anterior." }
-      ]
-    },
     {
       id: "mod_agronomico_geral",
       nome: "Checklist Agronomico Geral",
       padraoSistema: true,
       itens: [
-        { id: "agr_1", area: "Seguranca & Ambiental", texto: "1. Armazenamento correto de defensivos e embalagens vazias?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Inspecione deposito, ventilacao, piso impermeavel e embalagens lavadas." },
-        { id: "agr_2", area: "Seguranca & Ambiental", texto: "2. Uso adequado de EPIs pela equipe da propriedade?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Verifique o uso correto de EPIs completos durante preparo e aplicacao." },
-        { id: "agr_3", area: "Solo & Conservacao", texto: "3. Controle de erosao e conservacao de estradas internas/carreadores?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Observe curvas de nivel, terracos e ausencia de erosoes." },
-        { id: "agr_4", area: "Gestao & Rastreabilidade", texto: "4. Registro de aplicacoes e caderno de campo atualizado?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Confira se datas, produtos, doses e carencias estao registrados." },
-        { id: "agr_5", area: "Maquinas & Pulverizacao", texto: "5. Calibracao de pulverizadores e equipamentos em dia?", tipo: "conformidade", peso: 20, planoModo: "negativo", dica: "Avalie vazao dos bicos, ausencia de vazamentos e calibracao." }
+        {
+          id: "ag_1",
+          area: "Manejo de Solo",
+          texto: "1. Conservacao de solo e curvas de nivel em bom estado?",
+          dica: "Observe se ha erosao laminar, sulcos ou rompimento de terracos nas areas de lavoura.",
+          tipo: "conformidade",
+          peso: 20,
+          planoModo: "negativo"
+        },
+        {
+          id: "ag_2",
+          area: "Fitossanidade",
+          texto: "2. Monitoramento de pragas e doencas atualizado?",
+          dica: "Verifique o caderno de campo ou planilha de amostragem dos ultimos 7 dias.",
+          tipo: "conformidade",
+          peso: 20,
+          planoModo: "negativo"
+        },
+        {
+          id: "ag_3",
+          area: "Armazenamento",
+          texto: "3. Deposito de defensivos trancado, ventilado e sinalizado?",
+          dica: "Conferir chave restrita, piso impermeavel, paletes e placas de seguranca.",
+          tipo: "conformidade",
+          peso: 20,
+          planoModo: "negativo"
+        },
+        {
+          id: "ag_4",
+          area: "Seguranca",
+          texto: "4. EPIs completos disponiveis e em uso nas aplicacoes?",
+          dica: "Checar validade do CA, higienizacao e registro de entrega aos operadores.",
+          tipo: "conformidade",
+          peso: 20,
+          planoModo: "negativo"
+        },
+        {
+          id: "ag_5",
+          area: "Meio Ambiente",
+          texto: "5. Destinacao correta e triplice lavagem de embalagens vazias?",
+          dica: "Embalagens devem estar perfuradas, lavadas e guardadas ate devolucao no posto.",
+          tipo: "conformidade",
+          peso: 20,
+          planoModo: "negativo"
+        }
+      ]
+    },
+    {
+      id: "mod_pecuaria_planilha",
+      nome: "Pecuaria Leiteira & Indicadores",
+      padraoSistema: true,
+      itens: [
+        {
+          id: "pec_1",
+          area: "Ordenha",
+          texto: "1. Sala de ordenha higienizada antes e apos o turno?",
+          dica: "Avaliar limpeza de teteiras, piso, linha de leite e ausencia de residuos organicos.",
+          tipo: "conformidade",
+          peso: 20,
+          planoModo: "negativo"
+        },
+        {
+          id: "pec_2",
+          area: "Qualidade do Leite",
+          texto: "2. Teste da caneca de fundo preto realizado em todas as vacas?",
+          dica: "Confirmar se o procedimento e feito diariamente antes da colocacao das teteiras.",
+          tipo: "sim_nao",
+          peso: 20,
+          planoModo: "negativo"
+        },
+        {
+          id: "pec_3",
+          area: "Resfriamento",
+          texto: "3. Leite resfriado abaixo de 4°C em ate 3 horas?",
+          dica: "Conferir visor digital do tanque de expansao e historico de coleta.",
+          tipo: "sim_nao",
+          peso: 20,
+          planoModo: "negativo"
+        },
+        {
+          id: "pec_4",
+          area: "Bem-Estar",
+          texto: "4. Agua limpa e sombra disponiveis nos piquetes?",
+          dica: "Verificar limpeza dos bebedouros e vazao de reposicao.",
+          tipo: "conformidade",
+          peso: 20,
+          planoModo: "negativo"
+        },
+        {
+          id: "pec_5",
+          area: "Rebanho",
+          texto: "5. Total de vacas em lactacao:",
+          dica: "Informe o numero exato de matrizes ordenhadas no dia da visita.",
+          tipo: "numero",
+          unidade: "cabecas",
+          peso: 10,
+          planoModo: "nenhum"
+        },
+        {
+          id: "pec_6",
+          area: "Producao",
+          texto: "6. Producao total diaria de leite:",
+          dica: "Soma dos turnos da manha e da tarde em litros.",
+          tipo: "numero",
+          unidade: "litros/dia",
+          peso: 10,
+          planoModo: "nenhum"
+        },
+        {
+          id: "pec_7",
+          area: "Produtividade",
+          texto: "7. Media calculada (litros/vaca/dia):",
+          dica: "Calculado automaticamente ao preencher vacas em lactacao e producao diaria.",
+          tipo: "numero",
+          unidade: "L/vaca/dia",
+          peso: 0,
+          planoModo: "sempre"
+        }
       ]
     }
   ];
 
-  let modeloAtivoId = MODELOS_PADRAO[0].id;
-  let rascunhoAtivoId = "";
-  let respostas = {};
-  let planosAcao = {};
-  let infoAbertaPorPergunta = {};
-  let etapasExpandidasPorId = {};
-  let filtroTecnicoExpandido = false;
-  let fotosAnexadas = [];
-  let assinaturaTecnicoDataUrl = "";
-  let assinaturaDesenhada = false;
-  const ASSINATURAS_MEMORIA = new Map();
-  let todasVisitas = [];
-  let filtroAtual = "Pendente";
-  let mesAnoConcluidasSelecionado = obterChaveMesAnoAtual();
-  let mostrarTodosMesesConcluidas = false;
-  let filtroProdutorAtual = "Todos";
-  let correcaoAbertaId = null;
-  let pendenciaConclusao = null;
   let perfilLogado = "";
   let gestorUsuarioAtivo = "";
   let tecnicoUsuarioAtivo = "";
   let tecnicoUsuarioLogin = "";
   let tecnicoFazendaFixa = "";
   let abaAtiva = "campo";
+  let modeloAtivoId = MODELOS_PADRAO[0].id;
   let etapaCampoAtual = 1;
   let perguntaAtualIdx = 0;
+  let rascunhoAtivoId = "";
+  let respostas = {};
+  let planosAcao = {};
+  let infoAbertaPorPergunta = {};
+  let fotosAnexadas = [];
+  let todasVisitas = [];
+  let filtroAtual = "Pendente";
+  let filtroProdutorAtual = "Todos";
+  let mesAnoConcluidasSelecionado = "";
+  let mostrarTodosMesesConcluidas = false;
   let atualizandoDados = false;
-  let sincronizandoRascunhos = false;
-  let autoSaveDebounceTimer = null;
+  let correcaoAbertaId = null;
+  let pendenciaConclusao = null;
   let splashTimer = null;
   let splashRetornoTimer = null;
   let telaEnvioTravada = false;
-  let modalDetalhesVisitaId = null;
-  let perguntasConstrutorTemp = [];
-
   let editVisitaId = null;
   let editModoPerfil = "tecnico";
   let editItensModelo = [];
   let editRespostas = {};
   let editPlanos = {};
   let editFotosNovas = [];
+  let modalDetalhesVisitaId = null;
+  let perguntasConstrutorTemp = [];
+  let assinaturaTecnicoDataUrl = "";
+  let assinaturaDesenhada = false;
+  let autoSaveDebounceTimer = null;
+  let sincronizandoRascunhos = false;
 
-  const FILA_KEY = "Checklist testes_fila_offline";
-  const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
-  const FAZENDAS_POR_TECNICO_KEY = "Checklist testes_fazendas_por_tecnico";
-  const STATUS_CACHE_KEY = "Checklist testes_status_visitas_cache";
-  const ASSINATURAS_CACHE_KEY = "Checklist testes_assinaturas_cache";
-  const SESSAO_KEY = "Checklist testes_sessao_ativa";
-  const MODELOS_CUSTOM_KEY = "Checklist testes_modelos_personalizados";
-  const RASCUNHOS_KEY = "Checklist testes_rascunhos_em_andamento";
-  const RASCUNHOS_EXCLUIDOS_KEY = "Checklist testes_rascunhos_excluidos";
-
-  function obterChaveMesAnoAtual() {
-    const agora = new Date();
-    const mes = String(agora.getMonth() + 1).padStart(2, "0");
-    const ano = String(agora.getFullYear());
-    return `${ano}-${mes}`;
-  }
-
-  function formatarRotuloMesAno(chaveAnoMes) {
-    const m = String(chaveAnoMes || "").match(/^(\d{4})-(\d{2})$/);
-    if (!m) return chaveAnoMes || "";
-    const nomesMeses = [
-      "Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho",
-      "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
-    ];
-    const idxMes = Math.max(0, Math.min(11, Number(m[2]) - 1));
-    return `${nomesMeses[idxMes]} / ${m[1]}`;
-  }
-
-  function extrairChaveMesAnoVisita(visita) {
-    const candidatos = [
-      visita && visita.data_conclusao,
-      visita && visita.data_hora_visita,
-      visita && visita.data_visita
-    ];
-
-    for (const raw of candidatos) {
-      const txt = String(raw || "").trim();
-      if (!txt) continue;
-
-      const br = txt.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
-      if (br) {
-        const mes = br[2];
-        const ano = br[3].length === 2 ? `20${br[3]}` : br[3];
-        return `${ano}-${mes}`;
-      }
-
-      const iso = txt.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (iso) {
-        return `${iso[1]}-${iso[2]}`;
-      }
-
-      const dt = new Date(txt);
-      if (!Number.isNaN(dt.getTime())) {
-        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
-      }
-    }
-
-    return obterChaveMesAnoAtual();
-  }
-
-  function atualizarSeletorMesAnoConcluidas() {
-    const box = document.getElementById("filtroPeriodoConcluidas");
-    const sel = document.getElementById("selectMesAnoConcluidas");
-    const btnTodos = document.getElementById("btnTodosPeriodosConcluidas");
-    if (!box || !sel) return;
-
-    const mostrar = perfilLogado === "gestor" && filtroAtual === "Concluido";
-    box.classList.toggle("hidden", !mostrar);
-    if (!mostrar) return;
-
-    const mesAtual = obterChaveMesAnoAtual();
-    const concluidas = todasVisitas.filter(v => (v.status || "Pendente").trim() === "Concluido");
-    const chaves = new Set([mesAtual]);
-
-    concluidas.forEach(v => {
-      const ch = extrairChaveMesAnoVisita(v);
-      if (/^\d{4}-\d{2}$/.test(ch)) chaves.add(ch);
-    });
-
-    const ordenadas = Array.from(chaves).sort((a, b) => b.localeCompare(a));
-    if (!ordenadas.includes(mesAnoConcluidasSelecionado)) {
-      mesAnoConcluidasSelecionado = mesAtual;
-    }
-
-    sel.disabled = mostrarTodosMesesConcluidas;
-    sel.innerHTML = ordenadas.map(ch => {
-      const sufixo = ch === mesAtual ? " (Atual)" : "";
-      return `<option value="${ch}">${formatarRotuloMesAno(ch)}${sufixo}</option>`;
-    }).join("");
-    sel.value = mesAnoConcluidasSelecionado;
-
-    if (btnTodos) {
-      btnTodos.className = mostrarTodosMesesConcluidas ? "btn-primary btn-sm" : "btn-secondary btn-sm";
-    }
-  }
-
-  function alterarMesAnoConcluidas(novoMesAno) {
-    if (!novoMesAno) return;
-    mesAnoConcluidasSelecionado = novoMesAno;
-    mostrarTodosMesesConcluidas = false;
-    atualizarSeletorMesAnoConcluidas();
-    renderizarTabela();
-  }
-
-  function alternarTodosPeriodosConcluidas() {
-    mostrarTodosMesesConcluidas = !mostrarTodosMesesConcluidas;
-    atualizarSeletorMesAnoConcluidas();
-    renderizarTabela();
-  }
-
-  function alternarFiltroTecnicoMinimizado() {
-    filtroTecnicoExpandido = !filtroTecnicoExpandido;
-    const corpo = document.getElementById("corpoFiltroTecnico");
-    const seta = document.getElementById("setaFiltroTecnico");
-    if (corpo) corpo.classList.toggle("hidden", !filtroTecnicoExpandido);
-    if (seta) seta.textContent = filtroTecnicoExpandido ? "▾" : "▸";
-  }
+  const ASSINATURAS_MEMORIA = new Map();
 
   function obterNomeTecnicoConectado() {
-    if (tecnicoUsuarioAtivo && tecnicoUsuarioAtivo.trim()) return tecnicoUsuarioAtivo.trim();
-    const conta = lerTecnicosDisponiveis().find(
-      t => t.usuario.toLowerCase() === String(tecnicoUsuarioLogin || "").trim().toLowerCase()
-    );
-    if (conta && conta.nome) {
-      tecnicoUsuarioAtivo = conta.nome;
-      return conta.nome;
-    }
-    const campo = document.getElementById("tecnico");
-    return campo && campo.value.trim() ? campo.value.trim() : "";
+    return String(tecnicoUsuarioAtivo || tecnicoUsuarioLogin || "").trim();
   }
 
-  function resolverNomeTecnicoExibicao(nomeRegistro) {
-    const bruto = String(nomeRegistro || "").trim();
-    if (!bruto || bruto.toLowerCase() === "tecnico1") {
+  function resolverNomeTecnicoExibicao(valorCampo) {
+    const bruto = String(valorCampo || "").trim();
+    if (!bruto || bruto.toLowerCase() === "tecnico") {
       return obterNomeTecnicoConectado() || "Tecnico";
     }
-    const conta = lerTecnicosDisponiveis().find(t => t.usuario.toLowerCase() === bruto.toLowerCase());
-    return conta ? (conta.nome || conta.usuario) : bruto;
+    return bruto;
   }
 
   function normalizarDataUrlImagem(valor) {
-    const raw = String(valor || "").trim();
-    if (!raw) return "";
-    const semPrefixoAss = raw.startsWith(PREFIXO_ASSINATURA_EMBUTIDA)
-      ? raw.slice(PREFIXO_ASSINATURA_EMBUTIDA.length).trim()
-      : raw;
-    if (!semPrefixoAss) return "";
-    if (/^(data:image\/[a-zA-Z0-9+.-]+;base64,|https?:\/\/)/i.test(semPrefixoAss)) {
-      return semPrefixoAss;
-    }
-    const limpoBase64 = semPrefixoAss.replace(/\s+/g, "");
-    if (/^[A-Za-z0-9+/=]{120,}$/.test(limpoBase64)) {
-      return `data:image/jpeg;base64,${limpoBase64}`;
-    }
-    return "";
-  }
-
-  function ehItemAssinaturaEmbutida(respItem) {
-    if (!respItem || typeof respItem !== "object") return false;
-    const pergunta = String(respItem.pergunta || "").trim();
-    const status = String(respItem.status || "").trim();
-    return pergunta === PERGUNTA_ASSINATURA_EMBUTIDA || status.startsWith(PREFIXO_ASSINATURA_EMBUTIDA);
-  }
-
-  function extrairAssinaturaDeRespostas(respostasLista) {
-    if (!Array.isArray(respostasLista)) {
-      return { assinatura: "", respostasVisiveis: [] };
-    }
-    let assinaturaEncontrada = "";
-    const respostasVisiveis = [];
-    for (const item of respostasLista) {
-      if (ehItemAssinaturaEmbutida(item)) {
-        const img = normalizarDataUrlImagem(item && item.status);
-        if (img && !assinaturaEncontrada) assinaturaEncontrada = img;
-      } else {
-        respostasVisiveis.push(item);
-      }
-    }
-    return { assinatura: assinaturaEncontrada, respostasVisiveis };
-  }
-
-  function embutirAssinaturaEmRespostas(respostasLista, dataUrlAssinatura) {
-    const base = Array.isArray(respostasLista)
-      ? respostasLista.filter(item => !ehItemAssinaturaEmbutida(item))
-      : [];
-    const imgNormalizada = normalizarDataUrlImagem(dataUrlAssinatura);
-    if (!imgNormalizada) return base;
-    return [
-      ...base,
-      {
-        pergunta: PERGUNTA_ASSINATURA_EMBUTIDA,
-        tipo: "assinatura",
-        peso: 0,
-        status: `${PREFIXO_ASSINATURA_EMBUTIDA}${imgNormalizada}`
-      }
-    ];
-  }
-
-  function lerAssinaturasCache() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(ASSINATURAS_CACHE_KEY) || "{}");
-      return raw && typeof raw === "object" ? raw : {};
-    } catch { return {}; }
-  }
-
-  function chavesAssinaturaVisita(visitaOuId, extra = null) {
-    const chaves = [];
-    if (typeof visitaOuId === "string") {
-      if (visitaOuId.trim()) chaves.push(visitaOuId.trim());
-    } else if (visitaOuId && typeof visitaOuId === "object") {
-      if (visitaOuId.id_visita) chaves.push(String(visitaOuId.id_visita).trim());
-      if (visitaOuId.id) chaves.push(String(visitaOuId.id).trim());
-      const faz = String(visitaOuId.fazenda || "").trim().toLowerCase();
-      const dt = String(visitaOuId.data_hora_visita || visitaOuId.data_visita || "").trim();
-      if (faz && dt) chaves.push(`${faz}__${dt}`);
-      if (faz) chaves.push(`faz__${faz}`);
-    }
-    if (extra && typeof extra === "object") {
-      if (extra.id_visita) chaves.push(String(extra.id_visita).trim());
-      if (extra.id) chaves.push(String(extra.id).trim());
-    }
-    return Array.from(new Set(chaves.filter(Boolean)));
-  }
-
-  function salvarAssinaturaCache(idOuVisita, dataUrl, extra = null) {
-    const img = normalizarDataUrlImagem(dataUrl);
-    if (!img) return;
-    const chaves = chavesAssinaturaVisita(idOuVisita, extra);
-    if (chaves.length === 0) return;
-
-    chaves.forEach(k => ASSINATURAS_MEMORIA.set(k, img));
-
-    const mapa = lerAssinaturasCache();
-    chaves.forEach(k => { mapa[k] = img; });
-    try { localStorage.setItem(ASSINATURAS_CACHE_KEY, JSON.stringify(mapa)); } catch {}
-  }
-
-  function obterAssinaturaVisita(visita) {
-    if (!visita) return "";
-    const extraidaResp = extrairAssinaturaDeRespostas(visita.respostas).assinatura;
-    const candidatosDiretos = [
-      extraidaResp,
-      visita.assinatura_tecnico,
-      visita.assinatura,
-      visita.assinaturaTecnico,
-      visita.assinatura_base64,
-      visita.assinaturaDataUrl
-    ];
-
-    for (const cand of candidatosDiretos) {
-      const normalizada = normalizarDataUrlImagem(cand);
-      if (normalizada) {
-        salvarAssinaturaCache(visita, normalizada);
-        return normalizada;
-      }
-    }
-
-    const chaves = chavesAssinaturaVisita(visita);
-    for (const k of chaves) {
-      if (ASSINATURAS_MEMORIA.has(k)) {
-        const memImg = normalizarDataUrlImagem(ASSINATURAS_MEMORIA.get(k));
-        if (memImg) return memImg;
-      }
-    }
-
-    const mapa = lerAssinaturasCache();
-    for (const k of chaves) {
-      const cacheImg = normalizarDataUrlImagem(mapa[k]);
-      if (cacheImg) {
-        ASSINATURAS_MEMORIA.set(k, cacheImg);
-        return cacheImg;
-      }
-    }
-
+    const txt = String(valor || "").trim();
+    if (!txt) return "";
+    if (txt.startsWith("data:image/")) return txt;
+    if (/^https?:\/\//i.test(txt)) return txt;
+    if (/^[A-Za-z0-9+/=]{120,}$/.test(txt)) return `data:image/png;base64,${txt}`;
     return "";
   }
 
   function gerarDataUrlAssinaturaCompacta(canvasOrigem) {
     if (!canvasOrigem) return "";
     try {
+      const larguraAlvo = 260;
+      const alturaAlvo = 88;
       const temp = document.createElement("canvas");
-      const maxW = 320;
-      const escala = Math.min(1, maxW / Math.max(1, canvasOrigem.width));
-      temp.width = Math.round(canvasOrigem.width * escala);
-      temp.height = Math.round(canvasOrigem.height * escala);
+      temp.width = larguraAlvo;
+      temp.height = alturaAlvo;
       const tctx = temp.getContext("2d");
       tctx.fillStyle = "#ffffff";
-      tctx.fillRect(0, 0, temp.width, temp.height);
-      tctx.drawImage(canvasOrigem, 0, 0, temp.width, temp.height);
-      return temp.toDataURL("image/jpeg", 0.68);
+      tctx.fillRect(0, 0, larguraAlvo, alturaAlvo);
+      tctx.drawImage(canvasOrigem, 0, 0, larguraAlvo, alturaAlvo);
+      return temp.toDataURL("image/png");
     } catch {
-      return canvasOrigem.toDataURL("image/png");
+      try { return canvasOrigem.toDataURL("image/png"); } catch { return ""; }
     }
+  }
+
+  function extrairAssinaturaDeRespostas(respostasBrutas) {
+    let lista = [];
+    if (Array.isArray(respostasBrutas)) {
+      lista = respostasBrutas;
+    } else if (typeof respostasBrutas === "string" && respostasBrutas.trim()) {
+      try {
+        const parsed = JSON.parse(respostasBrutas);
+        if (Array.isArray(parsed)) lista = parsed;
+      } catch {}
+    }
+
+    let assinatura = "";
+    const respostasVisiveis = [];
+    lista.forEach(item => {
+      if (!item || typeof item !== "object") return;
+      const perg = String(item.pergunta || "").trim();
+      const st = String(item.status || "").trim();
+      if (perg === "__assinatura_tecnico__" || st.startsWith("data:image/")) {
+        const norm = normalizarDataUrlImagem(st);
+        if (norm) assinatura = norm;
+      } else {
+        respostasVisiveis.push(item);
+      }
+    });
+
+    return { assinatura, respostasVisiveis };
+  }
+
+  function embutirAssinaturaEmRespostas(listaRespostas, assinaturaDataUrl) {
+    const base = Array.isArray(listaRespostas)
+      ? listaRespostas.filter(r => r && String(r.pergunta || "").trim() !== "__assinatura_tecnico__")
+      : [];
+    const assNorm = normalizarDataUrlImagem(assinaturaDataUrl);
+    if (!assNorm) return base;
+    return [
+      ...base,
+      {
+        pergunta: "__assinatura_tecnico__",
+        tipo: "assinatura",
+        peso: 0,
+        status: assNorm
+      }
+    ];
+  }
+
+  function salvarAssinaturaCache(visitaOuId, dataUrl) {
+    const norm = normalizarDataUrlImagem(dataUrl);
+    if (!norm) return;
+    const id = typeof visitaOuId === "object" && visitaOuId
+      ? String(visitaOuId.id_visita || visitaOuId.id || "").trim()
+      : String(visitaOuId || "").trim();
+
+    if (id) ASSINATURAS_MEMORIA.set(id, norm);
+
+    try {
+      const cache = JSON.parse(localStorage.getItem(ASSINATURAS_CACHE_KEY) || "{}");
+      if (id) cache[id] = norm;
+      const chaves = Object.keys(cache);
+      if (chaves.length > 35) delete cache[chaves[0]];
+      localStorage.setItem(ASSINATURAS_CACHE_KEY, JSON.stringify(cache));
+    } catch {}
+  }
+
+  function obterAssinaturaVisita(visita) {
+    if (!visita) return "";
+    const candidatos = [
+      visita.assinatura_tecnico,
+      visita.assinatura,
+      visita.assinaturaUrl,
+      visita.assinatura_url,
+      visita.assinatura_base64
+    ];
+    for (const c of candidatos) {
+      const norm = normalizarDataUrlImagem(c);
+      if (norm) return norm;
+    }
+
+    const extraida = extrairAssinaturaDeRespostas(visita.respostas);
+    if (extraida.assinatura) return extraida.assinatura;
+
+    const id = String(visita.id_visita || visita.id || "").trim();
+    if (id && ASSINATURAS_MEMORIA.has(id)) return ASSINATURAS_MEMORIA.get(id);
+
+    try {
+      const cache = JSON.parse(localStorage.getItem(ASSINATURAS_CACHE_KEY) || "{}");
+      if (id && cache[id]) return normalizarDataUrlImagem(cache[id]);
+    } catch {}
+    return "";
   }
 
   function normalizarNotaSegura(valor) {
     if (valor === null || valor === undefined || valor === "") return null;
-    const limpo = String(valor).replace(",", ".").replace(/[^\d.-]/g, "");
-    if (!limpo || limpo === "-" || limpo === ".") return null;
+    if (typeof valor === "number") {
+      if (!Number.isFinite(valor)) return null;
+      return Math.max(0, Math.min(100, Math.round(valor)));
+    }
+    const txt = String(valor).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(txt) || txt.includes("T00:00")) return null;
+    const limpo = txt.replace(",", ".").replace(/[^0-9.-]/g, "");
+    if (!limpo) return null;
     const num = Number(limpo);
     if (!Number.isFinite(num)) return null;
     return Math.max(0, Math.min(100, Math.round(num)));
   }
 
   function obterNotaVisita(visita) {
-    const direta = normalizarNotaSegura(visita && visita.conformidade_pct);
-    const listaResp = extrairAssinaturaDeRespostas(visita && visita.respostas).respostasVisiveis;
+    const notaDireta = normalizarNotaSegura(visita && visita.conformidade_pct);
+    if (notaDireta !== null) return notaDireta;
 
-    if (listaResp.length > 0) {
-      const itens = listaResp.map((r) => ({
-        tipo: r.tipo || "texto",
-        peso: Number(r.peso !== undefined ? r.peso : 10)
+    const respVisiveis = extrairAssinaturaDeRespostas(visita && visita.respostas).respostasVisiveis;
+    if (respVisiveis.length > 0) {
+      const itensPseudo = respVisiveis.map(r => ({
+        tipo: r.tipo || (r.status === "Sim" || r.status === "Nao" ? "sim_nao" : "conformidade"),
+        peso: r.peso !== undefined ? Number(r.peso) : 10
       }));
-      const mapaResp = {};
-      let temResposta = false;
-      listaResp.forEach((r, i) => {
-        const st = String(r.status || "").trim();
-        if (st && st !== "Nao respondido") {
-          mapaResp[i] = st;
-          if (st !== "N/A") temResposta = true;
-        }
-      });
+      const mapaPseudo = {};
+      respVisiveis.forEach((r, idx) => { mapaPseudo[idx] = r.status; });
+      return calcularPontuacaoChecklist(itensPseudo, mapaPseudo).nota100;
+    }
+    return 0;
+  }
 
-      if (temResposta) {
-        const calculada = calcularPontuacaoChecklist(itens, mapaResp).nota100;
-        if (direta === null || (direta === 0 && calculada > 0)) {
-          return calculada;
-        }
+  function obterChaveMesAnoAtual() {
+    const agora = new Date();
+    return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function extrairChaveMesAnoVisita(visita) {
+    const candidatos = [visita && visita.data_conclusao, visita && visita.data_hora_visita, visita && visita.data_visita];
+    for (const c of candidatos) {
+      const txt = String(c || "").trim();
+      if (!txt || txt === "-") continue;
+      const iso = txt.match(/^(\d{4})-(\d{2})/);
+      if (iso) return `${iso[1]}-${iso[2]}`;
+      const br = txt.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
+      if (br) {
+        const ano = br[3].length === 2 ? `20${br[3]}` : br[3];
+        return `${ano}-${br[2]}`;
       }
     }
+    return obterChaveMesAnoAtual();
+  }
 
-    return direta ?? 0;
+  function formatarRotuloMesAno(chave) {
+    const nomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    const partes = String(chave || "").split("-");
+    if (partes.length !== 2) return chave;
+    const mesIdx = Math.max(0, Math.min(11, Number(partes[1]) - 1));
+    return `${nomes[mesIdx]}/${partes[0]}`;
+  }
+
+  function atualizarContadoresAbasGestor() {
+    const qtdPendentes = todasVisitas.filter(v => {
+      const st = (v.status || "Pendente").trim();
+      return st !== "Concluido" && st !== "Em Correcao";
+    }).length;
+    const qtdCorrecao = todasVisitas.filter(v => (v.status || "Pendente").trim() === "Em Correcao").length;
+    const qtdConcluidas = todasVisitas.filter(v => (v.status || "Pendente").trim() === "Concluido").length;
+
+    const elPend = document.getElementById("badgeQtdPendentesGestor");
+    const elCorr = document.getElementById("badgeQtdCorrecaoGestor");
+    const elConc = document.getElementById("badgeQtdConcluidasGestor");
+    if (elPend) elPend.textContent = qtdPendentes;
+    if (elCorr) elCorr.textContent = qtdCorrecao;
+    if (elConc) elConc.textContent = qtdConcluidas;
+  }
+
+  function atualizarSeletorMesAnoConcluidas() {
+    const barra = document.getElementById("barraFiltroMesConcluidas");
+    const sel = document.getElementById("selectMesAnoConcluidas");
+    const btnTodos = document.getElementById("btnVerTodosMesesConcluidas");
+    if (!barra || !sel) return;
+
+    barra.classList.toggle("hidden", filtroAtual !== "Concluido");
+    if (filtroAtual !== "Concluido") return;
+
+    if (!mesAnoConcluidasSelecionado) mesAnoConcluidasSelecionado = obterChaveMesAnoAtual();
+    const mesesSet = new Set([obterChaveMesAnoAtual(), mesAnoConcluidasSelecionado]);
+    todasVisitas.forEach(v => {
+      if ((v.status || "").trim() === "Concluido") mesesSet.add(extrairChaveMesAnoVisita(v));
+    });
+
+    const ordenados = Array.from(mesesSet).sort().reverse();
+    sel.innerHTML = ordenados.map(m => `<option value="${m}">${formatarRotuloMesAno(m)}</option>`).join("");
+    sel.value = mesAnoConcluidasSelecionado;
+    sel.disabled = mostrarTodosMesesConcluidas;
+    if (btnTodos) {
+      btnTodos.className = mostrarTodosMesesConcluidas ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+      btnTodos.textContent = mostrarTodosMesesConcluidas ? "Filtrando: Todos os Meses" : "Mostrar Todos os Meses";
+    }
+  }
+
+  function selecionarMesAnoConcluidas(valor) {
+    if (!valor) return;
+    mesAnoConcluidasSelecionado = valor;
+    mostrarTodosMesesConcluidas = false;
+    renderizarTabela();
+  }
+
+  function alternarTodosMesesConcluidas() {
+    mostrarTodosMesesConcluidas = !mostrarTodosMesesConcluidas;
+    renderizarTabela();
   }
 
   function calcularPontuacaoChecklist(itens, mapaRespostas) {
@@ -2479,7 +1522,7 @@
     }
 
     const pesosBrutos = itens.map(it => {
-      const p = Number(it && it.peso !== undefined ? it.peso : 0);
+      const p = Number(it && it.peso !== undefined ? it.peso : 1);
       return Number.isFinite(p) && p > 0 ? p : 1;
     });
     const somaPesosTotal = pesosBrutos.reduce((acc, p) => acc + p, 0);
@@ -2702,7 +1745,7 @@
       </head>
       <body>
         <div class="no-print" style="margin-bottom:14px; text-align:right;">
-          <button onclick="window.print()" style="padding:8px 16px; background:#16a34a; color:#fff; border:none; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Salvar / Imprimir PDF</button>
+          <button onclick="window.print()" style="padding:8px 16px; background:#16a34a; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Salvar / Imprimir PDF</button>
         </div>
 
         <div class="topo">
@@ -2911,6 +1954,8 @@
     }
   }
 
+  let etapasExpandidasPorId = {};
+
   function renderizarPastaObservacoesHtml(visita, contexto = "tabela") {
     const idBase = String(visita.id_visita || visita.id || Math.random());
     const chavePasta = `${contexto}_${idBase}`;
@@ -2953,9 +1998,6 @@
 
   function atualizarPermissoesGestorUi() {
     const ehGestor = perfilLogado === "gestor";
-    const btnAtalho = document.getElementById("btnAtalhoAbasGestor");
-    if (btnAtalho) btnAtalho.classList.toggle("hidden", !ehGestor);
-
     if (!ehGestor && abaAtiva === "modelos") {
       abaAtiva = "campo";
     }
@@ -4922,9 +3964,9 @@
           historico_etapas: histNovo
         })
       });
-      mostrarToast("Visita devolvida para correcao.");
+      mostrarToast("Visita enviada para correcao.");
     } catch {
-      mostrarToast("Marcado como Em Correcao.");
+      mostrarToast("Marcado como Enviada p/ Correcao.");
     }
   }
 
@@ -5185,6 +4227,7 @@
   function definirFiltro(status) {
     filtroAtual = status;
     document.getElementById("btnFiltroPendente").className = status === "Pendente" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+    document.getElementById("btnFiltroEnviadaCorrecao").className = status === "Em Correcao" ? "btn-warn btn-sm" : "btn-secondary btn-sm";
     document.getElementById("btnFiltroConcluido").className = status === "Concluido" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
     if (status === "Concluido") {
       mesAnoConcluidasSelecionado = obterChaveMesAnoAtual();
@@ -5318,6 +4361,7 @@
 
   function renderizarTabela() {
     renderizarSelectFazendas();
+    atualizarContadoresAbasGestor();
     atualizarSeletorMesAnoConcluidas();
     if (perfilLogado === "tecnico") renderizarVisaoAcompanhamento();
     renderizarPlanosAcaoGestor();
@@ -5327,16 +4371,20 @@
 
     const filtradas = todasVisitas.filter(v => {
       const st = (v.status || "Pendente").trim();
-      if (filtroAtual === "Pendente") return st !== "Concluido";
+      if (filtroAtual === "Pendente") return st !== "Concluido" && st !== "Em Correcao";
+      if (filtroAtual === "Em Correcao") return st === "Em Correcao";
       if (st !== "Concluido") return false;
       if (mostrarTodosMesesConcluidas) return true;
       return extrairChaveMesAnoVisita(v) === mesAnoConcluidasSelecionado;
     });
 
     if (filtradas.length === 0) {
-      const msgVazio = filtroAtual === "Concluido" && !mostrarTodosMesesConcluidas
-        ? `Nenhuma visita concluida em ${formatarRotuloMesAno(mesAnoConcluidasSelecionado)}.`
-        : "Nenhuma visita encontrada.";
+      let msgVazio = "Nenhuma visita encontrada.";
+      if (filtroAtual === "Em Correcao") {
+        msgVazio = "Nenhuma visita enviada para correcao no momento.";
+      } else if (filtroAtual === "Concluido" && !mostrarTodosMesesConcluidas) {
+        msgVazio = `Nenhuma visita concluida em ${formatarRotuloMesAno(mesAnoConcluidasSelecionado)}.`;
+      }
       tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">${msgVazio}</td></tr>`;
       return;
     }
@@ -5356,7 +4404,8 @@
       if (st === "Concluido") {
         statusLinha = `<br><span class="pill-ok">Concluido ${formatarDataHoraCurta(v.data_conclusao)}</span>`;
       } else if (st === "Em Correcao") {
-        statusLinha = `<br><span class="pill-warn">Em Correcao</span>`;
+        const motivoTxt = v.motivo_correcao ? ` • ${v.motivo_correcao}` : "";
+        statusLinha = `<br><span class="pill-warn">Enviada p/ Correcao${motivoTxt}</span>`;
       } else {
         statusLinha = `<br><span class="pill-fila">Na Fila</span>`;
       }
@@ -5378,6 +4427,15 @@
       if (perfilLogado === "gestor") {
         if (st === "Concluido") {
           acoesHtml = `<button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${idReg}')">Ver</button>`;
+        } else if (st === "Em Correcao") {
+          acoesHtml = `
+            <div class="action-group">
+              <button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${idReg}')">Ver</button>
+              <button type="button" class="btn-warn btn-sm" onclick="abrirCaixaCorrecaoProdutor('${idReg}')">Alterar Motivo</button>
+              <button type="button" class="btn-primary btn-sm" onclick="concluirVisita('${idReg}', this)">Concluir</button>
+            </div>
+            ${caixaCorrecaoHtml}
+          `;
         } else {
           acoesHtml = `
             <div class="action-group">
@@ -5550,7 +4608,12 @@
       sincronizarRascunhosNuvem(true);
     }
   }, INTERVALO_SYNC_RASCUNHO_MS);
-  setInterval(() => { if (estaOnline()) carregarVisitasNuvem(true); }, INTERVALO_AUTO_MS);
+
+  setInterval(() => {
+    if (!estaOnline()) return;
+    if (lerFila().length > 0) sincronizarFila(true);
+    carregarVisitasNuvem(true);
+  }, INTERVALO_AUTO_MS);
 </script>
 </body>
 </html>

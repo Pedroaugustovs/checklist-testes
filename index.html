@@ -1979,7 +1979,7 @@
   })();
 
   (function() {
-    const v = "2026-12-09-v20";
+    const v = "2026-12-09-v21";
     const u = new URL(window.location.href);
     if (u.searchParams.get("v") !== v) {
       u.searchParams.set("v", v);
@@ -2077,12 +2077,76 @@
   const FAZENDAS_KEY = "Checklist testes_fazendas_salvas";
   const FAZENDAS_POR_TECNICO_KEY = "Checklist testes_fazendas_por_tecnico";
   const STATUS_CACHE_KEY = "Checklist testes_status_visitas_cache";
-  const GESTOR_AUTH_KEY = "Checklist testes_gestor_cache";
-  const TECNICO_AUTH_KEY = "Checklist testes_tecnico_cache";
+  const ASSINATURAS_CACHE_KEY = "Checklist testes_assinaturas_cache";
   const SESSAO_KEY = "Checklist testes_sessao_ativa";
   const MODELOS_CUSTOM_KEY = "Checklist testes_modelos_personalizados";
   const RASCUNHOS_KEY = "Checklist testes_rascunhos_em_andamento";
   const RASCUNHOS_EXCLUIDOS_KEY = "Checklist testes_rascunhos_excluidos";
+
+  function obterNomeTecnicoConectado() {
+    if (tecnicoUsuarioAtivo && tecnicoUsuarioAtivo.trim()) return tecnicoUsuarioAtivo.trim();
+    const conta = lerTecnicosDisponiveis().find(
+      t => t.usuario.toLowerCase() === String(tecnicoUsuarioLogin || "").trim().toLowerCase()
+    );
+    if (conta && conta.nome) {
+      tecnicoUsuarioAtivo = conta.nome;
+      return conta.nome;
+    }
+    const campo = document.getElementById("tecnico");
+    return campo && campo.value.trim() ? campo.value.trim() : "";
+  }
+
+  function resolverNomeTecnicoExibicao(nomeRegistro) {
+    const bruto = String(nomeRegistro || "").trim();
+    if (!bruto || bruto.toLowerCase() === "tecnico1") {
+      return obterNomeTecnicoConectado() || "Tecnico";
+    }
+    const conta = lerTecnicosDisponiveis().find(t => t.usuario.toLowerCase() === bruto.toLowerCase());
+    return conta ? (conta.nome || conta.usuario) : bruto;
+  }
+
+  function lerAssinaturasCache() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ASSINATURAS_CACHE_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch { return {}; }
+  }
+
+  function salvarAssinaturaCache(idVisita, dataUrl) {
+    const id = String(idVisita || "").trim();
+    const img = String(dataUrl || "").trim();
+    if (!id || !img || !img.startsWith("data:image")) return;
+    const mapa = lerAssinaturasCache();
+    mapa[id] = img;
+    try { localStorage.setItem(ASSINATURAS_CACHE_KEY, JSON.stringify(mapa)); } catch {}
+  }
+
+  function obterAssinaturaVisita(visita) {
+    if (!visita) return "";
+    const direta = String(visita.assinatura_tecnico || visita.assinatura || visita.assinaturaTecnico || "").trim();
+    if (direta && direta.startsWith("data:image")) return direta;
+    const id = String(visita.id_visita || visita.id || "").trim();
+    if (!id) return "";
+    return lerAssinaturasCache()[id] || "";
+  }
+
+  function gerarDataUrlAssinaturaCompacta(canvasOrigem) {
+    if (!canvasOrigem) return "";
+    try {
+      const temp = document.createElement("canvas");
+      const maxW = 360;
+      const escala = Math.min(1, maxW / Math.max(1, canvasOrigem.width));
+      temp.width = Math.round(canvasOrigem.width * escala);
+      temp.height = Math.round(canvasOrigem.height * escala);
+      const tctx = temp.getContext("2d");
+      tctx.fillStyle = "#ffffff";
+      tctx.fillRect(0, 0, temp.width, temp.height);
+      tctx.drawImage(canvasOrigem, 0, 0, temp.width, temp.height);
+      return temp.toDataURL("image/jpeg", 0.75);
+    } catch {
+      return canvasOrigem.toDataURL("image/png");
+    }
+  }
 
   function normalizarNotaSegura(valor) {
     if (valor === null || valor === undefined || valor === "") return null;
@@ -2227,14 +2291,16 @@
       ctx.stroke();
       ultimoX = pos.x;
       ultimoY = pos.y;
-      assinaturaDesenhada = true; assinaturaTecnicoDataUrl = canvas.toDataURL("image/png"); atualizarStatusAssinaturaUi();
+      assinaturaDesenhada = true;
+      assinaturaTecnicoDataUrl = gerarDataUrlAssinaturaCompacta(canvas);
+      atualizarStatusAssinaturaUi();
     }
 
     function encerrarTraco() {
       if (!desenhando) return;
       desenhando = false;
       if (assinaturaDesenhada) {
-        assinaturaTecnicoDataUrl = canvas.toDataURL("image/png");
+        assinaturaTecnicoDataUrl = gerarDataUrlAssinaturaCompacta(canvas);
         atualizarStatusAssinaturaUi();
         autoSalvarRascunhoSilencioso();
       }
@@ -2280,6 +2346,8 @@
     if (!visita) return;
 
     const nota = obterNotaVisita(visita);
+    const nomeTecExibir = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
+    const assinaturaUrl = obterAssinaturaVisita(visita);
     const listaResp = Array.isArray(visita.respostas) ? visita.respostas : [];
     const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
     const linksFotos = visita.fotos_links
@@ -2308,8 +2376,8 @@
         </div>`
       : `<div style="color:#64748b; font-size:12px;">Nenhuma foto anexada nesta visita.</div>`;
 
-    const assinaturaHtml = visita.assinatura_tecnico
-      ? `<img src="${visita.assinatura_tecnico}" alt="Assinatura do Tecnico" style="max-height:95px; border:1px solid #cbd5e1; padding:4px; background:#fff; border-radius:4px;" />`
+    const assinaturaHtml = assinaturaUrl
+      ? `<img src="${assinaturaUrl}" alt="Assinatura do Tecnico" style="max-height:95px; border:1px solid #cbd5e1; padding:4px; background:#fff; border-radius:4px;" />`
       : `<div style="border-bottom:1px solid #334155; width:240px; height:42px; margin-bottom:4px;"></div>`;
 
     const htmlRelatorio = `
@@ -2349,7 +2417,7 @@
         <div class="grid-info">
           <div><strong>Data / Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div>
           <div><strong>Status:</strong> ${visita.status || "Pendente"}</div>
-          <div><strong>Tecnico Responsavel:</strong> ${visita.tecnico_ou_produtor || "-"}</div>
+          <div><strong>Tecnico Responsavel:</strong> ${nomeTecExibir}</div>
           <div><strong>Entrevistado:</strong> ${visita.entrevistado_nome || "-"}${visita.entrevistado_cargo ? ` (${visita.entrevistado_cargo})` : ""}</div>
           <div style="grid-column: span 2;"><strong>Coordenadas GPS:</strong> ${visita.latitude ? `${visita.latitude}, ${visita.longitude}` : "Nao informado"}</div>
         </div>
@@ -2376,7 +2444,7 @@
           <div>
             <div style="font-size:11px; color:#475569; margin-bottom:4px;">Assinatura do Tecnico Responsavel:</div>
             ${assinaturaHtml}
-            <div style="font-size:12px; font-weight:700; margin-top:4px;">${visita.tecnico_ou_produtor || "Tecnico"}</div>
+            <div style="font-size:12px; font-weight:700; margin-top:4px;">${nomeTecExibir}</div>
           </div>
           <div style="font-size:11px; color:#64748b; text-align:right;">
             Emitido em ${formatarDataHoraCurta(new Date().toISOString())}
@@ -2443,12 +2511,13 @@
 
     const lista = [];
     const dataEnvio = formatarDataHoraCurta(visita.data_hora_visita || visita.data_visita);
+    const nomeTecExibir = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
     if (dataEnvio && dataEnvio !== "-") {
       lista.push({
         tipo: "enviado",
         titulo: "Enviado pelo tecnico",
         dataHora: dataEnvio,
-        detalhe: visita.tecnico_ou_produtor ? `Responsavel: ${visita.tecnico_ou_produtor}` : ""
+        detalhe: `Responsavel: ${nomeTecExibir}`
       });
     }
 
@@ -2643,7 +2712,7 @@
           acao,
           id_rascunho: registro.id,
           id: registro.id,
-          tecnico: registro.tecnico || tecnicoUsuarioAtivo || "",
+          tecnico: registro.tecnico || obterNomeTecnicoConectado(),
           timestamp: Number(registro.timestamp || Date.now()),
           rascunho: registro
         })
@@ -2658,7 +2727,7 @@
     if (perfilLogado !== "tecnico" || !estaOnline() || sincronizandoRascunhos) return;
     sincronizandoRascunhos = true;
     try {
-      const tecParam = encodeURIComponent(tecnicoUsuarioAtivo || tecnicoUsuarioLogin || "");
+      const tecParam = encodeURIComponent(obterNomeTecnicoConectado() || tecnicoUsuarioLogin || "");
       const resp = await fetch(`${API_URL}?acao=listar_rascunhos&tecnico=${tecParam}&v=${Date.now()}`, { cache: "no-store" });
       const json = await resp.json().catch(() => null);
       const nuvemLista = Array.isArray(json?.rascunhos) ? json.rascunhos : [];
@@ -2734,7 +2803,7 @@
       id: rascunhoAtivoId,
       atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()),
       timestamp: agoraTs,
-      tecnico: tecnicoUsuarioAtivo || tecnicoUsuarioLogin || "",
+      tecnico: obterNomeTecnicoConectado(),
       modeloId: modelo.id,
       modeloNome: modelo.nome,
       fazenda: fazenda || "Propriedade sem nome",
@@ -2775,7 +2844,7 @@
     const agoraTs = Date.now();
     marcarRascunhoExcluido(idRascunho, agoraTs);
     if (rascunhoAtivoId === idRascunho) rascunhoAtivoId = "";
-    const alvo = lerRascunhos().find(r => r.id === idRascunho) || { id: idRascunho, tecnico: tecnicoUsuarioAtivo, timestamp: agoraTs };
+    const alvo = lerRascunhos().find(r => r.id === idRascunho) || { id: idRascunho, tecnico: obterNomeTecnicoConectado(), timestamp: agoraTs };
     const filtrados = lerRascunhos().filter(r => r.id !== idRascunho);
     salvarListaRascunhos(filtrados);
     renderizarTabelaRascunhos();
@@ -3014,7 +3083,7 @@
         localStorage.setItem(SESSAO_KEY, JSON.stringify({
           perfilLogado: "tecnico",
           tecnicoUsuarioLogin,
-          tecnicoUsuarioAtivo,
+          tecnicoUsuarioAtivo: obterNomeTecnicoConectado(),
           tecnicoFazendaFixa,
           abaAtiva: abaSegura
         }));
@@ -3027,14 +3096,28 @@
   function restaurarSessaoTecnico() {
     try {
       const raw = JSON.parse(localStorage.getItem(SESSAO_KEY) || "null");
-      if (!raw || raw.perfilLogado !== "tecnico" || !raw.tecnicoUsuarioAtivo) return false;
+      if (!raw || raw.perfilLogado !== "tecnico") return false;
+
+      const loginSalvo = String(raw.tecnicoUsuarioLogin || "").trim().toLowerCase();
+      const nomeSalvo = String(raw.tecnicoUsuarioAtivo || "").trim();
+      const listaTecs = lerTecnicosDisponiveis();
+
+      const contaValida = listaTecs.find(
+        t => t.usuario.toLowerCase() === loginSalvo || (t.nome && t.nome.toLowerCase() === nomeSalvo.toLowerCase())
+      );
+
+      if (!contaValida) {
+        localStorage.removeItem(SESSAO_KEY);
+        return false;
+      }
 
       perfilLogado = "tecnico";
-      tecnicoUsuarioLogin = raw.tecnicoUsuarioLogin || "";
-      tecnicoUsuarioAtivo = raw.tecnicoUsuarioAtivo;
-      tecnicoFazendaFixa = (raw.tecnicoFazendaFixa || "").trim();
+      tecnicoUsuarioLogin = contaValida.usuario;
+      tecnicoUsuarioAtivo = contaValida.nome || contaValida.usuario;
+      tecnicoFazendaFixa = (contaValida.fazendaFiltro || "").trim();
       abaAtiva = raw.abaAtiva === "modelos" ? "campo" : (raw.abaAtiva || "campo");
 
+      salvarSessaoAtual();
       atualizarTravaCampoTecnico();
       if (tecnicoFazendaFixa) {
         registrarFazenda(tecnicoFazendaFixa, tecnicoUsuarioAtivo);
@@ -3119,7 +3202,15 @@
 
   function mesclarVisitaComCacheStatus(visita) {
     const id = String(visita.id_visita || visita.id || "").trim();
-    const base = { ...visita, conformidade_pct: obterNotaVisita(visita) };
+    const assinaturaSalva = obterAssinaturaVisita(visita);
+    if (id && assinaturaSalva) salvarAssinaturaCache(id, assinaturaSalva);
+
+    const base = {
+      ...visita,
+      tecnico_ou_produtor: resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor),
+      assinatura_tecnico: assinaturaSalva || visita.assinatura_tecnico || "",
+      conformidade_pct: obterNotaVisita(visita)
+    };
     if (!id) return base;
     const cache = lerCacheStatusVisitas()[id];
     if (!cache) return base;
@@ -3176,7 +3267,7 @@
   function atualizarTravaCampoTecnico() {
     const campoTec = document.getElementById("tecnico");
     if (!campoTec) return;
-    campoTec.value = tecnicoUsuarioAtivo || "";
+    campoTec.value = obterNomeTecnicoConectado();
     campoTec.readOnly = true;
   }
 
@@ -3196,7 +3287,7 @@
 
     const ehTecnico = perfilLogado === "tecnico";
     document.getElementById("splashBoasVindas").textContent = ehTecnico
-      ? `Bem-vindo, Tecnico ${tecnicoUsuarioAtivo}`
+      ? `Bem-vindo, Tecnico ${obterNomeTecnicoConectado()}`
       : `Bem-vindo, Gestor ${gestorUsuarioAtivo}`;
 
     if (ehTecnico && estaOnline()) sincronizarRascunhosNuvem(true);
@@ -3330,7 +3421,7 @@
       const infoTec = document.getElementById("tecnicoSessaoInfo");
       if (infoTec) {
         const escopo = tecnicoFazendaFixa ? ` • ${tecnicoFazendaFixa}` : "";
-        infoTec.textContent = `Tecnico: ${tecnicoUsuarioAtivo}${escopo}`;
+        infoTec.textContent = `Tecnico: ${obterNomeTecnicoConectado()}${escopo}`;
       }
       mudarAba(abaAtiva || "campo");
     }
@@ -3464,7 +3555,7 @@
   }
 
   function chavePerfilTecnico(nomeTecnico) {
-    return String(nomeTecnico || tecnicoUsuarioAtivo || "__padrao__").trim().toLowerCase();
+    return String(nomeTecnico || obterNomeTecnicoConectado() || "__padrao__").trim().toLowerCase();
   }
 
   function lerFazendasSalvas(nomeTecnico = "") {
@@ -3497,7 +3588,7 @@
   function salvarFazendaAutomatica() {
     const input = document.getElementById("fazenda");
     if (!input || !input.value.trim()) return;
-    registrarFazenda(input.value.trim(), tecnicoUsuarioAtivo);
+    registrarFazenda(input.value.trim(), obterNomeTecnicoConectado());
     salvarRascunhoAutomatico(true);
   }
 
@@ -3508,7 +3599,7 @@
       mostrarToast("Digite o nome da fazenda / produtor.");
       return;
     }
-    registrarFazenda(nome, tecnicoUsuarioAtivo);
+    registrarFazenda(nome, obterNomeTecnicoConectado());
     onAlterarDadosEtapa1();
     salvarRascunhoAutomatico(true);
     mostrarToast(`Fazenda "${nome}" salva.`);
@@ -3517,7 +3608,7 @@
   function selecionarFazendaSalva(valor) {
     if (!valor) return;
     document.getElementById("fazenda").value = valor;
-    registrarFazenda(valor, tecnicoUsuarioAtivo);
+    registrarFazenda(valor, obterNomeTecnicoConectado());
     onAlterarDadosEtapa1();
     salvarRascunhoAutomatico(true);
   }
@@ -3526,7 +3617,7 @@
     const selectCampo = document.getElementById("selectFazendaCampo");
     const selectProd = document.getElementById("selectProdutor");
     const dasVisitas = todasVisitas.map(v => (v.fazenda || "").trim()).filter(Boolean);
-    const combinadas = Array.from(new Set([...lerFazendasSalvas(tecnicoUsuarioAtivo), ...dasVisitas]))
+    const combinadas = Array.from(new Set([...lerFazendasSalvas(obterNomeTecnicoConectado()), ...dasVisitas]))
       .sort((a, b) => a.localeCompare(b, "pt-BR"));
 
     if (selectCampo) {
@@ -4076,8 +4167,10 @@
       ? `${visita.entrevistado_nome}${visita.entrevistado_cargo ? " (" + visita.entrevistado_cargo + ")" : ""}`
       : "Nao informado";
 
-    const assinaturaPreviewHtml = visita.assinatura_tecnico
-      ? `<img src="${visita.assinatura_tecnico}" alt="Assinatura" style="max-height:85px; background:#fff; border:1px solid #cbd5e1; padding:4px; border-radius:6px; margin-top:6px;" />`
+    const nomeTecExibir = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
+    const assinaturaUrl = obterAssinaturaVisita(visita);
+    const assinaturaPreviewHtml = assinaturaUrl
+      ? `<img src="${assinaturaUrl}" alt="Assinatura" style="max-height:85px; background:#fff; border:1px solid #cbd5e1; padding:4px; border-radius:6px; margin-top:6px;" />`
       : `<span style="color:var(--muted);">Assinatura nao registrada</span>`;
 
     const pastaObsHtml = renderizarPastaObservacoesHtml(visita, "modal");
@@ -4086,7 +4179,7 @@
       <div class="grid-2" style="margin-bottom:12px; font-size:0.88rem;">
         <div class="detalhe-item">
           <div style="color:var(--muted); font-size:0.78rem;">Tecnico &amp; Entrevistado</div>
-          <strong>Tec.: ${visita.tecnico_ou_produtor || "-"}</strong><br>
+          <strong>Tec.: ${nomeTecExibir}</strong><br>
           <span style="color:#0369a1;">Entrevistado: ${entrTexto}</span>
         </div>
         <div class="detalhe-item">
@@ -4535,6 +4628,12 @@
       irParaEtapaCampo(2);
       return;
     }
+
+    const canvas = document.getElementById("canvasAssinatura");
+    if (assinaturaDesenhada && (!assinaturaTecnicoDataUrl || !assinaturaTecnicoDataUrl.startsWith("data:image")) && canvas) {
+      assinaturaTecnicoDataUrl = gerarDataUrlAssinaturaCompacta(canvas);
+    }
+
     if (!assinaturaDesenhada || !assinaturaTecnicoDataUrl) {
       mostrarToast("Assine no quadro de assinatura do tecnico antes de finalizar.");
       return;
@@ -4544,7 +4643,7 @@
     const itens = obterItensAtivos();
     const calc = calcularPontuacaoChecklist(itens, respostas);
 
-    const tecnico = tecnicoUsuarioAtivo;
+    const tecnico = obterNomeTecnicoConectado();
     const fazenda = document.getElementById("fazenda").value.trim();
     const entrNome = document.getElementById("entrevistadoNome").value.trim();
     const entrCargo = document.getElementById("entrevistadoCargo").value.trim();
@@ -4573,6 +4672,8 @@
     const agora = new Date();
     const idRegistro = "VIS-" + agora.getTime();
     const dataHoraCurta = formatarDataHoraCurta(agora.toISOString());
+
+    salvarAssinaturaCache(idRegistro, assinaturaTecnicoDataUrl);
 
     const historicoInicial = [
       {
@@ -4666,11 +4767,27 @@
       const filaLocal = lerFila();
       const nuvem = (json.visitas || []).reverse();
 
+      const assinaturasAnteriores = new Map();
+      todasVisitas.forEach(v => {
+        const id = String(v.id_visita || v.id || "").trim();
+        const ass = obterAssinaturaVisita(v);
+        if (id && ass) assinaturasAnteriores.set(id, ass);
+      });
+
       const mapa = new Map();
-      nuvem.forEach(v => mapa.set(String(v.id_visita || v.id), mesclarVisitaComCacheStatus(v)));
+      nuvem.forEach(v => {
+        const chave = String(v.id_visita || v.id || "").trim();
+        const assPrev = assinaturasAnteriores.get(chave);
+        const mesclada = mesclarVisitaComCacheStatus({
+          ...v,
+          assinatura_tecnico: v.assinatura_tecnico || assPrev || ""
+        });
+        mapa.set(chave, mesclada);
+      });
       filaLocal.forEach(item => {
-        const chave = String(item.id_visita || item.id);
-        mapa.set(chave, mesclarVisitaComCacheStatus({ ...mapa.get(chave), ...item }));
+        const chave = String(item.id_visita || item.id || "").trim();
+        const assPrev = item.assinatura_tecnico || assinaturasAnteriores.get(chave) || "";
+        mapa.set(chave, mesclarVisitaComCacheStatus({ ...mapa.get(chave), ...item, assinatura_tecnico: assPrev }));
       });
 
       todasVisitas = Array.from(mapa.values());
@@ -4712,8 +4829,8 @@
     if (perfilLogado !== "tecnico") return true;
     const fazFixa = String(tecnicoFazendaFixa || "").trim().toLowerCase();
     if (fazFixa) return String(visita.fazenda || "").trim().toLowerCase().includes(fazFixa);
-    const tecVisita = String(visita.tecnico_ou_produtor || "").trim().toLowerCase();
-    const candidatos = [tecnicoUsuarioAtivo, tecnicoUsuarioLogin].map(s => String(s || "").trim().toLowerCase()).filter(Boolean);
+    const tecVisita = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor).trim().toLowerCase();
+    const candidatos = [obterNomeTecnicoConectado(), tecnicoUsuarioLogin].map(s => String(s || "").trim().toLowerCase()).filter(Boolean);
     return candidatos.length === 0 || candidatos.some(c => tecVisita === c || tecVisita.includes(c));
   }
 
@@ -4834,6 +4951,7 @@
       const nota = obterNotaVisita(v);
       const classe = nota >= 80 ? "pill-ok" : "pill-warn";
       const linkFoto = v.fotos_links ? montarLinksFotosHtml(v.fotos_links) : `<span style="color:var(--muted);">Sem foto</span>`;
+      const nomeTecExibir = resolverNomeTecnicoExibicao(v.tecnico_ou_produtor);
       const entrInfo = v.entrevistado_nome
         ? `<br><small style="color:#0369a1;">${v.entrevistado_nome}${v.entrevistado_cargo ? " (" + v.entrevistado_cargo + ")" : ""}</small>`
         : "";
@@ -4875,7 +4993,7 @@
           <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
           <td>
             <strong>${v.fazenda || "-"}</strong>${entrInfo}
-            <br><small style="color:var(--muted);">Tec.: ${v.tecnico_ou_produtor || "-"} • ${v.modelo_nome || "Checklist"}</small>
+            <br><small style="color:var(--muted);">Tec.: ${nomeTecExibir} • ${v.modelo_nome || "Checklist"}</small>
           </td>
           <td>${pastaObsHtml}</td>
           <td>

@@ -1368,7 +1368,7 @@
 <header>
   <div class="brand">
     <span class="brand-dot"></span>
-    <span>Checklist tecnico</span>
+    <span>Checklist testes</span>
   </div>
   <div class="status-bar">
     <span id="netBadge" class="badge online">Online</span>
@@ -2039,7 +2039,7 @@
   })();
 
   (function() {
-    const v = "2026-12-09-v24";
+    const v = "2026-12-09-v25";
     const u = new URL(window.location.href);
     if (u.searchParams.get("v") !== v) {
       u.searchParams.set("v", v);
@@ -2702,7 +2702,7 @@
       </head>
       <body>
         <div class="no-print" style="margin-bottom:14px; text-align:right;">
-          <button onclick="window.print()" style="padding:8px 16px; background:#16a34a; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Salvar / Imprimir PDF</button>
+          <button onclick="window.print()" style="padding:8px 16px; background:#16a34a; color:#fff; border:none; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Salvar / Imprimir PDF</button>
         </div>
 
         <div class="topo">
@@ -2803,52 +2803,104 @@
     return Array.isArray(mod.itens) ? mod.itens : [];
   }
 
-  function construirHistoricoEtapas(visita) {
-    if (Array.isArray(visita.historico_etapas) && visita.historico_etapas.length > 0) {
-      return visita.historico_etapas;
-    }
+  function chaveEventoHistorico(ev) {
+    return [
+      String(ev && ev.tipo || "").trim().toLowerCase(),
+      String(ev && ev.titulo || "").trim().toLowerCase(),
+      String(ev && ev.dataHora || "").trim().toLowerCase(),
+      String(ev && ev.detalhe || "").trim().toLowerCase()
+    ].join("|");
+  }
 
-    const lista = [];
-    const dataEnvio = formatarDataHoraCurta(visita.data_hora_visita || visita.data_visita);
-    const nomeTecExibir = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
+  function parseDataHoraOrdenacao(texto) {
+    const raw = String(texto || "").trim();
+    if (!raw || raw === "-") return 0;
+    const br = raw.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:\s*-\s*(\d{2}):(\d{2}))?$/);
+    if (br) {
+      const dia = Number(br[1]);
+      const mes = Number(br[2]) - 1;
+      const anoRaw = Number(br[3]);
+      const ano = anoRaw < 100 ? 2000 + anoRaw : anoRaw;
+      const hora = Number(br[4] || 0);
+      const min = Number(br[5] || 0);
+      const t = new Date(ano, mes, dia, hora, min, 0).getTime();
+      return Number.isFinite(t) ? t : 0;
+    }
+    const dt = new Date(raw).getTime();
+    return Number.isFinite(dt) ? dt : 0;
+  }
+
+  function mesclarHistoricosEtapas(listaA, listaB) {
+    const mapa = new Map();
+    const adicionar = (arr) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(ev => {
+        if (!ev || typeof ev !== "object") return;
+        const normalizado = {
+          tipo: String(ev.tipo || "enviado").trim(),
+          titulo: String(ev.titulo || "Atualizacao").trim(),
+          dataHora: formatarDataHoraCurta(ev.dataHora || ""),
+          detalhe: String(ev.detalhe || "").trim()
+        };
+        const ch = chaveEventoHistorico(normalizado);
+        if (ch && !mapa.has(ch)) {
+          mapa.set(ch, normalizado);
+        }
+      });
+    };
+
+    adicionar(listaA);
+    adicionar(listaB);
+
+    return Array.from(mapa.values()).sort((a, b) => parseDataHoraOrdenacao(a.dataHora) - parseDataHoraOrdenacao(b.dataHora));
+  }
+
+  function construirHistoricoEtapas(visita) {
+    const listaDerivada = [];
+    const dataEnvio = formatarDataHoraCurta(visita && (visita.data_hora_visita || visita.data_visita));
+    const nomeTecExibir = resolverNomeTecnicoExibicao(visita && visita.tecnico_ou_produtor);
     if (dataEnvio && dataEnvio !== "-") {
-      lista.push({
+      listaDerivada.push({
         tipo: "enviado",
-        titulo: "Enviado pelo tecnico",
+        titulo: `Enviado pelo tecnico (${nomeTecExibir})`,
         dataHora: dataEnvio,
-        detalhe: `Responsavel: ${nomeTecExibir}`
+        detalhe: String((visita && visita.observacoes) || "").trim() || "Checklist aplicado e assinado em campo."
       });
     }
 
-    const st = String(visita.status || "Pendente").trim();
-    if (visita.data_correcao || visita.motivo_correcao) {
-      lista.push({
+    const st = String((visita && visita.status) || "Pendente").trim();
+    if (visita && (visita.data_correcao || visita.motivo_correcao)) {
+      listaDerivada.push({
         tipo: "correcao",
-        titulo: "Voltou para correcao",
+        titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`,
         dataHora: formatarDataHoraCurta(visita.data_correcao || visita.data_hora_edicao || ""),
         detalhe: visita.motivo_correcao || "Ajuste solicitado pelo gestor."
       });
     }
 
-    if (visita.data_hora_edicao && st !== "Em Correcao") {
-      lista.push({
-        tipo: "reenvio",
-        titulo: "Atualizado / Reenviado",
+    if (visita && visita.data_hora_edicao) {
+      const ehReenvioTecnico = st === "Pendente" && Boolean(visita.motivo_correcao || visita.data_correcao);
+      listaDerivada.push({
+        tipo: ehReenvioTecnico ? "reenvio" : "edicao_gestor",
+        titulo: ehReenvioTecnico
+          ? "Corrigido e reenviado pelo tecnico"
+          : `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})`,
         dataHora: formatarDataHoraCurta(visita.data_hora_edicao),
-        detalhe: ""
+        detalhe: ehReenvioTecnico ? "Correcao enviada para nova avaliacao." : "Ajustes realizados na revisao."
       });
     }
 
     if (st === "Concluido") {
-      lista.push({
+      listaDerivada.push({
         tipo: "concluido",
-        titulo: "Concluido pelo gestor",
-        dataHora: formatarDataHoraCurta(visita.data_conclusao || visita.data_hora_edicao || ""),
+        titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`,
+        dataHora: formatarDataHoraCurta((visita && (visita.data_conclusao || visita.data_hora_edicao)) || ""),
         detalhe: "Visita aprovada e encerrada."
       });
     }
 
-    return lista;
+    const explicito = Array.isArray(visita && visita.historico_etapas) ? visita.historico_etapas : [];
+    return mesclarHistoricosEtapas(explicito, listaDerivada);
   }
 
   function alternarEtapasPasta(chavePasta) {
@@ -3503,27 +3555,34 @@
     }
   }
 
-  function mesclarVisitaComCacheStatus(visita) {
+  function mesclarVisitaComCacheStatus(visita, visitaAnterior = null) {
     const extraida = extrairAssinaturaDeRespostas(visita && visita.respostas);
     const assinaturaSalva = obterAssinaturaVisita({
       ...visita,
       assinatura_tecnico: extraida.assinatura || (visita && visita.assinatura_tecnico) || ""
-    });
+    }) || obterAssinaturaVisita(visitaAnterior) || "";
     if (assinaturaSalva) salvarAssinaturaCache(visita, assinaturaSalva);
 
     const respostasLimpa = extraida.respostasVisiveis;
+    const id = String((visita && (visita.id_visita || visita.id)) || (visitaAnterior && (visitaAnterior.id_visita || visitaAnterior.id)) || "").trim();
+    const cache = id ? lerCacheStatusVisitas()[id] : null;
+
+    const historicoCombinado = mesclarHistoricosEtapas(
+      mesclarHistoricosEtapas(visitaAnterior && visitaAnterior.historico_etapas, visita && visita.historico_etapas),
+      cache && cache.historico_etapas
+    );
 
     const base = {
+      ...(visitaAnterior || {}),
       ...visita,
-      respostas: respostasLimpa,
-      tecnico_ou_produtor: resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor),
-      assinatura_tecnico: assinaturaSalva || visita.assinatura_tecnico || "",
-      conformidade_pct: obterNotaVisita({ ...visita, respostas: respostasLimpa })
+      respostas: respostasLimpa.length > 0 ? respostasLimpa : (visitaAnterior && visitaAnterior.respostas) || [],
+      tecnico_ou_produtor: resolverNomeTecnicoExibicao((visita && visita.tecnico_ou_produtor) || (visitaAnterior && visitaAnterior.tecnico_ou_produtor)),
+      assinatura_tecnico: assinaturaSalva || (visita && visita.assinatura_tecnico) || "",
+      conformidade_pct: obterNotaVisita({ ...visita, respostas: respostasLimpa.length > 0 ? respostasLimpa : (visitaAnterior && visitaAnterior.respostas) || [] }),
+      historico_etapas: historicoCombinado
     };
-    const id = String(visita.id_visita || visita.id || "").trim();
-    if (!id) return base;
-    const cache = lerCacheStatusVisitas()[id];
-    if (!cache) return base;
+
+    if (!id || !cache) return base;
 
     const stNuvem = String(base.status || "Pendente").trim();
     const stCache = String(cache.status || "").trim();
@@ -3537,7 +3596,7 @@
         ...base,
         status: "Pendente",
         data_hora_edicao: cache.data_hora_edicao || base.data_hora_edicao || "",
-        historico_etapas: cache.historico_etapas || base.historico_etapas || []
+        historico_etapas: historicoCombinado
       };
     }
 
@@ -3546,7 +3605,7 @@
         ...base,
         status: "Concluido",
         data_conclusao: cache.data_conclusao || base.data_conclusao || formatarDataHoraCurta(new Date().toISOString()),
-        historico_etapas: cache.historico_etapas || base.historico_etapas || []
+        historico_etapas: historicoCombinado
       };
     }
 
@@ -3556,13 +3615,13 @@
         status: "Em Correcao",
         motivo_correcao: cache.motivo_correcao || base.motivo_correcao || "",
         data_correcao: cache.data_correcao || base.data_correcao || "",
-        historico_etapas: cache.historico_etapas || base.historico_etapas || []
+        historico_etapas: historicoCombinado
       };
     }
 
     return {
       ...base,
-      historico_etapas: cache.historico_etapas || base.historico_etapas || []
+      historico_etapas: historicoCombinado
     };
   }
 
@@ -4717,7 +4776,7 @@
     const novoEvento = ehGestor
       ? {
           tipo: "edicao_gestor",
-          titulo: `Editado pelo gestor (${gestorUsuarioAtivo || "Gestor"})`,
+          titulo: `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})`,
           dataHora: agoraFormatado,
           detalhe: obsAtual || "Ajustes realizados na revisao."
         }
@@ -4727,7 +4786,7 @@
           dataHora: agoraFormatado,
           detalhe: obsAtual || "Correcao enviada para nova avaliacao."
         };
-    const historicoAtualizado = [...historicoBase, novoEvento];
+    const historicoAtualizado = mesclarHistoricosEtapas(historicoBase, [novoEvento]);
 
     const statusDestino = ehGestor ? (visitaOriginal.status || "Pendente") : "Pendente";
 
@@ -4758,7 +4817,10 @@
 
     const idxLocal = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(editVisitaId));
     if (idxLocal >= 0) {
-      todasVisitas[idxLocal] = { ...todasVisitas[idxLocal], ...payloadEdicao, respostas: listaRespVisivel };
+      todasVisitas[idxLocal] = mesclarVisitaComCacheStatus(
+        { ...payloadEdicao, respostas: listaRespVisivel },
+        todasVisitas[idxLocal]
+      );
     }
 
     salvarCacheStatusVisita(editVisitaId, {
@@ -4822,15 +4884,14 @@
     const agoraTexto = formatarDataHoraCurta(new Date().toISOString());
     const alvo = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
     const histAtual = alvo ? construirHistoricoEtapas(alvo) : [];
-    const histNovo = [
-      ...histAtual,
+    const histNovo = mesclarHistoricosEtapas(histAtual, [
       {
         tipo: "correcao",
-        titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "Gestor"})`,
+        titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`,
         dataHora: agoraTexto,
         detalhe: motivo
       }
-    ];
+    ]);
 
     if (alvo) {
       alvo.status = "Em Correcao";
@@ -4925,8 +4986,10 @@
   }
 
   function atualizarVisitaLocal(payload) {
-    const idx = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(payload.id_visita || payload.id));
-    const registroTabela = mesclarVisitaComCacheStatus({ ...payload, id_visita: payload.id_visita || payload.id, status: payload.status || "Pendente" });
+    const chave = String(payload.id_visita || payload.id);
+    const anterior = todasVisitas.find(x => String(x.id_visita || x.id) === chave) || null;
+    const idx = todasVisitas.findIndex(x => String(x.id_visita || x.id) === chave);
+    const registroTabela = mesclarVisitaComCacheStatus({ ...payload, id_visita: chave, status: payload.status || "Pendente" }, anterior);
     if (idx >= 0) todasVisitas[idx] = { ...todasVisitas[idx], ...registroTabela };
     else todasVisitas.unshift(registroTabela);
     renderizarTabela();
@@ -5096,13 +5159,14 @@
         const mesclada = mesclarVisitaComCacheStatus({
           ...v,
           assinatura_tecnico: assConhecida
-        });
+        }, anterior);
         mapa.set(chave, mesclada);
       });
       filaLocal.forEach(item => {
         const chave = String(item.id_visita || item.id || "").trim();
-        const assPrev = item.assinatura_tecnico || obterAssinaturaVisita(item) || obterAssinaturaVisita(mapa.get(chave)) || "";
-        mapa.set(chave, mesclarVisitaComCacheStatus({ ...mapa.get(chave), ...item, assinatura_tecnico: assPrev }));
+        const ant = mapa.get(chave);
+        const assPrev = item.assinatura_tecnico || obterAssinaturaVisita(item) || obterAssinaturaVisita(ant) || "";
+        mapa.set(chave, mesclarVisitaComCacheStatus({ ...item, assinatura_tecnico: assPrev }, ant));
       });
 
       todasVisitas = Array.from(mapa.values());
@@ -5363,15 +5427,14 @@
     const dataConclusaoCurta = formatarDataHoraCurta(new Date().toISOString());
     const alvo = todasVisitas.find(x => String(x.id_visita || x.id) === String(idVisita));
     const histAtual = alvo ? construirHistoricoEtapas(alvo) : [];
-    const histNovo = [
-      ...histAtual,
+    const histNovo = mesclarHistoricosEtapas(histAtual, [
       {
         tipo: "concluido",
-        titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "Gestor"})`,
+        titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`,
         dataHora: dataConclusaoCurta,
         detalhe: "Visita aprovada e encerrada."
       }
-    ];
+    ]);
 
     if (alvo) {
       alvo.status = "Concluido";

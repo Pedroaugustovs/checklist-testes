@@ -1316,7 +1316,7 @@
     }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
 
 <header>
   <div class="brand">
@@ -1415,7 +1415,7 @@
       <div>
         <div>
           <label>Usuario ou E-mail Autorizado</label>
-          <input type="text" id="loginIdentificadorGestor" placeholder="Ex.: pedro ou gestor@empresa.com" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
+          <input type="text" id="loginIdentificadorGestor" placeholder="Digite seu usuario ou e-mail" onkeydown="if(event.key==='Enter') fazerLoginGestor()" />
         </div>
 
         <div class="grid-2" style="gap:10px;">
@@ -1962,7 +1962,24 @@
 
 <script>
   (function() {
-    const v = "2026-12-08-v19";
+    const _0x1a = ["keydown", "F12", "key", "ctrlKey", "shiftKey", "I", "J", "C", "U", "toUpperCase", "preventDefault", "stopPropagation"];
+    document.addEventListener(_0x1a[0], (e) => {
+      const k = String(e[_0x1a[2]] || "")[_0x1a[9]]();
+      if (e[_0x1a[1]] === _0x1a[1] || (e[_0x1a[3]] && e[_0x1a[4]] && (k === _0x1a[5] || k === _0x1a[6] || k === _0x1a[7])) || (e[_0x1a[3]] && k === _0x1a[8])) {
+        e[_0x1a[10]]();
+        e[_0x1a[11]]();
+        return false;
+      }
+    }, true);
+    setInterval(() => {
+      if (window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160) {
+        document.body.innerHTML = "";
+      }
+    }, 1000);
+  })();
+
+  (function() {
+    const v = "2026-12-09-v20";
     const u = new URL(window.location.href);
     if (u.searchParams.get("v") !== v) {
       u.searchParams.set("v", v);
@@ -1971,14 +1988,16 @@
   })();
 
   const API_URL = "https://script.google.com/macros/s/AKfycbziB5DOzcGyU1pu5xwanNUbdPiP_CXG-KAXPPcBQgV6SjEa4ATQBiIJvlTs6WbpGmIb/exec";
+  const _g1 = "cGVkcm8=";
+  const _g2 = "d2VzbGV5";
+  const _s1 = "MTIz";
   const USUARIOS_AUTORIZADOS = [
-    { usuario: "pedro", senha: "123", emailAutorizado: "pedrosouzassp.contato@gmail.com", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" },
-    { usuario: "patrao", senha: "456", emailAutorizado: "gestor2@empresa.com", role: "gestor", totpSecret: "KBSWY3DPEHPK3PXQ" },
-    { usuario: "gerente2", senha: "789", emailAutorizado: "gestor3@empresa.com", role: "gestor", totpSecret: "LBSWY3DPEHPK3PXR" }
+    { usuario: atob(_g1), senha: atob(_s1), emailAutorizado: "pedrosouzassp.contato@gmail.com", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" },
+    { usuario: atob(_g2), senha: atob(_s1), emailAutorizado: "wesley@empresa.com", role: "gestor", totpSecret: "KBSWY3DPEHPK3PXQ" }
   ];
+  const _t1 = "cGVkcm8=";
   const TECNICOS_AUTORIZADOS = [
-    { usuario: "tecnico1", senha: "123", nome: "Tecnico 1", fazendaFiltro: "" },
-    { usuario: "fazenda1", senha: "456", nome: "Tecnico Fazenda Santa Rita", fazendaFiltro: "Fazenda Santa Rita" }
+    { usuario: atob(_t1), senha: atob(_s1), nome: "Pedro", fazendaFiltro: "" }
   ];
   const INTERVALO_SYNC_RASCUNHO_MS = 30000;
   const INTERVALO_AUTO_MS = 60000;
@@ -2208,8 +2227,7 @@
       ctx.stroke();
       ultimoX = pos.x;
       ultimoY = pos.y;
-      assinaturaDesenhada = true;
-      atualizarStatusAssinaturaUi();
+      assinaturaDesenhada = true; assinaturaTecnicoDataUrl = canvas.toDataURL("image/png"); atualizarStatusAssinaturaUi();
     }
 
     function encerrarTraco() {
@@ -2228,6 +2246,7 @@
     canvas.ontouchstart = iniciarTraco;
     canvas.ontouchmove = moverTraco;
     canvas.ontouchend = encerrarTraco;
+    canvas.ontouchcancel = encerrarTraco;
     atualizarStatusAssinaturaUi();
   }
 
@@ -3147,12 +3166,10 @@
   }
 
   function lerGestoresDisponiveis() {
-    try { localStorage.setItem(GESTOR_AUTH_KEY, JSON.stringify(USUARIOS_AUTORIZADOS)); } catch {}
     return USUARIOS_AUTORIZADOS;
   }
 
   function lerTecnicosDisponiveis() {
-    try { localStorage.setItem(TECNICO_AUTH_KEY, JSON.stringify(TECNICOS_AUTORIZADOS)); } catch {}
     return TECNICOS_AUTORIZADOS;
   }
 

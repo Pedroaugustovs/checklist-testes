@@ -534,7 +534,7 @@
       </div>
       <div style="margin-bottom:10px;">
         <label>Usuario ou E-mail Autorizado</label>
-        <input id="loginIdentificadorGestor" type="text" placeholder="pedro ou pedro@empresa.com" autocomplete="username" />
+        <input id="loginIdentificadorGestor" type="text" placeholder="pedro ou pedrosouzassp.contato@gmail.com" autocomplete="username" />
       </div>
       <div style="margin-bottom:10px;">
         <label>Senha</label>
@@ -579,12 +579,12 @@
     <div class="card">
       <div class="card-header-flex">
         <div>
-          <h2 id="tituloModeloCampo">Checklist Agronomico Geral</h2>
+          <h2 id="tituloModeloCampo">Visita Tecnica - Pecuaria</h2>
           <small id="resumoEtapaSub" style="color:var(--muted);">Etapa 1 de 3 • Propriedade, entrevistado e GPS</small>
         </div>
         <div class="action-group">
           <span id="notaAoVivoBadge" class="badge online">0 / 100 pts</span>
-          <span id="contadorRespondidasBadge" class="badge" style="background:#f1f5f9; color:var(--text-soft); border-color:var(--border);">0/5</span>
+          <span id="contadorRespondidasBadge" class="badge" style="background:#f1f5f9; color:var(--text-soft); border-color:var(--border);">0/11</span>
         </div>
       </div>
 
@@ -669,7 +669,7 @@
         <div class="q-progress-wrap">
           <div class="q-progress-top">
             <span>Progresso do Questionario</span>
-            <span id="qProgressoLabel">0% (0/5)</span>
+            <span id="qProgressoLabel">0% (0/11)</span>
           </div>
           <div class="q-progress-track">
             <div id="qProgressoFill" class="q-progress-fill"></div>
@@ -1097,7 +1097,8 @@
   const INTERVALO_SYNC_RASCUNHO_MS = 12000;
 
   const USUARIOS_AUTORIZADOS = [
-    { usuario: "pedro", emailAutorizado: "pedro@empresa.com", senha: "123", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" }
+    { usuario: "pedro", emailAutorizado: "pedrosouzassp.contato@gmail.com", senha: "123", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" },
+    { usuario: "wesley", emailAutorizado: "wesley@empresa.com", senha: "123", role: "gestor", totpSecret: "KBSWY3DPEHPK3PXQ" }
   ];
 
   const TECNICOS_AUTORIZADOS = [
@@ -1106,6 +1107,24 @@
   ];
 
   const MODELOS_PADRAO = [
+    {
+      id: "mod_pecuaria_planilha",
+      nome: "Visita Tecnica - Pecuaria",
+      padraoSistema: true,
+      itens: [
+        { id: "pec_1", area: "Visita Mensal", texto: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Confirme se o atendimento presencial na propriedade foi concluido." },
+        { id: "pec_2", area: "Visita Mensal", texto: "2. Qual a recomendacao agronomica / zootecnica deixada?", tipo: "texto", peso: 10, planoModo: "sempre", dica: "Informe de forma objetiva o manejo nutricional, sanitario ou de pastagem orientado." },
+        { id: "pec_3", area: "Rebanho", texto: "3. Qual e a quantidade total do rebanho (cabecas)?", tipo: "numero", unidade: "cabecas", peso: 10, planoModo: "sempre", dica: "Soma total de animais presentes na propriedade hoje." },
+        { id: "pec_4", area: "Rebanho", texto: "4. Quantas vacas existem no rebanho?", tipo: "numero", unidade: "vacas", peso: 10, planoModo: "nenhum", dica: "Total de matrizes adultas (lactacao + secas)." },
+        { id: "pec_5", area: "Rebanho", texto: "5. Quantas vacas estao em lactacao?", tipo: "numero", unidade: "vacas", peso: 10, planoModo: "nenhum", dica: "Quantidade de vacas sendo ordenhadas diariamente." },
+        { id: "pec_6", area: "Producao Leiteira", texto: "6. Qual a producao diaria de leite (em litros)?", tipo: "numero", unidade: "litros/dia", peso: 10, planoModo: "sempre", dica: "Volume total de leite produzido por dia na propriedade." },
+        { id: "pec_7", area: "Producao Leiteira", texto: "7. Qual a producao media diaria por animal (em litros)?", tipo: "numero", unidade: "L/vaca/dia", peso: 10, planoModo: "nenhum", dica: "Media diaria em litros por vaca em lactacao." },
+        { id: "pec_8", area: "Financeiro Leite", texto: "8. Qual a receita mensal do leite (R$)?", tipo: "numero", unidade: "R$", peso: 10, planoModo: "nenhum", dica: "Faturamento bruto mensal obtido com a venda do leite." },
+        { id: "pec_9", area: "Financeiro Leite", texto: "9. Qual o preco de venda do leite atualmente (R$/litro)?", tipo: "numero", unidade: "R$/L", peso: 10, planoModo: "sempre", dica: "Valor por litro recebido no ultimo fechamento." },
+        { id: "pec_10", area: "Manejo & Execucao", texto: "10. O produtor faz silagem?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Verifique se ha silo abastecido para reserva alimentar na seca." },
+        { id: "pec_11", area: "Manejo & Execucao", texto: "11. As recomendacoes da visita passada foram implementadas?", tipo: "sim_nao", peso: 10, planoModo: "negativo", dica: "Avalie se o produtor executou as orientacoes da visita anterior." }
+      ]
+    },
     {
       id: "mod_agronomico_geral",
       nome: "Checklist Agronomico Geral",
@@ -1157,79 +1176,6 @@
           planoModo: "negativo"
         }
       ]
-    },
-    {
-      id: "mod_pecuaria_planilha",
-      nome: "Pecuaria Leiteira & Indicadores",
-      padraoSistema: true,
-      itens: [
-        {
-          id: "pec_1",
-          area: "Ordenha",
-          texto: "1. Sala de ordenha higienizada antes e apos o turno?",
-          dica: "Avaliar limpeza de teteiras, piso, linha de leite e ausencia de residuos organicos.",
-          tipo: "conformidade",
-          peso: 20,
-          planoModo: "negativo"
-        },
-        {
-          id: "pec_2",
-          area: "Qualidade do Leite",
-          texto: "2. Teste da caneca de fundo preto realizado em todas as vacas?",
-          dica: "Confirmar se o procedimento e feito diariamente antes da colocacao das teteiras.",
-          tipo: "sim_nao",
-          peso: 20,
-          planoModo: "negativo"
-        },
-        {
-          id: "pec_3",
-          area: "Resfriamento",
-          texto: "3. Leite resfriado abaixo de 4°C em ate 3 horas?",
-          dica: "Conferir visor digital do tanque de expansao e historico de coleta.",
-          tipo: "sim_nao",
-          peso: 20,
-          planoModo: "negativo"
-        },
-        {
-          id: "pec_4",
-          area: "Bem-Estar",
-          texto: "4. Agua limpa e sombra disponiveis nos piquetes?",
-          dica: "Verificar limpeza dos bebedouros e vazao de reposicao.",
-          tipo: "conformidade",
-          peso: 20,
-          planoModo: "negativo"
-        },
-        {
-          id: "pec_5",
-          area: "Rebanho",
-          texto: "5. Total de vacas em lactacao:",
-          dica: "Informe o numero exato de matrizes ordenhadas no dia da visita.",
-          tipo: "numero",
-          unidade: "cabecas",
-          peso: 10,
-          planoModo: "nenhum"
-        },
-        {
-          id: "pec_6",
-          area: "Producao",
-          texto: "6. Producao total diaria de leite:",
-          dica: "Soma dos turnos da manha e da tarde em litros.",
-          tipo: "numero",
-          unidade: "litros/dia",
-          peso: 10,
-          planoModo: "nenhum"
-        },
-        {
-          id: "pec_7",
-          area: "Produtividade",
-          texto: "7. Media calculada (litros/vaca/dia):",
-          dica: "Calculado automaticamente ao preencher vacas em lactacao e producao diaria.",
-          tipo: "numero",
-          unidade: "L/vaca/dia",
-          peso: 0,
-          planoModo: "sempre"
-        }
-      ]
     }
   ];
 
@@ -1270,6 +1216,7 @@
   let assinaturaDesenhada = false;
   let autoSaveDebounceTimer = null;
   let sincronizandoRascunhos = false;
+  let etapasExpandidasPorId = {};
 
   const ASSINATURAS_MEMORIA = new Map();
 
@@ -1953,8 +1900,6 @@
       abrirModalVisita(modalDetalhesVisitaId);
     }
   }
-
-  let etapasExpandidasPorId = {};
 
   function renderizarPastaObservacoesHtml(visita, contexto = "tabela") {
     const idBase = String(visita.id_visita || visita.id || Math.random());

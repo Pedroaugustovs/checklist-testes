@@ -18,8 +18,6 @@
       --blue-soft: #dbeafe;
       --amber: #d97706;
       --amber-soft: #fef3c7;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
       --radius: 10px;
     }
 
@@ -32,7 +30,6 @@
       line-height: 1.45;
     }
 
-    /* Topbar */
     .topbar {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -44,6 +41,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -116,14 +114,12 @@
 
     button.btn-sm { padding: 5px 9px; font-size: 0.78rem; }
 
-    /* Container */
     .container {
       max-width: 1240px;
       margin: 20px auto;
       padding: 0 20px 40px;
     }
 
-    /* Navigation Tabs */
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -148,7 +144,6 @@
       color: #fff;
     }
 
-    /* Filter Bar */
     .filter-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -172,7 +167,6 @@
       border-color: var(--primary);
     }
 
-    /* KPI Cards */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -194,7 +188,6 @@
     .kpi-num.concluida { color: var(--primary); }
     .kpi-label { color: var(--muted); font-size: 0.85rem; margin-top: 4px; font-weight: 500; }
 
-    /* Status Filter Chips */
     .status-chips {
       display: flex;
       gap: 8px;
@@ -208,7 +201,6 @@
       color: #fff;
     }
 
-    /* Table */
     .table-wrap {
       background: var(--card);
       border: 1px solid var(--border);
@@ -262,7 +254,6 @@
     }
     .nota-val.alta { color: var(--primary-dark); }
 
-    /* Registros Dropdown / Timeline */
     .registros-box {
       min-width: 260px;
       max-width: 340px;
@@ -311,12 +302,16 @@
     .timeline-meta { color: var(--muted); font-size: 0.74rem; }
     .timeline-desc { color: #334155; }
 
-    /* Agendamentos Section */
+    /* Agendamentos */
     .ag-grid {
       display: grid;
       grid-template-columns: 380px 1fr;
       gap: 18px;
       align-items: start;
+    }
+
+    .ag-grid.somente-leitura {
+      grid-template-columns: 1fr;
     }
 
     .card {
@@ -386,9 +381,7 @@
     }
 
     .visita-fazenda { font-weight: 800; font-size: 0.98rem; }
-
     .visita-info { font-size: 0.84rem; margin-bottom: 4px; color: #334155; }
-
     .visita-actions {
       margin-top: 10px;
       display: flex;
@@ -396,7 +389,7 @@
       flex-wrap: wrap;
     }
 
-    /* Modal */
+    /* Modal Checklist */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -412,7 +405,7 @@
     .modal {
       background: var(--card);
       border-radius: var(--radius);
-      max-width: 620px;
+      max-width: 680px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -420,22 +413,30 @@
       border: 1px solid var(--border);
     }
 
-    .check-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
+    .pergunta-box {
       border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
+      border-radius: 9px;
+      padding: 12px;
+      margin-bottom: 10px;
       background: #f8fafc;
     }
 
-    .check-item input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
+    .pergunta-topo {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .pergunta-texto { font-weight: 700; font-size: 0.88rem; }
+    .pergunta-peso { font-size: 0.76rem; color: var(--muted); white-space: nowrap; font-weight: 600; }
+
+    .pergunta-controles {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 8px;
+      align-items: center;
     }
 
     .hidden { display: none !important; }
@@ -444,6 +445,7 @@
       .ag-grid { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: 1fr; }
       .filter-row { grid-template-columns: 1fr; }
+      .pergunta-controles { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -456,7 +458,7 @@
     <div class="topbar-right">
       <span class="pill" id="autosync-pill">Auto-sync --:--</span>
       <span class="pill online">Online</span>
-      <select id="perfil-ativo" style="width:auto;padding:5px 10px;font-size:0.82rem;" title="Simular perfil/usuário">
+      <select id="perfil-ativo" style="width:auto;padding:5px 10px;font-size:0.82rem;" title="Alternar perfil">
         <option value="gestor|Pedro">Gestor (Pedro)</option>
         <option value="tecnico|Pedro">Técnico (Pedro)</option>
         <option value="tecnico|Lucas">Técnico (Lucas)</option>
@@ -484,7 +486,7 @@
         <select id="filtro-fazenda">
           <option value="">Todas as fazendas</option>
         </select>
-        <input type="text" id="filtro-busca" placeholder="Digite para filtrar fazenda, produtor ou tipo..." />
+        <input type="text" id="filtro-busca" placeholder="Digite para filtrar fazenda, entrevistado ou tipo..." />
       </div>
 
       <div class="kpi-grid">
@@ -525,10 +527,11 @@
       </div>
     </section>
 
-    <!-- ABA 2: AGENDAMENTOS DO PRODUTOR / VISITA TÉCNICA -->
+    <!-- ABA 2: AGENDAMENTOS (GESTOR AGENDA / TÉCNICO APENAS VISUALIZA E CONFIRMA) -->
     <section id="aba-agendamentos" class="hidden">
-      <div class="ag-grid">
-        <div class="card">
+      <div class="ag-grid" id="ag-grid">
+        <!-- Painel exclusivo do Gestor -->
+        <div class="card" id="painel-gestor-agendamento">
           <h3>Agendar Visita ao Produtor (Gestor)</h3>
           <form id="form-agendamento">
             <div class="form-group">
@@ -558,21 +561,22 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="ag-obs">Observação / Ponto de Referência</label>
-              <input type="text" id="ag-obs" placeholder="Opcional" />
+              <label for="ag-obs">Informações / Observações da Visita</label>
+              <input type="text" id="ag-obs" placeholder="Ex.: Confirmar com produtor na porteira" />
             </div>
-            <button type="submit" class="btn-primary" style="width:100%;">Enviar Visita ao Técnico</button>
+            <button type="submit" class="btn-primary" style="width:100%;">Agendar Visita</button>
           </form>
         </div>
 
+        <!-- Visitas fixadas (Gestor e Técnico) -->
         <div class="card">
           <div class="pinned-banner">
-            <div>
-              <strong>Visitas Fixadas para Execução:</strong> ficam destacadas com fazenda, produtor, dia/horário e confirmação de ida.
+            <div id="banner-texto-agendamento">
+              <strong>Visitas Fixadas:</strong> o gestor agenda e o técnico visualiza e confirma a ida.
             </div>
             <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;">
               <input type="checkbox" id="filtro-meu-tecnico" style="width:auto;" checked />
-              Apenas minhas visitas
+              Filtrar técnico atual
             </label>
           </div>
           <div class="visitas-list" id="lista-agendamentos"></div>
@@ -581,28 +585,27 @@
     </section>
   </main>
 
-  <!-- MODAL CHECKLIST / DETALHES -->
+  <!-- MODAL CHECKLIST COM PERGUNTAS E INFORMAÇÕES -->
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 id="modal-titulo">Checklist / Detalhes da Visita</h3>
+        <h3 id="modal-titulo">Checklist / Perguntas &amp; Informações</h3>
         <button type="button" class="btn-sm" id="btn-fechar-modal">Fechar</button>
       </div>
 
       <form id="form-checklist">
         <input type="hidden" id="chk-id" />
-        <input type="hidden" id="chk-agendamento-id" />
 
         <div class="form-group">
           <label for="chk-fazenda">Fazenda</label>
           <input type="text" id="chk-fazenda" required />
         </div>
         <div class="form-group">
-          <label for="chk-entrevistado">Produtor / Entrevistado (e função)</label>
-          <input type="text" id="chk-entrevistado" placeholder="Ex.: Weskey (Vaqueiro / Operador)" required />
+          <label for="chk-entrevistado">Entrevistado / Produtor</label>
+          <input type="text" id="chk-entrevistado" placeholder="Ex.: weskey (Vaqueiro / Operador)" required />
         </div>
         <div class="form-group">
-          <label for="chk-tipo">Tipo de Visita</label>
+          <label for="chk-tipo">Tipo de Checklist</label>
           <select id="chk-tipo">
             <option value="Visita Técnica - Pecuária">Visita Técnica - Pecuária</option>
             <option value="Checklist Agronomico Geral">Checklist Agronomico Geral</option>
@@ -610,8 +613,8 @@
         </div>
 
         <div class="form-group">
-          <label>Itens Avaliados (Pontuação de 0 a 100)</label>
-          <div id="lista-itens-checklist"></div>
+          <label>Perguntas e Informações do Checklist</label>
+          <div id="lista-perguntas-checklist"></div>
           <div style="margin-top:8px;font-weight:700;font-size:0.9rem;">
             Nota calculada: <span id="preview-nota" class="nota-val">0 / 100</span>
           </div>
@@ -626,14 +629,38 @@
   </div>
 
   <script>
-    const STORAGE_VISITAS = "checktestes_visitas_v2";
-    const STORAGE_AGENDAMENTOS = "checktestes_agendamentos_v2";
+    const STORAGE_VISITAS = "checktestes_visitas_v3";
+    const STORAGE_AGENDAMENTOS = "checktestes_agendamentos_v3";
 
-    const ITENS_PADRAO = [
-      { id: "cerca_manejo", label: "Cercas, currais e estrutura de manejo em bom estado", peso: 25 },
-      { id: "agua_pasto", label: "Disponibilidade e qualidade de água / pastagem", peso: 25 },
-      { id: "sanidade_registros", label: "Controle sanitário e registros de manejo atualizados", peso: 25 },
-      { id: "seguranca_epi", label: "Condições de segurança e boas práticas operacionais", peso: 25 }
+    const PERGUNTAS_BASE = [
+      {
+        id: "p1",
+        pergunta: "1. Estrutura física, cercas e currais estão em boas condições?",
+        peso: 25,
+        resposta: "Conforme",
+        info: ""
+      },
+      {
+        id: "p2",
+        pergunta: "2. Água e pastagem/alimentação estão adequadas para o lote?",
+        peso: 25,
+        resposta: "Conforme",
+        info: ""
+      },
+      {
+        id: "p3",
+        pergunta: "3. Controle sanitário e registros de manejo estão em dia?",
+        peso: 25,
+        resposta: "Conforme",
+        info: ""
+      },
+      {
+        id: "p4",
+        pergunta: "4. Segurança do trabalho, EPIs e descarte de resíduos estão corretos?",
+        peso: 25,
+        resposta: "Conforme",
+        info: ""
+      }
     ];
 
     let estado = {
@@ -669,19 +696,24 @@
       if (pill) pill.textContent = `Auto-sync ${agora.horaCurta}`;
     }
 
-    // 1) CÁLCULO DA NOTA (0 a 100)
-    function calcularNota(itens) {
-      if (!Array.isArray(itens) || itens.length === 0) return 0;
-      const pesoTotal = itens.reduce((acc, item) => acc + (Number(item.peso) || 0), 0);
+    // CÁLCULO DA NOTA (0 a 100) COM BASE NAS RESPOSTAS DAS PERGUNTAS
+    function calcularNota(perguntas) {
+      if (!Array.isArray(perguntas) || perguntas.length === 0) return 0;
+      const pesoTotal = perguntas.reduce((acc, p) => acc + (Number(p.peso) || 0), 0);
       if (pesoTotal <= 0) return 0;
-      const pontosObtidos = itens.reduce(
-        (acc, item) => acc + (item.conforme ? Number(item.peso) || 0 : 0),
-        0
-      );
-      return Math.max(0, Math.min(100, Math.round((pontosObtidos / pesoTotal) * 100)));
+
+      const pontos = perguntas.reduce((acc, p) => {
+        const peso = Number(p.peso) || 0;
+        const resp = String(p.resposta || "").toLowerCase();
+        if (resp === "conforme" || resp === "sim") return acc + peso;
+        if (resp === "parcial") return acc + peso * 0.5;
+        return acc;
+      }, 0);
+
+      return Math.max(0, Math.min(100, Math.round((pontos / pesoTotal) * 100)));
     }
 
-    // 2) ANTI-DUPLICIDADE DE REGISTROS NO HISTÓRICO
+    // BLOQUEIO DE REGISTROS DUPLICADOS
     function deduplicarRegistros(registros) {
       if (!Array.isArray(registros)) return [];
       const vistos = new Set();
@@ -689,11 +721,7 @@
 
       for (const r of registros) {
         if (!r || !r.titulo) continue;
-        const tituloNorm = String(r.titulo).trim().toLowerCase();
-        const dataNorm = String(r.dataHora || "").trim();
-        const descNorm = String(r.descricao || "").trim().toLowerCase();
-        // Evita repetir o mesmo evento no mesmo horário/descrição
-        const chave = `${tituloNorm}|${dataNorm}|${descNorm}`;
+        const chave = `${String(r.titulo).trim().toLowerCase()}|${String(r.dataHora || "").trim()}|${String(r.descricao || "").trim().toLowerCase()}`;
         if (!vistos.has(chave)) {
           vistos.add(chave);
           limpos.push(r);
@@ -733,6 +761,11 @@
     }
 
     function dadosIniciaisVisitas() {
+      const perguntasExemplo = PERGUNTAS_BASE.map((p, i) => ({
+        ...p,
+        resposta: i === 3 ? "Nao Conforme" : "Conforme",
+        info: i === 3 ? "Ajustar sinalização e EPI no galpão." : "Verificado em campo."
+      }));
       return [
         {
           id: "v-1",
@@ -743,8 +776,8 @@
           fazenda: "teste",
           entrevistado: "weskey (Vaqueiro / Operador)",
           tipo: "Visita Técnica - Pecuária",
-          itens: ITENS_PADRAO.map((it, idx) => ({ ...it, conforme: idx < 3 })), // 75 / 100
-          nota: 75,
+          perguntas: perguntasExemplo,
+          nota: calcularNota(perguntasExemplo),
           registros: [
             {
               id: "r-1",
@@ -794,13 +827,13 @@
       }
 
       estado.visitas = estado.visitas.map((v) => {
-        const itensNormalizados = Array.isArray(v.itens) && v.itens.length
-          ? v.itens
-          : ITENS_PADRAO.map((it) => ({ ...it, conforme: false }));
+        const perguntasNorm = Array.isArray(v.perguntas) && v.perguntas.length
+          ? v.perguntas
+          : PERGUNTAS_BASE.map((p) => ({ ...p }));
         return {
           ...v,
-          itens: itensNormalizados,
-          nota: calcularNota(itensNormalizados),
+          perguntas: perguntasNorm,
+          nota: calcularNota(perguntasNorm),
           registros: deduplicarRegistros(v.registros)
         };
       });
@@ -820,7 +853,6 @@
       localStorage.setItem(STORAGE_AGENDAMENTOS, JSON.stringify(estado.agendamentos));
     }
 
-    // RENDERIZAÇÃO VISITAS
     function renderizarFiltrosFazenda() {
       const select = document.getElementById("filtro-fazenda");
       const atual = estado.fazendaFiltro;
@@ -866,7 +898,7 @@
 
       tbody.innerHTML = lista.map((v) => {
         const regs = deduplicarRegistros(v.registros);
-        const nota = calcularNota(v.itens);
+        const nota = calcularNota(v.perguntas);
         v.nota = nota;
 
         const badgeClass = v.status === "Na Fila"
@@ -918,7 +950,7 @@
       if (el) el.classList.toggle("open");
     }
 
-    // 3) AGENDAMENTOS DO PRODUTOR / VISITA TÉCNICA
+    // AGENDAMENTOS: APENAS GESTOR CRIA; TÉCNICO APENAS VISUALIZA E CONFIRMA IDA
     function formatarDataHoraLocal(iso) {
       if (!iso) return "-";
       const dt = new Date(iso);
@@ -932,8 +964,24 @@
       });
     }
 
+    function atualizarPermissoesAgendamento() {
+      const ehGestor = estado.perfil === "gestor";
+      const painelGestor = document.getElementById("painel-gestor-agendamento");
+      const grid = document.getElementById("ag-grid");
+      const banner = document.getElementById("banner-texto-agendamento");
+
+      painelGestor.classList.toggle("hidden", !ehGestor);
+      grid.classList.toggle("somente-leitura", !ehGestor);
+
+      banner.innerHTML = ehGestor
+        ? `<strong>Visitas Fixadas (Gestor):</strong> você agenda as visitas e o técnico visualiza para confirmar a ida.`
+        : `<strong>Visitas Fixadas (Técnico):</strong> visualização da visita agendada pelo gestor — confirme sua ida para realizar.`;
+    }
+
     function renderizarAgendamentos() {
-      const apenasMinhas = document.getElementById("filtro-meu-tecnico").checked;
+      atualizarPermissoesAgendamento();
+
+      const filtrarAtual = document.getElementById("filtro-meu-tecnico").checked;
       const listaEl = document.getElementById("lista-agendamentos");
       const badgeEl = document.getElementById("badge-agendamentos");
 
@@ -942,12 +990,10 @@
       );
       badgeEl.textContent = String(minhasVisitas.length);
 
-      const exibidos = apenasMinhas && estado.perfil === "tecnico"
-        ? minhasVisitas
-        : estado.agendamentos;
+      const exibidos = filtrarAtual ? minhasVisitas : estado.agendamentos;
 
       if (!exibidos.length) {
-        listaEl.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;">Nenhuma visita agendada para o filtro atual.</p>`;
+        listaEl.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;">Nenhuma visita agendada para exibição.</p>`;
         return;
       }
 
@@ -956,14 +1002,14 @@
           <div class="visita-header">
             <div class="visita-fazenda">📍 ${escapeHtml(ag.fazenda)}</div>
             <span class="badge-status ${ag.confirmado ? "" : "fila"}">
-              ${ag.confirmado ? "Ida Confirmada" : "Fixada · Pendente"}
+              ${ag.confirmado ? "Ida Confirmada" : "Aguardando Confirmação"}
             </span>
           </div>
           <div class="visita-info"><strong>Produtor:</strong> ${escapeHtml(ag.produtor)}</div>
           <div class="visita-info"><strong>Técnico:</strong> ${escapeHtml(ag.tecnico)}</div>
           <div class="visita-info"><strong>Dia e Horário:</strong> ${escapeHtml(formatarDataHoraLocal(ag.dataHora))}</div>
           <div class="visita-info"><strong>Checklist:</strong> ${escapeHtml(ag.tipo)}</div>
-          ${ag.obs ? `<div class="visita-info"><strong>Obs.:</strong> ${escapeHtml(ag.obs)}</div>` : ""}
+          ${ag.obs ? `<div class="visita-info"><strong>Informações:</strong> ${escapeHtml(ag.obs)}</div>` : ""}
           ${ag.confirmadoEm ? `<div class="visita-info" style="color:var(--primary-dark);font-weight:600;">Confirmado em: ${escapeHtml(ag.confirmadoEm)}</div>` : ""}
 
           <div class="visita-actions">
@@ -972,9 +1018,6 @@
                 ? `<button type="button" class="btn-sm" disabled>✓ Ida confirmada</button>`
                 : `<button type="button" class="btn-primary btn-sm" onclick="confirmarIda('${ag.id}')">Confirmar ida</button>`
             }
-            <button type="button" class="btn-blue btn-sm" onclick="iniciarChecklistDeAgendamento('${ag.id}')">
-              Iniciar Checklist
-            </button>
           </div>
         </div>
       `).join("");
@@ -990,76 +1033,66 @@
       renderizarAgendamentos();
     }
 
-    function iniciarChecklistDeAgendamento(agendamentoId) {
-      const ag = estado.agendamentos.find((item) => item.id === agendamentoId);
-      if (!ag) return;
-
-      if (!ag.confirmado) {
-        ag.confirmado = true;
-        ag.confirmadoEm = agoraFormatado().completo;
-      }
-      salvarTudo();
-      renderizarAgendamentos();
-      abrirNovoChecklist({
-        agendamentoId: ag.id,
-        fazenda: ag.fazenda,
-        entrevistado: `${ag.produtor} (Produtor)`,
-        tipo: ag.tipo
-      });
-    }
-
-    // MODAL & SALVAMENTO DE CHECKLIST
-    function montarItensNoModal(itens) {
-      const container = document.getElementById("lista-itens-checklist");
-      container.innerHTML = itens.map((item, idx) => `
-        <label class="check-item">
-          <div>
-            <div style="font-weight:600;font-size:0.86rem;">${escapeHtml(item.label)}</div>
-            <div style="color:var(--muted);font-size:0.76rem;">Peso: ${item.peso} pts</div>
+    // MODAL COM PERGUNTAS E INFORMAÇÕES
+    function montarPerguntasNoModal(perguntas) {
+      const container = document.getElementById("lista-perguntas-checklist");
+      container.innerHTML = perguntas.map((p, idx) => `
+        <div class="pergunta-box">
+          <div class="pergunta-topo">
+            <div class="pergunta-texto">${escapeHtml(p.pergunta)}</div>
+            <div class="pergunta-peso">${p.peso} pts</div>
           </div>
-          <input type="checkbox" data-idx="${idx}" ${item.conforme ? "checked" : ""} onchange="atualizarPreviewNota()" />
-        </label>
+          <div class="pergunta-controles">
+            <select data-p-idx="${idx}" class="p-resposta" onchange="atualizarPreviewNota()">
+              <option value="Conforme" ${p.resposta === "Conforme" ? "selected" : ""}>Conforme</option>
+              <option value="Parcial" ${p.resposta === "Parcial" ? "selected" : ""}>Parcial</option>
+              <option value="Nao Conforme" ${p.resposta === "Nao Conforme" ? "selected" : ""}>Não Conforme</option>
+            </select>
+            <input type="text" data-p-idx="${idx}" class="p-info" value="${escapeHtml(p.info || "")}" placeholder="Informação / observação desta pergunta..." />
+          </div>
+        </div>
       `).join("");
       atualizarPreviewNota();
     }
 
-    function lerItensDoModal() {
-      const checkboxes = [...document.querySelectorAll("#lista-itens-checklist input[type='checkbox']")];
-      return ITENS_PADRAO.map((base, idx) => ({
+    function lerPerguntasDoModal() {
+      const selects = [...document.querySelectorAll("#lista-perguntas-checklist .p-resposta")];
+      const inputs = [...document.querySelectorAll("#lista-perguntas-checklist .p-info")];
+
+      return PERGUNTAS_BASE.map((base, idx) => ({
         ...base,
-        conforme: Boolean(checkboxes[idx] && checkboxes[idx].checked)
+        resposta: selects[idx] ? selects[idx].value : "Conforme",
+        info: inputs[idx] ? inputs[idx].value.trim() : ""
       }));
     }
 
     function atualizarPreviewNota() {
-      const itens = lerItensDoModal();
-      const nota = calcularNota(itens);
+      const perguntas = lerPerguntasDoModal();
+      const nota = calcularNota(perguntas);
       const span = document.getElementById("preview-nota");
       span.textContent = `${nota} / 100`;
       span.className = `nota-val ${nota >= 70 ? "alta" : ""}`;
     }
 
-    function abrirNovoChecklist(prefill = {}) {
-      document.getElementById("modal-titulo").textContent = "Novo Checklist de Campo";
+    function abrirNovoChecklist() {
+      document.getElementById("modal-titulo").textContent = "Novo Checklist · Perguntas & Informações";
       document.getElementById("chk-id").value = "";
-      document.getElementById("chk-agendamento-id").value = prefill.agendamentoId || "";
-      document.getElementById("chk-fazenda").value = prefill.fazenda || "";
-      document.getElementById("chk-entrevistado").value = prefill.entrevistado || "";
-      document.getElementById("chk-tipo").value = prefill.tipo || "Visita Técnica - Pecuária";
-      montarItensNoModal(ITENS_PADRAO.map((it) => ({ ...it, conforme: false })));
+      document.getElementById("chk-fazenda").value = "";
+      document.getElementById("chk-entrevistado").value = "";
+      document.getElementById("chk-tipo").value = "Visita Técnica - Pecuária";
+      montarPerguntasNoModal(PERGUNTAS_BASE.map((p) => ({ ...p })));
       document.getElementById("modal-backdrop").classList.add("open");
     }
 
     function abrirModalVisita(visitaId) {
       const v = estado.visitas.find((item) => item.id === visitaId);
       if (!v) return;
-      document.getElementById("modal-titulo").textContent = `Visita · ${v.fazenda}`;
+      document.getElementById("modal-titulo").textContent = `Checklist · ${v.fazenda}`;
       document.getElementById("chk-id").value = v.id;
-      document.getElementById("chk-agendamento-id").value = v.agendamentoId || "";
       document.getElementById("chk-fazenda").value = v.fazenda;
       document.getElementById("chk-entrevistado").value = v.entrevistado;
       document.getElementById("chk-tipo").value = v.tipo;
-      montarItensNoModal(v.itens);
+      montarPerguntasNoModal(v.perguntas);
       document.getElementById("modal-backdrop").classList.add("open");
     }
 
@@ -1078,8 +1111,8 @@
         const fazenda = document.getElementById("chk-fazenda").value.trim();
         const entrevistado = document.getElementById("chk-entrevistado").value.trim();
         const tipo = document.getElementById("chk-tipo").value;
-        const itens = lerItensDoModal();
-        const nota = calcularNota(itens);
+        const perguntas = lerPerguntasDoModal();
+        const nota = calcularNota(perguntas);
         const agora = agoraFormatado();
 
         let visita = estado.visitas.find((v) => v.id === idExistente);
@@ -1091,7 +1124,7 @@
             fazenda,
             entrevistado,
             tipo,
-            itens,
+            perguntas,
             nota,
             status: concluir ? "Concluida" : "Na Fila",
             situacaoLabel: concluir ? `Concluido ${agora.completo}` : "Na Fila",
@@ -1116,7 +1149,7 @@
           visita.fazenda = fazenda;
           visita.entrevistado = entrevistado;
           visita.tipo = tipo;
-          visita.itens = itens;
+          visita.perguntas = perguntas;
           visita.nota = nota;
 
           if (concluir) {
@@ -1161,7 +1194,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // EVENTOS
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => trocarAba(btn.dataset.aba));
     });
@@ -1198,6 +1230,8 @@
 
     document.getElementById("form-agendamento").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (estado.perfil !== "gestor") return;
+
       const novo = {
         id: `ag-${Date.now()}`,
         fazenda: document.getElementById("ag-fazenda").value.trim(),
@@ -1215,7 +1249,7 @@
       e.target.reset();
     });
 
-    document.getElementById("btn-novo-checklist").addEventListener("click", () => abrirNovoChecklist());
+    document.getElementById("btn-novo-checklist").addEventListener("click", abrirNovoChecklist);
     document.getElementById("btn-fechar-modal").addEventListener("click", fecharModal);
     document.getElementById("btn-salvar-fila").addEventListener("click", () => salvarVisita(false));
     document.getElementById("form-checklist").addEventListener("submit", (e) => {
@@ -1223,7 +1257,6 @@
       salvarVisita(true);
     });
 
-    // INICIALIZAÇÃO
     carregarDados();
     atualizarHoraSync();
     setInterval(atualizarHoraSync, 30000);

@@ -2039,7 +2039,7 @@
   })();
 
   (function() {
-    const v = "2026-12-09-v22";
+    const v = "2026-12-09-v23";
     const u = new URL(window.location.href);
     if (u.searchParams.get("v") !== v) {
       u.searchParams.set("v", v);
@@ -2277,6 +2277,19 @@
     return conta ? (conta.nome || conta.usuario) : bruto;
   }
 
+  function normalizarDataUrlImagem(valor) {
+    const raw = String(valor || "").trim();
+    if (!raw) return "";
+    if (/^(data:image\/[a-zA-Z0-9+.-]+;base64,|https?:\/\/)/i.test(raw)) {
+      return raw;
+    }
+    const limpoBase64 = raw.replace(/\s+/g, "");
+    if (/^[A-Za-z0-9+/=]{120,}$/.test(limpoBase64)) {
+      return `data:image/jpeg;base64,${limpoBase64}`;
+    }
+    return "";
+  }
+
   function lerAssinaturasCache() {
     try {
       const raw = JSON.parse(localStorage.getItem(ASSINATURAS_CACHE_KEY) || "{}");
@@ -2294,6 +2307,7 @@
       const faz = String(visitaOuId.fazenda || "").trim().toLowerCase();
       const dt = String(visitaOuId.data_hora_visita || visitaOuId.data_visita || "").trim();
       if (faz && dt) chaves.push(`${faz}__${dt}`);
+      if (faz) chaves.push(`faz__${faz}`);
     }
     if (extra && typeof extra === "object") {
       if (extra.id_visita) chaves.push(String(extra.id_visita).trim());
@@ -2303,8 +2317,8 @@
   }
 
   function salvarAssinaturaCache(idOuVisita, dataUrl, extra = null) {
-    const img = String(dataUrl || "").trim();
-    if (!img || !img.startsWith("data:image")) return;
+    const img = normalizarDataUrlImagem(dataUrl);
+    if (!img) return;
     const chaves = chavesAssinaturaVisita(idOuVisita, extra);
     if (chaves.length === 0) return;
 
@@ -2317,22 +2331,39 @@
 
   function obterAssinaturaVisita(visita) {
     if (!visita) return "";
-    const direta = String(visita.assinatura_tecnico || visita.assinatura || visita.assinaturaTecnico || "").trim();
-    if (direta && direta.startsWith("data:image")) {
-      salvarAssinaturaCache(visita, direta);
-      return direta;
-    }
-    const chaves = chavesAssinaturaVisita(visita);
-    for (const k of chaves) {
-      if (ASSINATURAS_MEMORIA.has(k)) return ASSINATURAS_MEMORIA.get(k);
-    }
-    const mapa = lerAssinaturasCache();
-    for (const k of chaves) {
-      if (mapa[k] && String(mapa[k]).startsWith("data:image")) {
-        ASSINATURAS_MEMORIA.set(k, mapa[k]);
-        return mapa[k];
+    const candidatosDiretos = [
+      visita.assinatura_tecnico,
+      visita.assinatura,
+      visita.assinaturaTecnico,
+      visita.assinatura_base64,
+      visita.assinaturaDataUrl
+    ];
+
+    for (const cand of candidatosDiretos) {
+      const normalizada = normalizarDataUrlImagem(cand);
+      if (normalizada) {
+        salvarAssinaturaCache(visita, normalizada);
+        return normalizada;
       }
     }
+
+    const chaves = chavesAssinaturaVisita(visita);
+    for (const k of chaves) {
+      if (ASSINATURAS_MEMORIA.has(k)) {
+        const memImg = normalizarDataUrlImagem(ASSINATURAS_MEMORIA.get(k));
+        if (memImg) return memImg;
+      }
+    }
+
+    const mapa = lerAssinaturasCache();
+    for (const k of chaves) {
+      const cacheImg = normalizarDataUrlImagem(mapa[k]);
+      if (cacheImg) {
+        ASSINATURAS_MEMORIA.set(k, cacheImg);
+        return cacheImg;
+      }
+    }
+
     return "";
   }
 
@@ -3090,7 +3121,7 @@
 
     respostas = { ...(rasc.respostas || {}) };
     planosAcao = { ...(rasc.planosAcao || {}) };
-    assinaturaTecnicoDataUrl = rasc.assinatura_tecnico || "";
+    assinaturaTecnicoDataUrl = normalizarDataUrlImagem(rasc.assinatura_tecnico || "");
     assinaturaDesenhada = Boolean(assinaturaTecnicoDataUrl);
     if (assinaturaTecnicoDataUrl) {
       ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl);
@@ -4393,7 +4424,7 @@
     const nomeTecExibir = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
     const assinaturaUrl = obterAssinaturaVisita(visita);
     const assinaturaPreviewHtml = assinaturaUrl
-      ? `<img src="${assinaturaUrl}" alt="Assinatura" style="max-height:85px; background:#fff; border:1px solid #cbd5e1; padding:4px; border-radius:6px; margin-top:6px;" />`
+      ? `<img src="${assinaturaUrl}" alt="Assinatura do Tecnico" style="max-height:95px; max-width:100%; background:#fff; border:1px solid #cbd5e1; padding:4px; border-radius:6px; margin-top:6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" /><span style="display:none; color:var(--muted);">Assinatura nao disponivel</span>`
       : `<span style="color:var(--muted);">Assinatura nao registrada</span>`;
 
     const pastaObsHtml = renderizarPastaObservacoesHtml(visita, "modal");
@@ -4660,6 +4691,7 @@
       historico_etapas: historicoAtualizado,
       observacoes: obsAtual,
       assinatura_tecnico: assinaturaExistente,
+      assinatura: assinaturaExistente,
       status: statusDestino,
       data_hora_edicao: agoraFormatado,
       fotos: editFotosNovas.map(f => ({ base64: f.base64, base64Puro: f.base64Puro, nome: f.nome, tipo: f.tipo }))
@@ -4857,12 +4889,12 @@
     }
 
     const canvas = document.getElementById("canvasAssinatura");
-    let assFinal = assinaturaTecnicoDataUrl || ASSINATURAS_MEMORIA.get("__rascunho_atual__") || "";
+    let assFinal = normalizarDataUrlImagem(assinaturaTecnicoDataUrl || ASSINATURAS_MEMORIA.get("__rascunho_atual__") || "");
     if (!assFinal && canvas) {
-      assFinal = gerarDataUrlAssinaturaCompacta(canvas);
+      assFinal = normalizarDataUrlImagem(gerarDataUrlAssinaturaCompacta(canvas));
     }
 
-    if (!assFinal || !assFinal.startsWith("data:image")) {
+    if (!assFinal) {
       mostrarToast("Assine no quadro de assinatura do tecnico antes de finalizar.");
       return;
     }
@@ -5001,10 +5033,11 @@
       const mapa = new Map();
       nuvem.forEach(v => {
         const chave = String(v.id_visita || v.id || "").trim();
-        const assLocal = obterAssinaturaVisita(v);
+        const anterior = mapa.get(chave) || todasVisitas.find(x => String(x.id_visita || x.id || "").trim() === chave);
+        const assConhecida = obterAssinaturaVisita(v) || obterAssinaturaVisita(anterior) || "";
         const mesclada = mesclarVisitaComCacheStatus({
           ...v,
-          assinatura_tecnico: v.assinatura_tecnico || assLocal || ""
+          assinatura_tecnico: assConhecida
         });
         mapa.set(chave, mesclada);
       });

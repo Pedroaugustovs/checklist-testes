@@ -618,10 +618,10 @@
           </div>
           <div>
             <label>Fazenda / Produtor *</label>
-            <input id="fazenda" type="text" placeholder="Ex.: Fazenda Santa Luzia" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
+            <input id="fazenda" type="text" placeholder="" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
             <div class="fazenda-picker-row">
               <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)">
-                <option value="">-- Escolha uma fazenda salva --</option>
+                <option value="">Fazendas salvas</option>
               </select>
               <button type="button" class="btn-secondary btn-sm" onclick="adicionarFazendaManual()">Salvar</button>
             </div>
@@ -636,8 +636,8 @@
           <div class="cargo-picker-wrap">
             <label>Cargo / Funcao do Entrevistado *</label>
             <div class="cargo-input-row">
-              <input id="entrevistadoCargo" type="text" placeholder="Digite ou selecione na lista..." oninput="onAlterarDadosEtapa1()" />
-              <button type="button" class="btn-secondary btn-sm" onclick="alternarMenuCargos()">Lista ▾</button>
+              <input id="entrevistadoCargo" type="text" placeholder="Digite ou selecione na lista" oninput="onAlterarDadosEtapa1()" />
+              <button type="button" class="btn-secondary btn-sm" onclick="alternarMenuCargos()">▾</button>
             </div>
             <div id="menuCargosDropdown" class="cargo-dropdown-menu hidden">
               <button type="button" class="cargo-option-item" onclick="escolherCargoLista('Proprietario / Produtor')">Proprietario / Produtor</button>

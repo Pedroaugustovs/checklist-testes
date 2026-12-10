@@ -1365,19 +1365,30 @@
   }
 
   function obterNotaVisita(visita) {
-    const notaDireta = normalizarNotaSegura(visita && visita.conformidade_pct);
-    if (notaDireta !== null) return notaDireta;
+    if (!visita) return 0;
 
-    const respVisiveis = extrairAssinaturaDeRespostas(visita && visita.respostas).respostasVisiveis;
+    const extraida = extrairAssinaturaDeRespostas(visita.respostas);
+    const respVisiveis = extraida.respostasVisiveis;
+
+    let notaCalculada = null;
     if (respVisiveis.length > 0) {
       const itensPseudo = respVisiveis.map(r => ({
         tipo: r.tipo || (r.status === "Sim" || r.status === "Nao" ? "sim_nao" : "conformidade"),
-        peso: r.peso !== undefined ? Number(r.peso) : 10
+        peso: r.peso !== undefined && Number(r.peso) > 0 ? Number(r.peso) : 10
       }));
       const mapaPseudo = {};
       respVisiveis.forEach((r, idx) => { mapaPseudo[idx] = r.status; });
-      return calcularPontuacaoChecklist(itensPseudo, mapaPseudo).nota100;
+      notaCalculada = calcularPontuacaoChecklist(itensPseudo, mapaPseudo).nota100;
     }
+
+    const notaDireta = normalizarNotaSegura(visita.conformidade_pct);
+
+    // Se o backend mandou 0 mas há respostas preenchidas, usa o cálculo das respostas
+    if (notaDireta === 0 && typeof notaCalculada === "number" && notaCalculada > 0) {
+      return notaCalculada;
+    }
+    if (notaDireta !== null) return notaDireta;
+    if (typeof notaCalculada === "number") return notaCalculada;
     return 0;
   }
 
@@ -2544,13 +2555,18 @@
 
   function mesclarVisitaComCacheStatus(visita, visitaAnterior = null) {
     const extraida = extrairAssinaturaDeRespostas(visita && visita.respostas);
+    const extraidaAnterior = extrairAssinaturaDeRespostas(visitaAnterior && visitaAnterior.respostas);
+
     const assinaturaSalva = obterAssinaturaVisita({
       ...visita,
       assinatura_tecnico: extraida.assinatura || (visita && visita.assinatura_tecnico) || ""
     }) || obterAssinaturaVisita(visitaAnterior) || "";
     if (assinaturaSalva) salvarAssinaturaCache(visita, assinaturaSalva);
 
-    const respostasLimpa = extraida.respostasVisiveis;
+    const respostasLimpa = extraida.respostasVisiveis.length > 0
+      ? extraida.respostasVisiveis
+      : extraidaAnterior.respostasVisiveis;
+
     const id = String((visita && (visita.id_visita || visita.id)) || (visitaAnterior && (visitaAnterior.id_visita || visitaAnterior.id)) || "").trim();
     const cache = id ? lerCacheStatusVisitas()[id] : null;
 
@@ -2559,13 +2575,22 @@
       cache && cache.historico_etapas
     );
 
+    const notaNova = obterNotaVisita({
+      ...visita,
+      respostas: respostasLimpa
+    });
+    const notaAnterior = normalizarNotaSegura(visitaAnterior && visitaAnterior.conformidade_pct);
+    const notaFinal = (notaNova === 0 && respostasLimpa.length === 0 && (notaAnterior || 0) > 0)
+      ? notaAnterior
+      : notaNova;
+
     const base = {
       ...(visitaAnterior || {}),
       ...visita,
-      respostas: respostasLimpa.length > 0 ? respostasLimpa : (visitaAnterior && visitaAnterior.respostas) || [],
+      respostas: respostasLimpa,
       tecnico_ou_produtor: resolverNomeTecnicoExibicao((visita && visita.tecnico_ou_produtor) || (visitaAnterior && visitaAnterior.tecnico_ou_produtor)),
       assinatura_tecnico: assinaturaSalva || (visita && visita.assinatura_tecnico) || "",
-      conformidade_pct: obterNotaVisita({ ...visita, respostas: respostasLimpa.length > 0 ? respostasLimpa : (visitaAnterior && visitaAnterior.respostas) || [] }),
+      conformidade_pct: notaFinal,
       historico_etapas: historicoCombinado
     };
 

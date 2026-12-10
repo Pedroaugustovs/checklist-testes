@@ -333,12 +333,63 @@
     .hidden { display: none !important; }
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; z-index: 99; }
 
-    @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
-      .sidebar { position: static; }
-      .tabs { flex-direction: row; flex-wrap: wrap; }
-      .tab-btn { width: auto; flex: 1 1 130px; }
-    }
+@media (max-width: 900px) {
+  .container { grid-template-columns: 1fr; }
+  .sidebar { position: static; padding: 10px; }
+
+  .mobile-tab-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .mobile-tab-arrow {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tabs {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tab-btn {
+    display: none;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--primary);
+    font-weight: 700;
+    padding: 9px 12px;
+  }
+
+  .tab-btn.active {
+    display: inline-flex;
+    gap: 6px;
+  }
+}
+
+@media (min-width: 901px) {
+  .mobile-tab-arrow { display: none; }
+  .mobile-tab-switcher { display: block; margin-top: 0; }
+}
     @media (max-width: 680px) {
       .grid-2, .role-choice-grid { grid-template-columns: 1fr; }
       .opt-group { grid-template-columns: 1fr; }
@@ -454,31 +505,33 @@
 
 <div id="appPrincipal" class="container hidden">
   <aside class="sidebar">
-    <div class="sidebar-profile">
-      <div id="sidebarAvatar" class="sidebar-avatar">CT</div>
-      <div style="min-width:0;">
-        <div id="sidebarNomePerfil" style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Usuario</div>
-        <div id="sidebarSubPerfil" style="font-size:0.74rem; color:var(--muted);">Perfil ativo</div>
-      </div>
-    </div>
+        <div class="sidebar-profile">
+          <div id="sidebarAvatar" class="sidebar-avatar">CT</div>
+          <div style="min-width:0;">
+            <div id="sidebarNomePerfil" style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Usuario</div>
+            <div id="sidebarSubPerfil" style="font-size:0.74rem; color:var(--muted);">Perfil ativo</div>
+          </div>
+        </div>
 
-    <div id="sidebarCtaTecnico" class="sidebar-cta hidden">
-      <button type="button" class="btn btn-primary btn-full btn-sm" onclick="iniciarNovoRascunhoLimpo()">▶ Novo Checklist</button>
-    </div>
+        <div id="sidebarCtaTecnico" class="sidebar-cta hidden">
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="iniciarNovoRascunhoLimpo()">▶ Novo Checklist</button>
+        </div>
 
-    <div id="barraAbasTecnico" class="tabs hidden">
-      <button id="tabCampo" class="tab-btn active" onclick="mudarAba('campo')"><span>Checklist em Campo</span></button>
-      <button id="tabRascunhos" class="tab-btn" onclick="mudarAba('rascunhos')"><span>Rascunhos</span><span class="badge sync" id="badgeQtdRascunhos">0</span></button>
-      <button id="tabAcompanhamento" class="tab-btn" onclick="mudarAba('acompanhamento')"><span>Acompanhamento</span></button>
-    </div>
-
-    <div id="barraAbasGestor" class="tabs hidden">
-      <button id="tabGestorFila" class="tab-btn active" onclick="mudarAba('gestor')"><span>Fila do Dia</span></button>
-      <button id="tabGestorPlanos" class="tab-btn" onclick="mudarAba('planos_gestor')"><span>Planos de Acao</span></button>
-      <button id="tabGestorModelos" class="tab-btn" onclick="mudarAba('modelos')"><span>Abas / Modelos</span></button>
-    </div>
-  </aside>
-
+        <div class="mobile-tab-switcher">
+          <button type="button" class="mobile-tab-arrow" aria-label="Aba anterior" onclick="ciclarAbaMobile(-1)">‹</button>
+          <div id="barraAbasTecnico" class="tabs hidden">
+            <button id="tabCampo" class="tab-btn active" onclick="mudarAba('campo')"><span>Checklist em Campo</span></button>
+            <button id="tabRascunhos" class="tab-btn" onclick="mudarAba('rascunhos')"><span>Rascunhos</span><span class="badge sync" id="badgeQtdRascunhos">0</span></button>
+            <button id="tabAcompanhamento" class="tab-btn" onclick="mudarAba('acompanhamento')"><span>Acompanhamento</span></button>
+          </div>
+          <div id="barraAbasGestor" class="tabs hidden">
+            <button id="tabGestorFila" class="tab-btn active" onclick="mudarAba('gestor')"><span>Fila do Dia</span></button>
+            <button id="tabGestorPlanos" class="tab-btn" onclick="mudarAba('planos_gestor')"><span>Planos de Acao</span></button>
+            <button id="tabGestorModelos" class="tab-btn" onclick="mudarAba('modelos')"><span>Abas / Modelos</span></button>
+          </div>
+          <button type="button" class="mobile-tab-arrow" aria-label="Proxima aba" onclick="ciclarAbaMobile(1)">›</button>
+        </div>
+      </aside>
   <main class="main-content">
 
 
@@ -1224,7 +1277,7 @@
   }
   function autoSalvarRascunhoSilencioso() { salvarRascunhoAutomatico(false); clearTimeout(autoSaveDebounceTimer); autoSaveDebounceTimer = setTimeout(() => salvarRascunhoAutomatico(true), 600); }
   function removerRascunhoPorId(id) {
-    if (!id) return; const ts = Date.now(); marcardes = marcarRascunhoExcluido(id, ts);
+    if (!id) return; const ts = Date.now(); marcarRascunhoExcluido(id, ts);
     if (rascunhoAtivoId === id) rascunhoAtivoId = "";
     const alvo = lerRascunhos().find(r => r.id === id) || { id, tecnico: obterNomeTecnicoConectado(), timestamp: ts };
     salvarListaRascunhos(lerRascunhos().filter(r => r.id !== id)); renderizarTabelaRascunhos();
@@ -1719,6 +1772,14 @@
     salvarCacheStatusVisita(idVisita, { status: "Concluido", data_conclusao: dt, historico_etapas: hist }); renderizarTabela();
     try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "concluir", id: idVisita, id_visita: idVisita, status: "Concluido", data_conclusao: dt, historico_etapas: hist }) }); mostrarToast("Visita concluida!"); } catch {}
   }
+  function ciclarAbaMobile(direcao) {
+  const ordem = perfilLogado === "gestor"
+    ? ["gestor", "planos_gestor", "modelos"]
+    : ["campo", "rascunhos", "acompanhamento"];
+  const idxAtual = Math.max(0, ordem.indexOf(abaAtiva));
+  const proximoIdx = (idxAtual + direcao + ordem.length) % ordem.length;
+  mudarAba(ordem[proximoIdx]);
+}
   function mudarAba(aba) {
     if (perfilLogado === "tecnico") salvarRascunhoAutomatico(true);
     if (perfilLogado !== "gestor" && aba === "modelos") aba = "campo";

@@ -183,6 +183,7 @@
     .step-btn.locked { opacity: 0.55; }
     .step-num { font-size: 0.68rem; text-transform: uppercase; }
 
+    .search-inline { margin-bottom: 6px; font-size: 0.84rem; padding: 7px 10px; }
     .fazenda-picker-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
     .fazenda-picker-row select { flex: 1; font-size: 0.85rem; padding: 7px 9px; }
 
@@ -216,8 +217,9 @@
     .q-dot-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .item-check { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 14px; margin-bottom: 10px; }
-    .item-top-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .item-top-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .item-area-tag { font-size: 0.72rem; font-weight: 700; color: #0f4c5c; background: var(--info-bg); border: 1px solid var(--info-border); padding: 2px 8px; border-radius: 999px; }
+    .item-tools { display: flex; align-items: center; gap: 6px; }
     .info-i-btn {
       width: 28px; height: 28px; border-radius: 50%; border: 1px solid #93c5fd;
       background: #eff6ff; color: #1d4ed8; font-weight: 800; font-family: Georgia, serif; font-style: italic; cursor: pointer;
@@ -241,7 +243,13 @@
 
     .nc-box { margin-top: 10px; padding: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; }
     .nc-box.obrigatorio { background: #fef2f2; border-color: #fecaca; }
+    .nota-item-box { margin-top: 10px; padding: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; }
     .q-nav-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+
+    .checklist-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .resumo-check-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-soft); background: var(--surface-alt); font-size: 0.8rem; font-weight: 600; }
+    .resumo-check-item.ok { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .resumo-check-item.pend { border-color: #fde68a; background: #fffbeb; color: #92400e; }
 
     .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .photo-btn { padding: 11px 10px; border-radius: 8px; border: 1px dashed #94a3b8; background: var(--surface-alt); font-weight: 600; font-size: 0.84rem; cursor: pointer; }
@@ -348,6 +356,7 @@
   </div>
   <div class="header-actions">
     <span id="syncRascunhoBadge" class="badge sync hidden">Auto-sync</span>
+    <button id="ecoDadosBtn" type="button" class="btn-secondary btn-sm hidden" onclick="alternarEconomiaDados()">Auto-sync: ON</button>
     <span id="netBadge" class="badge online">Online</span>
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
     <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
@@ -492,6 +501,7 @@
 
         <div style="margin-bottom:12px;">
           <label>Aba / Modelo de Checklist</label>
+          <input id="buscaModeloCampo" type="search" class="search-inline" placeholder="Buscar questionario / modelo..." oninput="renderizarAbasModelos()" />
           <select id="selectModeloCampo" onchange="selecionarModeloChecklist(this.value)"></select>
         </div>
 
@@ -511,6 +521,7 @@
             <div>
               <label>Fazenda / Produtor *</label>
               <input id="fazenda" type="text" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
+              <input id="buscaFazendaCampo" type="search" class="search-inline" style="margin-top:6px;" placeholder="Filtrar unidades / fazendas salvas..." oninput="renderizarSelectFazendas()" />
               <div class="fazenda-picker-row">
                 <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)"><option value="">Fazendas salvas</option></select>
                 <button type="button" class="btn-secondary btn-sm" onclick="adicionarFazendaManual()">Salvar</button>
@@ -568,6 +579,8 @@
         </div>
 
         <div id="etapaCampo3" class="hidden">
+          <div id="checklistResumoEnvio" class="checklist-resumo"></div>
+
           <div class="summary-grid">
             <div class="summary-box"><div id="resumoNotaEtapa3" class="summary-num pill-ok">0 / 100 pts</div><div class="summary-lbl">Pontuacao Final</div></div>
             <div class="summary-box"><div id="resumoPlanosEtapa3" style="font-size:0.84rem; font-weight:700;">0 plano(s)</div><div class="summary-lbl">Resumo do Checklist</div></div>
@@ -588,7 +601,7 @@
 
           <div style="margin-top:12px;">
             <label>Comentario / Observacoes Gerais</label>
-            <textarea id="observacoes" rows="3" placeholder="Recomendacoes finais da visita..." oninput="autoSalvarRascunhoSilencioso()"></textarea>
+            <textarea id="observacoes" rows="3" placeholder="Recomendacoes finais da visita..." oninput="atualizarResumoChecklistEnvio(); autoSalvarRascunhoSilencioso()"></textarea>
           </div>
 
           <div style="margin-top:12px;">
@@ -604,7 +617,7 @@
 
           <div class="q-nav-footer" style="margin-top:14px;">
             <button type="button" class="btn btn-secondary" onclick="irParaEtapaCampo(2)">← Voltar as Perguntas</button>
-            <button type="button" class="btn btn-primary" onclick="salvarVisita()">Finalizar e Enviar</button>
+            <button type="button" class="btn btn-primary" onclick="salvarVisita()">FINALIZAR CHECKLIST</button>
           </div>
         </div>
       </div>
@@ -615,7 +628,7 @@
       <div class="card">
         <div class="card-header-flex">
           <div>
-            <h2>Rascunhos em Andamento</h2>
+            <h2>Rascunhos / Iniciados</h2>
             <small id="statusSyncRascunhoTexto" style="color:var(--muted);">Salvo automaticamente ao digitar ou sair da tela.</small>
           </div>
           <div class="action-group">
@@ -833,6 +846,7 @@
   const MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v5";
   const SESSAO_KEY = "checklist_sessao_tecnico_v5";
   const ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v5";
+  const ECO_DADOS_KEY = "checklist_eco_dados_v5";
   const INTERVALO_AUTO_MS = 10000;
   const INTERVALO_SYNC_RASCUNHO_MS = 12000;
 
@@ -882,7 +896,8 @@
 
   let perfilLogado = "", gestorUsuarioAtivo = "", tecnicoUsuarioAtivo = "", tecnicoUsuarioLogin = "", tecnicoFazendaFixa = "";
   let abaAtiva = "campo", modeloAtivoId = MODELOS_PADRAO[0].id, etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
-  let respostas = {}, planosAcao = {}, infoAbertaPorPergunta = {}, fotosAnexadas = [], todasVisitas = [];
+  let respostas = {}, planosAcao = {}, notasPerguntas = {}, notaAbertaPorPergunta = {}, infoAbertaPorPergunta = {}, fotosAnexadas = [], todasVisitas = [];
+  let economiaDadosAtiva = false;
   let filtroAtual = "Pendente", filtroProdutorAtual = "Todos", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
   let atualizandoDados = false, correcaoAbertaId = null, pendenciaConclusao = null, splashTimer = null, splashRetornoTimer = null, telaEnvioTravada = false;
   let editVisitaId = null, editModoPerfil = "tecnico", editItensModelo = [], editRespostas = {}, editPlanos = {}, editFotosNovas = [], modalDetalhesVisitaId = null;
@@ -896,10 +911,21 @@
     const nm = document.getElementById("sidebarNomePerfil");
     const sb = document.getElementById("sidebarSubPerfil");
     const cta = document.getElementById("sidebarCtaTecnico");
+    const eco = document.getElementById("ecoDadosBtn");
     if (av) av.textContent = nome.slice(0, 2).toUpperCase();
     if (nm) nm.textContent = nome;
     if (sb) sb.textContent = ehGestor ? "Gestor • Validacao" : "Tecnico • Campo";
     if (cta) cta.classList.toggle("hidden", ehGestor);
+    if (eco) {
+      eco.classList.toggle("hidden", !perfilLogado);
+      eco.textContent = economiaDadosAtiva ? "Auto-sync: OFF" : "Auto-sync: ON";
+    }
+  }
+  function alternarEconomiaDados() {
+    economiaDadosAtiva = !economiaDadosAtiva;
+    try { localStorage.setItem(ECO_DADOS_KEY, economiaDadosAtiva ? "1" : "0"); } catch {}
+    atualizarSidebarPerfil();
+    mostrarToast(economiaDadosAtiva ? "Economia de dados ativada (auto-sync pausado)." : "Auto-sync reativado.");
   }
 
   function obterNomeTecnicoConectado() { return String(tecnicoUsuarioAtivo || tecnicoUsuarioLogin || "").trim(); }
@@ -1114,22 +1140,22 @@
       if (!desenhando) return; evt.preventDefault(); const p = pos(evt); ctx.lineTo(p.x, p.y); ctx.stroke(); ultimoX = p.x; ultimoY = p.y;
       assinaturaDesenhada = true; assinaturaTecnicoDataUrl = gerarDataUrlAssinaturaCompacta(canvas);
       if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl);
-      atualizarStatusAssinaturaUi();
+      atualizarStatusAssinaturaUi(); atualizarResumoChecklistEnvio();
     };
     const encerrar = () => {
       if (!desenhando) return; desenhando = false;
-      if (assinaturaDesenhada) { assinaturaTecnicoDataUrl = gerarDataUrlAssinaturaCompacta(canvas); if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl); atualizarStatusAssinaturaUi(); autoSalvarRascunhoSilencioso(); }
+      if (assinaturaDesenhada) { assinaturaTecnicoDataUrl = gerarDataUrlAssinaturaCompacta(canvas); if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl); atualizarStatusAssinaturaUi(); atualizarResumoChecklistEnvio(); autoSalvarRascunhoSilencioso(); }
     };
     canvas.onmousedown = iniciar; canvas.onmousemove = mover;
     if (!_mouseupAssinaturaRegistrado) { window.addEventListener("mouseup", encerrar); _mouseupAssinaturaRegistrado = true; }
     canvas.ontouchstart = iniciar; canvas.ontouchmove = mover; canvas.ontouchend = encerrar; canvas.ontouchcancel = encerrar;
-    atualizarStatusAssinaturaUi();
+    atualizarStatusAssinaturaUi(); atualizarResumoChecklistEnvio();
   }
   function limparAssinaturaTecnico() {
     const canvas = document.getElementById("canvasAssinatura");
     assinaturaTecnicoDataUrl = ""; assinaturaDesenhada = false; ASSINATURAS_MEMORIA.delete("__rascunho_atual__");
     if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-    atualizarStatusAssinaturaUi();
+    atualizarStatusAssinaturaUi(); atualizarResumoChecklistEnvio();
   }
   function atualizarStatusAssinaturaUi() {
     const lbl = document.getElementById("statusAssinaturaLabel");
@@ -1145,14 +1171,18 @@
     const nota = obterNotaVisita(visita), nomeTec = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor), assUrl = obterAssinaturaVisita(visita);
     const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis, listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
     const imagens = extrairImagensVisita(visita);
-    const linhasRespHtml = listaResp.map((r, i) => { const pl = listaPlanos.find(p => p.item === r.pergunta); return `<tr><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:600;">${r.pergunta || `Item ${i + 1}`}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:700;">${r.status || "-"}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;color:#92400e;">${pl && pl.acao ? pl.acao : "-"}</td></tr>`; }).join("");
+    const linhasRespHtml = listaResp.map((r, i) => {
+      const pl = listaPlanos.find(p => p.item === r.pergunta);
+      const comp = [pl && pl.acao ? pl.acao : "", r.nota ? `Nota: ${r.nota}` : ""].filter(Boolean).join(" • ") || "-";
+      return `<tr><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:600;">${r.pergunta || `Item ${i + 1}`}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:700;">${r.status || "-"}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;color:#92400e;">${comp}</td></tr>`;
+    }).join("");
     const fotosGridHtml = imagens.length
       ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">${imagens.map((img, idx) => `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px;text-align:center;page-break-inside:avoid;"><img src="${img.src}" alt="${img.label}" crossorigin="anonymous" referrerpolicy="no-referrer" style="width:100%;max-height:260px;object-fit:contain;background:#f8fafc;border-radius:4px;" onerror="if(this.dataset.fb!=='1'&&'${img.original.replace(/'/g,"")}'){this.dataset.fb='1';this.src='${img.original.replace(/'/g,"")}';}else{this.outerHTML='<div style=padding:14px;color:#b45309;font-size:11px>Imagem protegida no Drive: <a href=${img.original}>abrir link</a></div>';}" /><div style="font-size:11px;color:#475569;margin-top:4px;">${img.label || `Evidencia ${idx + 1}`}</div></div>`).join("")}</div>`
       : `<div style="color:#64748b;font-size:12px;">Nenhuma foto anexada nesta visita.</div>`;
     const assHtml = assUrl ? `<img src="${assUrl}" style="max-height:95px;border:1px solid #cbd5e1;padding:4px;background:#fff;border-radius:4px;" />` : `<div style="border-bottom:1px solid #334155;width:240px;height:42px;"></div>`;
     const w = window.open("", "_blank");
     if (!w) { mostrarToast("Permita pop-ups para abrir o relatorio PDF."); return; }
-    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>Relatorio - ${visita.fazenda || "Propriedade"}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}.topo{display:flex;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:14px}.nota-box{background:#f0fdf4;border:1px solid #16a34a;color:#166534;padding:8px 14px;border-radius:8px;font-weight:800;text-align:center}.grid-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:7px 8px;border:1px solid #cbd5e1}.obs-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#1b8a4b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar / Imprimir PDF</button></div><div class="topo"><div><h2 style="margin:0;color:#166534;">${visita.modelo_nome || "Relatorio de Visita Tecnica"}</h2><div>Propriedade: <strong>${visita.fazenda || "-"}</strong> • ID: ${visita.id_visita || "-"}</div></div><div class="nota-box">Nota Final<br>${nota} / 100 pts</div></div><div class="grid-info"><div><strong>Data/Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div><div><strong>Status:</strong> ${visita.status || "Pendente"}</div><div><strong>Tecnico:</strong> ${nomeTec}</div><div><strong>Entrevistado:</strong> ${visita.entrevistado_nome || "-"}</div></div><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Plano de Acao</th></tr></thead><tbody>${linhasRespHtml}</tbody></table><h3>Evidencias (${imagens.length})</h3>${fotosGridHtml}<h3>Observacoes</h3><div class="obs-box">${visita.observacoes || "Sem observacoes."}</div><div style="margin-top:20px;">${assHtml}<div style="font-weight:700;margin-top:4px;">${nomeTec}</div></div></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>Relatorio - ${visita.fazenda || "Propriedade"}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}.topo{display:flex;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:14px}.nota-box{background:#f0fdf4;border:1px solid #16a34a;color:#166534;padding:8px 14px;border-radius:8px;font-weight:800;text-align:center}.grid-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:7px 8px;border:1px solid #cbd5e1}.obs-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#1b8a4b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar / Imprimir PDF</button></div><div class="topo"><div><h2 style="margin:0;color:#166534;">${visita.modelo_nome || "Relatorio de Visita Tecnica"}</h2><div>Propriedade: <strong>${visita.fazenda || "-"}</strong> • ID: ${visita.id_visita || "-"}</div></div><div class="nota-box">Nota Final<br>${nota} / 100 pts</div></div><div class="grid-info"><div><strong>Data/Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div><div><strong>Status:</strong> ${visita.status || "Pendente"}</div><div><strong>Tecnico:</strong> ${nomeTec}</div><div><strong>Entrevistado:</strong> ${visita.entrevistado_nome || "-"}</div></div><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Plano / Comentario</th></tr></thead><tbody>${linhasRespHtml}</tbody></table><h3>Evidencias (${imagens.length})</h3>${fotosGridHtml}<h3>Observacoes</h3><div class="obs-box">${visita.observacoes || "Sem observacoes."}</div><div style="margin-top:20px;">${assHtml}<div style="font-weight:700;margin-top:4px;">${nomeTec}</div></div></body></html>`);
     w.document.close();
   }
 
@@ -1197,15 +1227,19 @@
   function atualizarPermissoesGestorUi() { if (perfilLogado !== "gestor" && abaAtiva === "modelos") abaAtiva = "campo"; }
   function renderizarAbasModelos() {
     atualizarPermissoesGestorUi();
-    const sel = document.getElementById("selectModeloCampo"), modelos = obterTodosModelos();
-    if (!modelos.some(m => m.id === modeloAtivoId)) modeloAtivoId = modelos[0].id;
-    if (sel) { sel.innerHTML = modelos.map(m => `<option value="${m.id}">${m.nome} (${(m.itens || []).length} itens)</option>`).join(""); sel.value = modeloAtivoId; }
+    const sel = document.getElementById("selectModeloCampo");
+    const busca = (document.getElementById("buscaModeloCampo")?.value || "").trim().toLowerCase();
+    const todos = obterTodosModelos();
+    const filtrados = busca ? todos.filter(m => String(m.nome || "").toLowerCase().includes(busca)) : todos;
+    const lista = filtrados.length ? filtrados : todos;
+    if (!lista.some(m => m.id === modeloAtivoId)) modeloAtivoId = lista[0].id;
+    if (sel) { sel.innerHTML = lista.map(m => `<option value="${m.id}">${m.nome} (${(m.itens || []).length} itens)</option>`).join(""); sel.value = modeloAtivoId; }
     const tit = document.getElementById("tituloModeloCampo"); if (tit) tit.textContent = obterModeloAtivo().nome;
   }
   function selecionarModeloChecklist(id) {
     if (!id || id === modeloAtivoId) return;
     if (Object.keys(respostas).length > 0 || (document.getElementById("fazenda").value || "").trim()) salvarRascunhoAutomatico(false);
-    modeloAtivoId = id; rascunhoAtivoId = ""; respostas = {}; planosAcao = {}; infoAbertaPorPergunta = {}; perguntaAtualIdx = 0; etapaCampoAtual = 1;
+    modeloAtivoId = id; rascunhoAtivoId = ""; respostas = {}; planosAcao = {}; notasPerguntas = {}; notaAbertaPorPergunta = {}; infoAbertaPorPergunta = {}; perguntaAtualIdx = 0; etapaCampoAtual = 1;
     renderizarAbasModelos(); atualizarContadorChecklist(); irParaEtapaCampo(1);
   }
   function lerRascunhos() { try { const r = JSON.parse(localStorage.getItem(RASCUNHOS_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } }
@@ -1220,10 +1254,11 @@
     if (s && t) s.textContent = `${t} • Salvo automaticamente ao digitar ou sair da tela.`;
   }
   async function enviarRascunhoParaNuvem(reg, acao = "salvar_rascunho") {
-    if (!estaOnline() || !reg) return false;
+    if (economiaDadosAtiva || !estaOnline() || !reg) return false;
     try { const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao, id_rascunho: reg.id, id: reg.id, tecnico: reg.tecnico || obterNomeTecnicoConectado(), timestamp: Number(reg.timestamp || Date.now()), rascunho: reg }) }); return r.ok; } catch { return false; }
   }
   async function sincronizarRascunhosNuvem(sil = true) {
+    if (economiaDadosAtiva && sil) return;
     if (perfilLogado !== "tecnico" || !estaOnline() || sincronizandoRascunhos) return;
     sincronizandoRascunhos = true;
     try {
@@ -1257,12 +1292,12 @@
     if (!rascunhoAtivoId) rascunhoAtivoId = "RASC-" + Date.now();
     desmarcarRascunhoExcluido(rascunhoAtivoId);
     const modelo = obterModeloAtivo(), itens = obterItensAtivos(), calc = calcularPontuacaoChecklist(itens, respostas), agoraTs = Date.now();
-    const reg = { id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, respostas: { ...respostas }, planosAcao: { ...planosAcao }, assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
+    const reg = { id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, respostas: { ...respostas }, planosAcao: { ...planosAcao }, notasPerguntas: { ...notasPerguntas }, assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
     const lista = lerRascunhos(), idx = lista.findIndex(r => r.id === rascunhoAtivoId);
     if (idx >= 0) lista[idx] = reg; else lista.unshift(reg);
     salvarListaRascunhos(lista);
     if (abaAtiva === "rascunhos") renderizarTabelaRascunhos();
-    if (env) enviarRascunhoParaNuvem(reg, "salvar_rascunho");
+    if (env && !economiaDadosAtiva) enviarRascunhoParaNuvem(reg, "salvar_rascunho");
   }
   function autoSalvarRascunhoSilencioso() { salvarRascunhoAutomatico(false); clearTimeout(autoSaveDebounceTimer); autoSaveDebounceTimer = setTimeout(() => salvarRascunhoAutomatico(true), 600); }
   function removerRascunhoPorId(id) {
@@ -1278,7 +1313,7 @@
     document.getElementById("fazenda").value = r.fazenda === "Propriedade sem nome" ? "" : (r.fazenda || "");
     document.getElementById("entrevistadoNome").value = r.entrevistadoNome || ""; document.getElementById("entrevistadoCargo").value = r.entrevistadoCargo || "";
     document.getElementById("gps").value = r.gps || ""; document.getElementById("observacoes").value = r.observacoes || "";
-    respostas = { ...(r.respostas || {}) }; planosAcao = { ...(r.planosAcao || {}) };
+    respostas = { ...(r.respostas || {}) }; planosAcao = { ...(r.planosAcao || {}) }; notasPerguntas = { ...(r.notasPerguntas || {}) };
     assinaturaTecnicoDataUrl = normalizarDataUrlImagem(r.assinatura_tecnico || ""); assinaturaDesenhada = Boolean(assinaturaTecnicoDataUrl);
     if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl);
     perguntaAtualIdx = Number(r.perguntaAtualIdx || 0);
@@ -1376,7 +1411,7 @@
     document.getElementById("telaInicialLogin").classList.add("hidden"); document.getElementById("appPrincipal").classList.add("hidden"); document.getElementById("telaCarregamento").classList.remove("hidden");
     document.getElementById("splashBotoesPadrao").classList.remove("hidden"); document.getElementById("splashBotoesEnvio").classList.add("hidden");
     document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Bem-vindo, Tecnico ${obterNomeTecnicoConectado()}` : `Bem-vindo, Gestor ${gestorUsuarioAtivo}`;
-    if (perfilLogado === "tecnico" && estaOnline()) sincronizarRascunhosNuvem(true);
+    if (perfilLogado === "tecnico" && estaOnline() && !economiaDadosAtiva) sincronizarRascunhosNuvem(true);
     let p = 15;
     splashTimer = setInterval(() => {
       p = Math.min(100, p + 25); document.getElementById("splashBarra").style.width = `${p}%`; document.getElementById("splashPercentual").textContent = `${p}%`;
@@ -1425,7 +1460,7 @@
     document.getElementById("telaCarregamento").classList.add("hidden");
     const log = perfilLogado === "tecnico" || perfilLogado === "gestor";
     document.getElementById("telaInicialLogin").classList.toggle("hidden", log); document.getElementById("appPrincipal").classList.toggle("hidden", !log); document.getElementById("btnTrocarConta").classList.toggle("hidden", !log);
-    atualizarIndicadorSyncRascunho();
+    atualizarSidebarPerfil(); atualizarIndicadorSyncRascunho();
     if (!log) { voltarEscolhaPerfil(); return; }
     iniciarSplashBoasVindas();
   }
@@ -1500,9 +1535,11 @@
   }
   function renderizarSelectFazendas() {
     const sc = document.getElementById("selectFazendaCampo"), sp = document.getElementById("selectProdutor");
-    const comb = Array.from(new Set([...lerFazendasSalvas(obterNomeTecnicoConectado()), ...todasVisitas.map(v => (v.fazenda || "").trim()).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "pt-BR"));
-    if (sc) { const v = document.getElementById("fazenda").value.trim(); sc.innerHTML = `<option value="">Fazendas salvas</option>` + comb.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join(""); sc.value = comb.find(f => f.toLowerCase() === v.toLowerCase()) || ""; }
-    if (sp) { const vp = sp.value; sp.innerHTML = `<option value="">Todas as fazendas</option>` + comb.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join(""); if (comb.includes(vp)) sp.value = vp; }
+    const buscaFaz = (document.getElementById("buscaFazendaCampo")?.value || "").trim().toLowerCase();
+    const baseComb = Array.from(new Set([...lerFazendasSalvas(obterNomeTecnicoConectado()), ...todasVisitas.map(v => (v.fazenda || "").trim()).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const combCampo = buscaFaz ? baseComb.filter(f => f.toLowerCase().includes(buscaFaz)) : baseComb;
+    if (sc) { const v = document.getElementById("fazenda").value.trim(); sc.innerHTML = `<option value="">Fazendas salvas (${combCampo.length})</option>` + combCampo.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join(""); sc.value = combCampo.find(f => f.toLowerCase() === v.toLowerCase()) || ""; }
+    if (sp) { const vp = sp.value; sp.innerHTML = `<option value="">Todas as fazendas</option>` + baseComb.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join(""); if (baseComb.includes(vp)) sp.value = vp; }
     renderizarFiltrosGestor();
   }
   function fazerLoginTecnico() {
@@ -1520,7 +1557,7 @@
     perfilLogado = "gestor"; gestorUsuarioAtivo = c.usuario; document.getElementById("loginSenha").value = ""; document.getElementById("loginTotp").value = "";
     atualizarSidebarPerfil(); salvarSessaoAtual(); aplicarEstadoSessao();
   }
-  function onAlterarDadosEtapa1() { atualizarBotoesEtapaCampo(); autoSalvarRascunhoSilencioso(); }
+  function onAlterarDadosEtapa1() { atualizarBotoesEtapaCampo(); atualizarResumoChecklistEnvio(); autoSalvarRascunhoSilencioso(); }
   function etapa1Completa() { const f = document.getElementById("fazenda").value.trim(), n = document.getElementById("entrevistadoNome").value.trim(), c = document.getElementById("entrevistadoCargo").value.trim(), g = document.getElementById("gps").value.trim(); return Boolean(f && n && c && g && g !== "Obtendo coordenadas..."); }
   function perguntaEstaCompleta(i) { const it = obterItensAtivos()[i]; if (!it) return false; const r = String(respostas[i] || "").trim(); if (!r) return false; return (it.planoModo === "negativo" && (r === "Nao Conforme" || r === "Nao")) ? Boolean((planosAcao[i] || "").trim()) : true; }
   function etapa2Completa() { const it = obterItensAtivos(); return it.length > 0 && it.every((_, i) => perguntaEstaCompleta(i)); }
@@ -1534,6 +1571,18 @@
     document.getElementById("btnEtapa2").className = `step-btn ${etapaCampoAtual === 2 ? "active" : ""} ${ok2 ? "done" : ""} ${!ok1 ? "locked" : ""}`;
     document.getElementById("btnEtapa3").className = `step-btn ${etapaCampoAtual === 3 ? "active" : ""} ${!ok2 ? "locked" : ""}`;
   }
+  function atualizarResumoChecklistEnvio() {
+    const box = document.getElementById("checklistResumoEnvio"); if (!box) return;
+    const ok1 = etapa1Completa(), ok2 = etapa2Completa(), obs = (document.getElementById("observacoes")?.value || "").trim(), assOk = Boolean(assinaturaDesenhada && assinaturaTecnicoDataUrl);
+    const chips = [
+      { label: "Dados & GPS", ok: ok1 },
+      { label: "Perguntas", ok: ok2 },
+      { label: `Fotos (${fotosAnexadas.length})`, ok: fotosAnexadas.length > 0 },
+      { label: "Comentario", ok: Boolean(obs) },
+      { label: "Assinatura", ok: assOk }
+    ];
+    box.innerHTML = chips.map(c => `<div class="resumo-check-item ${c.ok ? "ok" : "pend"}"><span>${c.label}</span><span>${c.ok ? "OK" : "Pendente"}</span></div>`).join("");
+  }
   function atualizarContadorChecklist() {
     const it = obterItensAtivos(), m = it.filter((_, i) => perguntaEstaCompleta(i)).length, calc = calcularPontuacaoChecklist(it, respostas), pct = it.length ? Math.round((m / it.length) * 100) : 0;
     document.getElementById("contadorRespondidasBadge").textContent = `${m}/${it.length}`;
@@ -1542,7 +1591,7 @@
     document.getElementById("qProgressoFill").style.width = `${pct}%`;
     const r3 = document.getElementById("resumoNotaEtapa3"); if (r3) { r3.textContent = `${calc.nota100} / 100 pts`; r3.className = `summary-num ${calc.nota100 >= 80 ? "pill-ok" : "pill-warn"}`; }
     document.getElementById("resumoPlanosEtapa3").innerHTML = `<strong>${Object.values(planosAcao).filter(v => String(v || "").trim()).length}</strong> plano(s) de acao<br>${m}/${it.length} respondidas`;
-    atualizarBotoesEtapaCampo();
+    atualizarBotoesEtapaCampo(); atualizarResumoChecklistEnvio();
   }
   function irParaEtapaCampo(e) {
     if (e >= 2 && !etapa1Completa()) { mostrarToast("Preencha Fazenda, Entrevistado e GPS."); return; }
@@ -1557,6 +1606,8 @@
     else if (e === 3) { renderizarPreviewFotos(); setTimeout(inicializarCanvasAssinatura, 40); }
   }
   function alternarInformativoPergunta(i) { infoAbertaPorPergunta[i] = !infoAbertaPorPergunta[i]; renderizarPerguntaAtual(); }
+  function alternarNotaPergunta(i) { notaAbertaPorPergunta[i] = !notaAbertaPorPergunta[i]; renderizarPerguntaAtual(); }
+  function atualizarNotaPergunta(i, v) { notasPerguntas[i] = v; autoSalvarRascunhoSilencioso(); }
   function ajustarNumeroRapido(i, d) { responderTextoOuNumero(i, String(Math.max(0, Number((Number(respostas[i] || 0) + d).toFixed(2))))); renderizarPerguntaAtual(); }
   function atualizarAcaoCorretiva(i, v) { planosAcao[i] = v; const b = document.getElementById("btnPerguntaProxima"); if (b && i === perguntaAtualIdx) b.disabled = !perguntaEstaCompleta(i); atualizarContadorChecklist(); autoSalvarRascunhoSilencioso(); }
   function responderTextoOuNumero(i, v) {
@@ -1571,20 +1622,21 @@
     const dots = document.getElementById("barraItensPergunta"), box = document.getElementById("containerPerguntaAtual"), it = obterItensAtivos(); if (!dots || !box || !it.length) return;
     const maxL = maiorPerguntaLiberada();
     dots.innerHTML = it.map((_, i) => `<button type="button" class="q-dot-btn ${i === perguntaAtualIdx ? "atual" : ""} ${perguntaEstaCompleta(i) ? "respondido" : ""}" ${i > maxL ? "disabled" : ""} onclick="selecionarPergunta(${i})">${i + 1}</button>`).join("");
-    const item = it[perguntaAtualIdx], val = String(respostas[perguntaAtualIdx] || ""), acao = String(planosAcao[perguntaAtualIdx] || "");
-    const exNeg = item.planoModo === "negativo" && (val === "Nao Conforme" || val === "Nao"), showPlano = exNeg || item.planoModo === "sempre", infoA = Boolean(infoAbertaPorPergunta[perguntaAtualIdx]);
+    const item = it[perguntaAtualIdx], val = String(respostas[perguntaAtualIdx] || ""), acao = String(planosAcao[perguntaAtualIdx] || ""), notaItem = String(notasPerguntas[perguntaAtualIdx] || "");
+    const exNeg = item.planoModo === "negativo" && (val === "Nao Conforme" || val === "Nao"), showPlano = exNeg || item.planoModo === "sempre";
+    const infoA = Boolean(infoAbertaPorPergunta[perguntaAtualIdx]), notaA = Boolean(notaAbertaPorPergunta[perguntaAtualIdx] || notaItem);
     let ctrl = "";
     if (item.tipo === "conformidade") ctrl = `<div class="opt-group"><button type="button" class="opt-btn ${val === "Conforme" ? "sel-ok" : ""}" onclick="marcar(${perguntaAtualIdx},'Conforme')">✓ Conforme</button><button type="button" class="opt-btn ${val === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcar(${perguntaAtualIdx},'Nao Conforme')">✕ Nao Conforme</button><button type="button" class="opt-btn ${val === "N/A" ? "sel-na" : ""}" onclick="marcar(${perguntaAtualIdx},'N/A')">— N/A</button></div>`;
     else if (item.tipo === "sim_nao") ctrl = `<div class="opt-group two-cols"><button type="button" class="opt-btn ${val === "Sim" ? "sel-ok" : ""}" onclick="marcar(${perguntaAtualIdx},'Sim')">✓ Sim</button><button type="button" class="opt-btn ${val === "Nao" ? "sel-nc" : ""}" onclick="marcar(${perguntaAtualIdx},'Nao')">✕ Nao</button></div>`;
     else if (item.tipo === "numero") ctrl = `<label>Valor ${item.unidade ? "(" + item.unidade + ")" : ""}:</label><div class="num-interactive-row"><input type="number" step="any" value="${val.replace(/"/g, "&quot;")}" oninput="responderTextoOuNumero(${perguntaAtualIdx},this.value)" /><div class="num-step-btns"><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},-10)">-10</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},-1)">-1</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},1)">+1</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},10)">+10</button></div></div>`;
     else ctrl = `<label>Resposta / Orientacao:</label><textarea rows="3" oninput="responderTextoOuNumero(${perguntaAtualIdx},this.value)">${val}</textarea>`;
-    box.innerHTML = `<div class="item-check"><div class="item-top-meta"><span class="item-area-tag">${item.area || "Checklist"}</span><button type="button" class="info-i-btn ${infoA ? "aberto" : ""}" onclick="alternarInformativoPergunta(${perguntaAtualIdx})">i</button></div>${infoA ? `<div class="info-drawer"><div class="info-drawer-title">Informativo</div><div>${item.dica || ""}</div></div>` : ""}<div class="item-header">${item.texto}</div>${ctrl}${showPlano ? `<div class="nc-box ${exNeg ? "obrigatorio" : ""}"><label style="color:${exNeg ? "#b91c1c" : "#92400e"};">Plano de Acao / Prazo ${exNeg ? "(obrigatorio)" : "(opcional)"}:</label><input type="text" id="acao_${perguntaAtualIdx}" value="${acao.replace(/"/g, "&quot;")}" oninput="atualizarAcaoCorretiva(${perguntaAtualIdx},this.value)" /></div>` : ""}</div>`;
+    box.innerHTML = `<div class="item-check"><div class="item-top-meta"><span class="item-area-tag">${item.area || "Checklist"}</span><div class="item-tools"><button type="button" class="btn-secondary btn-sm" onclick="alternarNotaPergunta(${perguntaAtualIdx})">Comentar</button><button type="button" class="info-i-btn ${infoA ? "aberto" : ""}" onclick="alternarInformativoPergunta(${perguntaAtualIdx})">i</button></div></div>${infoA ? `<div class="info-drawer"><div class="info-drawer-title">Informativo</div><div>${item.dica || ""}</div></div>` : ""}<div class="item-header">${item.texto}</div>${ctrl}${notaA ? `<div class="nota-item-box"><label>Comentario rapido do item:</label><input type="text" value="${notaItem.replace(/"/g, "&quot;")}" placeholder="Observacao pontual deste item..." oninput="atualizarNotaPergunta(${perguntaAtualIdx},this.value)" /></div>` : ""}${showPlano ? `<div class="nc-box ${exNeg ? "obrigatorio" : ""}"><label style="color:${exNeg ? "#b91c1c" : "#92400e"};">Plano de Acao / Prazo ${exNeg ? "(obrigatorio)" : "(opcional)"}:</label><input type="text" id="acao_${perguntaAtualIdx}" value="${acao.replace(/"/g, "&quot;")}" oninput="atualizarAcaoCorretiva(${perguntaAtualIdx},this.value)" /></div>` : ""}</div>`;
     document.getElementById("btnPerguntaAnterior").disabled = perguntaAtualIdx === 0;
     const bp = document.getElementById("btnPerguntaProxima"); bp.disabled = !perguntaEstaCompleta(perguntaAtualIdx); bp.textContent = perguntaAtualIdx === it.length - 1 ? "Fotos & Assinatura →" : "Proxima →";
   }
   function selecionarPergunta(i) { if (i > maiorPerguntaLiberada()) { mostrarToast("Responda a pergunta atual."); return; } perguntaAtualIdx = i; renderizarPerguntaAtual(); salvarRascunhoAutomatico(false); }
   function navegarPergunta(d) { const it = obterItensAtivos(); if (d > 0 && !perguntaEstaCompleta(perguntaAtualIdx)) { mostrarToast("Conclua a pergunta atual."); return; } if (d > 0 && perguntaAtualIdx === it.length - 1) { irParaEtapaCampo(3); return; } perguntaAtualIdx = Math.max(0, Math.min(it.length - 1, perguntaAtualIdx + d)); renderizarPerguntaAtual(); salvarRascunhoAutomatico(false); }
-  function iniciarChecklist() { respostas = {}; planosAcao = {}; infoAbertaPorPergunta = {}; perguntaAtualIdx = 0; renderizarAbasModelos(); atualizarContadorChecklist(); renderizarPerguntaAtual(); }
+  function iniciarChecklist() { respostas = {}; planosAcao = {}; notasPerguntas = {}; notaAbertaPorPergunta = {}; infoAbertaPorPergunta = {}; perguntaAtualIdx = 0; renderizarAbasModelos(); atualizarContadorChecklist(); renderizarPerguntaAtual(); }
 
   function abrirSeletorFoto(tipo) {
     const mapa = {
@@ -1679,12 +1731,12 @@
     }
     document.getElementById("fotoCameraInput").value = "";
     document.getElementById("fotoGaleriaInput").value = "";
-    renderizarPreviewFotos();
+    renderizarPreviewFotos(); atualizarResumoChecklistEnvio();
     if (adicionadas > 0) mostrarToast(`${adicionadas} foto(s) anexada(s) em alta qualidade.`);
     else mostrarToast("Nao foi possivel ler a imagem selecionada.");
   }
-  function removerFotoAnexada(id) { fotosAnexadas = fotosAnexadas.filter(f => f.id !== id); renderizarPreviewFotos(); }
-  function limparFotosAnexadas() { fotosAnexadas = []; renderizarPreviewFotos(); }
+  function removerFotoAnexada(id) { fotosAnexadas = fotosAnexadas.filter(f => f.id !== id); renderizarPreviewFotos(); atualizarResumoChecklistEnvio(); }
+  function limparFotosAnexadas() { fotosAnexadas = []; renderizarPreviewFotos(); atualizarResumoChecklistEnvio(); }
   function renderizarPreviewFotos() {
     document.getElementById("contadorFotosBadge").textContent = `${fotosAnexadas.length} arq.`;
     document.getElementById("btnLimparFotos").disabled = fotosAnexadas.length === 0;
@@ -1706,7 +1758,7 @@
     const lr = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis, lp = Array.isArray(v.planos_acao) ? v.planos_acao : [], ass = obterAssinaturaVisita(v);
     const imgs = extrairImagensVisita(v);
     const thumbsHtml = imgs.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px;">${imgs.map(im => `<a href="${im.original || im.src}" target="_blank" style="display:block;border:1px solid var(--border);border-radius:6px;padding:4px;background:#fff;"><img src="${im.src}" alt="${im.label}" style="width:100%;height:96px;object-fit:cover;border-radius:4px;" /></a>`).join("")}</div>` : "";
-    document.getElementById("modalCorpoVisita").innerHTML = `<div class="grid-2" style="margin-bottom:12px;font-size:0.88rem;"><div class="detalhe-item"><strong>Tec.: ${resolverNomeTecnicoExibicao(v.tecnico_ou_produtor)}</strong><br><span style="color:#0369a1;">Entrevistado: ${v.entrevistado_nome || "-"}</span></div><div class="detalhe-item"><strong>${formatarDataHoraCurta(v.data_hora_visita)} • ${obterNotaVisita(v)} / 100 pts</strong></div></div><div style="margin-bottom:12px;">${renderizarPastaObservacoesHtml(v, "modal")}</div><div class="detalhe-item" style="margin-bottom:12px;font-size:0.86rem;"><div><strong>GPS:</strong> ${v.latitude ? `${v.latitude}, ${v.longitude}` : "Nao informado"}</div><div style="margin-top:6px;"><strong>Fotos:</strong> ${montarLinksFotosHtml(v.fotos_links)}${thumbsHtml}</div><div style="margin-top:8px;"><strong>Assinatura:</strong><br>${ass ? `<img src="${ass}" style="max-height:95px;background:#fff;border:1px solid #cbd5e1;padding:4px;border-radius:6px;margin-top:6px;" />` : "Nao registrada"}</div></div>` + lr.map((r, i) => { const pl = lp.find(p => p.item === r.pergunta); return `<div class="detalhe-item"><div style="font-weight:700;">${r.pergunta || `Item ${i + 1}`}</div><div style="font-weight:700;margin-top:4px;">${r.status || "-"}</div>${pl?.acao ? `<div style="color:#b45309;font-size:0.82rem;margin-top:4px;">Plano: ${pl.acao}</div>` : ""}</div>`; }).join("");
+    document.getElementById("modalCorpoVisita").innerHTML = `<div class="grid-2" style="margin-bottom:12px;font-size:0.88rem;"><div class="detalhe-item"><strong>Tec.: ${resolverNomeTecnicoExibicao(v.tecnico_ou_produtor)}</strong><br><span style="color:#0369a1;">Entrevistado: ${v.entrevistado_nome || "-"}</span></div><div class="detalhe-item"><strong>${formatarDataHoraCurta(v.data_hora_visita)} • ${obterNotaVisita(v)} / 100 pts</strong></div></div><div style="margin-bottom:12px;">${renderizarPastaObservacoesHtml(v, "modal")}</div><div class="detalhe-item" style="margin-bottom:12px;font-size:0.86rem;"><div><strong>GPS:</strong> ${v.latitude ? `${v.latitude}, ${v.longitude}` : "Nao informado"}</div><div style="margin-top:6px;"><strong>Fotos:</strong> ${montarLinksFotosHtml(v.fotos_links)}${thumbsHtml}</div><div style="margin-top:8px;"><strong>Assinatura:</strong><br>${ass ? `<img src="${ass}" style="max-height:95px;background:#fff;border:1px solid #cbd5e1;padding:4px;border-radius:6px;margin-top:6px;" />` : "Nao registrada"}</div></div>` + lr.map((r, i) => { const pl = lp.find(p => p.item === r.pergunta); return `<div class="detalhe-item"><div style="font-weight:700;">${r.pergunta || `Item ${i + 1}`}</div><div style="font-weight:700;margin-top:4px;">${r.status || "-"}</div>${r.nota ? `<div style="color:#0369a1;font-size:0.82rem;margin-top:4px;">Comentario: ${r.nota}</div>` : ""}${pl?.acao ? `<div style="color:#b45309;font-size:0.82rem;margin-top:4px;">Plano: ${pl.acao}</div>` : ""}</div>`; }).join("");
     document.getElementById("modalVerVisita").classList.remove("hidden");
   }
   function abrirEdicaoGestorDoModal() { const id = modalDetalhesVisitaId; fecharModalVisita(); if (id) abrirModalEdicaoCorrecao(id, "gestor"); }
@@ -1798,9 +1850,11 @@
     let ass = normalizarDataUrlImagem(assinaturaTecnicoDataUrl || ASSINATURAS_MEMORIA.get("__rascunho_atual__") || "") || normalizarDataUrlImagem(gerarDataUrlAssinaturaCompacta(canvas));
     if (!ass) { mostrarToast("Assine antes de finalizar."); return; }
     assinaturaTecnicoDataUrl = ass; assinaturaDesenhada = true;
-    const modelo = obterModeloAtivo(), itens = obterItensAtivos(), calc = calcularPontuacaoChecklist(itens, respostas), tec = obterNomeTecnicoConectado(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), obs = document.getElementById("observacoes").value.trim();
+    const modelo = obterModeloAtivo(), itens = obterItensAtivos(), calc = calcularPontuacaoChecklist(itens, respostas), tec = obterNomeTecnicoConectado(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), obsBase = document.getElementById("observacoes").value.trim();
+    const notasResumo = itens.map((it, i) => String(notasPerguntas[i] || "").trim() ? `Item ${i + 1}: ${String(notasPerguntas[i]).trim()}` : "").filter(Boolean);
+    const obs = [obsBase, notasResumo.length ? `Notas por item: ${notasResumo.join(" | ")}` : ""].filter(Boolean).join("\n");
     registrarFazenda(fazenda, tec);
-    const lr = itens.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: Number(it.peso || 0), planoModo: it.planoModo || "sempre", status: String(respostas[i] || "Nao respondido") }));
+    const lr = itens.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: Number(it.peso || 0), planoModo: it.planoModo || "sempre", status: String(respostas[i] || "Nao respondido"), nota: String(notasPerguntas[i] || "").trim() }));
     const lp = Object.entries(planosAcao).filter(([, a]) => String(a || "").trim()).map(([i, a]) => ({ item: itens[i]?.texto || `Item ${Number(i) + 1}`, acao: String(a).trim() }));
     const gps = document.getElementById("gps").value.split(","), fotos = fotosAnexadas.map(f => ({ base64: f.base64, base64Puro: f.base64Puro, nome: f.nome, tipo: f.tipo }));
     const agora = new Date(), id = "VIS-" + agora.getTime(), dh = formatarDataHoraCurta(agora.toISOString());
@@ -1821,7 +1875,7 @@
   async function carregarVisitasNuvem(sil = false) {
     if (atualizandoDados) return; atualizandoDados = true;
     try {
-      if (perfilLogado === "tecnico") await sincronizarRascunhosNuvem(true);
+      if (perfilLogado === "tecnico" && !economiaDadosAtiva) await sincronizarRascunhosNuvem(true);
       const r = await fetch(`${API_URL}?v=${Date.now()}`, { cache: "no-store" }), j = await r.json(), fila = lerFila(), mapa = new Map();
       (j.visitas || []).reverse().forEach(v => { const k = String(v.id_visita || v.id || "").trim(), ant = mapa.get(k) || todasVisitas.find(x => String(x.id_visita || x.id || "").trim() === k); mapa.set(k, mesclarVisitaComCacheStatus({ ...v, assinatura_tecnico: obterAssinaturaVisita(v) || obterAssinaturaVisita(ant) || "" }, ant)); });
       fila.forEach(it => { const k = String(it.id_visita || it.id || "").trim(), ant = mapa.get(k); mapa.set(k, mesclarVisitaComCacheStatus({ ...it, assinatura_tecnico: it.assinatura_tecnico || obterAssinaturaVisita(it) || obterAssinaturaVisita(ant) || "" }, ant)); });
@@ -1914,7 +1968,7 @@
     const map = { campo: "tabCampo", rascunhos: "tabRascunhos", acompanhamento: "tabAcompanhamento", gestor: "tabGestorFila", planos_gestor: "tabGestorPlanos", modelos: "tabGestorModelos" };
     document.getElementById(map[aba])?.classList.add("active");
     if (aba === "campo") { renderizarAbasModelos(); atualizarContadorChecklist(); if (etapaCampoAtual === 3) setTimeout(inicializarCanvasAssinatura, 40); }
-    if (aba === "rascunhos") { renderizarTabelaRascunhos(); sincronizarRascunhosNuvem(true); }
+    if (aba === "rascunhos") { renderizarTabelaRascunhos(); if (!economiaDadosAtiva) sincronizarRascunhosNuvem(true); }
     if (aba === "acompanhamento") renderizarVisaoAcompanhamento();
     if (aba === "gestor" || aba === "planos_gestor") { atualizarSeletorMesAnoConcluidas(); renderizarTabela(); }
     if (aba === "modelos" && g) { renderizarConstrutorModelo(); renderizarListaModelosExistentes(); }
@@ -1932,16 +1986,17 @@
     });
   });
 
-  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarFila(false); sincronizarRascunhosNuvem(true); });
+  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarFila(false); if (!economiaDadosAtiva) sincronizarRascunhosNuvem(true); });
   window.addEventListener("offline", atualizarStatusRede);
   window.addEventListener("beforeunload", () => { if (perfilLogado === "tecnico") { salvarRascunhoAutomatico(false); salvarSessaoAtual(); } });
   document.addEventListener("visibilitychange", () => { if (document.hidden && perfilLogado === "tecnico") { salvarRascunhoAutomatico(true); salvarSessaoAtual(); } });
 
+  try { economiaDadosAtiva = localStorage.getItem(ECO_DADOS_KEY) === "1"; } catch {}
   atualizarStatusRede(); renderizarSelectFazendas(); atualizarBadgeRascunhos(); iniciarChecklist(); renderizarPreviewFotos();
   const sess = restaurarSessaoTecnico(); aplicarEstadoSessao(); carregarVisitasNuvem(true);
-  if (sess) sincronizarRascunhosNuvem(true);
-  setInterval(() => { if (perfilLogado === "tecnico" && estaOnline()) { salvarRascunhoAutomatico(true); sincronizarRascunhosNuvem(true); } }, INTERVALO_SYNC_RASCUNHO_MS);
-  setInterval(() => { if (!estaOnline()) return; if (lerFila().length > 0) sincronizarFila(true); carregarVisitasNuvem(true); }, INTERVALO_AUTO_MS);
+  if (sess && !economiaDadosAtiva) sincronizarRascunhosNuvem(true);
+  setInterval(() => { if (perfilLogado === "tecnico" && estaOnline() && !economiaDadosAtiva) { salvarRascunhoAutomatico(true); sincronizarRascunhosNuvem(true); } }, INTERVALO_SYNC_RASCUNHO_MS);
+  setInterval(() => { if (!estaOnline()) return; if (lerFila().length > 0) sincronizarFila(true); if (!economiaDadosAtiva) carregarVisitasNuvem(true); }, INTERVALO_AUTO_MS);
 </script>
 </body>
 </html>

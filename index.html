@@ -631,7 +631,7 @@
         <div class="grid-2" style="margin-top:10px;">
           <div>
             <label>Nome do Entrevistado *</label>
-            <input id="entrevistadoNome" type="text" placeholder="Ex.: Joao da Silva" oninput="onAlterarDadosEtapa1()" />
+            <input id="entrevistadoNome" type="text" placeholder="" oninput="onAlterarDadosEtapa1()" />
           </div>
           <div class="cargo-picker-wrap">
             <label>Cargo / Funcao do Entrevistado *</label>
@@ -3004,7 +3004,7 @@
 
     if (selectCampo) {
       const val = document.getElementById("fazenda").value.trim();
-      selectCampo.innerHTML = `<option value="">-- Escolha uma fazenda salva --</option>` +
+      selectCampo.innerHTML = `<option value="">Fazendas salvas</option>` +
         combinadas.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join("");
       selectCampo.value = combinadas.find(f => f.toLowerCase() === val.toLowerCase()) || "";
     }

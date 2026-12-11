@@ -239,7 +239,7 @@
 
     .opt-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .opt-group.two-cols { grid-template-columns: repeat(2, 1fr); }
-    .opt-btn { padding: 11px 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text-soft); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .opt-btn { padding: 10px 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text-soft); font-size: 0.83rem; font-weight: 700; cursor: pointer; }
     .opt-btn.sel-ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
     .opt-btn.sel-nc { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
     .opt-btn.sel-na { background: #e2e8f0; border-color: #64748b; color: #1e293b; }
@@ -289,9 +289,14 @@
     .corr-box { margin-top: 8px; padding: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; }
     .corr-box input { margin-bottom: 8px; font-size: 0.84rem; }
 
-    .obs-folder-box { min-width: 140px; max-width: 260px; }
-    .obs-folder-toggle { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 9px; font-size: 0.75rem; font-weight: 700; color: var(--text-soft); cursor: pointer; display: flex; justify-content: space-between; }
-    .obs-folder-body { margin-top: 6px; background: #fff; border: 1px solid var(--border-soft); border-radius: 7px; padding: 8px 10px; font-size: 0.78rem; }
+    .obs-folder-box { display: inline-block; width: auto; max-width: 158px; vertical-align: top; }
+    .obs-folder-toggle {
+      width: auto; min-width: 118px; background: #f8fafc; border: 1px solid #cbd5e1;
+      border-radius: 6px; padding: 4px 8px; font-size: 0.69rem; font-weight: 700;
+      color: var(--text-soft); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      white-space: nowrap;
+    }
+    .obs-folder-body { margin-top: 6px; width: min(290px, 84vw); background: #fff; border: 1px solid var(--border-soft); border-radius: 7px; padding: 8px 10px; font-size: 0.78rem; }
     .obs-text-block { background: #f8fafc; border-left: 3px solid #94a3b8; padding: 5px 8px; border-radius: 4px; margin-bottom: 8px; }
     .timeline-list { display: flex; flex-direction: column; gap: 7px; border-left: 2px solid #cbd5e1; margin-left: 5px; padding-left: 10px; }
     .timeline-step { position: relative; line-height: 1.3; }
@@ -353,7 +358,8 @@
       .summary-num { font-size: 0.84rem; white-space: nowrap; }
       .summary-lbl { font-size: 0.62rem; }
       #resumoPlanosEtapa3 { font-size: 0.72rem !important; line-height: 1.25; }
-      .obs-folder-box { min-width: 0; max-width: none; width: 100%; }
+      .obs-folder-box { max-width: 150px; }
+      .obs-folder-toggle { min-width: 108px; padding: 4px 7px; font-size: 0.66rem; }
       .rascunho-acoes-esq { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; min-width: 78px; }
       #syncRascunhoBadge { display: none; }
 
@@ -370,9 +376,9 @@
       #tabelaProdutor td.acomp-col-data { grid-column: 1; grid-row: 1; font-size: 0.76rem; }
       #tabelaProdutor td.acomp-col-fazenda { grid-column: 2; grid-row: 1; min-width: 0; }
       #tabelaProdutor td.acomp-col-nota { grid-column: 3; grid-row: 1; text-align: right; font-size: 0.78rem; white-space: nowrap; }
-      #tabelaProdutor td.acomp-col-situacao { grid-column: 1 / 3; grid-row: 2; }
-      #tabelaProdutor td.acomp-col-registros { grid-column: 1 / -1; grid-row: 3; margin-top: 4px; }
-      #tabelaProdutor .tec-acao-esq { margin-top: 4px; }
+      #tabelaProdutor td.acomp-col-situacao { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+      #tabelaProdutor td.acomp-col-registros { grid-column: 1 / -1; grid-row: 3; margin-top: 2px; }
+      #tabelaProdutor .tec-acao-esq { margin-top: 0; display: inline-flex; }
       #tabelaProdutor tr + tr { border-top: 1px solid var(--border-soft); }
     }
   </style>
@@ -514,7 +520,6 @@
   </aside>
 
   <main class="main-content">
-    <!-- ABA CAMPO (TECNICO) -->
     <section id="secCampo">
       <div class="card">
         <div class="card-header-flex">
@@ -648,7 +653,6 @@
       </div>
     </section>
 
-    <!-- ABA RASCUNHOS -->
     <section id="secRascunhos" class="hidden">
       <div class="card">
         <div class="card-header-flex">
@@ -670,7 +674,6 @@
       </div>
     </section>
 
-    <!-- ABA ACOMPANHAMENTO -->
     <section id="secAcompanhamento" class="hidden">
       <div class="card">
         <div class="card-header-flex">
@@ -701,7 +704,6 @@
       </div>
     </section>
 
-    <!-- ABA FILA DO DIA (GESTOR) -->
     <section id="secGestor" class="hidden">
       <div class="card">
         <div class="card-header-flex">
@@ -749,7 +751,6 @@
       </div>
     </section>
 
-    <!-- ABA PLANOS DE ACAO -->
     <section id="secPlanosGestor" class="hidden">
       <div class="card">
         <div class="card-header-flex">
@@ -765,7 +766,6 @@
       </div>
     </section>
 
-    <!-- ABA MODELOS -->
     <section id="secModelos" class="hidden">
       <div class="card">
         <div class="card-header-flex">
@@ -801,7 +801,6 @@
   </main>
 </div>
 
-<!-- MODAIS -->
 <div id="modalVerVisita" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalVisita()">
   <div class="modal-card">
     <div class="card-header-flex">
@@ -840,6 +839,30 @@
       <div id="editPreviewFotosGrid" class="file-list"></div>
     </div>
     <div style="margin-top:10px;"><label>Comentario / Observacoes Gerais</label><textarea id="editObservacoes" rows="3"></textarea></div>
+
+    <div style="margin-top:12px;">
+      <div class="card-header-flex" style="margin-bottom:6px;">
+        <label style="margin:0;">Assinatura do Tecnico</label>
+        <div class="action-group">
+          <button type="button" class="btn-secondary btn-sm" onclick="alternarEdicaoAssinatura()">Refazer Assinatura</button>
+          <button id="btnLimparAssinaturaEdit" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparAssinaturaEdicao()">Limpar</button>
+        </div>
+      </div>
+      <div class="sig-box">
+        <div id="editAssinaturaPreviewWrap" style="text-align:center; padding:6px;">
+          <img id="editAssinaturaImg" alt="Assinatura atual" class="hidden" style="max-height:95px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; padding:4px;" />
+          <div id="editAssinaturaSemImg" style="color:var(--muted); font-size:0.82rem;">Nenhuma assinatura registrada.</div>
+        </div>
+        <div id="editAssinaturaCanvasWrap" class="hidden">
+          <canvas id="editCanvasAssinatura" class="sig-canvas"></canvas>
+          <div class="sig-footer">
+            <span id="editStatusAssinaturaLabel" style="font-size:0.76rem; color:var(--warn); font-weight:600;">Desenhe a nova assinatura acima.</span>
+            <button type="button" class="btn-secondary btn-sm" onclick="cancelarEdicaoAssinatura()">Cancelar Troca</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="action-group" style="margin-top:14px;">
       <button id="btnSalvarEdicaoCorrecao" type="button" class="btn btn-primary" style="flex:1;" onclick="salvarEdicaoUnificada()">Salvar Alteracoes</button>
       <button type="button" class="btn btn-secondary" onclick="fecharModalEdicaoCorrecao()">Cancelar</button>
@@ -924,6 +947,7 @@
   let filtroAtual = "Pendente", filtroProdutorAtual = "Todos", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
   let atualizandoDados = false, correcaoAbertaId = null, pendenciaConclusao = null, splashTimer = null, splashRetornoTimer = null, telaEnvioTravada = false;
   let editVisitaId = null, editModoPerfil = "tecnico", editItensModelo = [], editRespostas = {}, editPlanos = {}, editFotosNovas = [], modalDetalhesVisitaId = null;
+  let editAssinaturaOriginal = "", editAssinaturaNova = "", editAssinaturaDesenhada = false, editAssinaturaModoCanvas = false;
   let perguntasConstrutorTemp = [], assinaturaTecnicoDataUrl = "", assinaturaDesenhada = false, autoSaveDebounceTimer = null, sincronizandoRascunhos = false, etapasExpandidasPorId = {};
   const ASSINATURAS_MEMORIA = new Map();
 
@@ -1174,6 +1198,72 @@
     if (!lbl) return;
     lbl.textContent = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "Assinatura registrada com sucesso." : "Assine no quadro acima para liberar o envio.";
     lbl.style.color = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "#15803d" : "var(--warn)";
+  }
+
+  function atualizarPreviewAssinaturaEdicao() {
+    const img = document.getElementById("editAssinaturaImg");
+    const sem = document.getElementById("editAssinaturaSemImg");
+    const wrapPrev = document.getElementById("editAssinaturaPreviewWrap");
+    const wrapCanvas = document.getElementById("editAssinaturaCanvasWrap");
+    const btnLimpar = document.getElementById("btnLimparAssinaturaEdit");
+    const src = editAssinaturaNova || editAssinaturaOriginal || "";
+    if (img && sem) {
+      if (src) { img.src = src; img.classList.remove("hidden"); sem.classList.add("hidden"); }
+      else { img.removeAttribute("src"); img.classList.add("hidden"); sem.classList.remove("hidden"); }
+    }
+    if (wrapPrev) wrapPrev.classList.toggle("hidden", editAssinaturaModoCanvas);
+    if (wrapCanvas) wrapCanvas.classList.toggle("hidden", !editAssinaturaModoCanvas);
+    if (btnLimpar) btnLimpar.classList.toggle("hidden", !editAssinaturaModoCanvas);
+  }
+  function inicializarCanvasEdicaoAssinatura() {
+    const canvas = document.getElementById("editCanvasAssinatura");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const largura = Math.max(260, Math.floor(rect.width || 420));
+    canvas.width = largura; canvas.height = 135;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, largura, 135);
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    let desenhando = false, ux = 0, uy = 0;
+    const pos = (evt) => {
+      const r = canvas.getBoundingClientRect(), t = evt.touches && evt.touches[0];
+      return { x: (((t ? t.clientX : evt.clientX) - r.left) / r.width) * canvas.width, y: (((t ? t.clientY : evt.clientY) - r.top) / r.height) * canvas.height };
+    };
+    const iniciar = (evt) => { evt.preventDefault(); desenhando = true; const p = pos(evt); ux = p.x; uy = p.y; ctx.beginPath(); ctx.moveTo(ux, uy); };
+    const mover = (evt) => {
+      if (!desenhando) return; evt.preventDefault(); const p = pos(evt); ctx.lineTo(p.x, p.y); ctx.stroke(); ux = p.x; uy = p.y;
+      editAssinaturaDesenhada = true;
+      editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas);
+      const lbl = document.getElementById("editStatusAssinaturaLabel");
+      if (lbl) { lbl.textContent = "Nova assinatura capturada."; lbl.style.color = "#15803d"; }
+    };
+    const encerrar = () => {
+      if (!desenhando) return; desenhando = false;
+      if (editAssinaturaDesenhada) editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas);
+    };
+    canvas.onmousedown = iniciar; canvas.onmousemove = mover; canvas.onmouseup = encerrar;
+    canvas.ontouchstart = iniciar; canvas.ontouchmove = mover; canvas.ontouchend = encerrar; canvas.ontouchcancel = encerrar;
+  }
+  function alternarEdicaoAssinatura() {
+    editAssinaturaModoCanvas = true;
+    editAssinaturaDesenhada = false;
+    editAssinaturaNova = "";
+    atualizarPreviewAssinaturaEdicao();
+    setTimeout(inicializarCanvasEdicaoAssinatura, 30);
+  }
+  function limparAssinaturaEdicao() {
+    const canvas = document.getElementById("editCanvasAssinatura");
+    editAssinaturaDesenhada = false;
+    editAssinaturaNova = "";
+    if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    const lbl = document.getElementById("editStatusAssinaturaLabel");
+    if (lbl) { lbl.textContent = "Desenhe a nova assinatura acima."; lbl.style.color = "var(--warn)"; }
+  }
+  function cancelarEdicaoAssinatura() {
+    editAssinaturaModoCanvas = false;
+    editAssinaturaDesenhada = false;
+    editAssinaturaNova = "";
+    atualizarPreviewAssinaturaEdicao();
   }
 
   function gerarRelatorioPdfVisita() {
@@ -1719,27 +1809,71 @@
   }
   function abrirEdicaoGestorDoModal() { const id = modalDetalhesVisitaId; fecharModalVisita(); if (id) abrirModalEdicaoCorrecao(id, "gestor"); }
   function fecharModalVisita() { document.getElementById("modalVerVisita").classList.add("hidden"); modalDetalhesVisitaId = null; }
+
+  function exibirPlanoNaEdicao(item, valorAtual, planoTexto) {
+    if (String(planoTexto || "").trim()) return true;
+    const modo = item.planoModo || "negativo";
+    if (modo === "nenhum") return false;
+    if (modo === "sempre") return true;
+    return valorAtual === "Nao Conforme" || valorAtual === "Nao";
+  }
+
   function abrirModalEdicaoCorrecao(id, modo = "tecnico") {
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id)); if (!v) return;
     editVisitaId = String(v.id_visita || v.id); editModoPerfil = modo; editRespostas = {}; editPlanos = {}; editFotosNovas = [];
+    editAssinaturaOriginal = obterAssinaturaVisita(v); editAssinaturaNova = ""; editAssinaturaDesenhada = false; editAssinaturaModoCanvas = false;
     const lr = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis, lp = Array.isArray(v.planos_acao) ? v.planos_acao : [];
-    editItensModelo = lr.map((r, i) => ({ texto: r.pergunta || `Item ${i + 1}`, tipo: r.tipo || (r.status === "Sim" || r.status === "Nao" ? "sim_nao" : "conformidade"), peso: Number(r.peso || 10), planoModo: r.planoModo || "sempre" }));
+    const modeloMatch = obterTodosModelos().find(m => m.nome === v.modelo_nome);
+    editItensModelo = lr.map((r, i) => {
+      const ref = modeloMatch && Array.isArray(modeloMatch.itens) ? modeloMatch.itens.find(it => it.texto === r.pergunta) : null;
+      return { texto: r.pergunta || `Item ${i + 1}`, tipo: r.tipo || (ref && ref.tipo) || (r.status === "Sim" || r.status === "Nao" ? "sim_nao" : "conformidade"), peso: Number(r.peso || (ref && ref.peso) || 10), planoModo: r.planoModo || (ref && ref.planoModo) || "negativo" };
+    });
     editItensModelo.forEach((it, i) => { if (lr[i]?.status) editRespostas[i] = lr[i].status; const pl = lp.find(p => p.item === it.texto); if (pl?.acao) editPlanos[i] = pl.acao; });
     document.getElementById("modalEditTitulo").textContent = modo === "gestor" ? `Editar Visita (Gestor) • ${v.fazenda || ""}` : `Corrigir Visita • ${v.fazenda || ""}`;
     document.getElementById("modalEditMotivoBox").innerHTML = modo === "gestor" ? "<strong>Modo Edicao do Gestor</strong>" : `<strong>Motivo:</strong> ${v.motivo_correcao || "Ajuste solicitado."}`;
     document.getElementById("btnSalvarEdicaoCorrecao").textContent = modo === "gestor" ? "Salvar Edicao" : "Reenviar Correcao";
     document.getElementById("editFazendaNome").value = v.fazenda || ""; document.getElementById("editEntrevistadoNome").value = v.entrevistado_nome || ""; document.getElementById("editEntrevistadoCargo").value = v.entrevistado_cargo || ""; document.getElementById("editObservacoes").value = v.observacoes || ""; document.getElementById("editGps").value = v.latitude && v.longitude ? `${v.latitude}, ${v.longitude}` : "";
-    renderizarItensEdicaoCorrecao(); renderizarFotosEdicaoCorrecao(); document.getElementById("modalEditarCorrecao").classList.remove("hidden");
+    renderizarItensEdicaoCorrecao(); renderizarFotosEdicaoCorrecao(); atualizarPreviewAssinaturaEdicao();
+    document.getElementById("modalEditarCorrecao").classList.remove("hidden");
   }
-  function fecharModalEdicaoCorrecao() { document.getElementById("modalEditarCorrecao").classList.add("hidden"); editVisitaId = null; }
-  function marcarEdicao(i, v) { editRespostas[i] = v; renderizarItensEdicaoCorrecao(); }
+  function fecharModalEdicaoCorrecao() {
+    document.getElementById("modalEditarCorrecao").classList.add("hidden");
+    editVisitaId = null; editAssinaturaModoCanvas = false; editAssinaturaNova = ""; editAssinaturaDesenhada = false;
+  }
+  function atualizarBlocoItemEdicao(i) {
+    const card = document.getElementById(`edit_item_${i}`);
+    if (!card) return;
+    const it = editItensModelo[i];
+    const val = String(editRespostas[i] || "");
+    card.querySelectorAll("[data-opt-val]").forEach(btn => {
+      const opt = btn.getAttribute("data-opt-val");
+      btn.classList.remove("sel-ok", "sel-nc", "sel-na");
+      if (opt === val) {
+        if (opt === "Conforme" || opt === "Sim") btn.classList.add("sel-ok");
+        else if (opt === "Nao Conforme" || opt === "Nao") btn.classList.add("sel-nc");
+        else if (opt === "N/A") btn.classList.add("sel-na");
+      }
+    });
+    const planoWrap = document.getElementById(`edit_plano_wrap_${i}`);
+    if (planoWrap && it) {
+      const mostrar = exibirPlanoNaEdicao(it, val, editPlanos[i]);
+      planoWrap.classList.toggle("hidden", !mostrar);
+    }
+  }
+  function marcarEdicao(i, v) { editRespostas[i] = v; atualizarBlocoItemEdicao(i); }
   function atualizarValorEdicao(i, v) { editRespostas[i] = v; }
   function atualizarPlanoEdicao(i, t) { editPlanos[i] = t; }
   function renderizarItensEdicaoCorrecao() {
     document.getElementById("modalEditItens").innerHTML = editItensModelo.map((it, i) => {
       const a = String(editRespostas[i] || "");
-      const ctrl = it.tipo === "conformidade" ? `<div class="opt-group"><button type="button" class="opt-btn ${a === "Conforme" ? "sel-ok" : ""}" onclick="marcarEdicao(${i},'Conforme')">✓ Conforme</button><button type="button" class="opt-btn ${a === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcarEdicao(${i},'Nao Conforme')">✕ Nao Conforme</button><button type="button" class="opt-btn ${a === "N/A" ? "sel-na" : ""}" onclick="marcarEdicao(${i},'N/A')">— N/A</button></div>` : it.tipo === "sim_nao" ? `<div class="opt-group two-cols"><button type="button" class="opt-btn ${a === "Sim" ? "sel-ok" : ""}" onclick="marcarEdicao(${i},'Sim')">✓ Sim</button><button type="button" class="opt-btn ${a === "Nao" ? "sel-nc" : ""}" onclick="marcarEdicao(${i},'Nao')">✕ Nao</button></div>` : `<input type="text" value="${a.replace(/"/g, "&quot;")}" oninput="atualizarValorEdicao(${i},this.value)" />`;
-      return `<div class="item-check"><div class="item-header">${it.texto}</div>${ctrl}<div class="nc-box" style="margin-top:8px;"><label>Plano de Acao:</label><input type="text" value="${String(editPlanos[i] || "").replace(/"/g, "&quot;")}" oninput="atualizarPlanoEdicao(${i},this.value)" /></div></div>`;
+      const planoVal = String(editPlanos[i] || "");
+      const mostrarPlano = exibirPlanoNaEdicao(it, a, planoVal);
+      const ctrl = it.tipo === "conformidade"
+        ? `<div class="opt-group"><button type="button" data-opt-val="Conforme" class="opt-btn ${a === "Conforme" ? "sel-ok" : ""}" onclick="marcarEdicao(${i},'Conforme')">✓ Conforme</button><button type="button" data-opt-val="Nao Conforme" class="opt-btn ${a === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcarEdicao(${i},'Nao Conforme')">✕ Nao Conforme</button><button type="button" data-opt-val="N/A" class="opt-btn ${a === "N/A" ? "sel-na" : ""}" onclick="marcarEdicao(${i},'N/A')">— N/A</button></div>`
+        : it.tipo === "sim_nao"
+          ? `<div class="opt-group two-cols"><button type="button" data-opt-val="Sim" class="opt-btn ${a === "Sim" ? "sel-ok" : ""}" onclick="marcarEdicao(${i},'Sim')">✓ Sim</button><button type="button" data-opt-val="Nao" class="opt-btn ${a === "Nao" ? "sel-nc" : ""}" onclick="marcarEdicao(${i},'Nao')">✕ Nao</button></div>`
+          : `<input type="text" value="${a.replace(/"/g, "&quot;")}" oninput="atualizarValorEdicao(${i},this.value)" />`;
+      return `<div id="edit_item_${i}" class="item-check"><div class="item-header">${it.texto}</div>${ctrl}<div id="edit_plano_wrap_${i}" class="nc-box ${mostrarPlano ? "" : "hidden"}" style="margin-top:8px;"><label>Plano de Acao:</label><input type="text" value="${planoVal.replace(/"/g, "&quot;")}" oninput="atualizarPlanoEdicao(${i},this.value)" /></div></div>`;
     }).join("");
   }
   function capturarGpsEdicao() { const c = document.getElementById("editGps"); navigator.geolocation?.getCurrentPosition(p => c.value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`, () => c.value = "-20.916800, -46.983100 (Simulado)"); }
@@ -1757,13 +1891,19 @@
   async function salvarEdicaoUnificada() {
     if (!editVisitaId) return; const btn = document.getElementById("btnSalvarEdicaoCorrecao"); btn.disabled = true;
     const g = editModoPerfil === "gestor", calc = calcularPontuacaoChecklist(editItensModelo, editRespostas);
-    const lr = editItensModelo.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: it.peso, status: String(editRespostas[i] || "Nao respondido") }));
-    const lp = Object.entries(editPlanos).filter(([, a]) => String(a || "").trim()).map(([i, a]) => ({ item: editItensModelo[i]?.texto || `Item ${Number(i) + 1}`, acao: String(a).trim() }));
-    const orig = todasVisitas.find(x => String(x.id_visita || x.id) === String(editVisitaId)) || {}, ass = obterAssinaturaVisita(orig);
+    const lr = editItensModelo.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: it.peso, planoModo: it.planoModo || "negativo", status: String(editRespostas[i] || "Nao respondido") }));
+    const lp = Object.entries(editPlanos).filter(([i, a]) => {
+      const idx = Number(i);
+      const val = String(editRespostas[idx] || "");
+      return String(a || "").trim() && exibirPlanoNaEdicao(editItensModelo[idx] || {}, val, a);
+    }).map(([i, a]) => ({ item: editItensModelo[i]?.texto || `Item ${Number(i) + 1}`, acao: String(a).trim() }));
+    const orig = todasVisitas.find(x => String(x.id_visita || x.id) === String(editVisitaId)) || {};
+    const ass = (editAssinaturaModoCanvas && editAssinaturaDesenhada && editAssinaturaNova) ? editAssinaturaNova : (editAssinaturaOriginal || obterAssinaturaVisita(orig));
     const agora = formatarDataHoraCurta(new Date().toISOString()), obs = document.getElementById("editObservacoes").value.trim(), gps = (document.getElementById("editGps").value || "").split(",");
     const hist = mesclarHistoricosEtapas(construirHistoricoEtapas(orig), [{ tipo: g ? "edicao_gestor" : "reenvio", titulo: g ? `Editado pelo gestor (${gestorUsuarioAtivo})` : "Corrigido e reenviado pelo tecnico", dataHora: agora, detalhe: obs || "Atualizacao." }]);
     const stDest = g ? (orig.status || "Pendente") : "Pendente";
     const payload = { acao: g ? "editar_gestor" : "editar_correcao", id: editVisitaId, id_visita: editVisitaId, fazenda: document.getElementById("editFazendaNome").value.trim() || orig.fazenda || "", entrevistado_nome: document.getElementById("editEntrevistadoNome").value.trim(), entrevistado_cargo: document.getElementById("editEntrevistadoCargo").value.trim(), latitude: (gps[0] || "").trim(), longitude: (gps[1] || "").trim(), conformidade_pct: calc.nota100, pontos_obtidos: calc.pontosObtidos, pontos_possiveis: 100, respostas: embutirAssinaturaEmRespostas(lr, ass), planos_acao: lp, historico_etapas: hist, observacoes: obs, assinatura_tecnico: ass, assinatura: ass, status: stDest, data_hora_edicao: agora, fotos: editFotosNovas.map(f => ({ base64: f.base64, base64Puro: f.base64Puro, nome: f.nome, tipo: f.tipo })) };
+    if (ass) salvarAssinaturaCache(editVisitaId, ass);
     const idx = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(editVisitaId));
     if (idx >= 0) todasVisitas[idx] = mesclarVisitaComCacheStatus({ ...payload, respostas: lr }, todasVisitas[idx]);
     salvarCacheStatusVisita(editVisitaId, { status: stDest, data_hora_edicao: agora, historico_etapas: hist, reenviadoEm: !g ? Date.now() : undefined });
@@ -1859,7 +1999,7 @@
       const id = String(v.id_visita || v.id || ""), st = (v.status || "Pendente").trim(), nota = obterNotaVisita(v);
       const stHtml = st === "Em Correcao" ? `<span class="situacao-badge situacao-correcao">Correcao</span>` : st === "Concluido" ? `<span class="situacao-badge situacao-concluido">Concluido</span>` : `<span class="situacao-badge situacao-fila">Aguardando</span>`;
       const btn = st === "Em Correcao" ? `<button type="button" class="btn-warn btn-sm" onclick="abrirModalEdicaoCorrecao('${id}','tecnico')">Editar</button>` : `<button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${id}')">Ver</button>`;
-      return `<tr><td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}<div class="tec-acao-esq">${btn}</div></td><td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td><td class="acomp-col-situacao">${stHtml}</td><td class="acomp-col-nota ${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</td><td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}</td></tr>`;
+      return `<tr><td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td><td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td><td class="acomp-col-situacao">${stHtml}<div class="tec-acao-esq">${btn}</div></td><td class="acomp-col-nota ${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</td><td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}</td></tr>`;
     }).join("");
   }
   function renderizarPlanosAcaoGestor() {

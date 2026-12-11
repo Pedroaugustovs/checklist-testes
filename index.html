@@ -26,7 +26,7 @@
       --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 32px; overflow-x: hidden; }
 
     header {
@@ -367,37 +367,98 @@
       #tabelaAcompanhamento thead { display: none; }
       #tabelaProdutor tr {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        gap: 6px 8px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px 8px;
         align-items: center;
-        padding: 10px 4px;
+        padding: 9px 6px;
       }
       #tabelaProdutor td { border-bottom: none; padding: 0; }
-      #tabelaProdutor td.acomp-col-data { grid-column: 1; grid-row: 1; font-size: 0.76rem; }
-      #tabelaProdutor td.acomp-col-fazenda { grid-column: 2; grid-row: 1; min-width: 0; }
+
+      #tabelaProdutor td.acomp-col-data {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.2;
+      }
+      #tabelaProdutor td.acomp-col-data br { display: none; }
+      #tabelaProdutor td.acomp-col-data small { margin-left: 4px; font-size: 0.7rem; }
+
+      #tabelaProdutor td.acomp-col-fazenda {
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+        line-height: 1.25;
+      }
+      #tabelaProdutor td.acomp-col-fazenda strong {
+        display: block;
+        font-size: 0.86rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #tabelaProdutor td.acomp-col-fazenda small {
+        display: block;
+        font-size: 0.72rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
       #tabelaProdutor td.acomp-col-nota {
-        grid-column: 3;
+        grid-column: 2;
         grid-row: 1;
         text-align: right;
-        font-size: 0.78rem;
+        font-size: 0.74rem;
         white-space: nowrap;
       }
-      #tabelaProdutor td.acomp-col-registros {
-        grid-column: 1 / 3;
-        grid-row: 2;
-        margin-top: 2px;
-      }
       #tabelaProdutor td.acomp-col-situacao {
-        grid-column: 3;
+        grid-column: 2;
         grid-row: 2;
         display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 5px;
-        margin-top: 2px;
+        align-items: center;
+        justify-content: flex-end;
       }
-      #tabelaProdutor .tec-acao-esq { margin-top: 0; display: inline-flex; }
-      #tabelaProdutor tr + tr { border-top: 1px solid var(--border-soft); }
+      #tabelaProdutor .situacao-badge {
+        font-size: 0.66rem;
+        padding: 2px 7px;
+      }
+
+      #tabelaProdutor td.acomp-col-registros {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 2px;
+        padding-top: 6px;
+        border-top: 1px dashed var(--border-soft);
+      }
+      #tabelaProdutor .obs-folder-box {
+        flex: 1;
+        max-width: none;
+      }
+      #tabelaProdutor .obs-folder-toggle,
+      #tabelaProdutor .acomp-acao-btn {
+        height: 28px;
+        min-height: 28px;
+        padding: 0 10px;
+        font-size: 0.7rem;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #tabelaProdutor .obs-folder-toggle {
+        width: 100%;
+        justify-content: space-between;
+      }
+      #tabelaProdutor .acomp-acao-btn {
+        min-width: 72px;
+        flex-shrink: 0;
+      }
+      #tabelaProdutor tr + tr { border-top: 1px solid var(--border); }
     }
   </style>
 </head>
@@ -969,6 +1030,10 @@
   let perguntasConstrutorTemp = [], assinaturaTecnicoDataUrl = "", assinaturaDesenhada = false, autoSaveDebounceTimer = null, sincronizandoRascunhos = false, etapasExpandidasPorId = {};
   const ASSINATURAS_MEMORIA = new Map();
 
+  function escapeAttrJs(val) {
+    return String(val || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+  }
+
   function atualizarSidebarPerfil() {
     const ehGestor = perfilLogado === "gestor";
     const nome = ehGestor ? (gestorUsuarioAtivo || "Gestor") : (obterNomeTecnicoConectado() || "Tecnico");
@@ -1291,18 +1356,34 @@
     const nota = obterNotaVisita(visita), nomeTec = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor), assUrl = obterAssinaturaVisita(visita);
     const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis, listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
     const imagens = extrairImagensVisita(visita);
+
+    const latStr = String(visita.latitude || "").trim();
+    const lonStr = String(visita.longitude || "").trim();
+    const coordsTexto = (latStr && lonStr) ? `${latStr}, ${lonStr}` : (latStr || lonStr || "Nao informada");
+    const coordsLimpa = coordsTexto.replace(/\s*\(Simulado\)/i, "").trim();
+    const temCoordValida = /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(coordsLimpa);
+    const localizacaoHtml = temCoordValida
+      ? `${coordsTexto} (<a href="https://www.google.com/maps?q=${encodeURIComponent(coordsLimpa)}" target="_blank" style="color:#0369a1;text-decoration:underline;">Abrir no Mapa</a>)`
+      : coordsTexto;
+
     const linhasRespHtml = listaResp.map((r, i) => {
       const pl = listaPlanos.find(p => p.item === r.pergunta);
       const comp = [pl && pl.acao ? pl.acao : "", r.nota ? `Nota: ${r.nota}` : ""].filter(Boolean).join(" • ") || "-";
       return `<tr><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:600;">${r.pergunta || `Item ${i + 1}`}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:700;">${r.status || "-"}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;color:#92400e;">${comp}</td></tr>`;
     }).join("");
+
     const fotosGridHtml = imagens.length
-      ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">${imagens.map((img, idx) => `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px;text-align:center;page-break-inside:avoid;"><img src="${img.src}" alt="${img.label}" crossorigin="anonymous" referrerpolicy="no-referrer" style="width:100%;max-height:260px;object-fit:contain;background:#f8fafc;border-radius:4px;" onerror="if(this.dataset.fb!=='1'&&'${img.original.replace(/'/g,"")}'){this.dataset.fb='1';this.src='${img.original.replace(/'/g,"")}';}else{this.outerHTML='<div style=padding:14px;color:#b45309;font-size:11px>Imagem protegida no Drive: <a href=${img.original}>abrir link</a></div>';}" /><div style="font-size:11px;color:#475569;margin-top:4px;">${img.label || `Evidencia ${idx + 1}`}</div></div>`).join("")}</div>`
+      ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">${imagens.map((img, idx) => {
+          const origSafe = escapeAttrJs(img.original);
+          const fallbackDiv = `<div style='padding:14px;color:#b45309;font-size:11px'>Imagem protegida no Drive: <a href='${img.original}' target='_blank'>abrir link</a></div>`;
+          return `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px;text-align:center;page-break-inside:avoid;"><img src="${img.src}" alt="${img.label}" crossorigin="anonymous" referrerpolicy="no-referrer" style="width:100%;max-height:260px;object-fit:contain;background:#f8fafc;border-radius:4px;" onerror="if(this.dataset.fb!=='1'&&'${origSafe}'){this.dataset.fb='1';this.src='${origSafe}';}else{this.outerHTML=&quot;${fallbackDiv.replace(/"/g, "&quot;")}&quot;;}" /><div style="font-size:11px;color:#475569;margin-top:4px;">${img.label || `Evidencia ${idx + 1}`}</div></div>`;
+        }).join("")}</div>`
       : `<div style="color:#64748b;font-size:12px;">Nenhuma foto anexada nesta visita.</div>`;
+
     const assHtml = assUrl ? `<img src="${assUrl}" style="max-height:95px;border:1px solid #cbd5e1;padding:4px;background:#fff;border-radius:4px;" />` : `<div style="border-bottom:1px solid #334155;width:240px;height:42px;"></div>`;
     const w = window.open("", "_blank");
     if (!w) { mostrarToast("Permita pop-ups para abrir o relatorio PDF."); return; }
-    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>Relatorio - ${visita.fazenda || "Propriedade"}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}.topo{display:flex;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:14px}.nota-box{background:#f0fdf4;border:1px solid #16a34a;color:#166534;padding:8px 14px;border-radius:8px;font-weight:800;text-align:center}.grid-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:7px 8px;border:1px solid #cbd5e1}.obs-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#1b8a4b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar / Imprimir PDF</button></div><div class="topo"><div><h2 style="margin:0;color:#166534;">${visita.modelo_nome || "Relatorio de Visita Tecnica"}</h2><div>Propriedade: <strong>${visita.fazenda || "-"}</strong> • ID: ${visita.id_visita || "-"}</div></div><div class="nota-box">Nota Final<br>${nota} / 100 pts</div></div><div class="grid-info"><div><strong>Data/Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div><div><strong>Status:</strong> ${visita.status || "Pendente"}</div><div><strong>Tecnico:</strong> ${nomeTec}</div><div><strong>Entrevistado:</strong> ${visita.entrevistado_nome || "-"}</div></div><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Plano / Comentario</th></tr></thead><tbody>${linhasRespHtml}</tbody></table><h3>Evidencias (${imagens.length})</h3>${fotosGridHtml}<h3>Observacoes</h3><div class="obs-box">${visita.observacoes || "Sem observacoes."}</div><div style="margin-top:20px;">${assHtml}<div style="font-weight:700;margin-top:4px;">${nomeTec}</div></div></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>Relatorio - ${visita.fazenda || "Propriedade"}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}.topo{display:flex;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:14px}.nota-box{background:#f0fdf4;border:1px solid #16a34a;color:#166534;padding:8px 14px;border-radius:8px;font-weight:800;text-align:center}.grid-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:7px 8px;border:1px solid #cbd5e1}.obs-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#1b8a4b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar / Imprimir PDF</button></div><div class="topo"><div><h2 style="margin:0;color:#166534;">${visita.modelo_nome || "Relatorio de Visita Tecnica"}</h2><div>Propriedade: <strong>${visita.fazenda || "-"}</strong> • ID: ${visita.id_visita || "-"}</div></div><div class="nota-box">Nota Final<br>${nota} / 100 pts</div></div><div class="grid-info"><div><strong>Data/Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div><div><strong>Status:</strong> ${visita.status || "Pendente"}</div><div><strong>Tecnico:</strong> ${nomeTec}</div><div><strong>Entrevistado:</strong> ${visita.entrevistado_nome || "-"}${visita.entrevistado_cargo ? ` (${visita.entrevistado_cargo})` : ""}</div><div style="grid-column:1 / -1;"><strong>Localizacao (GPS):</strong> ${localizacaoHtml}</div></div><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Plano / Comentario</th></tr></thead><tbody>${linhasRespHtml}</tbody></table><h3>Evidencias (${imagens.length})</h3>${fotosGridHtml}<h3>Observacoes</h3><div class="obs-box">${visita.observacoes || "Sem observacoes."}</div><div style="margin-top:20px;">${assHtml}<div style="font-weight:700;margin-top:4px;">${nomeTec}</div></div></body></html>`);
     w.document.close();
   }
 
@@ -1330,13 +1411,7 @@
     return new Date(raw).getTime() || 0;
   }
   function pesoEtapaHistorico(tipo) {
-    const ordem = {
-      enviado: 1,
-      correcao: 2,
-      reenvio: 3,
-      edicao_gestor: 4,
-      concluido: 5
-    };
+    const ordem = { enviado: 1, correcao: 2, reenvio: 3, edicao_gestor: 4, concluido: 5 };
     return ordem[String(tipo || "").trim().toLowerCase()] || 9;
   }
   function mesclarHistoricosEtapas(a, b) {
@@ -2037,9 +2112,21 @@
     if (!ex.length) { tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita encontrada.</td></tr>`; return; }
     tb.innerHTML = ex.map(v => {
       const id = String(v.id_visita || v.id || ""), st = (v.status || "Pendente").trim(), nota = obterNotaVisita(v);
-      const stHtml = st === "Em Correcao" ? `<span class="situacao-badge situacao-correcao">Correcao</span>` : st === "Concluido" ? `<span class="situacao-badge situacao-concluido">Concluido</span>` : `<span class="situacao-badge situacao-fila">Aguardando</span>`;
-      const btn = st === "Em Correcao" ? `<button type="button" class="btn-warn btn-sm" onclick="abrirModalEdicaoCorrecao('${id}','tecnico')">Editar</button>` : `<button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${id}')">Ver</button>`;
-      return `<tr><td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td><td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td><td class="acomp-col-nota ${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</td><td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}</td><td class="acomp-col-situacao">${stHtml}<div class="tec-acao-esq">${btn}</div></td></tr>`;
+      const stHtml = st === "Em Correcao"
+        ? `<span class="situacao-badge situacao-correcao">Correcao</span>`
+        : st === "Concluido"
+          ? `<span class="situacao-badge situacao-concluido">Concluido</span>`
+          : `<span class="situacao-badge situacao-fila">Aguardando</span>`;
+      const btn = st === "Em Correcao"
+        ? `<button type="button" class="btn-warn btn-sm acomp-acao-btn" onclick="abrirModalEdicaoCorrecao('${id}','tecnico')">Editar</button>`
+        : `<button type="button" class="btn-secondary btn-sm acomp-acao-btn" onclick="abrirModalVisita('${id}')">Ver</button>`;
+      return `<tr>
+        <td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
+        <td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td>
+        <td class="acomp-col-nota ${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</td>
+        <td class="acomp-col-situacao">${stHtml}</td>
+        <td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}${btn}</td>
+      </tr>`;
     }).join("");
   }
   function renderizarPlanosAcaoGestor() {

@@ -159,7 +159,7 @@
     .btn-secondary:hover:not(:disabled) { background: var(--surface-alt); }
     .btn-warn { background: #d97706; color: #ffffff; }
     .btn-danger-outline { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 6px; height: 30px; line-height: 1; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; min-height: 32px; }
     .btn-full { width: 100%; }
 
     .stepper-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
@@ -275,17 +275,13 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
     th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; background: var(--surface-alt); }
-    .data-hora-cell { white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.28; }
-    .tec-acao-esq { margin-top: 0; }
-    .pill-ok { color: #15803d; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .pill-warn { color: #b45309; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .pill-fila { color: #0369a1; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .data-hora-cell { white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.35; }
+    .tec-acao-esq { margin-top: 6px; }
+    .pill-ok { color: #15803d; font-weight: 700; }
+    .pill-warn { color: #b45309; font-weight: 700; }
+    .pill-fila { color: #0369a1; font-weight: 700; }
 
-<<<<<<< HEAD
-    .situacao-badge { display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
-=======
     .situacao-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
->>>>>>> 564f8faad388445b885dcb7a60117c31062eb4e3
     .situacao-fila { background: #e0f2fe; color: #0369a1; }
     .situacao-correcao { background: #fef3c7; color: #92400e; }
     .situacao-concluido { background: #dcfce7; color: #166534; }
@@ -293,30 +289,11 @@
     .corr-box { margin-top: 8px; padding: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; }
     .corr-box input { margin-bottom: 8px; font-size: 0.84rem; }
 
-<<<<<<< HEAD
-    .obs-folder-box { display: inline-block; width: auto; max-width: 100%; vertical-align: top; }
-    .obs-folder-toggle {
-      height: 28px;
-      min-width: 106px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 0 9px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--text-soft);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 7px;
-=======
     .obs-folder-box { display: inline-block; width: auto; max-width: 158px; vertical-align: top; }
     .obs-folder-toggle {
       width: auto; min-width: 118px; background: #f8fafc; border: 1px solid #cbd5e1;
       border-radius: 6px; padding: 4px 8px; font-size: 0.69rem; font-weight: 700;
       color: var(--text-soft); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
->>>>>>> 564f8faad388445b885dcb7a60117c31062eb4e3
       white-space: nowrap;
     }
     .obs-folder-body { margin-top: 6px; width: min(290px, 84vw); background: #fff; border: 1px solid var(--border-soft); border-radius: 7px; padding: 8px 10px; font-size: 0.78rem; }
@@ -381,13 +358,8 @@
       .summary-num { font-size: 0.84rem; white-space: nowrap; }
       .summary-lbl { font-size: 0.62rem; }
       #resumoPlanosEtapa3 { font-size: 0.72rem !important; line-height: 1.25; }
-<<<<<<< HEAD
-      .obs-folder-box { max-width: 100%; }
-      .obs-folder-toggle { height: 28px; min-width: 104px; padding: 0 8px; font-size: 0.67rem; }
-=======
       .obs-folder-box { max-width: 170px; }
       .obs-folder-toggle { min-width: 112px; padding: 5px 8px; font-size: 0.68rem; }
->>>>>>> 564f8faad388445b885dcb7a60117c31062eb4e3
       .rascunho-acoes-esq { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; min-width: 78px; }
       #syncRascunhoBadge { display: none; }
 
@@ -396,43 +368,6 @@
       #tabelaProdutor tr {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
-<<<<<<< HEAD
-        grid-template-rows: auto auto;
-        gap: 8px 10px;
-        align-items: center;
-        padding: 11px 6px;
-      }
-      #tabelaProdutor td { border-bottom: none; padding: 0; }
-      #tabelaProdutor td.acomp-col-data {
-        grid-column: 1;
-        grid-row: 1;
-        font-size: 0.74rem;
-        color: var(--muted);
-        align-self: start;
-      }
-      #tabelaProdutor td.acomp-col-fazenda {
-        grid-column: 2;
-        grid-row: 1;
-        min-width: 0;
-        align-self: start;
-      }
-      #tabelaProdutor td.acomp-col-fazenda strong {
-        display: block;
-        font-size: 0.9rem;
-        line-height: 1.2;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      #tabelaProdutor td.acomp-col-fazenda small {
-        display: block;
-        font-size: 0.74rem;
-        line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-=======
         gap: 6px 8px;
         align-items: center;
         padding: 10px 4px;
@@ -440,52 +375,28 @@
       #tabelaProdutor td { border-bottom: none; padding: 0; }
       #tabelaProdutor td.acomp-col-data { grid-column: 1; grid-row: 1; font-size: 0.76rem; }
       #tabelaProdutor td.acomp-col-fazenda { grid-column: 2; grid-row: 1; min-width: 0; }
->>>>>>> 564f8faad388445b885dcb7a60117c31062eb4e3
       #tabelaProdutor td.acomp-col-nota {
         grid-column: 3;
         grid-row: 1;
         text-align: right;
-<<<<<<< HEAD
-        font-size: 0.8rem;
-        font-weight: 800;
-        white-space: nowrap;
-        align-self: start;
-=======
         font-size: 0.78rem;
         white-space: nowrap;
->>>>>>> 564f8faad388445b885dcb7a60117c31062eb4e3
       }
       #tabelaProdutor td.acomp-col-registros {
         grid-column: 1 / 3;
         grid-row: 2;
-<<<<<<< HEAD
-        display: flex;
-        align-items: center;
-=======
         margin-top: 2px;
->>>>>>> 564f8faad388445b885dcb7a60117c31062eb4e3
       }
       #tabelaProdutor td.acomp-col-situacao {
         grid-column: 3;
         grid-row: 2;
         display: flex;
-<<<<<<< HEAD
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 6px;
-        flex-shrink: 0;
-      }
-      #tabelaProdutor .tec-acao-esq { display: inline-flex; align-items: center; }
-      #tabelaProdutor .tec-acao-esq .btn-sm { height: 28px; padding: 0 10px; font-size: 0.74rem; }
-=======
         flex-direction: column;
         align-items: flex-end;
         gap: 5px;
         margin-top: 2px;
       }
       #tabelaProdutor .tec-acao-esq { margin-top: 0; display: inline-flex; }
->>>>>>> 564f8faad388445b885dcb7a60117c31062eb4e3
       #tabelaProdutor tr + tr { border-top: 1px solid var(--border-soft); }
     }
   </style>
@@ -2128,11 +2039,7 @@
       const id = String(v.id_visita || v.id || ""), st = (v.status || "Pendente").trim(), nota = obterNotaVisita(v);
       const stHtml = st === "Em Correcao" ? `<span class="situacao-badge situacao-correcao">Correcao</span>` : st === "Concluido" ? `<span class="situacao-badge situacao-concluido">Concluido</span>` : `<span class="situacao-badge situacao-fila">Aguardando</span>`;
       const btn = st === "Em Correcao" ? `<button type="button" class="btn-warn btn-sm" onclick="abrirModalEdicaoCorrecao('${id}','tecnico')">Editar</button>` : `<button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${id}')">Ver</button>`;
-<<<<<<< HEAD
-      return `<tr><td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td><td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td><td class="acomp-col-nota ${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota}/100</td><td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}</td><td class="acomp-col-situacao">${stHtml}<div class="tec-acao-esq">${btn}</div></td></tr>`;
-=======
       return `<tr><td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td><td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td><td class="acomp-col-nota ${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</td><td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}</td><td class="acomp-col-situacao">${stHtml}<div class="tec-acao-esq">${btn}</div></td></tr>`;
->>>>>>> 564f8faad388445b885dcb7a60117c31062eb4e3
     }).join("");
   }
   function renderizarPlanosAcaoGestor() {

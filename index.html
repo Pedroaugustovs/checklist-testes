@@ -776,8 +776,8 @@
         </div>
         <div class="table-wrap-acomp">
           <table id="tabelaAcompanhamento">
-            <thead><tr><th>Data/Hora</th><th>Fazenda &amp; Entrevistado</th><th>Situacao</th><th>Nota</th><th>Registros</th></tr></thead>
-            <tbody id="tabelaProdutor"><tr><td colspan="5" style="color:var(--muted);">Carregando visitas...</td></tr></tbody>
+            <thead><tr><th>Data/Hora</th><th>Fazenda &amp; Entrevistado</th><th>Situacao</th><th>Registros</th></tr></thead>
+            <tbody id="tabelaProdutor"><tr><td colspan="4" style="color:var(--muted);">Carregando visitas...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -2109,7 +2109,10 @@
     document.getElementById("qtdVoltouCorrecao").textContent = fil.filter(v => (v.status || "Pendente").trim() === "Em Correcao").length;
     document.getElementById("qtdConcluidasProdutor").textContent = fil.filter(v => (v.status || "Pendente").trim() === "Concluido").length;
     const ex = filtroProdutorAtual === "Todos" ? fil : fil.filter(v => (v.status || "Pendente").trim() === filtroProdutorAtual);
-    if (!ex.length) { tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita encontrada.</td></tr>`; return; }
+    if (!ex.length) {
+    tb.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Nenhuma visita encontrada.</td></tr>`;
+    return;
+    }
     tb.innerHTML = ex.map(v => {
       const id = String(v.id_visita || v.id || ""), st = (v.status || "Pendente").trim(), nota = obterNotaVisita(v);
       const stHtml = st === "Em Correcao"
@@ -2123,7 +2126,6 @@
       return `<tr>
         <td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
         <td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td>
-        <td class="acomp-col-nota ${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</td>
         <td class="acomp-col-situacao">${stHtml}</td>
         <td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}${btn}</td>
       </tr>`;

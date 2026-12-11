@@ -162,25 +162,28 @@
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; min-height: 32px; }
     .btn-full { width: 100%; }
 
-    .stepper-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stepper-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
     .step-btn {
-      padding: 9px 8px;
-      border-radius: 8px;
+      min-width: 0;
+      padding: 6px 5px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
+      line-height: 1.15;
     }
+    .step-btn span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .step-btn.active { background: var(--primary-soft); border-color: var(--primary); color: #166534; }
     .step-btn.done { border-color: #86efac; color: #15803d; background: #ffffff; }
     .step-btn.locked { opacity: 0.55; }
-    .step-num { font-size: 0.68rem; text-transform: uppercase; }
+    .step-num { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.02em; }
 
     .fazenda-picker-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
     .fazenda-picker-row select { flex: 1; font-size: 0.85rem; padding: 7px 9px; }
@@ -264,10 +267,10 @@
     .sig-canvas { width: 100%; height: 150px; display: block; border: 1px dashed #94a3b8; border-radius: 7px; touch-action: none; cursor: crosshair; }
     .sig-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 
-    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .summary-box { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 12px; text-align: center; }
-    .summary-num { font-size: 1.3rem; font-weight: 800; }
-    .summary-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .summary-box { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 10px 8px; text-align: center; min-width: 0; }
+    .summary-num { font-size: 1.15rem; font-weight: 800; }
+    .summary-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
@@ -328,12 +331,12 @@
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; z-index: 99; }
 
     @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
-      .sidebar { position: static; padding: 10px; }
-      .mobile-tab-switcher { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 6px; }
-      .mobile-tab-arrow { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.15rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+      .container { grid-template-columns: 1fr; gap: 10px; padding: 0 10px; margin: 10px auto; }
+      .sidebar { position: static; padding: 8px 10px; }
+      .mobile-tab-switcher { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 6px; }
+      .mobile-tab-arrow { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
       .tabs { display: flex; flex-direction: row; justify-content: center; align-items: center; flex: 1; min-width: 0; }
-      .tab-btn { display: none; width: 100%; justify-content: center; text-align: center; background: var(--surface); border: 1px solid var(--border); color: var(--primary); font-weight: 700; padding: 9px 12px; }
+      .tab-btn { display: none; width: 100%; justify-content: center; text-align: center; background: var(--surface); border: 1px solid var(--border); color: var(--primary); font-weight: 700; padding: 8px 10px; font-size: 0.82rem; }
       .tab-btn.active { display: inline-flex; gap: 6px; }
     }
     @media (min-width: 901px) {
@@ -341,8 +344,14 @@
       .mobile-tab-switcher { display: block; margin-top: 0; }
     }
     @media (max-width: 680px) {
+      .card { padding: 12px; margin-bottom: 10px; }
+      .item-check { padding: 11px; }
       .grid-2, .grid-3, .role-choice-grid { grid-template-columns: 1fr; }
       .opt-group { grid-template-columns: 1fr; }
+      .summary-grid { gap: 6px; }
+      .summary-num { font-size: 1rem; }
+      .obs-folder-box { min-width: 128px; max-width: 210px; }
+      .rascunho-acoes-esq { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; min-width: 82px; }
       #syncRascunhoBadge { display: none; }
     }
   </style>
@@ -633,7 +642,7 @@
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>Ultima Edicao</th><th>Aba / Modelo</th><th>Fazenda &amp; Entrevistado</th><th>Progresso</th><th>Acao</th></tr></thead>
+            <thead><tr><th>Acao</th><th>Ultima Edicao</th><th>Aba / Modelo</th><th>Fazenda &amp; Entrevistado</th><th>Progresso</th></tr></thead>
             <tbody id="tabelaRascunhos"><tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr></tbody>
           </table>
         </div>
@@ -1175,7 +1184,16 @@
   function obterTodosModelos() { try { const raw = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); return [...MODELOS_PADRAO, ...(Array.isArray(raw) ? raw : [])]; } catch { return MODELOS_PADRAO; } }
   function obterModeloAtivo() { const l = obterTodosModelos(); return l.find(m => m.id === modeloAtivoId) || l[0]; }
   function obterItensAtivos() { return Array.isArray(obterModeloAtivo().itens) ? obterModeloAtivo().itens : []; }
-  function chaveEventoHistorico(ev) { return [ev?.tipo, ev?.titulo, ev?.dataHora, ev?.detalhe].map(x => String(x || "").trim().toLowerCase()).join("|"); }
+  function normalizarMinutoHistorico(t) {
+    const c = formatarDataHoraCurta(t || "");
+    const m = c.match(/^(\d{2}\/\d{2}\/\d{2})\s*-\s*(\d{2}:\d{2})/);
+    return m ? `${m[1]} ${m[2]}` : c.toLowerCase();
+  }
+  function chaveEventoHistorico(ev) {
+    const tipo = String(ev?.tipo || "enviado").trim().toLowerCase();
+    const min = normalizarMinutoHistorico(ev?.dataHora || "");
+    return `${tipo}|${min}`;
+  }
   function parseDataHoraOrdenacao(t) {
     const raw = String(t || "").trim(); if (!raw || raw === "-") return 0;
     const br = raw.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:\s*-\s*(\d{2}):(\d{2}))?$/);
@@ -1186,8 +1204,13 @@
     const m = new Map();
     [a, b].forEach(arr => Array.isArray(arr) && arr.forEach(ev => {
       if (!ev || typeof ev !== "object") return;
-      const n = { tipo: String(ev.tipo || "enviado").trim(), titulo: String(ev.titulo || "Atualizacao").trim(), dataHora: formatarDataHoraCurta(ev.dataHora || ""), detalhe: String(ev.detalhe || "").trim() };
-      const k = chaveEventoHistorico(n); if (k && !m.has(k)) m.set(k, n);
+      const tipoRaw = String(ev.tipo || "enviado").trim().toLowerCase();
+      const tipo = tipoRaw === "edicao_gestor" ? "edicao_gestor" : tipoRaw;
+      const n = { tipo, titulo: String(ev.titulo || "Atualizacao").trim(), dataHora: formatarDataHoraCurta(ev.dataHora || ""), detalhe: String(ev.detalhe || "").trim() };
+      const k = chaveEventoHistorico(n);
+      if (!k) return;
+      const ant = m.get(k);
+      if (!ant || (n.titulo.length > ant.titulo.length) || (n.detalhe.length > ant.detalhe.length)) m.set(k, n);
     }));
     return Array.from(m.values()).sort((x, y) => parseDataHoraOrdenacao(x.dataHora) - parseDataHoraOrdenacao(y.dataHora));
   }
@@ -1199,7 +1222,8 @@
     if (v && (v.data_correcao || v.motivo_correcao)) d.push({ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_correcao || v.data_hora_edicao || ""), detalhe: v.motivo_correcao || "Ajuste solicitado pelo gestor." });
     if (v && v.data_hora_edicao) { const r = st === "Pendente" && Boolean(v.motivo_correcao || v.data_correcao); d.push({ tipo: r ? "reenvio" : "edicao_gestor", titulo: r ? "Corrigido e reenviado pelo tecnico" : `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_hora_edicao), detalhe: r ? "Correcao enviada para nova avaliacao." : "Ajustes realizados na revisao." }); }
     if (st === "Concluido") d.push({ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_conclusao || v?.data_hora_edicao || ""), detalhe: "Visita aprovada e encerrada." });
-    return mesclarHistoricosEtapas(v?.historico_etapas, d);
+    const temHistoricoNuvem = Array.isArray(v?.historico_etapas) && v.historico_etapas.length > 0;
+    return temHistoricoNuvem ? mesclarHistoricosEtapas(d, v.historico_etapas) : mesclarHistoricosEtapas([], d);
   }
   function alternarEtapasPasta(k) { etapasExpandidasPorId[k] = !etapasExpandidasPorId[k]; renderizarTabela(); if (modalDetalhesVisitaId) abrirModalVisita(modalDetalhesVisitaId); }
   function renderizarPastaObservacoesHtml(v, ctx = "tabela") {
@@ -1301,7 +1325,7 @@
   function renderizarTabelaRascunhos() {
     const tb = document.getElementById("tabelaRascunhos"); if (!tb) return; const l = lerRascunhos();
     if (!l.length) { tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>`; return; }
-    tb.innerHTML = l.map(r => `<tr><td class="data-hora-cell">${formatarDataHoraDuasLinhas(r.atualizadoEm)}</td><td><span class="item-area-tag">${r.modeloNome || "Checklist"}</span></td><td><strong>${r.fazenda}</strong><br><small style="color:var(--muted);">${r.entrevistadoNome || "Entrevistado nao informado"}</small></td><td><span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span></td><td><div class="action-group"><button type="button" class="btn-primary btn-sm" onclick="continuarRascunho('${r.id}')">Continuar</button><button type="button" class="btn-danger-outline btn-sm" onclick="removerRascunhoPorId('${r.id}')">Excluir</button></div></td></tr>`).join("");
+    tb.innerHTML = l.map(r => `<tr><td><div class="rascunho-acoes-esq"><button type="button" class="btn-primary btn-sm" onclick="continuarRascunho('${r.id}')">Continuar</button><button type="button" class="btn-danger-outline btn-sm" onclick="removerRascunhoPorId('${r.id}')">Excluir</button></div></td><td class="data-hora-cell">${formatarDataHoraDuasLinhas(r.atualizadoEm)}</td><td><span class="item-area-tag">${r.modeloNome || "Checklist"}</span></td><td><strong>${r.fazenda}</strong><br><small style="color:var(--muted);">${r.entrevistadoNome || "Entrevistado nao informado"}</small></td><td><span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span></td></tr>`).join("");
   }
 
   function adicionarPerguntaNoConstrutor() {

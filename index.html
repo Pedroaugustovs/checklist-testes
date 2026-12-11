@@ -27,7 +27,7 @@
     }
 
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 32px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 32px; overflow-x: hidden; }
 
     header {
       background: var(--surface);
@@ -268,9 +268,9 @@
     .sig-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 
     .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .summary-box { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 10px 8px; text-align: center; min-width: 0; }
-    .summary-num { font-size: 1.15rem; font-weight: 800; }
-    .summary-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .summary-box { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 10px 8px; text-align: center; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .summary-num { font-size: 1.1rem; font-weight: 800; line-height: 1.2; }
+    .summary-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 3px; font-weight: 600; line-height: 1.15; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
@@ -281,7 +281,7 @@
     .pill-warn { color: #b45309; font-weight: 700; }
     .pill-fila { color: #0369a1; font-weight: 700; }
 
-    .situacao-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+    .situacao-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
     .situacao-fila { background: #e0f2fe; color: #0369a1; }
     .situacao-correcao { background: #fef3c7; color: #92400e; }
     .situacao-concluido { background: #dcfce7; color: #166534; }
@@ -289,7 +289,7 @@
     .corr-box { margin-top: 8px; padding: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; }
     .corr-box input { margin-bottom: 8px; font-size: 0.84rem; }
 
-    .obs-folder-box { min-width: 150px; max-width: 260px; }
+    .obs-folder-box { min-width: 140px; max-width: 260px; }
     .obs-folder-toggle { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 9px; font-size: 0.75rem; font-weight: 700; color: var(--text-soft); cursor: pointer; display: flex; justify-content: space-between; }
     .obs-folder-body { margin-top: 6px; background: #fff; border: 1px solid var(--border-soft); border-radius: 7px; padding: 8px 10px; font-size: 0.78rem; }
     .obs-text-block { background: #f8fafc; border-left: 3px solid #94a3b8; padding: 5px 8px; border-radius: 4px; margin-bottom: 8px; }
@@ -344,15 +344,36 @@
       .mobile-tab-switcher { display: block; margin-top: 0; }
     }
     @media (max-width: 680px) {
-      .card { padding: 12px; margin-bottom: 10px; }
-      .item-check { padding: 11px; }
+      .card { padding: 11px; margin-bottom: 10px; }
+      .item-check { padding: 10px; }
       .grid-2, .grid-3, .role-choice-grid { grid-template-columns: 1fr; }
       .opt-group { grid-template-columns: 1fr; }
-      .summary-grid { gap: 6px; }
-      .summary-num { font-size: 1rem; }
-      .obs-folder-box { min-width: 128px; max-width: 210px; }
-      .rascunho-acoes-esq { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; min-width: 82px; }
+      .summary-grid { gap: 5px; margin-bottom: 10px; }
+      .summary-box { padding: 8px 5px; border-radius: 8px; }
+      .summary-num { font-size: 0.84rem; white-space: nowrap; }
+      .summary-lbl { font-size: 0.62rem; }
+      #resumoPlanosEtapa3 { font-size: 0.72rem !important; line-height: 1.25; }
+      .obs-folder-box { min-width: 0; max-width: none; width: 100%; }
+      .rascunho-acoes-esq { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; min-width: 78px; }
       #syncRascunhoBadge { display: none; }
+
+      .table-wrap-acomp { overflow-x: visible; }
+      #tabelaAcompanhamento thead { display: none; }
+      #tabelaProdutor tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 4px 8px;
+        align-items: center;
+        padding: 9px 4px;
+      }
+      #tabelaProdutor td { border-bottom: none; padding: 0; }
+      #tabelaProdutor td.acomp-col-data { grid-column: 1; grid-row: 1; font-size: 0.76rem; }
+      #tabelaProdutor td.acomp-col-fazenda { grid-column: 2; grid-row: 1; min-width: 0; }
+      #tabelaProdutor td.acomp-col-nota { grid-column: 3; grid-row: 1; text-align: right; font-size: 0.78rem; white-space: nowrap; }
+      #tabelaProdutor td.acomp-col-situacao { grid-column: 1 / 3; grid-row: 2; }
+      #tabelaProdutor td.acomp-col-registros { grid-column: 1 / -1; grid-row: 3; margin-top: 4px; }
+      #tabelaProdutor .tec-acao-esq { margin-top: 4px; }
+      #tabelaProdutor tr + tr { border-top: 1px solid var(--border-soft); }
     }
   </style>
 </head>
@@ -586,9 +607,9 @@
 
         <div id="etapaCampo3" class="hidden">
           <div class="summary-grid">
-            <div class="summary-box"><div id="resumoNotaEtapa3" class="summary-num pill-ok">0 / 100 pts</div><div class="summary-lbl">Pontuacao Final</div></div>
-            <div class="summary-box"><div id="resumoPlanosEtapa3" style="font-size:0.84rem; font-weight:700;">0 plano(s)</div><div class="summary-lbl">Resumo do Checklist</div></div>
-            <div class="summary-box"><div id="contadorFotosBadge" class="summary-num" style="font-size:1.1rem; color:#0369a1;">0 arq.</div><div class="summary-lbl">Fotos Anexadas</div></div>
+            <div class="summary-box"><div id="resumoNotaEtapa3" class="summary-num pill-ok">0 / 100 pts</div><div class="summary-lbl">Pontuacao</div></div>
+            <div class="summary-box"><div id="resumoPlanosEtapa3" style="font-size:0.82rem; font-weight:700;">0 plano(s)</div><div class="summary-lbl">Resumo</div></div>
+            <div class="summary-box"><div id="contadorFotosBadge" class="summary-num" style="font-size:1rem; color:#0369a1;">0 arq.</div><div class="summary-lbl">Fotos</div></div>
           </div>
 
           <div class="card-header-flex" style="margin-bottom:6px;">
@@ -662,7 +683,7 @@
         </div>
         <div class="summary-grid">
           <div class="summary-box"><div id="qtdFilaGestor" class="summary-num pill-fila">0</div><div class="summary-lbl">Na Fila</div></div>
-          <div class="summary-box"><div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div><div class="summary-lbl">Devolvida p/ Correcao</div></div>
+          <div class="summary-box"><div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div><div class="summary-lbl">Devolvida</div></div>
           <div class="summary-box"><div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div><div class="summary-lbl">Concluidas</div></div>
         </div>
         <div class="action-group" style="margin-bottom:12px;">
@@ -671,8 +692,8 @@
           <button type="button" id="btnProdCorrecao" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Em Correcao')">Devolvida</button>
           <button type="button" id="btnProdConcluido" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
+        <div class="table-wrap-acomp">
+          <table id="tabelaAcompanhamento">
             <thead><tr><th>Data/Hora</th><th>Fazenda &amp; Entrevistado</th><th>Situacao</th><th>Nota</th><th>Registros</th></tr></thead>
             <tbody id="tabelaProdutor"><tr><td colspan="5" style="color:var(--muted);">Carregando visitas...</td></tr></tbody>
           </table>
@@ -1577,8 +1598,9 @@
     document.getElementById("notaAoVivoBadge").textContent = `${calc.nota100} / 100 pts`;
     document.getElementById("qProgressoLabel").textContent = `${pct}% (${m}/${it.length}) • ${calc.nota100}/100 pts`;
     document.getElementById("qProgressoFill").style.width = `${pct}%`;
-    const r3 = document.getElementById("resumoNotaEtapa3"); if (r3) { r3.textContent = `${calc.nota100} / 100 pts`; r3.className = `summary-num ${calc.nota100 >= 80 ? "pill-ok" : "pill-warn"}`; }
-    document.getElementById("resumoPlanosEtapa3").innerHTML = `<strong>${Object.values(planosAcao).filter(v => String(v || "").trim()).length}</strong> plano(s) de acao<br>${m}/${it.length} respondidas`;
+    const r3 = document.getElementById("resumoNotaEtapa3"); if (r3) { r3.textContent = `${calc.nota100}/100 pts`; r3.className = `summary-num ${calc.nota100 >= 80 ? "pill-ok" : "pill-warn"}`; }
+    const qtdPlanos = Object.values(planosAcao).filter(v => String(v || "").trim()).length;
+    document.getElementById("resumoPlanosEtapa3").innerHTML = `<strong>${qtdPlanos}</strong> plano(s)<br><span style="color:var(--muted);">${m}/${it.length} itens</span>`;
     atualizarBotoesEtapaCampo();
   }
   function irParaEtapaCampo(e) {
@@ -1628,18 +1650,9 @@
   function iniciarChecklist() { respostas = {}; planosAcao = {}; notasPerguntas = {}; notaAbertaPorPergunta = {}; infoAbertaPorPergunta = {}; perguntaAtualIdx = 0; renderizarAbasModelos(); atualizarContadorChecklist(); renderizarPerguntaAtual(); }
 
   function abrirSeletorFoto(tipo) {
-    const mapa = {
-      camera: "fotoCameraInput",
-      galeria: "fotoGaleriaInput",
-      edit_camera: "editFotoCameraInput",
-      edit_galeria: "editFotoGaleriaInput"
-    };
-    const el = document.getElementById(mapa[tipo]);
-    if (!el) return;
-    el.value = "";
-    el.click();
+    const mapa = { camera: "fotoCameraInput", galeria: "fotoGaleriaInput", edit_camera: "editFotoCameraInput", edit_galeria: "editFotoGaleriaInput" };
+    const el = document.getElementById(mapa[tipo]); if (!el) return; el.value = ""; el.click();
   }
-
   function comprimirArquivoImagem(file) {
     return new Promise((resolve) => {
       if (!file) return resolve(null);
@@ -1649,80 +1662,34 @@
           const dataUrlOriginal = String(reader.result || "");
           if (!dataUrlOriginal.startsWith("data:image/")) return resolve(null);
           let origem = null, larguraOrig = 0, alturaOrig = 0;
-          if (typeof createImageBitmap === "function") {
-            try {
-              const bmp = await createImageBitmap(file);
-              origem = bmp; larguraOrig = bmp.width; alturaOrig = bmp.height;
-            } catch {}
-          }
-          if (!origem) {
-            const img = await new Promise((res, rej) => {
-              const i = new Image();
-              i.onload = () => res(i);
-              i.onerror = rej;
-              i.src = dataUrlOriginal;
-            });
-            origem = img; larguraOrig = img.width; alturaOrig = img.height;
-          }
-          const maxLado = 1920;
-          let w = larguraOrig || 1280, h = alturaOrig || 720;
-          if (w > maxLado || h > maxLado) {
-            if (w >= h) { h = Math.max(1, Math.round((h * maxLado) / w)); w = maxLado; }
-            else { w = Math.max(1, Math.round((w * maxLado) / h)); h = maxLado; }
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext("2d", { alpha: false });
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, w, h);
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(origem, 0, 0, w, h);
+          if (typeof createImageBitmap === "function") { try { const bmp = await createImageBitmap(file); origem = bmp; larguraOrig = bmp.width; alturaOrig = bmp.height; } catch {} }
+          if (!origem) { const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrlOriginal; }); origem = img; larguraOrig = img.width; alturaOrig = img.height; }
+          const maxLado = 1920; let w = larguraOrig || 1280, h = alturaOrig || 720;
+          if (w > maxLado || h > maxLado) { if (w >= h) { h = Math.max(1, Math.round((h * maxLado) / w)); w = maxLado; } else { w = Math.max(1, Math.round((w * maxLado) / h)); h = maxLado; } }
+          const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d", { alpha: false }); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(origem, 0, 0, w, h);
           if (origem && typeof origem.close === "function") origem.close();
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
-          const base64Puro = dataUrl.split(",")[1] || "";
-          resolve({
-            id: "FOTO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-            base64: dataUrl,
-            base64Puro,
-            nome: (file.name || `foto_${Date.now()}.jpg`).replace(/\.(heic|heif|png|webp)$/i, ".jpg"),
-            tipo: "image/jpeg",
-            tamanhoKb: Math.max(1, Math.round((base64Puro.length * 0.75) / 1024))
-          });
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.92), base64Puro = dataUrl.split(",")[1] || "";
+          resolve({ id: "FOTO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), base64: dataUrl, base64Puro, nome: (file.name || `foto_${Date.now()}.jpg`).replace(/\.(heic|heif|png|webp)$/i, ".jpg"), tipo: "image/jpeg", tamanhoKb: Math.max(1, Math.round((base64Puro.length * 0.75) / 1024)) });
         } catch {
           const raw = String(reader.result || "");
-          if (raw.startsWith("data:image/")) {
-            const b64 = raw.split(",")[1] || "";
-            resolve({
-              id: "FOTO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-              base64: raw,
-              base64Puro: b64,
-              nome: file.name || `foto_${Date.now()}.jpg`,
-              tipo: file.type || "image/jpeg",
-              tamanhoKb: Math.max(1, Math.round((b64.length * 0.75) / 1024))
-            });
-          } else resolve(null);
+          if (raw.startsWith("data:image/")) { const b64 = raw.split(",")[1] || ""; resolve({ id: "FOTO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), base64: raw, base64Puro: b64, nome: file.name || `foto_${Date.now()}.jpg`, tipo: file.type || "image/jpeg", tamanhoKb: Math.max(1, Math.round((b64.length * 0.75) / 1024)) }); }
+          else resolve(null);
         }
       };
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(file);
+      reader.onerror = () => resolve(null); reader.readAsDataURL(file);
     });
   }
-
   async function adicionarArquivosFoto(fl) {
     const lista = Array.from(fl || []).filter(x => x && (String(x.type || "").startsWith("image/") || /\.(jpe?g|png|webp|heic|heif)$/i.test(String(x.name || ""))));
     if (!lista.length) return;
     mostrarToast(`Processando ${lista.length} foto(s)...`);
     let adicionadas = 0;
-    for (const f of lista) {
-      const o = await comprimirArquivoImagem(f);
-      if (o) { fotosAnexadas.push(o); adicionadas++; }
-    }
-    document.getElementById("fotoCameraInput").value = "";
-    document.getElementById("fotoGaleriaInput").value = "";
+    for (const f of lista) { const o = await comprimirArquivoImagem(f); if (o) { fotosAnexadas.push(o); adicionadas++; } }
+    document.getElementById("fotoCameraInput").value = ""; document.getElementById("fotoGaleriaInput").value = "";
     renderizarPreviewFotos();
     if (adicionadas > 0) mostrarToast(`${adicionadas} foto(s) anexada(s) em alta qualidade.`);
-    else mostrarToast("Nao foi possivel ler a imagem selecionada.");
   }
   function removerFotoAnexada(id) { fotosAnexadas = fotosAnexadas.filter(f => f.id !== id); renderizarPreviewFotos(); }
   function limparFotosAnexadas() { fotosAnexadas = []; renderizarPreviewFotos(); }
@@ -1779,8 +1746,7 @@
   async function adicionarFotosEdicao(fl) {
     const lista = Array.from(fl || []).filter(x => x && (String(x.type || "").startsWith("image/") || /\.(jpe?g|png|webp|heic|heif)$/i.test(String(x.name || ""))));
     for (const f of lista) { const o = await comprimirArquivoImagem(f); if (o) editFotosNovas.push(o); }
-    document.getElementById("editFotoCameraInput").value = "";
-    document.getElementById("editFotoGaleriaInput").value = "";
+    document.getElementById("editFotoCameraInput").value = ""; document.getElementById("editFotoGaleriaInput").value = "";
     renderizarFotosEdicaoCorrecao();
   }
   function removerFotoEdicao(id) { editFotosNovas = editFotosNovas.filter(f => f.id !== id); renderizarFotosEdicaoCorrecao(); }
@@ -1893,7 +1859,7 @@
       const id = String(v.id_visita || v.id || ""), st = (v.status || "Pendente").trim(), nota = obterNotaVisita(v);
       const stHtml = st === "Em Correcao" ? `<span class="situacao-badge situacao-correcao">Correcao</span>` : st === "Concluido" ? `<span class="situacao-badge situacao-concluido">Concluido</span>` : `<span class="situacao-badge situacao-fila">Aguardando</span>`;
       const btn = st === "Em Correcao" ? `<button type="button" class="btn-warn btn-sm" onclick="abrirModalEdicaoCorrecao('${id}','tecnico')">Editar</button>` : `<button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${id}')">Ver</button>`;
-      return `<tr><td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}<div class="tec-acao-esq">${btn}</div></td><td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td><td>${stHtml}</td><td class="${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</td><td>${renderizarPastaObservacoesHtml(v, "acomp")}</td></tr>`;
+      return `<tr><td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}<div class="tec-acao-esq">${btn}</div></td><td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td><td class="acomp-col-situacao">${stHtml}</td><td class="acomp-col-nota ${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</td><td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}</td></tr>`;
     }).join("");
   }
   function renderizarPlanosAcaoGestor() {

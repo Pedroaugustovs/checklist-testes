@@ -139,6 +139,16 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    .subcard-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .field-hint { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
 
     .btn {
       padding: 10px 14px;
@@ -359,7 +369,7 @@
     @media (max-width: 680px) {
       .card { padding: 11px; margin-bottom: 10px; }
       .item-check { padding: 10px; }
-      .grid-2, .grid-3, .role-choice-grid, .plano-campos-grid { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4, .role-choice-grid, .plano-campos-grid { grid-template-columns: 1fr; }
       .opt-group { grid-template-columns: 1fr; }
       .summary-grid { gap: 5px; margin-bottom: 10px; }
       .summary-box { padding: 8px 5px; border-radius: 8px; }
@@ -368,8 +378,33 @@
       #resumoPlanosEtapa3 { font-size: 0.72rem !important; line-height: 1.25; }
       .obs-folder-box { max-width: 170px; }
       .obs-folder-toggle { min-width: 112px; padding: 5px 8px; font-size: 0.68rem; }
-      .rascunho-acoes-esq { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; min-width: 78px; }
       #syncRascunhoBadge { display: none; }
+
+      .table-wrap-rascunhos { overflow-x: visible; }
+      #tabelaRascunhosGrid thead { display: none; }
+      #tabelaRascunhos tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px 8px;
+        align-items: center;
+        padding: 9px 6px;
+      }
+      #tabelaRascunhos td { border-bottom: none; padding: 0; }
+      #tabelaRascunhos td.rasc-col-data { grid-column: 1; grid-row: 1; font-size: 0.7rem; color: var(--muted); line-height: 1.2; }
+      #tabelaRascunhos td.rasc-col-data br { display: none; }
+      #tabelaRascunhos td.rasc-col-prog { grid-column: 2; grid-row: 1; text-align: right; font-size: 0.72rem; white-space: nowrap; }
+      #tabelaRascunhos td.rasc-col-fazenda { grid-column: 1 / -1; grid-row: 2; min-width: 0; line-height: 1.25; }
+      #tabelaRascunhos td.rasc-col-fazenda strong { display: block; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #tabelaRascunhos td.rasc-col-fazenda small { display: block; font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #tabelaRascunhos td.rasc-col-acoes {
+        grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; justify-content: flex-end;
+        gap: 6px; margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--border-soft);
+      }
+      #tabelaRascunhos .rasc-acao-btn {
+        height: 28px; min-height: 28px; padding: 0 10px; font-size: 0.72rem; border-radius: 6px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      #tabelaRascunhos tr + tr { border-top: 1px solid var(--border); }
 
       .table-wrap-acomp { overflow-x: visible; }
       #tabelaAcompanhamento thead { display: none; }
@@ -456,7 +491,7 @@
         </button>
         <button type="button" class="role-card-btn" onclick="selecionarTipoLogin('gestor')">
           <span class="role-card-title">Gestor</span>
-          <span class="role-card-desc">Validar visitas, criar abas personalizadas e gerar relatorio PDF.</span>
+          <span class="role-card-desc">Validar visitas, cadastrar fazendas globais e gerar relatorio PDF.</span>
         </button>
       </div>
     </div>
@@ -535,6 +570,7 @@
       <div id="barraAbasGestor" class="tabs hidden">
         <button id="tabGestorFila" class="tab-btn active" onclick="mudarAba('gestor')"><span>Fila do Dia</span></button>
         <button id="tabGestorPlanos" class="tab-btn" onclick="mudarAba('planos_gestor')"><span>Planos de Acao</span></button>
+        <button id="tabGestorFazendas" class="tab-btn" onclick="mudarAba('fazendas_globais')"><span>Fazendas Globais</span><span class="badge online" id="badgeQtdFazendasGlobais">0</span></button>
         <button id="tabGestorModelos" class="tab-btn" onclick="mudarAba('modelos')"><span>Abas / Modelos</span></button>
         <button id="tabGestorTecnicos" class="tab-btn" onclick="mudarAba('config_tecnicos')"><span>Config. Tecnicos</span></button>
       </div>
@@ -575,7 +611,7 @@
               <small id="tecnicoSessaoInfo" style="color:var(--muted); font-size:0.75rem;"></small>
             </div>
             <div>
-              <label>Fazenda / Produtor *</label>
+              <label>Unidade / Fazenda / Produtor *</label>
               <input id="fazenda" type="text" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
               <div class="fazenda-picker-row">
                 <select id="selectFazendaCampo" onchange="selecionarFazendaSalva(this.value)"><option value="">Fazendas salvas</option></select>
@@ -611,6 +647,49 @@
             <div style="display:flex; gap:8px;">
               <input id="gps" type="text" placeholder="Clique em Capturar GPS" readonly />
               <button type="button" class="btn-secondary" style="width:auto; white-space:nowrap;" onclick="capturarGPS()">Capturar GPS</button>
+            </div>
+          </div>
+
+          <div class="subcard-box">
+            <h3>Dados Cadastrais &amp; Agendamento (Opcional)</h3>
+            <div class="grid-3">
+              <div>
+                <label>Regiao / Grupo</label>
+                <input id="regiaoGrupo" type="text" placeholder="Ex.: Grupo I, Risco Medio" oninput="autoSalvarRascunhoSilencioso()" />
+              </div>
+              <div>
+                <label>E-mail(s) Notificacao</label>
+                <input id="emailsNotificacao" type="text" placeholder="email1@ex.com; email2@ex.com" oninput="autoSalvarRascunhoSilencioso()" />
+                <span class="field-hint">Separe multiplos e-mails com ";"</span>
+              </div>
+              <div>
+                <label>Repeticao</label>
+                <select id="repeticaoAgendamento" onchange="autoSalvarRascunhoSilencioso()">
+                  <option value="Sem repeticao">Sem repeticao</option>
+                  <option value="Mensal">Mensal</option>
+                  <option value="Trimestral">Trimestral</option>
+                  <option value="Semestral">Semestral</option>
+                  <option value="Anual">Anual</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-top:10px;">
+              <div><label>CEP</label><input id="cepUnidade" type="text" placeholder="00000-000" oninput="autoSalvarRascunhoSilencioso()" /></div>
+              <div><label>Estado (UF)</label><input id="estadoUnidade" type="text" maxlength="2" placeholder="MG" oninput="autoSalvarRascunhoSilencioso()" /></div>
+              <div><label>Cidade</label><input id="cidadeUnidade" type="text" placeholder="Cidade" oninput="autoSalvarRascunhoSilencioso()" /></div>
+              <div><label>Exibir no Ranking</label><select id="exibirRanking" onchange="autoSalvarRascunhoSilencioso()"><option value="Sim">Sim</option><option value="Nao">Nao</option></select></div>
+            </div>
+
+            <div class="grid-3" style="margin-top:10px;">
+              <div><label>Endereco</label><input id="enderecoUnidade" type="text" placeholder="Fazenda / Estrada" oninput="autoSalvarRascunhoSilencioso()" /></div>
+              <div><label>Numero</label><input id="numeroUnidade" type="text" placeholder="S/N" oninput="autoSalvarRascunhoSilencioso()" /></div>
+              <div><label>Complemento</label><input id="complementoUnidade" type="text" placeholder="Referencia" oninput="autoSalvarRascunhoSilencioso()" /></div>
+            </div>
+
+            <div class="grid-2" style="margin-top:10px;">
+              <div><label>Inicio do Agendamento</label><input id="agendamentoInicio" type="datetime-local" oninput="autoSalvarRascunhoSilencioso()" /></div>
+              <div><label>Fim do Agendamento</label><input id="agendamentoFim" type="datetime-local" oninput="autoSalvarRascunhoSilencioso()" /></div>
             </div>
           </div>
 
@@ -666,7 +745,7 @@
           <div id="previewFotosGrid" class="file-list"></div>
 
           <div style="margin-top:12px;">
-            <label>Comentario / Observacoes Gerais</label>
+            <label>Comentario / Observacoes Gerais (e detalhes do agendamento)</label>
             <textarea id="observacoes" rows="3" placeholder="Recomendacoes finais da visita..." oninput="autoSalvarRascunhoSilencioso()"></textarea>
           </div>
 
@@ -676,7 +755,7 @@
               <canvas id="canvasAssinatura" class="sig-canvas"></canvas>
               <div class="sig-legenda">
                 <strong>Produtor:</strong> <span id="legendaAssinaturaProdutor">Nao informado</span>
-                • <strong>Cargo:</strong> <span id="legendaAssinaturaCargo">Nao informado</span>
+- <strong>Cargo:</strong> <span id="legendaAssinaturaCargo">Nao informado</span>
               </div>
               <div class="sig-footer">
                 <span id="statusAssinaturaLabel" style="font-size:0.78rem; color:var(--warn); font-weight:600;">Assine no quadro acima para liberar o envio.</span>
@@ -705,8 +784,8 @@
             <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Novo Checklist</button>
           </div>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
+        <div class="table-wrap-rascunhos" style="overflow-x:auto;">
+          <table id="tabelaRascunhosGrid">
             <thead><tr><th>Acao</th><th>Ultima Edicao</th><th>Aba / Modelo</th><th>Fazenda &amp; Produtor</th><th>Progresso</th></tr></thead>
             <tbody id="tabelaRascunhos"><tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr></tbody>
           </table>
@@ -720,9 +799,14 @@
           <h2>Acompanhamento de Visitas</h2>
           <button type="button" class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
         </div>
-        <div id="filtroAcompanhamentoArea" class="grid-2" style="margin-bottom:12px;">
+        <div id="filtroAcompanhamentoArea" class="grid-3" style="margin-bottom:12px;">
           <div><label>Filtrar por Fazenda</label><select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)"><option value="">Todas as fazendas</option></select></div>
+          <div><label>Regiao / Grupo</label><input id="filtroAcompRegiao" type="text" placeholder="Ex.: Grupo I" oninput="renderizarVisaoAcompanhamento()" /></div>
           <div><label>Buscar Fazenda ou Produtor</label><input id="filtroProdutorTexto" type="text" placeholder="Digite para filtrar..." oninput="renderizarVisaoAcompanhamento()" /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div><label>De (Data inicial)</label><input id="filtroAcompDe" type="date" onchange="renderizarVisaoAcompanhamento()" /></div>
+          <div><label>Ate (Data final)</label><input id="filtroAcompAte" type="date" onchange="renderizarVisaoAcompanhamento()" /></div>
         </div>
         <div class="summary-grid">
           <div class="summary-box"><div id="qtdFilaGestor" class="summary-num pill-fila">0</div><div class="summary-lbl">Na Fila</div></div>
@@ -754,19 +838,32 @@
           </div>
         </div>
 
-        <div class="grid-3" style="margin-bottom:12px;">
+        <div class="grid-4" style="margin-bottom:12px;">
           <div>
-            <label for="filtroGestorFazenda">Filtrar por Fazenda</label>
+            <label for="filtroGestorFazenda">Unidade / Fazenda</label>
             <select id="filtroGestorFazenda" onchange="renderizarTabela()">
               <option value="">Todas as fazendas</option>
             </select>
           </div>
           <div>
-            <label for="filtroGestorTecnico">Filtrar por Tecnico</label>
+            <label for="filtroGestorTecnico">Usuario / Tecnico</label>
             <select id="filtroGestorTecnico" onchange="renderizarTabela()">
               <option value="">Todos os tecnicos</option>
             </select>
           </div>
+          <div>
+            <label for="filtroGestorRegiao">Regiao / Grupo</label>
+            <input id="filtroGestorRegiao" type="text" placeholder="Ex.: Grupo I" oninput="renderizarTabela()" />
+          </div>
+          <div>
+            <label for="filtroGestorCodigo">Codigo / Busca</label>
+            <input id="filtroGestorCodigo" type="text" placeholder="VIS-... ou fazenda" oninput="renderizarTabela()" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div><label for="filtroGestorDe">De (Data inicial)</label><input id="filtroGestorDe" type="date" onchange="renderizarTabela()" /></div>
+          <div><label for="filtroGestorAte">Ate (Data final)</label><input id="filtroGestorAte" type="date" onchange="renderizarTabela()" /></div>
           <div style="display:flex; align-items:flex-end;">
             <button type="button" class="btn-secondary btn-sm btn-full" onclick="limparFiltrosGestor()">Limpar Filtros</button>
           </div>
@@ -803,6 +900,29 @@
             <tbody id="tabelaPlanosGestor"><tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao encontrado.</td></tr></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section id="secFazendasGlobais" class="hidden">
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h2>Fazendas Globais &amp; Backup (Gestor)</h2>
+            <small id="statusBackupFazendas" style="color:var(--muted);">Disponiveis em "Fazendas salvas" para todos os tecnicos.</small>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn-secondary btn-sm" onclick="exportarBackupFazendasJson()">Baixar Backup JSON</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('inputImportarBackupFazendas').click()">Restaurar JSON</button>
+            <input id="inputImportarBackupFazendas" type="file" accept="application/json,.json" class="hidden" onchange="importarBackupFazendasJson(this.files)" />
+          </div>
+        </div>
+
+        <div class="fazenda-picker-row" style="margin-top:0; margin-bottom:12px;">
+          <input id="novaFazendaGlobalInput" type="text" placeholder="Ex.: Fazenda Boa Vista • Unidade Norte" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarFazendaGlobalGestor();}" />
+          <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="adicionarFazendaGlobalGestor()">+ Adicionar &amp; Backup</button>
+        </div>
+
+        <div id="listaFazendasGlobais" class="file-list"></div>
       </div>
     </section>
 
@@ -942,6 +1062,7 @@
   const FILA_KEY = "checklist_visitas_fila_v5";
   const STATUS_CACHE_KEY = "checklist_status_cache_v5";
   const FAZENDAS_KEY = "checklist_fazendas_cadastradas_v5";
+  const FAZENDAS_BACKUP_KEY = "checklist_fazendas_backup_permanente_v5";
   const FAZENDAS_POR_TECNICO_KEY = "checklist_fazendas_por_tecnico_v5";
   const RASCUNHOS_KEY = "checklist_rascunhos_v5";
   const RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v5";
@@ -1010,6 +1131,103 @@
   function escapeAttrJs(val) {
     return String(val || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
   }
+  function escapeHtml(val) {
+    return String(val || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function obterMetaAgendamentoAtual() {
+    return {
+      regiao_grupo: (document.getElementById("regiaoGrupo")?.value || "").trim(),
+      emails_notificacao: (document.getElementById("emailsNotificacao")?.value || "").trim(),
+      repeticao: (document.getElementById("repeticaoAgendamento")?.value || "Sem repeticao").trim(),
+      cep: (document.getElementById("cepUnidade")?.value || "").trim(),
+      estado: (document.getElementById("estadoUnidade")?.value || "").trim().toUpperCase(),
+      cidade: (document.getElementById("cidadeUnidade")?.value || "").trim(),
+      exibir_ranking: (document.getElementById("exibirRanking")?.value || "Sim").trim(),
+      endereco: (document.getElementById("enderecoUnidade")?.value || "").trim(),
+      numero: (document.getElementById("numeroUnidade")?.value || "").trim(),
+      complemento: (document.getElementById("complementoUnidade")?.value || "").trim(),
+      agendamento_inicio: (document.getElementById("agendamentoInicio")?.value || "").trim(),
+      agendamento_fim: (document.getElementById("agendamentoFim")?.value || "").trim()
+    };
+  }
+  function aplicarMetaAgendamentoNoForm(meta = {}) {
+    if (!meta || typeof meta !== "object") return;
+    if (document.getElementById("regiaoGrupo")) document.getElementById("regiaoGrupo").value = meta.regiao_grupo || "";
+    if (document.getElementById("emailsNotificacao")) document.getElementById("emailsNotificacao").value = meta.emails_notificacao || "";
+    if (document.getElementById("repeticaoAgendamento") && meta.repeticao) document.getElementById("repeticaoAgendamento").value = meta.repeticao;
+    if (document.getElementById("cepUnidade")) document.getElementById("cepUnidade").value = meta.cep || "";
+    if (document.getElementById("estadoUnidade")) document.getElementById("estadoUnidade").value = meta.estado || "";
+    if (document.getElementById("cidadeUnidade")) document.getElementById("cidadeUnidade").value = meta.cidade || "";
+    if (document.getElementById("exibirRanking") && meta.exibir_ranking) document.getElementById("exibirRanking").value = meta.exibir_ranking;
+    if (document.getElementById("enderecoUnidade")) document.getElementById("enderecoUnidade").value = meta.endereco || "";
+    if (document.getElementById("numeroUnidade")) document.getElementById("numeroUnidade").value = meta.numero || "";
+    if (document.getElementById("complementoUnidade")) document.getElementById("complementoUnidade").value = meta.complemento || "";
+    if (document.getElementById("agendamentoInicio")) document.getElementById("agendamentoInicio").value = meta.agendamento_inicio || "";
+    if (document.getElementById("agendamentoFim")) document.getElementById("agendamentoFim").value = meta.agendamento_fim || "";
+  }
+  function extrairMetaAgendamentoDeRespostas(respostasBrutas) {
+    let lista = [];
+    if (Array.isArray(respostasBrutas)) lista = respostasBrutas;
+    else if (typeof respostasBrutas === "string" && respostasBrutas.trim()) {
+      try { const p = JSON.parse(respostasBrutas); if (Array.isArray(p)) lista = p; } catch {}
+    }
+    let meta = {};
+    lista.forEach(item => {
+      if (item && String(item.pergunta || "").trim() === "__meta_agendamento__") {
+        try { const p = JSON.parse(String(item.status || "{}")); if (p && typeof p === "object") meta = p; } catch {}
+      }
+    });
+    return meta;
+  }
+  function embutirMetaAgendamentoEmRespostas(listaRespostas, meta) {
+    const base = Array.isArray(listaRespostas)
+      ? listaRespostas.filter(r => r && String(r.pergunta || "").trim() !== "__meta_agendamento__")
+      : [];
+    const limpo = {};
+    Object.entries(meta || {}).forEach(([k, v]) => { if (String(v || "").trim()) limpo[k] = String(v).trim(); });
+    if (!Object.keys(limpo).length) return base;
+    return [...base, { pergunta: "__meta_agendamento__", tipo: "meta_agendamento", peso: 0, status: JSON.stringify(limpo) }];
+  }
+
+  function embutirLegendasFotosEmRespostas(listaRespostas, fotosLista) {
+    const base = Array.isArray(listaRespostas)
+      ? listaRespostas.filter(r => r && String(r.pergunta || "").trim() !== "__legendas_fotos__")
+      : [];
+    const legendas = (Array.isArray(fotosLista) ? fotosLista : [])
+      .map((f, idx) => ({
+        idx,
+        nome: String(f?.nome || `Foto ${idx + 1}`).trim(),
+        legenda: String(f?.legenda || "").trim()
+      }))
+      .filter(x => x.legenda);
+    if (!legendas.length) return base;
+    return [...base, { pergunta: "__legendas_fotos__", tipo: "meta_fotos", peso: 0, status: JSON.stringify(legendas) }];
+  }
+  function extrairLegendasFotosVisita(visita) {
+    const mapa = new Map();
+    let lista = [];
+    if (Array.isArray(visita?.respostas)) lista = visita.respostas;
+    else if (typeof visita?.respostas === "string" && visita.respostas.trim()) {
+      try { const p = JSON.parse(visita.respostas); if (Array.isArray(p)) lista = p; } catch {}
+    }
+    lista.forEach(item => {
+      if (!item || String(item.pergunta || "").trim() !== "__legendas_fotos__") return;
+      try {
+        const arr = JSON.parse(String(item.status || "[]"));
+        if (Array.isArray(arr)) {
+          arr.forEach((entry, i) => {
+            if (entry?.legenda) {
+              const leg = String(entry.legenda).trim();
+              mapa.set(String(entry.idx ?? i), leg);
+              if (entry.nome) mapa.set(String(entry.nome).trim().toLowerCase(), leg);
+            }
+          });
+        }
+      } catch {}
+    });
+    return mapa;
+  }
 
   function lerConfigTecnicos() {
     let salvo = {};
@@ -1040,22 +1258,14 @@
     el.innerHTML = TECNICOS_AUTORIZADOS.map(t => {
       const c = cfg[t.usuario.toLowerCase()] || { permitePlanoAcao: true, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] };
       return `<div class="tec-config-card" data-tec="${t.usuario.toLowerCase()}">
-        <div class="card-header-flex" style="margin-bottom:8px;">
-          <strong>${t.nome} (@${t.usuario})</strong>
-        </div>
+        <div class="card-header-flex" style="margin-bottom:8px;"><strong>${t.nome} (@${t.usuario})</strong></div>
         <div class="grid-2" style="margin-bottom:8px;">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input type="checkbox" class="cfg-plano" style="width:auto;" ${c.permitePlanoAcao ? "checked" : ""} />
-            <span>Permitir plano de acao</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} />
-            <span>Permitir encerrar visita nao realizada</span>
-          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-plano" style="width:auto;" ${c.permitePlanoAcao ? "checked" : ""} /><span>Permitir plano de acao</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita nao realizada</span></label>
         </div>
         <div>
           <label>Fazendas permitidas (separadas por virgula; vazio = todas)</label>
-          <input type="text" class="cfg-fazendas" value="${(c.fazendasPermitidas || []).join(", ").replace(/"/g, "&quot;")}" placeholder="Ex.: Fazenda Boa Vista, Sitio Santa Luzia" />
+          <input type="text" class="cfg-fazendas" value="${escapeHtml((c.fazendasPermitidas || []).join(", "))}" placeholder="Ex.: Fazenda Boa Vista, Sitio Santa Luzia" />
         </div>
       </div>`;
     }).join("");
@@ -1073,9 +1283,7 @@
     localStorage.setItem(CONFIG_TECNICOS_KEY, JSON.stringify(atual));
     mostrarToast("Configuracoes dos tecnicos salvas!");
     if (estaOnline()) {
-      try {
-        await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "salvar_config_tecnicos", config: atual }) });
-      } catch {}
+      try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "salvar_config_tecnicos", config: atual }) }); } catch {}
     }
   }
 
@@ -1091,10 +1299,7 @@
   function atualizarSidebarPerfil() {
     const ehGestor = perfilLogado === "gestor";
     const nome = ehGestor ? (gestorUsuarioAtivo || "Gestor") : (obterNomeTecnicoConectado() || "Tecnico");
-    const av = document.getElementById("sidebarAvatar");
-    const nm = document.getElementById("sidebarNomePerfil");
-    const sb = document.getElementById("sidebarSubPerfil");
-    const cta = document.getElementById("sidebarCtaTecnico");
+    const av = document.getElementById("sidebarAvatar"), nm = document.getElementById("sidebarNomePerfil"), sb = document.getElementById("sidebarSubPerfil"), cta = document.getElementById("sidebarCtaTecnico");
     if (av) av.textContent = nome.slice(0, 2).toUpperCase();
     if (nm) nm.textContent = nome;
     if (sb) sb.textContent = ehGestor ? "Gestor • Validacao" : "Tecnico • Campo";
@@ -1126,20 +1331,35 @@
   function extrairImagensVisita(visita) {
     const out = [];
     const vistos = new Set();
-    const add = (src, label) => {
+    const legendasMap = extrairLegendasFotosVisita(visita);
+
+    const add = (src, nomeBase, legendaExplicit, idx) => {
       const limpo = converterLinkImagemParaExibicao(src);
       if (!limpo || vistos.has(limpo)) return;
       vistos.add(limpo);
-      out.push({ src: limpo, original: String(src || "").trim(), label: label || "Evidencia" });
+      const legenda = String(
+        legendaExplicit ||
+        legendasMap.get(String(idx)) ||
+        legendasMap.get(String(nomeBase || "").trim().toLowerCase()) ||
+        ""
+      ).trim();
+      const baseRotulo = nomeBase || `Evidencia ${idx + 1}`;
+      out.push({
+        src: limpo,
+        original: String(src || "").trim(),
+        label: legenda ? `${baseRotulo} — ${legenda}` : baseRotulo,
+        legenda
+      });
     };
+
     if (visita && visita.fotos_links) {
-      String(visita.fotos_links).split(" | ").map(s => s.trim()).filter(Boolean).forEach((u, i) => add(u, `Evidencia ${i + 1}`));
+      String(visita.fotos_links).split(" | ").map(s => s.trim()).filter(Boolean)
+        .forEach((u, i) => add(u, `Evidencia ${i + 1}`, "", i));
     }
     if (visita && Array.isArray(visita.fotos)) {
       visita.fotos.forEach((f, i) => {
         const b = f && (f.base64 || (f.base64Puro ? `data:${f.tipo || "image/jpeg"};base64,${f.base64Puro}` : ""));
-        const leg = f && f.legenda ? ` (${f.legenda})` : "";
-        if (b) add(b, (f.nome || `Foto ${i + 1}`) + leg);
+        if (b) add(b, f.nome || `Foto ${i + 1}`, f.legenda || "", i);
       });
     }
     return out;
@@ -1167,10 +1387,13 @@
       if (!item || typeof item !== "object") return;
       const perg = String(item.pergunta || "").trim();
       const st = String(item.status || "").trim();
+      if (perg === "__legendas_fotos__" || perg === "__meta_agendamento__") return;
       if (perg === "__assinatura_tecnico__" || st.startsWith("data:image/")) {
         const norm = normalizarDataUrlImagem(st);
         if (norm) assinatura = norm;
-      } else respostasVisiveis.push(item);
+      } else {
+        respostasVisiveis.push(item);
+      }
     });
     return { assinatura, respostasVisiveis };
   }
@@ -1241,6 +1464,15 @@
       const br = txt.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/); if (br) return `${br[3].length === 2 ? "20" + br[3] : br[3]}-${br[2]}`;
     }
     return obterChaveMesAnoAtual();
+  }
+  function extrairIsoDataVisita(visita) {
+    for (const c of [visita && visita.data_visita, visita && visita.data_hora_visita]) {
+      const txt = String(c || "").trim();
+      if (!txt || txt === "-") continue;
+      const iso = txt.match(/^(\d{4}-\d{2}-\d{2})/); if (iso) return iso[1];
+      const br = txt.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/); if (br) return `${br[3].length === 2 ? "20" + br[3] : br[3]}-${br[2]}-${br[1]}`;
+    }
+    return "";
   }
   function formatarRotuloMesAno(chave) {
     const nomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -1341,11 +1573,7 @@
   }
 
   function atualizarPreviewAssinaturaEdicao() {
-    const img = document.getElementById("editAssinaturaImg");
-    const sem = document.getElementById("editAssinaturaSemImg");
-    const wrapPrev = document.getElementById("editAssinaturaPreviewWrap");
-    const wrapCanvas = document.getElementById("editAssinaturaCanvasWrap");
-    const btnLimpar = document.getElementById("btnLimparAssinaturaEdit");
+    const img = document.getElementById("editAssinaturaImg"), sem = document.getElementById("editAssinaturaSemImg"), wrapPrev = document.getElementById("editAssinaturaPreviewWrap"), wrapCanvas = document.getElementById("editAssinaturaCanvasWrap"), btnLimpar = document.getElementById("btnLimparAssinaturaEdit");
     const src = editAssinaturaNova || editAssinaturaOriginal || "";
     if (img && sem) {
       if (src) { img.src = src; img.classList.remove("hidden"); sem.classList.add("hidden"); }
@@ -1372,33 +1600,17 @@
     const iniciar = (evt) => { evt.preventDefault(); desenhando = true; const p = pos(evt); ux = p.x; uy = p.y; ctx.beginPath(); ctx.moveTo(ux, uy); };
     const mover = (evt) => {
       if (!desenhando) return; evt.preventDefault(); const p = pos(evt); ctx.lineTo(p.x, p.y); ctx.stroke(); ux = p.x; uy = p.y;
-      editAssinaturaDesenhada = true;
-      editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas);
+      editAssinaturaDesenhada = true; editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas);
       const lbl = document.getElementById("editStatusAssinaturaLabel");
       if (lbl) { lbl.textContent = "Nova assinatura capturada."; lbl.style.color = "#15803d"; }
     };
-    const encerrar = () => {
-      if (!desenhando) return; desenhando = false;
-      if (editAssinaturaDesenhada) editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas);
-    };
+    const encerrar = () => { if (!desenhando) return; desenhando = false; if (editAssinaturaDesenhada) editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas); };
     canvas.onmousedown = iniciar; canvas.onmousemove = mover; canvas.onmouseup = encerrar;
     canvas.ontouchstart = iniciar; canvas.ontouchmove = mover; canvas.ontouchend = encerrar; canvas.ontouchcancel = encerrar;
   }
-  function alternarEdicaoAssinatura() {
-    editAssinaturaModoCanvas = true; editAssinaturaDesenhada = false; editAssinaturaNova = "";
-    atualizarPreviewAssinaturaEdicao(); setTimeout(inicializarCanvasEdicaoAssinatura, 30);
-  }
-  function limparAssinaturaEdicao() {
-    const canvas = document.getElementById("editCanvasAssinatura");
-    editAssinaturaDesenhada = false; editAssinaturaNova = "";
-    if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-    const lbl = document.getElementById("editStatusAssinaturaLabel");
-    if (lbl) { lbl.textContent = "Desenhe a nova assinatura acima."; lbl.style.color = "var(--warn)"; }
-  }
-  function cancelarEdicaoAssinatura() {
-    editAssinaturaModoCanvas = false; editAssinaturaDesenhada = false; editAssinaturaNova = "";
-    atualizarPreviewAssinaturaEdicao();
-  }
+  function alternarEdicaoAssinatura() { editAssinaturaModoCanvas = true; editAssinaturaDesenhada = false; editAssinaturaNova = ""; atualizarPreviewAssinaturaEdicao(); setTimeout(inicializarCanvasEdicaoAssinatura, 30); }
+  function limparAssinaturaEdicao() { const canvas = document.getElementById("editCanvasAssinatura"); editAssinaturaDesenhada = false; editAssinaturaNova = ""; if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); } }
+  function cancelarEdicaoAssinatura() { editAssinaturaModoCanvas = false; editAssinaturaDesenhada = false; editAssinaturaNova = ""; atualizarPreviewAssinaturaEdicao(); }
 
   function gerarRelatorioPdfVisita() {
     if (!modalDetalhesVisitaId) return;
@@ -1409,9 +1621,9 @@
     const produtorCargo = visita.entrevistado_cargo || "Cargo nao informado";
     const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis, listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
     const imagens = extrairImagensVisita(visita);
+    const metaAg = visita.meta_agendamento || extrairMetaAgendamentoDeRespostas(visita.respostas);
 
-    const latStr = String(visita.latitude || "").trim();
-    const lonStr = String(visita.longitude || "").trim();
+    const latStr = String(visita.latitude || "").trim(), lonStr = String(visita.longitude || "").trim();
     const coordsTexto = (latStr && lonStr) ? `${latStr}, ${lonStr}` : (latStr || lonStr || "Nao informada");
     const coordsLimpa = coordsTexto.replace(/\s*\(Simulado\)/i, "").trim();
     const temCoordValida = /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(coordsLimpa);
@@ -1422,21 +1634,30 @@
     const linhasRespHtml = listaResp.map((r, i) => {
       const pl = listaPlanos.find(p => p.item === r.pergunta);
       const comp = [pl && pl.acao ? `${pl.acao}${pl.responsavel ? ` [${pl.responsavel}]` : ""}${pl.prazo ? ` (${pl.prazo})` : ""}` : "", r.nota ? `Nota: ${r.nota}` : ""].filter(Boolean).join(" • ") || "-";
-      return `<tr><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:600;">${r.pergunta || `Item ${i + 1}`}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:700;">${r.status || "-"}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;color:#92400e;">${comp}</td></tr>`;
+      return `<tr><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:600;">${escapeHtml(r.pergunta || `Item ${i + 1}`)}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:700;">${escapeHtml(r.status || "-")}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;color:#92400e;">${escapeHtml(comp)}</td></tr>`;
     }).join("");
 
     const fotosGridHtml = imagens.length
       ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">${imagens.map((img, idx) => {
           const origSafe = escapeAttrJs(img.original);
+          const caption = img.legenda || img.label || `Evidencia ${idx + 1}`;
           const fallbackDiv = `<div style='padding:14px;color:#b45309;font-size:11px'>Imagem protegida no Drive: <a href='${img.original}' target='_blank'>abrir link</a></div>`;
-          return `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px;text-align:center;page-break-inside:avoid;"><img src="${img.src}" alt="${img.label}" crossorigin="anonymous" referrerpolicy="no-referrer" style="width:100%;max-height:260px;object-fit:contain;background:#f8fafc;border-radius:4px;" onerror="if(this.dataset.fb!=='1'&&'${origSafe}'){this.dataset.fb='1';this.src='${origSafe}';}else{this.outerHTML=&quot;${fallbackDiv.replace(/"/g, "&quot;")}&quot;;}" /><div style="font-size:11px;color:#475569;margin-top:4px;">${img.label || `Evidencia ${idx + 1}`}</div></div>`;
+          return `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px;text-align:center;page-break-inside:avoid;"><img src="${img.src}" alt="${escapeHtml(caption)}" crossorigin="anonymous" referrerpolicy="no-referrer" style="width:100%;max-height:260px;object-fit:contain;background:#f8fafc;border-radius:4px;" onerror="if(this.dataset.fb!=='1'&&'${origSafe}'){this.dataset.fb='1';this.src='${origSafe}';}else{this.outerHTML=&quot;${fallbackDiv.replace(/"/g, "&quot;")}&quot;;}" /><div style="font-size:11px;color:#0f172a;font-weight:700;margin-top:5px;">${escapeHtml(caption)}</div></div>`;
         }).join("")}</div>`
       : `<div style="color:#64748b;font-size:12px;">Nenhuma foto anexada nesta visita.</div>`;
+
+    const metaExtras = [
+      metaAg.regiao_grupo && `<strong>Regiao/Grupo:</strong> ${escapeHtml(metaAg.regiao_grupo)}`,
+      (metaAg.cidade || metaAg.estado) && `<strong>Cidade/UF:</strong> ${escapeHtml([metaAg.cidade, metaAg.estado].filter(Boolean).join("/"))}`,
+      metaAg.cep && `<strong>CEP:</strong> ${escapeHtml(metaAg.cep)}`,
+      metaAg.repeticao && `<strong>Repeticao:</strong> ${escapeHtml(metaAg.repeticao)}`,
+      metaAg.emails_notificacao && `<strong>E-mails:</strong> ${escapeHtml(metaAg.emails_notificacao)}`
+    ].filter(Boolean).join(" • ");
 
     const assHtml = assUrl ? `<img src="${assUrl}" style="max-height:95px;border:1px solid #cbd5e1;padding:4px;background:#fff;border-radius:4px;" />` : `<div style="border-bottom:1px solid #334155;width:240px;height:42px;"></div>`;
     const w = window.open("", "_blank");
     if (!w) { mostrarToast("Permita pop-ups para abrir o relatorio PDF."); return; }
-    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>Relatorio - ${visita.fazenda || "Propriedade"}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}.topo{display:flex;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:14px}.nota-box{background:#f0fdf4;border:1px solid #16a34a;color:#166534;padding:8px 14px;border-radius:8px;font-weight:800;text-align:center}.grid-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:7px 8px;border:1px solid #cbd5e1}.obs-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#1b8a4b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar / Imprimir PDF</button></div><div class="topo"><div><h2 style="margin:0;color:#166534;">${visita.modelo_nome || "Relatorio de Visita Tecnica"}</h2><div>Propriedade: <strong>${visita.fazenda || "-"}</strong> • ID: ${visita.id_visita || "-"}</div></div><div class="nota-box">Nota Final<br>${nota} / 100 pts</div></div><div class="grid-info"><div><strong>Data/Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div><div><strong>Status:</strong> ${visita.status || "Pendente"}</div><div><strong>Tecnico:</strong> ${nomeTec}</div><div><strong>Produtor:</strong> ${produtorNome} (${produtorCargo})</div><div style="grid-column:1 / -1;"><strong>Localizacao (GPS):</strong> ${localizacaoHtml}</div></div><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Plano / Comentario</th></tr></thead><tbody>${linhasRespHtml}</tbody></table><h3>Evidencias (${imagens.length})</h3>${fotosGridHtml}<h3>Observacoes</h3><div class="obs-box">${visita.observacoes || "Sem observacoes."}</div><div style="margin-top:20px;">${assHtml}<div style="font-weight:700;margin-top:4px;">${produtorNome} — ${produtorCargo}</div></div></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>Relatorio - ${escapeHtml(visita.fazenda || "Propriedade")}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}.topo{display:flex;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:14px}.nota-box{background:#f0fdf4;border:1px solid #16a34a;color:#166534;padding:8px 14px;border-radius:8px;font-weight:800;text-align:center}.grid-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:7px 8px;border:1px solid #cbd5e1}.obs-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#1b8a4b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar / Imprimir PDF</button></div><div class="topo"><div><h2 style="margin:0;color:#166534;">${escapeHtml(visita.modelo_nome || "Relatorio de Visita Tecnica")}</h2><div>Propriedade: <strong>${escapeHtml(visita.fazenda || "-")}</strong> • ID: ${escapeHtml(visita.id_visita || "-")}</div></div><div class="nota-box">Nota Final<br>${nota} / 100 pts</div></div><div class="grid-info"><div><strong>Data/Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div><div><strong>Status:</strong> ${escapeHtml(visita.status || "Pendente")}</div><div><strong>Tecnico:</strong> ${escapeHtml(nomeTec)}</div><div><strong>Produtor:</strong> ${escapeHtml(produtorNome)} (${escapeHtml(produtorCargo)})</div><div style="grid-column:1 / -1;"><strong>Localizacao (GPS):</strong> ${localizacaoHtml}</div>${metaExtras ? `<div style="grid-column:1 / -1;">${metaExtras}</div>` : ""}</div><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Plano / Comentario</th></tr></thead><tbody>${linhasRespHtml}</tbody></table><h3>Evidencias (${imagens.length})</h3>${fotosGridHtml}<h3>Observacoes</h3><div class="obs-box">${escapeHtml(visita.observacoes || "Sem observacoes.")}</div><div style="margin-top:20px;">${assHtml}<div style="font-weight:700;margin-top:4px;">${escapeHtml(produtorNome)} — ${escapeHtml(produtorCargo)}</div></div></body></html>`);
     w.document.close();
   }
 
@@ -1447,75 +1668,52 @@
   function obterTodosModelos() { try { const raw = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); return [...MODELOS_PADRAO, ...(Array.isArray(raw) ? raw : [])]; } catch { return MODELOS_PADRAO; } }
   function obterModeloAtivo() { const l = obterTodosModelos(); return l.find(m => m.id === modeloAtivoId) || l[0]; }
   function obterItensAtivos() { return Array.isArray(obterModeloAtivo().itens) ? obterModeloAtivo().itens : []; }
-  function normalizarMinutoHistorico(t) {
-    const c = formatarDataHoraCurta(t || "");
-    const m = c.match(/^(\d{2}\/\d{2}\/\d{2})\s*-\s*(\d{2}:\d{2})/);
-    return m ? `${m[1]} ${m[2]}` : c.toLowerCase();
-  }
-  function chaveEventoHistorico(ev) {
-    const tipo = String(ev?.tipo || "enviado").trim().toLowerCase();
-    const min = normalizarMinutoHistorico(ev?.dataHora || "");
-    return `${tipo}|${min}`;
-  }
+  function normalizarMinutoHistorico(t) { const c = formatarDataHoraCurta(t || ""); const m = c.match(/^(\d{2}\/\d{2}\/\d{2})\s*-\s*(\d{2}:\d{2})/); return m ? `${m[1]} ${m[2]}` : c.toLowerCase(); }
+  function chaveEventoHistorico(ev) { return `${String(ev?.tipo || "enviado").trim().toLowerCase()}|${normalizarMinutoHistorico(ev?.dataHora || "")}`; }
   function parseDataHoraOrdenacao(t) {
     const raw = String(t || "").trim(); if (!raw || raw === "-") return 0;
     const br = raw.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:\s*-\s*(\d{2}):(\d{2}))?$/);
     if (br) return new Date(br[3].length === 2 ? 2000 + Number(br[3]) : Number(br[3]), Number(br[2]) - 1, Number(br[1]), Number(br[4] || 0), Number(br[5] || 0)).getTime() || 0;
     return new Date(raw).getTime() || 0;
   }
-  function pesoEtapaHistorico(tipo) {
-    const ordem = { enviado: 1, correcao: 2, reenvio: 3, edicao_gestor: 4, concluido: 5 };
-    return ordem[String(tipo || "").trim().toLowerCase()] || 9;
-  }
+  function pesoEtapaHistorico(tipo) { const ordem = { enviado: 1, correcao: 2, reenvio: 3, edicao_gestor: 4, concluido: 5 }; return ordem[String(tipo || "").trim().toLowerCase()] || 9; }
   function mesclarHistoricosEtapas(a, b) {
     const m = new Map();
     [a, b].forEach(arr => Array.isArray(arr) && arr.forEach(ev => {
       if (!ev || typeof ev !== "object") return;
       const tipoRaw = String(ev.tipo || "enviado").trim().toLowerCase();
-      const tipo = tipoRaw === "edicao_gestor" ? "edicao_gestor" : tipoRaw;
-      const n = { tipo, titulo: String(ev.titulo || "Atualizacao").trim(), dataHora: formatarDataHoraCurta(ev.dataHora || ""), detalhe: String(ev.detalhe || "").trim() };
-      const k = chaveEventoHistorico(n);
-      if (!k) return;
+      const n = { tipo: tipoRaw === "edicao_gestor" ? "edicao_gestor" : tipoRaw, titulo: String(ev.titulo || "Atualizacao").trim(), dataHora: formatarDataHoraCurta(ev.dataHora || ""), detalhe: String(ev.detalhe || "").trim() };
+      const k = chaveEventoHistorico(n); if (!k) return;
       const ant = m.get(k);
       if (!ant || (n.titulo.length > ant.titulo.length) || (n.detalhe.length > ant.detalhe.length)) m.set(k, n);
     }));
-    return Array.from(m.values()).sort((x, y) => {
-      const diffTempo = parseDataHoraOrdenacao(x.dataHora) - parseDataHoraOrdenacao(y.dataHora);
-      if (diffTempo !== 0) return diffTempo;
-      return pesoEtapaHistorico(x.tipo) - pesoEtapaHistorico(y.tipo);
-    });
+    return Array.from(m.values()).sort((x, y) => { const d = parseDataHoraOrdenacao(x.dataHora) - parseDataHoraOrdenacao(y.dataHora); return d !== 0 ? d : pesoEtapaHistorico(x.tipo) - pesoEtapaHistorico(y.tipo); });
   }
   function construirHistoricoEtapas(v) {
-    const d = [];
-    const dt = formatarDataHoraCurta(v && (v.data_hora_visita || v.data_visita));
+    const d = [], dt = formatarDataHoraCurta(v && (v.data_hora_visita || v.data_visita));
     if (dt && dt !== "-") d.push({ tipo: "enviado", titulo: `Enviado pelo tecnico (${resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor)})`, dataHora: dt, detalhe: String(v?.observacoes || "").trim() || "Checklist aplicado em campo." });
     const st = String(v?.status || "Pendente").trim();
     if (v && (v.data_correcao || v.motivo_correcao)) d.push({ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_correcao || v.data_hora_edicao || ""), detalhe: v.motivo_correcao || "Ajuste solicitado pelo gestor." });
     if (v && v.data_hora_edicao) { const r = st === "Pendente" && Boolean(v.motivo_correcao || v.data_correcao); d.push({ tipo: r ? "reenvio" : "edicao_gestor", titulo: r ? "Corrigido e reenviado pelo tecnico" : `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_hora_edicao), detalhe: r ? "Correcao enviada para nova avaliacao." : "Ajustes realizados na revisao." }); }
     if (st === "Concluido") d.push({ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_conclusao || v?.data_hora_edicao || ""), detalhe: "Visita aprovada e encerrada." });
-    const temHistoricoNuvem = Array.isArray(v?.historico_etapas) && v.historico_etapas.length > 0;
-    const mesclado = temHistoricoNuvem ? mesclarHistoricosEtapas(d, v.historico_etapas) : mesclarHistoricosEtapas([], d);
+    const mesclado = Array.isArray(v?.historico_etapas) && v.historico_etapas.length ? mesclarHistoricosEtapas(d, v.historico_etapas) : mesclarHistoricosEtapas([], d);
     if (st === "Concluido" && mesclado.length > 1) {
       const idxConc = mesclado.findIndex(ev => String(ev.tipo || "").toLowerCase() === "concluido");
-      if (idxConc >= 0 && idxConc < mesclado.length - 1) {
-        const [evConc] = mesclado.splice(idxConc, 1);
-        mesclado.push(evConc);
-      }
+      if (idxConc >= 0 && idxConc < mesclado.length - 1) { const [evConc] = mesclado.splice(idxConc, 1); mesclado.push(evConc); }
     }
     return mesclado;
   }
   function alternarEtapasPasta(k) { etapasExpandidasPorId[k] = !etapasExpandidasPorId[k]; renderizarTabela(); if (modalDetalhesVisitaId) abrirModalVisita(modalDetalhesVisitaId); }
   function renderizarPastaObservacoesHtml(v, ctx = "tabela") {
     const ch = `${ctx}_${String(v.id_visita || v.id || Math.random())}`, exp = Boolean(etapasExpandidasPorId[ch]), hist = construirHistoricoEtapas(v), obs = String(v.observacoes || "").trim();
-    return `<div class="obs-folder-box"><button type="button" class="obs-folder-toggle" onclick="alternarEtapasPasta('${ch}')"><span>REGISTROS</span><span>${hist.length} ${exp ? "▾" : "▸"}</span></button>${exp ? `<div class="obs-folder-body">${obs ? `<div class="obs-text-block"><strong>Obs.:</strong> ${obs}</div>` : ""}<div class="timeline-list">${hist.map(ev => `<div class="timeline-step step-${ev.tipo || "enviado"}"><div class="timeline-title">${ev.titulo}</div>${ev.dataHora && ev.dataHora !== "-" ? `<div class="timeline-time">${ev.dataHora}</div>` : ""}${ev.detalhe ? `<div class="timeline-detail">${ev.detalhe}</div>` : ""}</div>`).join("")}</div></div>` : ""}</div>`;
+    return `<div class="obs-folder-box"><button type="button" class="obs-folder-toggle" onclick="alternarEtapasPasta('${ch}')"><span>REGISTROS</span><span>${hist.length} ${exp ? "▾" : "▸"}</span></button>${exp ? `<div class="obs-folder-body">${obs ? `<div class="obs-text-block"><strong>Obs.:</strong> ${escapeHtml(obs)}</div>` : ""}<div class="timeline-list">${hist.map(ev => `<div class="timeline-step step-${ev.tipo || "enviado"}"><div class="timeline-title">${escapeHtml(ev.titulo)}</div>${ev.dataHora && ev.dataHora !== "-" ? `<div class="timeline-time">${ev.dataHora}</div>` : ""}${ev.detalhe ? `<div class="timeline-detail">${escapeHtml(ev.detalhe)}</div>` : ""}</div>`).join("")}</div></div>` : ""}</div>`;
   }
-  function atualizarPermissoesGestorUi() { if (perfilLogado !== "gestor" && (abaAtiva === "modelos" || abaAtiva === "config_tecnicos")) abaAtiva = "campo"; }
+  function atualizarPermissoesGestorUi() { if (perfilLogado !== "gestor" && (abaAtiva === "modelos" || abaAtiva === "config_tecnicos" || abaAtiva === "fazendas_globais")) abaAtiva = "campo"; }
   function renderizarAbasModelos() {
     atualizarPermissoesGestorUi();
-    const sel = document.getElementById("selectModeloCampo");
-    const lista = obterTodosModelos();
+    const sel = document.getElementById("selectModeloCampo"), lista = obterTodosModelos();
     if (!lista.some(m => m.id === modeloAtivoId)) modeloAtivoId = lista[0].id;
-    if (sel) { sel.innerHTML = lista.map(m => `<option value="${m.id}">${m.nome} (${(m.itens || []).length} itens)</option>`).join(""); sel.value = modeloAtivoId; }
+    if (sel) { sel.innerHTML = lista.map(m => `<option value="${m.id}">${escapeHtml(m.nome)} (${(m.itens || []).length} itens)</option>`).join(""); sel.value = modeloAtivoId; }
     const tit = document.getElementById("tituloModeloCampo"); if (tit) tit.textContent = obterModeloAtivo().nome;
   }
   function selecionarModeloChecklist(id) {
@@ -1567,13 +1765,14 @@
     if (perfilLogado !== "tecnico" || telaEnvioTravada) return;
     const fEl = document.getElementById("fazenda"); if (!fEl) return;
     const fazenda = (fEl.value || "").trim(), entrNome = (document.getElementById("entrevistadoNome").value || "").trim(), entrCargo = (document.getElementById("entrevistadoCargo").value || "").trim(), gps = (document.getElementById("gps").value || "").trim(), obs = (document.getElementById("observacoes").value || "").trim(), justNR = (document.getElementById("justificativaNaoRealizada")?.value || "").trim();
+    const metaAg = obterMetaAgendamentoAtual();
     const qtdResp = Object.keys(respostas).filter(k => String(respostas[k] || "").trim() !== "").length;
     const assAtual = assinaturaTecnicoDataUrl || ASSINATURAS_MEMORIA.get("__rascunho_atual__") || "";
     if (!fazenda && !entrNome && !entrCargo && !gps && qtdResp === 0 && !obs && !assAtual && !justNR) return;
     if (!rascunhoAtivoId) rascunhoAtivoId = "RASC-" + Date.now();
     desmarcarRascunhoExcluido(rascunhoAtivoId);
     const modelo = obterModeloAtivo(), itens = obterItensAtivos(), calc = calcularPontuacaoChecklist(itens, respostas), agoraTs = Date.now();
-    const reg = { id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, justificativaNaoRealizada: justNR, respostas: { ...respostas }, planosAcao: { ...planosAcao }, planosMeta: { ...planosMeta }, notasPerguntas: { ...notasPerguntas }, assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
+    const reg = { id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, justificativaNaoRealizada: justNR, meta_agendamento: metaAg, respostas: { ...respostas }, planosAcao: { ...planosAcao }, planosMeta: { ...planosMeta }, notasPerguntas: { ...notasPerguntas }, assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
     const lista = lerRascunhos(), idx = lista.findIndex(r => r.id === rascunhoAtivoId);
     if (idx >= 0) lista[idx] = reg; else lista.unshift(reg);
     salvarListaRascunhos(lista);
@@ -1595,6 +1794,7 @@
     document.getElementById("entrevistadoNome").value = r.entrevistadoNome || ""; document.getElementById("entrevistadoCargo").value = r.entrevistadoCargo || "";
     document.getElementById("gps").value = r.gps || ""; document.getElementById("observacoes").value = r.observacoes || "";
     if (document.getElementById("justificativaNaoRealizada")) document.getElementById("justificativaNaoRealizada").value = r.justificativaNaoRealizada || "";
+    aplicarMetaAgendamentoNoForm(r.meta_agendamento || {});
     respostas = { ...(r.respostas || {}) }; planosAcao = { ...(r.planosAcao || {}) }; planosMeta = { ...(r.planosMeta || {}) }; notasPerguntas = { ...(r.notasPerguntas || {}) }; fotosPerguntas = {};
     assinaturaTecnicoDataUrl = normalizarDataUrlImagem(r.assinatura_tecnico || ""); assinaturaDesenhada = Boolean(assinaturaTecnicoDataUrl);
     if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl);
@@ -1606,7 +1806,15 @@
   function renderizarTabelaRascunhos() {
     const tb = document.getElementById("tabelaRascunhos"); if (!tb) return; const l = lerRascunhos();
     if (!l.length) { tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>`; return; }
-    tb.innerHTML = l.map(r => `<tr><td><div class="rascunho-acoes-esq"><button type="button" class="btn-primary btn-sm" onclick="continuarRascunho('${r.id}')">Continuar</button><button type="button" class="btn-danger-outline btn-sm" onclick="removerRascunhoPorId('${r.id}')">Excluir</button></div></td><td class="data-hora-cell">${formatarDataHoraDuasLinhas(r.atualizadoEm)}</td><td><span class="item-area-tag">${r.modeloNome || "Checklist"}</span></td><td><strong>${r.fazenda}</strong><br><small style="color:var(--muted);">${r.entrevistadoNome || "Produtor nao informado"}</small></td><td><span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span></td></tr>`).join("");
+    tb.innerHTML = l.map(r => `<tr>
+      <td class="data-hora-cell rasc-col-data">${formatarDataHoraDuasLinhas(r.atualizadoEm)}</td>
+      <td class="rasc-col-prog"><span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span></td>
+      <td class="rasc-col-fazenda"><strong>${escapeHtml(r.fazenda)}</strong><br><small style="color:var(--muted);">${escapeHtml(r.modeloNome || "Checklist")} • ${escapeHtml(r.entrevistadoNome || "Produtor nao informado")}</small></td>
+      <td class="rasc-col-acoes">
+        <button type="button" class="btn-primary btn-sm rasc-acao-btn" onclick="continuarRascunho('${r.id}')">Continuar</button>
+        <button type="button" class="btn-danger-outline btn-sm rasc-acao-btn" onclick="removerRascunhoPorId('${r.id}')">Excluir</button>
+      </td>
+    </tr>`).join("");
   }
 
   function adicionarPerguntaNoConstrutor() {
@@ -1614,18 +1822,8 @@
     const texto = (document.getElementById("novaPerguntaTexto").value || "").trim();
     if (!texto) { mostrarToast("Digite o texto da pergunta."); return; }
     const permiteFoto = Boolean(document.getElementById("novaPerguntaFoto")?.checked);
-    perguntasConstrutorTemp.push({
-      id: "perg_" + Date.now(),
-      area: (document.getElementById("novoModeloArea").value || "Visita Tecnica").trim(),
-      texto,
-      dica: (document.getElementById("novaPerguntaDica").value || "").trim() || "Avalie este item.",
-      tipo: document.getElementById("novaPerguntaTipo").value,
-      peso: Math.max(0, Math.min(100, Number(document.getElementById("novaPerguntaPeso").value || 10))),
-      planoModo: document.getElementById("novaPerguntaPlano").value,
-      permiteFoto
-    });
-    document.getElementById("novaPerguntaTexto").value = "";
-    document.getElementById("novaPerguntaDica").value = "";
+    perguntasConstrutorTemp.push({ id: "perg_" + Date.now(), area: (document.getElementById("novoModeloArea").value || "Visita Tecnica").trim(), texto, dica: (document.getElementById("novaPerguntaDica").value || "").trim() || "Avalie este item.", tipo: document.getElementById("novaPerguntaTipo").value, peso: Math.max(0, Math.min(100, Number(document.getElementById("novaPerguntaPeso").value || 10))), planoModo: document.getElementById("novaPerguntaPlano").value, permiteFoto });
+    document.getElementById("novaPerguntaTexto").value = ""; document.getElementById("novaPerguntaDica").value = "";
     if (document.getElementById("novaPerguntaFoto")) document.getElementById("novaPerguntaFoto").checked = false;
     renderizarConstrutorModelo();
   }
@@ -1634,7 +1832,7 @@
   function renderizarConstrutorModelo() {
     const el = document.getElementById("listaPerguntasConstrutor"), sb = document.getElementById("somaPesosCriadorBadge"); if (!el || !sb) return;
     sb.textContent = `Soma: ${perguntasConstrutorTemp.reduce((a, p) => a + Number(p.peso || 0), 0)} pts (0-100)`;
-    el.innerHTML = perguntasConstrutorTemp.length ? perguntasConstrutorTemp.map((p, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${p.peso} pts</span><div class="file-chip-text"><div class="file-chip-name">${i + 1}. ${p.texto}</div><div class="file-chip-size">Plano: ${p.planoModo} • Foto: ${p.permiteFoto ? "Sim" : "Nao"}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerPerguntaConstrutor(${i})">Remover</button></div></div>`).join("") : `<div style="color:var(--muted);font-size:0.82rem;">Nenhuma pergunta adicionada ainda.</div>`;
+    el.innerHTML = perguntasConstrutorTemp.length ? perguntasConstrutorTemp.map((p, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${p.peso} pts</span><div class="file-chip-text"><div class="file-chip-name">${i + 1}. ${escapeHtml(p.texto)}</div><div class="file-chip-size">Plano: ${p.planoModo} • Foto: ${p.permiteFoto ? "Sim" : "Nao"}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerPerguntaConstrutor(${i})">Remover</button></div></div>`).join("") : `<div style="color:var(--muted);font-size:0.82rem;">Nenhuma pergunta adicionada ainda.</div>`;
   }
   function salvarNovoModeloPersonalizado() {
     if (perfilLogado !== "gestor") return;
@@ -1654,13 +1852,13 @@
   }
   function renderizarListaModelosExistentes() {
     const el = document.getElementById("listaModelosExistentes"); if (!el) return;
-    el.innerHTML = obterTodosModelos().map(m => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${m.nome}</div></div></div>${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${m.id}')">Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`).join("");
+    el.innerHTML = obterTodosModelos().map(m => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(m.nome)}</div></div></div>${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${m.id}')">Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`).join("");
   }
   function voltarParaTelaPrincipalPerfil() { mudarAba(perfilLogado === "gestor" ? "gestor" : "campo"); }
 
   function salvarSessaoAtual() {
     try {
-      if (perfilLogado === "tecnico") localStorage.setItem(SESSAO_KEY, JSON.stringify({ perfilLogado: "tecnico", tecnicoUsuarioLogin, tecnicoUsuarioAtivo: obterNomeTecnicoConectado(), tecnicoFazendaFixa, abaAtiva: (abaAtiva === "modelos" || abaAtiva === "config_tecnicos") ? "campo" : abaAtiva }));
+      if (perfilLogado === "tecnico") localStorage.setItem(SESSAO_KEY, JSON.stringify({ perfilLogado: "tecnico", tecnicoUsuarioLogin, tecnicoUsuarioAtivo: obterNomeTecnicoConectado(), tecnicoFazendaFixa, abaAtiva: (abaAtiva === "modelos" || abaAtiva === "config_tecnicos" || abaAtiva === "fazendas_globais") ? "campo" : abaAtiva }));
       else localStorage.removeItem(SESSAO_KEY);
     } catch {}
   }
@@ -1690,10 +1888,11 @@
     const ass = obterAssinaturaVisita({ ...v, assinatura_tecnico: ext.assinatura || v?.assinatura_tecnico || "" }) || obterAssinaturaVisita(ant) || "";
     if (ass) salvarAssinaturaCache(v, ass);
     const resp = ext.respostasVisiveis.length ? ext.respostasVisiveis : extA.respostasVisiveis;
+    const metaAg = v?.meta_agendamento || ant?.meta_agendamento || extrairMetaAgendamentoDeRespostas(v?.respostas);
     const id = String(v?.id_visita || v?.id || ant?.id_visita || ant?.id || "").trim();
     const cache = id ? lerCacheStatusVisitas()[id] : null;
     const hist = mesclarHistoricosEtapas(mesclarHistoricosEtapas(ant?.historico_etapas, v?.historico_etapas), cache?.historico_etapas);
-    const base = { ...(ant || {}), ...v, respostas: resp, tecnico_ou_produtor: resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor || ant?.tecnico_ou_produtor), assinatura_tecnico: ass || v?.assinatura_tecnico || "", conformidade_pct: obterNotaVisita({ ...v, respostas: resp }), historico_etapas: hist };
+    const base = { ...(ant || {}), ...v, respostas: resp, meta_agendamento: metaAg, tecnico_ou_produtor: resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor || ant?.tecnico_ou_produtor), assinatura_tecnico: ass || v?.assinatura_tecnico || "", conformidade_pct: obterNotaVisita({ ...v, respostas: resp }), historico_etapas: hist };
     if (!id || !cache) return base;
     if (cache.reenviadoEm && (base.status === "Pendente" || base.status === "Concluido")) { removerCacheStatusVisita(id); return base; }
     if (cache.status === "Concluido") return { ...base, status: "Concluido", data_conclusao: cache.data_conclusao || base.data_conclusao || formatarDataHoraCurta(new Date().toISOString()) };
@@ -1707,7 +1906,10 @@
     document.getElementById("telaInicialLogin").classList.add("hidden"); document.getElementById("appPrincipal").classList.add("hidden"); document.getElementById("telaCarregamento").classList.remove("hidden");
     document.getElementById("splashBotoesPadrao").classList.remove("hidden"); document.getElementById("splashBotoesEnvio").classList.add("hidden");
     document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Bem-vindo, Tecnico ${obterNomeTecnicoConectado()}` : `Bem-vindo, Gestor ${gestorUsuarioAtivo}`;
-    if (perfilLogado === "tecnico" && estaOnline()) sincronizarRascunhosNuvem(true);
+    if (estaOnline()) {
+      sincronizarFazendasGlobaisNuvem(true);
+      if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
+    }
     let p = 15;
     splashTimer = setInterval(() => {
       p = Math.min(100, p + 25); document.getElementById("splashBarra").style.width = `${p}%`; document.getElementById("splashPercentual").textContent = `${p}%`;
@@ -1745,10 +1947,7 @@
     document.getElementById("cardEscolhaPerfil").classList.add("hidden");
     document.getElementById("cardLoginTecnico").classList.toggle("hidden", t !== "tecnico");
     document.getElementById("cardLoginGestor").classList.toggle("hidden", t !== "gestor");
-    setTimeout(() => {
-      if (t === "tecnico") document.getElementById("loginTecnicoUsuario")?.focus();
-      if (t === "gestor") document.getElementById("loginIdentificadorGestor")?.focus();
-    }, 30);
+    setTimeout(() => { if (t === "tecnico") document.getElementById("loginTecnicoUsuario")?.focus(); if (t === "gestor") document.getElementById("loginIdentificadorGestor")?.focus(); }, 30);
   }
   function voltarEscolhaPerfil() { document.getElementById("cardEscolhaPerfil").classList.remove("hidden"); document.getElementById("cardLoginTecnico").classList.add("hidden"); document.getElementById("cardLoginGestor").classList.add("hidden"); document.getElementById("qrAuthenticatorPanel").classList.add("hidden"); document.getElementById("loginLayout").classList.add("single-col"); }
   function aplicarEstadoSessao() {
@@ -1791,10 +1990,32 @@
     const h = document.getElementById("qrcodeContainer");
     if (h && typeof QRCode !== "undefined") { h.innerHTML = ""; new QRCode(h, { text: `otpauth://totp/${encodeURIComponent("Checklist testes:" + g.usuario)}?secret=${g.totpSecret}&issuer=Checklist%20testes`, width: 140, height: 140 }); }
   }
+
+  /* ===================== FAZENDAS GLOBAIS & BACKUP PERMANENTE ===================== */
+  function lerBackupFazendas() {
+    try {
+      const b = JSON.parse(localStorage.getItem(FAZENDAS_BACKUP_KEY) || "null");
+      if (b && Array.isArray(b.lista)) return b.lista.map(x => String(x || "").trim()).filter(Boolean);
+    } catch {}
+    return [];
+  }
+  function persistirBackupFazendas(lista, origem = "auto") {
+    const limpa = Array.from(new Set((lista || []).map(x => String(x || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const snapshot = { atualizadoEm: new Date().toISOString(), origem, total: limpa.length, lista: limpa };
+    try {
+      localStorage.setItem(FAZENDAS_KEY, JSON.stringify(limpa));
+      localStorage.setItem(FAZENDAS_BACKUP_KEY, JSON.stringify(snapshot));
+    } catch {}
+    return limpa;
+  }
   function chavePerfilTecnico(n) { return String(n || obterNomeTecnicoConectado() || "__padrao__").trim().toLowerCase(); }
   function lerFazendasSalvas(n = "") {
-    let m = {}, g = []; try { m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}"); } catch {} try { g = JSON.parse(localStorage.getItem(FAZENDAS_KEY) || "[]"); } catch {}
-    let lista = Array.from(new Set([...(m[chavePerfilTecnico(n)] || []), ...g].map(x => String(x || "").trim()).filter(Boolean)));
+    let m = {}, g = [];
+    try { m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}"); } catch {}
+    try { g = JSON.parse(localStorage.getItem(FAZENDAS_KEY) || "[]"); } catch {}
+    const backup = lerBackupFazendas();
+    const dasVisitas = (todasVisitas || []).map(v => String(v?.fazenda || "").trim()).filter(Boolean);
+    let lista = Array.from(new Set([...(m[chavePerfilTecnico(n)] || []), ...(Array.isArray(g) ? g : []), ...backup, ...dasVisitas].map(x => String(x || "").trim()).filter(Boolean)));
     if (perfilLogado === "tecnico") {
       const cfg = obterConfigTecnicoAtual();
       if (Array.isArray(cfg.fazendasPermitidas) && cfg.fazendasPermitidas.length > 0) {
@@ -1805,45 +2026,131 @@
     }
     return lista.sort((a, b) => a.localeCompare(b, "pt-BR"));
   }
-  function registrarFazenda(nome, tec = "") {
+  function registrarFazenda(nome, tec = "", sincronizarNuvem = false) {
     const l = String(nome || "").trim(); if (!l) return;
-    const a = lerFazendasSalvas(tec); if (!a.some(f => f.toLowerCase() === l.toLowerCase())) a.push(l);
-    localStorage.setItem(FAZENDAS_KEY, JSON.stringify(a));
-    if (perfilLogado === "tecnico" || tec) { let m = {}; try { m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}"); } catch {} m[chavePerfilTecnico(tec)] = Array.from(new Set([...(m[chavePerfilTecnico(tec)] || []), ...a])); localStorage.setItem(FAZENDAS_POR_TECNICO_KEY, JSON.stringify(m)); }
+    const atual = lerFazendasSalvas(tec);
+    if (!atual.some(f => f.toLowerCase() === l.toLowerCase())) atual.push(l);
+    const limpa = persistirBackupFazendas(atual, "registrar");
+    if (perfilLogado === "tecnico" || tec) {
+      let m = {}; try { m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}"); } catch {}
+      m[chavePerfilTecnico(tec)] = Array.from(new Set([...(m[chavePerfilTecnico(tec)] || []), ...limpa]));
+      try { localStorage.setItem(FAZENDAS_POR_TECNICO_KEY, JSON.stringify(m)); } catch {}
+    }
     renderizarSelectFazendas();
+    renderizarListaFazendasGlobais();
+    if (sincronizarNuvem) enviarFazendasGlobaisParaNuvem(limpa);
   }
-  function salvarFazendaAutomatica() { const i = document.getElementById("fazenda"); if (i?.value.trim()) { registrarFazenda(i.value.trim(), obterNomeTecnicoConectado()); salvarRascunhoAutomatico(true); } }
-  function adicionarFazendaManual() { const n = document.getElementById("fazenda").value.trim(); if (!n) return; registrarFazenda(n, obterNomeTecnicoConectado()); onAlterarDadosEtapa1(); salvarRascunhoAutomatico(true); mostrarToast(`Fazenda "${n}" salva.`); }
-  function selecionarFazendaSalva(v) { if (!v) return; document.getElementById("fazenda").value = v; registrarFazenda(v, obterNomeTecnicoConectado()); onAlterarDadosEtapa1(); salvarRascunhoAutomatico(true); }
+  async function enviarFazendasGlobaisParaNuvem(lista) {
+    if (!estaOnline()) return false;
+    try {
+      const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "salvar_fazendas_globais", fazendas: lista, atualizadoEm: new Date().toISOString() }) });
+      return r.ok;
+    } catch { return false; }
+  }
+  async function sincronizarFazendasGlobaisNuvem(sil = true) {
+    if (!estaOnline()) return;
+    try {
+      const resp = await fetch(`${API_URL}?acao=listar_fazendas_globais&v=${Date.now()}`, { cache: "no-store" });
+      const json = await resp.json().catch(() => null);
+      const nuvem = Array.isArray(json?.fazendas) ? json.fazendas : [];
+      const mesclada = persistirBackupFazendas([...lerFazendasSalvas(""), ...nuvem], "sync_nuvem");
+      renderizarSelectFazendas();
+      renderizarListaFazendasGlobais();
+      if (!sil) mostrarToast(`Fazendas sincronizadas (${mesclada.length}).`);
+    } catch {}
+  }
+  function adicionarFazendaGlobalGestor() {
+    if (perfilLogado !== "gestor") return;
+    const inp = document.getElementById("novaFazendaGlobalInput");
+    const nome = (inp?.value || "").trim();
+    if (!nome) { mostrarToast("Digite o nome da fazenda."); return; }
+    registrarFazenda(nome, "", true);
+    inp.value = "";
+    mostrarToast(`Fazenda "${nome}" salva e enviada ao backup!`);
+  }
+  function removerFazendaGlobalGestor(nome) {
+    if (perfilLogado !== "gestor") return;
+    const alvo = String(nome || "").trim().toLowerCase();
+    const restante = lerFazendasSalvas("").filter(f => f.toLowerCase() !== alvo);
+    persistirBackupFazendas(restante, "remover_gestor");
+    try {
+      const m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}");
+      Object.keys(m).forEach(k => { m[k] = (m[k] || []).filter(f => String(f || "").toLowerCase() !== alvo); });
+      localStorage.setItem(FAZENDAS_POR_TECNICO_KEY, JSON.stringify(m));
+    } catch {}
+    enviarFazendasGlobaisParaNuvem(restante);
+    renderizarSelectFazendas();
+    renderizarListaFazendasGlobais();
+    mostrarToast("Fazenda removida do catalogo.");
+  }
+  function exportarBackupFazendasJson() {
+    const lista = lerFazendasSalvas("");
+    const payload = { sistema: "Checklist testes", tipo: "backup_fazendas_globais", exportadoEm: new Date().toISOString(), total: lista.length, fazendas: lista };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `backup-fazendas-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    mostrarToast("Backup JSON baixado!");
+  }
+  function importarBackupFazendasJson(files) {
+    if (perfilLogado !== "gestor") return;
+    const f = files && files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.fazendas) ? parsed.fazendas : []);
+        const mesclada = persistirBackupFazendas([...lerFazendasSalvas(""), ...arr], "import_json");
+        enviarFazendasGlobaisParaNuvem(mesclada);
+        renderizarSelectFazendas();
+        renderizarListaFazendasGlobais();
+        mostrarToast(`Backup restaurado (${mesclada.length} fazendas).`);
+      } catch { mostrarToast("Arquivo JSON invalido."); }
+    };
+    reader.readAsText(f);
+    document.getElementById("inputImportarBackupFazendas").value = "";
+  }
+  function renderizarListaFazendasGlobais() {
+    const el = document.getElementById("listaFazendasGlobais");
+    const badge = document.getElementById("badgeQtdFazendasGlobais");
+    const st = document.getElementById("statusBackupFazendas");
+    const lista = lerFazendasSalvas("");
+    if (badge) badge.textContent = lista.length;
+    if (st) {
+      let bk = null; try { bk = JSON.parse(localStorage.getItem(FAZENDAS_BACKUP_KEY) || "null"); } catch {}
+      const dtBk = bk?.atualizadoEm ? formatarDataHoraCurta(bk.atualizadoEm) : "agora";
+      st.textContent = `Disponiveis em "Fazendas salvas" para todos os tecnicos • Backup ativo (${lista.length} fazendas • ${dtBk}).`;
+    }
+    if (!el) return;
+    el.innerHTML = lista.length
+      ? lista.map(f => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">GLOBAL</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(f)}</div><div class="file-chip-size">Backup local + nuvem</div></div></div>${perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="removerFazendaGlobalGestor('${escapeAttrJs(f)}')">Remover</button>` : ""}</div></div>`).join("")
+      : `<div style="color:var(--muted);font-size:0.84rem;">Nenhuma fazenda cadastrada ainda.</div>`;
+  }
+
+  function salvarFazendaAutomatica() { const i = document.getElementById("fazenda"); if (i?.value.trim()) { registrarFazenda(i.value.trim(), obterNomeTecnicoConectado(), perfilLogado === "gestor"); salvarRascunhoAutomatico(true); } }
+  function adicionarFazendaManual() { const n = document.getElementById("fazenda").value.trim(); if (!n) return; registrarFazenda(n, obterNomeTecnicoConectado(), perfilLogado === "gestor"); onAlterarDadosEtapa1(); salvarRascunhoAutomatico(true); mostrarToast(`Fazenda "${n}" salva.`); }
+  function selecionarFazendaSalva(v) { if (!v) return; document.getElementById("fazenda").value = v; registrarFazenda(v, obterNomeTecnicoConectado(), false); onAlterarDadosEtapa1(); salvarRascunhoAutomatico(true); }
   function renderizarFiltrosGestor() {
-    const selFaz = document.getElementById("filtroGestorFazenda");
-    const selTec = document.getElementById("filtroGestorTecnico");
+    const selFaz = document.getElementById("filtroGestorFazenda"), selTec = document.getElementById("filtroGestorTecnico");
     const fazendas = Array.from(new Set([...lerFazendasSalvas(""), ...todasVisitas.map(v => String(v.fazenda || "").trim()).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const tecnicos = Array.from(new Set([...TECNICOS_AUTORIZADOS.map(t => t.nome), ...todasVisitas.map(v => resolverNomeTecnicoExibicao(v.tecnico_ou_produtor)).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "pt-BR"));
-    if (selFaz) {
-      const atual = selFaz.value;
-      selFaz.innerHTML = `<option value="">Todas as fazendas</option>` + fazendas.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join("");
-      if (fazendas.includes(atual)) selFaz.value = atual;
-    }
-    if (selTec) {
-      const atual = selTec.value;
-      selTec.innerHTML = `<option value="">Todos os tecnicos</option>` + tecnicos.map(t => `<option value="${t.replace(/"/g, "&quot;")}">${t}</option>`).join("");
-      if (tecnicos.includes(atual)) selTec.value = atual;
-    }
+    if (selFaz) { const atual = selFaz.value; selFaz.innerHTML = `<option value="">Todas as fazendas</option>` + fazendas.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join(""); if (fazendas.includes(atual)) selFaz.value = atual; }
+    if (selTec) { const atual = selTec.value; selTec.innerHTML = `<option value="">Todos os tecnicos</option>` + tecnicos.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join(""); if (tecnicos.includes(atual)) selTec.value = atual; }
   }
   function limparFiltrosGestor() {
-    const selFaz = document.getElementById("filtroGestorFazenda");
-    const selTec = document.getElementById("filtroGestorTecnico");
-    if (selFaz) selFaz.value = "";
-    if (selTec) selTec.value = "";
+    ["filtroGestorFazenda", "filtroGestorTecnico", "filtroGestorRegiao", "filtroGestorCodigo", "filtroGestorDe", "filtroGestorAte"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
     renderizarTabela();
   }
   function renderizarSelectFazendas() {
     const sc = document.getElementById("selectFazendaCampo"), sp = document.getElementById("selectProdutor");
-    const comb = Array.from(new Set([...lerFazendasSalvas(obterNomeTecnicoConectado()), ...todasVisitas.map(v => (v.fazenda || "").trim()).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "pt-BR"));
-    if (sc) { const v = document.getElementById("fazenda").value.trim(); sc.innerHTML = `<option value="">Fazendas salvas (${comb.length})</option>` + comb.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join(""); sc.value = comb.find(f => f.toLowerCase() === v.toLowerCase()) || ""; }
-    if (sp) { const vp = sp.value; sp.innerHTML = `<option value="">Todas as fazendas</option>` + comb.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join(""); if (comb.includes(vp)) sp.value = vp; }
+    const comb = lerFazendasSalvas(obterNomeTecnicoConectado());
+    if (sc) { const v = document.getElementById("fazenda").value.trim(); sc.innerHTML = `<option value="">Fazendas salvas (${comb.length})</option>` + comb.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join(""); sc.value = comb.find(f => f.toLowerCase() === v.toLowerCase()) || ""; }
+    if (sp) { const vp = sp.value; sp.innerHTML = `<option value="">Todas as fazendas</option>` + comb.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join(""); if (comb.includes(vp)) sp.value = vp; }
     renderizarFiltrosGestor();
+    renderizarListaFazendasGlobais();
   }
   function fazerLoginTecnico() {
     const u = (document.getElementById("loginTecnicoUsuario").value || "").trim().toLowerCase(), s = (document.getElementById("loginTecnicoSenha").value || "").trim();
@@ -1937,14 +2244,14 @@
     let ctrl = "";
     if (item.tipo === "conformidade") ctrl = `<div class="opt-group"><button type="button" class="opt-btn ${val === "Conforme" ? "sel-ok" : ""}" onclick="marcar(${perguntaAtualIdx},'Conforme')">✓ Conforme</button><button type="button" class="opt-btn ${val === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcar(${perguntaAtualIdx},'Nao Conforme')">✕ Nao Conforme</button><button type="button" class="opt-btn ${val === "N/A" ? "sel-na" : ""}" onclick="marcar(${perguntaAtualIdx},'N/A')">— N/A</button></div>`;
     else if (item.tipo === "sim_nao") ctrl = `<div class="opt-group two-cols"><button type="button" class="opt-btn ${val === "Sim" ? "sel-ok" : ""}" onclick="marcar(${perguntaAtualIdx},'Sim')">✓ Sim</button><button type="button" class="opt-btn ${val === "Nao" ? "sel-nc" : ""}" onclick="marcar(${perguntaAtualIdx},'Nao')">✕ Nao</button></div>`;
-    else if (item.tipo === "numero") ctrl = `<label>Valor ${item.unidade ? "(" + item.unidade + ")" : ""}:</label><div class="num-interactive-row"><input type="number" step="any" value="${val.replace(/"/g, "&quot;")}" oninput="responderTextoOuNumero(${perguntaAtualIdx},this.value)" /><div class="num-step-btns"><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},-10)">-10</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},-1)">-1</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},1)">+1</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},10)">+10</button></div></div>`;
-    else ctrl = `<label>Resposta / Orientacao:</label><textarea rows="3" oninput="responderTextoOuNumero(${perguntaAtualIdx},this.value)">${val}</textarea>`;
+    else if (item.tipo === "numero") ctrl = `<label>Valor ${item.unidade ? "(" + item.unidade + ")" : ""}:</label><div class="num-interactive-row"><input type="number" step="any" value="${escapeHtml(val)}" oninput="responderTextoOuNumero(${perguntaAtualIdx},this.value)" /><div class="num-step-btns"><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},-10)">-10</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},-1)">-1</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},1)">+1</button><button type="button" class="num-step-btn" onclick="ajustarNumeroRapido(${perguntaAtualIdx},10)">+10</button></div></div>`;
+    else ctrl = `<label>Resposta / Orientacao:</label><textarea rows="3" oninput="responderTextoOuNumero(${perguntaAtualIdx},this.value)">${escapeHtml(val)}</textarea>`;
 
     const commentIconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path></svg>`;
     const fotoBtnHtml = mostrarBotaoFoto ? `<button type="button" class="comment-icon-btn ${temFotoPerg ? "foto-ativo" : ""}" onclick="dispararFotoPergunta(${perguntaAtualIdx})">📷 <span>${temFotoPerg ? `Foto (${fotosPerguntas[perguntaAtualIdx].length})` : "Foto"}</span></button>` : "";
-    const fotosPergListHtml = temFotoPerg ? `<div class="file-list">${fotosPerguntas[perguntaAtualIdx].map(f => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><img src="${f.base64}" style="width:36px;height:36px;object-fit:cover;border-radius:5px;" /><div class="file-chip-text"><div class="file-chip-name">${f.nome}</div><div class="file-chip-size">${f.legenda || "Sem legenda"}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoPergunta(${perguntaAtualIdx},'${f.id}')">X</button></div></div>`).join("")}</div>` : "";
+    const fotosPergListHtml = temFotoPerg ? `<div class="file-list">${fotosPerguntas[perguntaAtualIdx].map(f => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><img src="${f.base64}" style="width:36px;height:36px;object-fit:cover;border-radius:5px;" /><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(f.nome)}</div><div class="file-chip-size">${escapeHtml(f.legenda || "Sem legenda")}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoPergunta(${perguntaAtualIdx},'${f.id}')">X</button></div></div>`).join("")}</div>` : "";
 
-    box.innerHTML = `<div class="item-check"><div class="item-top-meta"><span class="item-area-tag">${item.area || "Checklist"}</span><div class="item-tools">${fotoBtnHtml}<button type="button" class="comment-icon-btn ${notaA ? "ativo" : ""}" onclick="alternarNotaPergunta(${perguntaAtualIdx})">${commentIconSvg}<span>Comentar</span></button><button type="button" class="info-i-btn ${infoA ? "aberto" : ""}" onclick="alternarInformativoPergunta(${perguntaAtualIdx})">i</button></div></div>${infoA ? `<div class="info-drawer"><div class="info-drawer-title">Informativo</div><div>${item.dica || ""}</div></div>` : ""}<div class="item-header">${item.texto}</div>${ctrl}${fotosPergListHtml}${notaA ? `<div class="nota-item-box"><label>Comentario rapido do item:</label><input type="text" value="${notaItem.replace(/"/g, "&quot;")}" placeholder="Observacao pontual deste item..." oninput="atualizarNotaPergunta(${perguntaAtualIdx},this.value)" /></div>` : ""}${showPlano ? `<div class="nc-box ${exNeg ? "obrigatorio" : ""}"><label style="color:${exNeg ? "#b91c1c" : "#92400e"};">Plano de Acao ${exNeg ? "(obrigatorio)" : "(opcional)"}:</label><input type="text" id="acao_${perguntaAtualIdx}" value="${acao.replace(/"/g, "&quot;")}" placeholder="O que deve ser feito..." oninput="atualizarAcaoCorretiva(${perguntaAtualIdx},this.value)" /><div class="plano-campos-grid"><input type="text" value="${String(meta.responsavel || "").replace(/"/g, "&quot;")}" placeholder="Responsavel" oninput="atualizarMetaPlano(${perguntaAtualIdx},'responsavel',this.value)" /><input type="date" value="${String(meta.prazo || "").replace(/"/g, "&quot;")}" oninput="atualizarMetaPlano(${perguntaAtualIdx},'prazo',this.value)" /><select onchange="atualizarMetaPlano(${perguntaAtualIdx},'prioridade',this.value)"><option value="Media" ${meta.prioridade === "Media" ? "selected" : ""}>Prioridade: Media</option><option value="Alta" ${meta.prioridade === "Alta" ? "selected" : ""}>Prioridade: Alta</option><option value="Baixa" ${meta.prioridade === "Baixa" ? "selected" : ""}>Prioridade: Baixa</option></select></div></div>` : ""}</div>`;
+    box.innerHTML = `<div class="item-check"><div class="item-top-meta"><span class="item-area-tag">${escapeHtml(item.area || "Checklist")}</span><div class="item-tools">${fotoBtnHtml}<button type="button" class="comment-icon-btn ${notaA ? "ativo" : ""}" onclick="alternarNotaPergunta(${perguntaAtualIdx})">${commentIconSvg}<span>Comentar</span></button><button type="button" class="info-i-btn ${infoA ? "aberto" : ""}" onclick="alternarInformativoPergunta(${perguntaAtualIdx})">i</button></div></div>${infoA ? `<div class="info-drawer"><div class="info-drawer-title">Informativo</div><div>${escapeHtml(item.dica || "")}</div></div>` : ""}<div class="item-header">${escapeHtml(item.texto)}</div>${ctrl}${fotosPergListHtml}${notaA ? `<div class="nota-item-box"><label>Comentario rapido do item:</label><input type="text" value="${escapeHtml(notaItem)}" placeholder="Observacao pontual deste item..." oninput="atualizarNotaPergunta(${perguntaAtualIdx},this.value)" /></div>` : ""}${showPlano ? `<div class="nc-box ${exNeg ? "obrigatorio" : ""}"><label style="color:${exNeg ? "#b91c1c" : "#92400e"};">Plano de Acao / Solucao ${exNeg ? "(obrigatorio)" : "(opcional)"}:</label><input type="text" id="acao_${perguntaAtualIdx}" value="${escapeHtml(acao)}" placeholder="O que deve ser feito..." oninput="atualizarAcaoCorretiva(${perguntaAtualIdx},this.value)" /><div class="plano-campos-grid"><input type="text" value="${escapeHtml(meta.responsavel || "")}" placeholder="Responsavel" oninput="atualizarMetaPlano(${perguntaAtualIdx},'responsavel',this.value)" /><input type="date" value="${escapeHtml(meta.prazo || "")}" oninput="atualizarMetaPlano(${perguntaAtualIdx},'prazo',this.value)" /><select onchange="atualizarMetaPlano(${perguntaAtualIdx},'prioridade',this.value)"><option value="Media" ${meta.prioridade === "Media" ? "selected" : ""}>Prioridade: Media</option><option value="Alta" ${meta.prioridade === "Alta" ? "selected" : ""}>Prioridade: Alta</option><option value="Urgente" ${meta.prioridade === "Urgente" ? "selected" : ""}>Prioridade: Urgente</option><option value="Baixa" ${meta.prioridade === "Baixa" ? "selected" : ""}>Prioridade: Baixa</option></select></div></div>` : ""}</div>`;
     document.getElementById("btnPerguntaAnterior").disabled = perguntaAtualIdx === 0;
     const bp = document.getElementById("btnPerguntaProxima"); bp.disabled = !perguntaEstaCompleta(perguntaAtualIdx); bp.textContent = perguntaAtualIdx === it.length - 1 ? "Fotos & Assinatura →" : "Proxima →";
   }
@@ -1952,48 +2259,34 @@
   function navegarPergunta(d) { const it = obterItensAtivos(); if (d > 0 && !perguntaEstaCompleta(perguntaAtualIdx)) { mostrarToast("Conclua a pergunta atual."); return; } if (d > 0 && perguntaAtualIdx === it.length - 1) { irParaEtapaCampo(3); return; } perguntaAtualIdx = Math.max(0, Math.min(it.length - 1, perguntaAtualIdx + d)); renderizarPerguntaAtual(); salvarRascunhoAutomatico(false); }
   function iniciarChecklist() { respostas = {}; planosAcao = {}; planosMeta = {}; notasPerguntas = {}; fotosPerguntas = {}; notaAbertaPorPergunta = {}; infoAbertaPorPergunta = {}; fotoNaoRealizadaObj = null; perguntaAtualIdx = 0; renderizarAbasModelos(); atualizarContadorChecklist(); renderizarPerguntaAtual(); }
 
-  function dispararFotoPergunta(idx) {
-    perguntaAlvoFoto = idx;
-    const el = document.getElementById("fotoPerguntaInput");
-    if (el) { el.value = ""; el.click(); }
-  }
+  function dispararFotoPergunta(idx) { perguntaAlvoFoto = idx; const el = document.getElementById("fotoPerguntaInput"); if (el) { el.value = ""; el.click(); } }
   async function adicionarFotoPergunta(fl) {
     if (perguntaAlvoFoto === null) return;
-    const f = fl && fl[0];
-    if (!f) return;
-    const o = await comprimirArquivoImagem(f);
-    if (!o) return;
+    const f = fl && fl[0]; if (!f) return;
+    const o = await comprimirArquivoImagem(f); if (!o) return;
     const item = obterItensAtivos()[perguntaAlvoFoto];
     o.legenda = item ? `Evidencia: ${item.texto}` : "";
     if (!Array.isArray(fotosPerguntas[perguntaAlvoFoto])) fotosPerguntas[perguntaAlvoFoto] = [];
-    fotosPerguntas[perguntaAlvoFoto].push(o);
-    fotosAnexadas.push(o);
-    renderizarPerguntaAtual();
-    renderizarPreviewFotos();
-    mostrarToast("Foto vinculada a pergunta.");
+    fotosPerguntas[perguntaAlvoFoto].push(o); fotosAnexadas.push(o);
+    renderizarPerguntaAtual(); renderizarPreviewFotos(); mostrarToast("Foto vinculada a pergunta.");
   }
-  function removerFotoPergunta(idx, id) {
-    fotosPerguntas[idx] = (fotosPerguntas[idx] || []).filter(f => f.id !== id);
-    fotosAnexadas = fotosAnexadas.filter(f => f.id !== id);
-    renderizarPerguntaAtual();
-    renderizarPreviewFotos();
-  }
+  function removerFotoPergunta(idx, id) { fotosPerguntas[idx] = (fotosPerguntas[idx] || []).filter(f => f.id !== id); fotosAnexadas = fotosAnexadas.filter(f => f.id !== id); renderizarPerguntaAtual(); renderizarPreviewFotos(); }
   async function adicionarFotoNaoRealizada(fl) {
     const f = fl && fl[0]; if (!f) return;
     const o = await comprimirArquivoImagem(f); if (!o) return;
-    o.legenda = "Comprovante de visita nao realizada";
-    fotoNaoRealizadaObj = o;
+    o.legenda = "Comprovante de visita nao realizada"; fotoNaoRealizadaObj = o;
     const prev = document.getElementById("previewFotoNaoRealizada");
-    if (prev) prev.innerHTML = `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><img src="${o.base64}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;" /><div class="file-chip-text"><div class="file-chip-name">${o.nome}</div><div class="file-chip-size">${o.legenda}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="fotoNaoRealizadaObj=null; document.getElementById('previewFotoNaoRealizada').innerHTML='';">Remover</button></div></div>`;
+    if (prev) prev.innerHTML = `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><img src="${o.base64}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;" /><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(o.nome)}</div><div class="file-chip-size">${escapeHtml(o.legenda)}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="fotoNaoRealizadaObj=null; document.getElementById('previewFotoNaoRealizada').innerHTML='';">Remover</button></div></div>`;
   }
   async function finalizarVisitaNaoRealizada() {
     if (perfilLogado !== "tecnico") return;
     const just = (document.getElementById("justificativaNaoRealizada")?.value || "").trim();
     if (!just) { mostrarToast("Informe a justificativa obrigatoria."); return; }
     const modelo = obterModeloAtivo(), tec = obterNomeTecnicoConectado(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim();
-    const gps = document.getElementById("gps").value.split(",");
+    const gps = document.getElementById("gps").value.split(","), metaAg = obterMetaAgendamentoAtual();
     const agora = new Date(), id = "VIS-" + agora.getTime(), dh = formatarDataHoraCurta(agora.toISOString());
     const fotos = fotoNaoRealizadaObj ? [{ base64: fotoNaoRealizadaObj.base64, base64Puro: fotoNaoRealizadaObj.base64Puro, nome: fotoNaoRealizadaObj.nome, tipo: fotoNaoRealizadaObj.tipo, legenda: fotoNaoRealizadaObj.legenda }] : [];
+    const respostasBase = [{ pergunta: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 0, status: "Nao", nota: just }];
     const payload = {
       acao: "criar", id, id_visita: id, modelo_nome: modelo.nome,
       data_visita: agora.toISOString().slice(0, 10), data_hora_visita: dh,
@@ -2001,7 +2294,8 @@
       tecnico_ou_produtor: tec, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo,
       latitude: (gps[0] || "").trim(), longitude: (gps[1] || "").trim(),
       conformidade_pct: 0, pontos_obtidos: 0, pontos_possiveis: 100,
-      respostas: [{ pergunta: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 0, status: "Nao", nota: just }],
+      meta_agendamento: metaAg,
+      respostas: embutirLegendasFotosEmRespostas(embutirMetaAgendamentoEmRespostas(respostasBase, metaAg), fotos),
       planos_acao: [],
       historico_etapas: [{ tipo: "enviado", titulo: `Visita nao realizada — encerrada por ${tec}`, dataHora: dh, detalhe: just }],
       observacoes: `VISITA NAO REALIZADA: ${just}`, fotos
@@ -2062,12 +2356,13 @@
   function renderizarPreviewFotos() {
     document.getElementById("contadorFotosBadge").textContent = `${fotosAnexadas.length} arq.`;
     document.getElementById("btnLimparFotos").disabled = fotosAnexadas.length === 0;
-    document.getElementById("previewFotosGrid").innerHTML = fotosAnexadas.length ? fotosAnexadas.map((f, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><img src="${f.base64}" alt="${f.nome}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" /><div class="file-chip-text"><div class="file-chip-name">${i + 1}. ${f.nome}</div><div class="file-chip-size">~${f.tamanhoKb} KB • HD</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoAnexada('${f.id}')">Remover</button></div><input type="text" class="foto-item-legenda" value="${String(f.legenda || "").replace(/"/g, "&quot;")}" placeholder="Legenda obrigatoria da foto *" oninput="atualizarLegendaFoto('${f.id}',this.value)" /></div>`).join("") : `<div style="color:var(--muted);font-size:0.8rem;">Nenhuma foto anexada.</div>`;
+    document.getElementById("previewFotosGrid").innerHTML = fotosAnexadas.length ? fotosAnexadas.map((f, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><img src="${f.base64}" alt="${escapeHtml(f.nome)}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" /><div class="file-chip-text"><div class="file-chip-name">${i + 1}. ${escapeHtml(f.nome)}</div><div class="file-chip-size">~${f.tamanhoKb} KB • HD</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoAnexada('${f.id}')">Remover</button></div><input type="text" class="foto-item-legenda" value="${escapeHtml(f.legenda || "")}" placeholder="Legenda obrigatoria da foto *" oninput="atualizarLegendaFoto('${f.id}',this.value)" /></div>`).join("") : `<div style="color:var(--muted);font-size:0.8rem;">Nenhuma foto anexada.</div>`;
   }
   function limparFormulario() {
     atualizarTravaCampoTecnico(); document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
     document.getElementById("entrevistadoNome").value = ""; document.getElementById("entrevistadoCargo").value = "";
     document.getElementById("gps").value = ""; document.getElementById("observacoes").value = "";
+    aplicarMetaAgendamentoNoForm({ repeticao: "Sem repeticao", exibir_ranking: "Sim" });
     if (document.getElementById("justificativaNaoRealizada")) document.getElementById("justificativaNaoRealizada").value = "";
     if (document.getElementById("previewFotoNaoRealizada")) document.getElementById("previewFotoNaoRealizada").innerHTML = "";
     fotosAnexadas = []; limparAssinaturaTecnico(); atualizarLegendaAssinaturaProdutor(); renderizarPreviewFotos();
@@ -2088,9 +2383,18 @@
     document.getElementById("modalTituloVisita").textContent = `${v.fazenda || "Detalhes"} • ${v.modelo_nome || "Checklist"}`;
     const lr = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis, lp = Array.isArray(v.planos_acao) ? v.planos_acao : [], ass = obterAssinaturaVisita(v);
     const imgs = extrairImagensVisita(v);
-    const thumbsHtml = imgs.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px;">${imgs.map(im => `<a href="${im.original || im.src}" target="_blank" style="display:block;border:1px solid var(--border);border-radius:6px;padding:4px;background:#fff;"><img src="${im.src}" alt="${im.label}" style="width:100%;height:96px;object-fit:cover;border-radius:4px;" /><div style="font-size:0.7rem;color:var(--text-soft);margin-top:3px;">${im.label}</div></a>`).join("")}</div>` : "";
+    const metaAg = v.meta_agendamento || extrairMetaAgendamentoDeRespostas(v.respostas);
+    const thumbsHtml = imgs.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:8px;">${imgs.map(im => `<a href="${im.original || im.src}" target="_blank" style="display:block;border:1px solid var(--border);border-radius:6px;padding:4px;background:#fff;"><img src="${im.src}" alt="${escapeHtml(im.label)}" style="width:100%;height:96px;object-fit:cover;border-radius:4px;" /><div style="font-size:0.72rem;color:var(--text);font-weight:600;margin-top:4px;">${escapeHtml(im.legenda || im.label)}</div></a>`).join("")}</div>` : "";
     const prodLabel = `${v.entrevistado_nome || "-"}${v.entrevistado_cargo ? ` (${v.entrevistado_cargo})` : ""}`;
-    document.getElementById("modalCorpoVisita").innerHTML = `<div class="grid-2" style="margin-bottom:12px;font-size:0.88rem;"><div class="detalhe-item"><strong>Tec.: ${resolverNomeTecnicoExibicao(v.tecnico_ou_produtor)}</strong><br><span style="color:#0369a1;">Produtor: ${prodLabel}</span></div><div class="detalhe-item"><strong>${formatarDataHoraCurta(v.data_hora_visita)} • ${obterNotaVisita(v)} / 100 pts</strong></div></div><div style="margin-bottom:12px;">${renderizarPastaObservacoesHtml(v, "modal")}</div><div class="detalhe-item" style="margin-bottom:12px;font-size:0.86rem;"><div><strong>GPS:</strong> ${v.latitude ? `${v.latitude}, ${v.longitude}` : "Nao informado"}</div><div style="margin-top:6px;"><strong>Fotos:</strong> ${montarLinksFotosHtml(v.fotos_links)}${thumbsHtml}</div><div style="margin-top:8px;"><strong>Assinatura do Produtor:</strong><br>${ass ? `<img src="${ass}" style="max-height:95px;background:#fff;border:1px solid #cbd5e1;padding:4px;border-radius:6px;margin-top:6px;" /><div style="font-size:0.78rem;color:var(--text-soft);margin-top:3px;">${prodLabel}</div>` : "Nao registrada"}</div></div>` + lr.map((r, i) => { const pl = lp.find(p => p.item === r.pergunta); return `<div class="detalhe-item"><div style="font-weight:700;">${r.pergunta || `Item ${i + 1}`}</div><div style="font-weight:700;margin-top:4px;">${r.status || "-"}</div>${r.nota ? `<div style="color:#0369a1;font-size:0.82rem;margin-top:4px;">Comentario: ${r.nota}</div>` : ""}${pl?.acao ? `<div style="color:#b45309;font-size:0.82rem;margin-top:4px;">Plano: ${pl.acao}${pl.responsavel ? ` • Resp.: ${pl.responsavel}` : ""}${pl.prazo ? ` • Prazo: ${pl.prazo}` : ""}${pl.prioridade ? ` • ${pl.prioridade}` : ""}</div>` : ""}</div>`; }).join("");
+    const metaHtml = [
+      metaAg.regiao_grupo && `<div><strong>Regiao/Grupo:</strong> ${escapeHtml(metaAg.regiao_grupo)}</div>`,
+      (metaAg.cidade || metaAg.estado) && `<div><strong>Cidade/UF:</strong> ${escapeHtml([metaAg.cidade, metaAg.estado].filter(Boolean).join("/"))}</div>`,
+      metaAg.cep && `<div><strong>CEP:</strong> ${escapeHtml(metaAg.cep)}</div>`,
+      metaAg.endereco && `<div><strong>Endereco:</strong> ${escapeHtml([metaAg.endereco, metaAg.numero, metaAg.complemento].filter(Boolean).join(", "))}</div>`,
+      metaAg.repeticao && `<div><strong>Repeticao:</strong> ${escapeHtml(metaAg.repeticao)}</div>`,
+      metaAg.emails_notificacao && `<div><strong>E-mails:</strong> ${escapeHtml(metaAg.emails_notificacao)}</div>`
+    ].filter(Boolean).join("");
+    document.getElementById("modalCorpoVisita").innerHTML = `<div class="grid-2" style="margin-bottom:12px;font-size:0.88rem;"><div class="detalhe-item"><strong>Tec.: ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))}</strong><br><span style="color:#0369a1;">Produtor: ${escapeHtml(prodLabel)}</span></div><div class="detalhe-item"><strong>${formatarDataHoraCurta(v.data_hora_visita)} • ${obterNotaVisita(v)} / 100 pts</strong></div></div><div style="margin-bottom:12px;">${renderizarPastaObservacoesHtml(v, "modal")}</div><div class="detalhe-item" style="margin-bottom:12px;font-size:0.86rem;"><div><strong>GPS:</strong> ${v.latitude ? `${escapeHtml(v.latitude)}, ${escapeHtml(v.longitude)}` : "Nao informado"}</div>${metaHtml ? `<div class="grid-2" style="margin-top:6px;gap:4px;">${metaHtml}</div>` : ""}<div style="margin-top:6px;"><strong>Fotos:</strong> ${montarLinksFotosHtml(v.fotos_links)}${thumbsHtml}</div><div style="margin-top:8px;"><strong>Assinatura do Produtor:</strong><br>${ass ? `<img src="${ass}" style="max-height:95px;background:#fff;border:1px solid #cbd5e1;padding:4px;border-radius:6px;margin-top:6px;" /><div style="font-size:0.78rem;color:var(--text-soft);margin-top:3px;">${escapeHtml(prodLabel)}</div>` : "Nao registrada"}</div></div>` + lr.map((r, i) => { const pl = lp.find(p => p.item === r.pergunta); return `<div class="detalhe-item"><div style="font-weight:700;">${escapeHtml(r.pergunta || `Item ${i + 1}`)}</div><div style="font-weight:700;margin-top:4px;">${escapeHtml(r.status || "-")}</div>${r.nota ? `<div style="color:#0369a1;font-size:0.82rem;margin-top:4px;">Comentario: ${escapeHtml(r.nota)}</div>` : ""}${pl?.acao ? `<div style="color:#b45309;font-size:0.82rem;margin-top:4px;">Plano: ${escapeHtml(pl.acao)}${pl.responsavel ? ` • Resp.: ${escapeHtml(pl.responsavel)}` : ""}${pl.prazo ? ` • Prazo: ${escapeHtml(pl.prazo)}` : ""}${pl.prioridade ? ` • ${escapeHtml(pl.prioridade)}` : ""}</div>` : ""}</div>`; }).join("");
     document.getElementById("modalVerVisita").classList.remove("hidden");
   }
   function abrirEdicaoGestorDoModal() { const id = modalDetalhesVisitaId; fecharModalVisita(); if (id) abrirModalEdicaoCorrecao(id, "gestor"); }
@@ -2120,21 +2424,16 @@
       if (pl?.acao) { editPlanos[i] = pl.acao; editPlanosMeta[i] = { responsavel: pl.responsavel || "", prazo: pl.prazo || "", prioridade: pl.prioridade || "Media" }; }
     });
     document.getElementById("modalEditTitulo").textContent = modo === "gestor" ? `Editar Visita (Gestor) • ${v.fazenda || ""}` : `Corrigir Visita • ${v.fazenda || ""}`;
-    document.getElementById("modalEditMotivoBox").innerHTML = modo === "gestor" ? "<strong>Modo Edicao do Gestor</strong>" : `<strong>Motivo:</strong> ${v.motivo_correcao || "Ajuste solicitado."}`;
+    document.getElementById("modalEditMotivoBox").innerHTML = modo === "gestor" ? "<strong>Modo Edicao do Gestor</strong>" : `<strong>Motivo:</strong> ${escapeHtml(v.motivo_correcao || "Ajuste solicitado.")}`;
     document.getElementById("btnSalvarEdicaoCorrecao").textContent = modo === "gestor" ? "Salvar Edicao" : "Reenviar Correcao";
     document.getElementById("editFazendaNome").value = v.fazenda || ""; document.getElementById("editEntrevistadoNome").value = v.entrevistado_nome || ""; document.getElementById("editEntrevistadoCargo").value = v.entrevistado_cargo || ""; document.getElementById("editObservacoes").value = v.observacoes || ""; document.getElementById("editGps").value = v.latitude && v.longitude ? `${v.latitude}, ${v.longitude}` : "";
     renderizarItensEdicaoCorrecao(); renderizarFotosEdicaoCorrecao(); atualizarPreviewAssinaturaEdicao();
     document.getElementById("modalEditarCorrecao").classList.remove("hidden");
   }
-  function fecharModalEdicaoCorrecao() {
-    document.getElementById("modalEditarCorrecao").classList.add("hidden");
-    editVisitaId = null; editAssinaturaModoCanvas = false; editAssinaturaNova = ""; editAssinaturaDesenhada = false;
-  }
+  function fecharModalEdicaoCorrecao() { document.getElementById("modalEditarCorrecao").classList.add("hidden"); editVisitaId = null; editAssinaturaModoCanvas = false; editAssinaturaNova = ""; editAssinaturaDesenhada = false; }
   function atualizarBlocoItemEdicao(i) {
-    const card = document.getElementById(`edit_item_${i}`);
-    if (!card) return;
-    const it = editItensModelo[i];
-    const val = String(editRespostas[i] || "");
+    const card = document.getElementById(`edit_item_${i}`); if (!card) return;
+    const it = editItensModelo[i], val = String(editRespostas[i] || "");
     card.querySelectorAll("[data-opt-val]").forEach(btn => {
       const opt = btn.getAttribute("data-opt-val");
       btn.classList.remove("sel-ok", "sel-nc", "sel-na");
@@ -2145,25 +2444,20 @@
       }
     });
     const planoWrap = document.getElementById(`edit_plano_wrap_${i}`);
-    if (planoWrap && it) {
-      const mostrar = exibirPlanoNaEdicao(it, val, editPlanos[i]);
-      planoWrap.classList.toggle("hidden", !mostrar);
-    }
+    if (planoWrap && it) planoWrap.classList.toggle("hidden", !exibirPlanoNaEdicao(it, val, editPlanos[i]));
   }
   function marcarEdicao(i, v) { editRespostas[i] = v; atualizarBlocoItemEdicao(i); }
   function atualizarValorEdicao(i, v) { editRespostas[i] = v; }
   function atualizarPlanoEdicao(i, t) { editPlanos[i] = t; }
   function renderizarItensEdicaoCorrecao() {
     document.getElementById("modalEditItens").innerHTML = editItensModelo.map((it, i) => {
-      const a = String(editRespostas[i] || "");
-      const planoVal = String(editPlanos[i] || "");
-      const mostrarPlano = exibirPlanoNaEdicao(it, a, planoVal);
+      const a = String(editRespostas[i] || ""), planoVal = String(editPlanos[i] || ""), mostrarPlano = exibirPlanoNaEdicao(it, a, planoVal);
       const ctrl = it.tipo === "conformidade"
         ? `<div class="opt-group"><button type="button" data-opt-val="Conforme" class="opt-btn ${a === "Conforme" ? "sel-ok" : ""}" onclick="marcarEdicao(${i},'Conforme')">✓ Conforme</button><button type="button" data-opt-val="Nao Conforme" class="opt-btn ${a === "Nao Conforme" ? "sel-nc" : ""}" onclick="marcarEdicao(${i},'Nao Conforme')">✕ Nao Conforme</button><button type="button" data-opt-val="N/A" class="opt-btn ${a === "N/A" ? "sel-na" : ""}" onclick="marcarEdicao(${i},'N/A')">— N/A</button></div>`
         : it.tipo === "sim_nao"
           ? `<div class="opt-group two-cols"><button type="button" data-opt-val="Sim" class="opt-btn ${a === "Sim" ? "sel-ok" : ""}" onclick="marcarEdicao(${i},'Sim')">✓ Sim</button><button type="button" data-opt-val="Nao" class="opt-btn ${a === "Nao" ? "sel-nc" : ""}" onclick="marcarEdicao(${i},'Nao')">✕ Nao</button></div>`
-          : `<input type="text" value="${a.replace(/"/g, "&quot;")}" oninput="atualizarValorEdicao(${i},this.value)" />`;
-      return `<div id="edit_item_${i}" class="item-check"><div class="item-header">${it.texto}</div>${ctrl}<div id="edit_plano_wrap_${i}" class="nc-box ${mostrarPlano ? "" : "hidden"}" style="margin-top:8px;"><label>Plano de Acao:</label><input type="text" value="${planoVal.replace(/"/g, "&quot;")}" oninput="atualizarPlanoEdicao(${i},this.value)" /></div></div>`;
+          : `<input type="text" value="${escapeHtml(a)}" oninput="atualizarValorEdicao(${i},this.value)" />`;
+      return `<div id="edit_item_${i}" class="item-check"><div class="item-header">${escapeHtml(it.texto)}</div>${ctrl}<div id="edit_plano_wrap_${i}" class="nc-box ${mostrarPlano ? "" : "hidden"}" style="margin-top:8px;"><label>Plano de Acao:</label><input type="text" value="${escapeHtml(planoVal)}" oninput="atualizarPlanoEdicao(${i},this.value)" /></div></div>`;
     }).join("");
   }
   function capturarGpsEdicao() { const c = document.getElementById("editGps"); navigator.geolocation?.getCurrentPosition(p => c.value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`, () => c.value = "-20.916800, -46.983100 (Simulado)"); }
@@ -2177,7 +2471,7 @@
   function removerFotoEdicao(id) { editFotosNovas = editFotosNovas.filter(f => f.id !== id); renderizarFotosEdicaoCorrecao(); }
   function renderizarFotosEdicaoCorrecao() {
     document.getElementById("editContadorFotosBadge").textContent = `${editFotosNovas.length} nova(s)`;
-    document.getElementById("editPreviewFotosGrid").innerHTML = editFotosNovas.length ? editFotosNovas.map((f, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">NOVA ${i + 1}</span><div class="file-chip-text"><div class="file-chip-name">${f.nome}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoEdicao('${f.id}')">Remover</button></div><input type="text" class="foto-item-legenda" value="${String(f.legenda || "").replace(/"/g, "&quot;")}" placeholder="Legenda obrigatoria *" oninput="atualizarLegendaFotoEdicao('${f.id}',this.value)" /></div>`).join("") : `<div style="color:var(--muted);font-size:0.8rem;">Nenhuma foto nova.</div>`;
+    document.getElementById("editPreviewFotosGrid").innerHTML = editFotosNovas.length ? editFotosNovas.map((f, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">NOVA ${i + 1}</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(f.nome)}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoEdicao('${f.id}')">Remover</button></div><input type="text" class="foto-item-legenda" value="${escapeHtml(f.legenda || "")}" placeholder="Legenda obrigatoria *" oninput="atualizarLegendaFotoEdicao('${f.id}',this.value)" /></div>`).join("") : `<div style="color:var(--muted);font-size:0.8rem;">Nenhuma foto nova.</div>`;
   }
   async function salvarEdicaoUnificada() {
     if (!editVisitaId) return;
@@ -2185,20 +2479,18 @@
     const btn = document.getElementById("btnSalvarEdicaoCorrecao"); btn.disabled = true;
     const g = editModoPerfil === "gestor", calc = calcularPontuacaoChecklist(editItensModelo, editRespostas);
     const lr = editItensModelo.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: it.peso, planoModo: it.planoModo || "negativo", status: String(editRespostas[i] || "Nao respondido") }));
-    const lp = Object.entries(editPlanos).filter(([i, a]) => {
-      const idx = Number(i);
-      const val = String(editRespostas[idx] || "");
-      return String(a || "").trim() && exibirPlanoNaEdicao(editItensModelo[idx] || {}, val, a);
-    }).map(([i, a]) => ({ item: editItensModelo[i]?.texto || `Item ${Number(i) + 1}`, acao: String(a).trim(), ...(editPlanosMeta[i] || {}) }));
+    const lp = Object.entries(editPlanos).filter(([i, a]) => { const idx = Number(i), val = String(editRespostas[idx] || ""); return String(a || "").trim() && exibirPlanoNaEdicao(editItensModelo[idx] || {}, val, a); }).map(([i, a]) => ({ item: editItensModelo[i]?.texto || `Item ${Number(i) + 1}`, acao: String(a).trim(), ...(editPlanosMeta[i] || {}) }));
     const orig = todasVisitas.find(x => String(x.id_visita || x.id) === String(editVisitaId)) || {};
     const ass = (editAssinaturaModoCanvas && editAssinaturaDesenhada && editAssinaturaNova) ? editAssinaturaNova : (editAssinaturaOriginal || obterAssinaturaVisita(orig));
     const agora = formatarDataHoraCurta(new Date().toISOString()), obs = document.getElementById("editObservacoes").value.trim(), gps = (document.getElementById("editGps").value || "").split(",");
     const hist = mesclarHistoricosEtapas(construirHistoricoEtapas(orig), [{ tipo: g ? "edicao_gestor" : "reenvio", titulo: g ? `Editado pelo gestor (${gestorUsuarioAtivo})` : "Corrigido e reenviado pelo tecnico", dataHora: agora, detalhe: obs || "Atualizacao." }]);
     const stDest = g ? (orig.status || "Pendente") : "Pendente";
-    const payload = { acao: g ? "editar_gestor" : "editar_correcao", id: editVisitaId, id_visita: editVisitaId, fazenda: document.getElementById("editFazendaNome").value.trim() || orig.fazenda || "", entrevistado_nome: document.getElementById("editEntrevistadoNome").value.trim(), entrevistado_cargo: document.getElementById("editEntrevistadoCargo").value.trim(), latitude: (gps[0] || "").trim(), longitude: (gps[1] || "").trim(), conformidade_pct: calc.nota100, pontos_obtidos: calc.pontosObtidos, pontos_possiveis: 100, respostas: embutirAssinaturaEmRespostas(lr, ass), planos_acao: lp, historico_etapas: hist, observacoes: obs, assinatura_tecnico: ass, assinatura: ass, status: stDest, data_hora_edicao: agora, fotos: editFotosNovas.map(f => ({ base64: f.base64, base64Puro: f.base64Puro, nome: f.nome, tipo: f.tipo, legenda: f.legenda || "" })) };
+    const metaAg = orig.meta_agendamento || extrairMetaAgendamentoDeRespostas(orig.respostas);
+    const respostasComMeta = embutirLegendasFotosEmRespostas(embutirMetaAgendamentoEmRespostas(embutirAssinaturaEmRespostas(lr, ass), metaAg), editFotosNovas);
+    const payload = { acao: g ? "editar_gestor" : "editar_correcao", id: editVisitaId, id_visita: editVisitaId, fazenda: document.getElementById("editFazendaNome").value.trim() || orig.fazenda || "", entrevistado_nome: document.getElementById("editEntrevistadoNome").value.trim(), entrevistado_cargo: document.getElementById("editEntrevistadoCargo").value.trim(), latitude: (gps[0] || "").trim(), longitude: (gps[1] || "").trim(), conformidade_pct: calc.nota100, pontos_obtidos: calc.pontosObtidos, pontos_possiveis: 100, meta_agendamento: metaAg, respostas: respostasComMeta, planos_acao: lp, historico_etapas: hist, observacoes: obs, assinatura_tecnico: ass, assinatura: ass, status: stDest, data_hora_edicao: agora, fotos: editFotosNovas.map(f => ({ base64: f.base64, base64Puro: f.base64Puro, nome: f.nome, tipo: f.tipo, legenda: f.legenda || "" })) };
     if (ass) salvarAssinaturaCache(editVisitaId, ass);
     const idx = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(editVisitaId));
-    if (idx >= 0) todasVisitas[idx] = mesclarVisitaComCacheStatus({ ...payload, respostas: lr }, todasVisitas[idx]);
+    if (idx >= 0) todasVisitas[idx] = mesclarVisitaComCacheStatus({ ...payload, respostas: respostasComMeta }, todasVisitas[idx]);
     salvarCacheStatusVisita(editVisitaId, { status: stDest, data_hora_edicao: agora, historico_etapas: hist, reenviadoEm: !g ? Date.now() : undefined });
     renderizarTabela();
     try {
@@ -2240,14 +2532,16 @@
     if (!ass) { mostrarToast("Colete a assinatura do produtor antes de finalizar."); return; }
     assinaturaTecnicoDataUrl = ass; assinaturaDesenhada = true;
     const modelo = obterModeloAtivo(), itens = obterItensAtivos(), calc = calcularPontuacaoChecklist(itens, respostas), tec = obterNomeTecnicoConectado(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), obsBase = document.getElementById("observacoes").value.trim();
+    const metaAg = obterMetaAgendamentoAtual();
     const notasResumo = itens.map((it, i) => String(notasPerguntas[i] || "").trim() ? `Item ${i + 1}: ${String(notasPerguntas[i]).trim()}` : "").filter(Boolean);
     const obs = [obsBase, notasResumo.length ? `Notas por item: ${notasResumo.join(" | ")}` : ""].filter(Boolean).join("\n");
-    registrarFazenda(fazenda, tec);
+    registrarFazenda(fazenda, tec, false);
     const lr = itens.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: Number(it.peso || 0), planoModo: it.planoModo || "sempre", status: String(respostas[i] || "Nao respondido"), nota: String(notasPerguntas[i] || "").trim() }));
     const lp = tecnicoPodePlanoAcao() ? Object.entries(planosAcao).filter(([, a]) => String(a || "").trim()).map(([i, a]) => ({ item: itens[i]?.texto || `Item ${Number(i) + 1}`, acao: String(a).trim(), ...(planosMeta[i] || {}) })) : [];
     const gps = document.getElementById("gps").value.split(","), fotos = fotosAnexadas.map(f => ({ base64: f.base64, base64Puro: f.base64Puro, nome: f.nome, tipo: f.tipo, legenda: f.legenda || "" }));
     const agora = new Date(), id = "VIS-" + agora.getTime(), dh = formatarDataHoraCurta(agora.toISOString());
-    const payload = { acao: "criar", id, id_visita: id, modelo_nome: modelo.nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: dh, status: "Pendente", visita_realizada: true, assinatura_tecnico: ass, assinatura: ass, tecnico_ou_produtor: tec, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: (gps[0] || "").trim(), longitude: (gps[1] || "").trim(), conformidade_pct: calc.nota100, pontos_obtidos: calc.pontosObtidos, pontos_possiveis: 100, respostas: embutirAssinaturaEmRespostas(lr, ass), planos_acao: lp, historico_etapas: [{ tipo: "enviado", titulo: `Enviado pelo tecnico (${tec}) • Assinado por ${entrNome}`, dataHora: dh, detalhe: obs || "Checklist aplicado e assinado pelo produtor." }], observacoes: obs, fotos };
+    const respostasComMeta = embutirLegendasFotosEmRespostas(embutirMetaAgendamentoEmRespostas(embutirAssinaturaEmRespostas(lr, ass), metaAg), fotos);
+    const payload = { acao: "criar", id, id_visita: id, modelo_nome: modelo.nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: dh, status: "Pendente", visita_realizada: true, assinatura_tecnico: ass, assinatura: ass, tecnico_ou_produtor: tec, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: (gps[0] || "").trim(), longitude: (gps[1] || "").trim(), conformidade_pct: calc.nota100, pontos_obtidos: calc.pontosObtidos, pontos_possiveis: 100, meta_agendamento: metaAg, respostas: respostasComMeta, planos_acao: lp, historico_etapas: [{ tipo: "enviado", titulo: `Enviado pelo tecnico (${tec}) • Assinado por ${entrNome}`, dataHora: dh, detalhe: obs || "Checklist aplicado e assinado pelo produtor." }], observacoes: obs, fotos };
     salvarAssinaturaCache(payload, ass);
     if (rascunhoAtivoId) { removerRascunhoPorId(rascunhoAtivoId); rascunhoAtivoId = ""; }
     atualizarVisitaLocal(payload); const fila = lerFila(); fila.push(payload); salvarFila(fila);
@@ -2264,147 +2558,172 @@
   async function carregarVisitasNuvem(sil = false) {
     if (atualizandoDados) return; atualizandoDados = true;
     try {
+      await sincronizarFazendasGlobaisNuvem(true);
       if (perfilLogado === "tecnico") await sincronizarRascunhosNuvem(true);
       const r = await fetch(`${API_URL}?v=${Date.now()}`, { cache: "no-store" }), j = await r.json(), fila = lerFila(), mapa = new Map();
-      (j.visitas || []).reverse().forEach(v => { const k = String(v.id_visita || v.id || "").trim(), ant = mapa.get(k) || todasVisitas.find(x => String(x.id_visita || x.id || "").trim() === k); mapa.set(k, mesclarVisitaComCacheStatus({ ...v, assinatura_tecnico: obterAssinaturaVisita(v) || obterAssinaturaVisita(ant) || "" }, ant)); });
-      fila.forEach(it => { const k = String(it.id_visita || it.id || "").trim(), ant = mapa.get(k); mapa.set(k, mesclarVisitaComCacheStatus({ ...it, assinatura_tecnico: it.assinatura_tecnico || obterAssinaturaVisita(it) || obterAssinaturaVisita(ant) || "" }, ant)); });
-      todasVisitas = Array.from(mapa.values()); todasVisitas.forEach(v => v.fazenda && registrarFazenda(v.fazenda, v.tecnico_ou_produtor || "")); renderizarTabela();
-    } catch { if (todasVisitas.length) renderizarTabela(); else if (!sil) mostrarToast("Erro ao conectar."); } finally { atualizandoDados = false; }
+      (j.visitas || []).reverse().forEach(v => { const k = String(v.id_visita || v.id || "").trim(), ant = mapa.get(k) || todasVisitas.find(x => String(x.id_visita || x.id) === k) || null; if (k) mapa.set(k, mesclarVisitaComCacheStatus(v, ant)); });
+      todasVisitas.forEach(v => { const k = String(v.id_visita || v.id || "").trim(); if (k && !mapa.has(k)) mapa.set(k, mesclarVisitaComCacheStatus(v, v)); });
+      fila.forEach(p => { const k = String(p.id_visita || p.id || "").trim(); if (!k) return; const ant = mapa.get(k) || null; if (p.acao === "criar") { if (!mapa.has(k)) mapa.set(k, mesclarVisitaComCacheStatus({ ...p, status: "Pendente" }, ant)); } else if (ant) mapa.set(k, mesclarVisitaComCacheStatus({ ...ant, ...p }, ant)); });
+      todasVisitas = Array.from(mapa.values());
+      persistirBackupFazendas([...lerFazendasSalvas(""), ...todasVisitas.map(v => v.fazenda)], "visitas_sync");
+      renderizarSelectFazendas(); renderizarTabela();
+      if (!sil) mostrarToast("Dados atualizados!");
+    } catch { if (!sil) mostrarToast("Sem conexao."); } finally { atualizandoDados = false; }
   }
-  function definirFiltro(s) { filtroAtual = s; document.getElementById("btnFiltroPendente").className = s === "Pendente" ? "btn-primary btn-sm" : "btn-secondary btn-sm"; document.getElementById("btnFiltroEnviadaCorrecao").className = s === "Em Correcao" ? "btn-warn btn-sm" : "btn-secondary btn-sm"; document.getElementById("btnFiltroConcluido").className = s === "Concluido" ? "btn-primary btn-sm" : "btn-secondary btn-sm"; if (s === "Concluido") { mesAnoConcluidasSelecionado = obterChaveMesAnoAtual(); mostrarTodosMesesConcluidas = false; } atualizarSeletorMesAnoConcluidas(); renderizarTabela(); }
-  function sincronizarFiltroProdutor(v) { if (!tecnicoFazendaFixa) { document.getElementById("filtroProdutorTexto").value = v; renderizarVisaoAcompanhamento(); } }
-  function definirFiltroProdutor(s) { filtroProdutorAtual = s; ["btnProdTodos", "btnProdFila", "btnProdCorrecao", "btnProdConcluido"].forEach((id, i) => { const vals = ["Todos", "Pendente", "Em Correcao", "Concluido"]; document.getElementById(id).className = vals[i] === s ? "btn-primary btn-sm" : "btn-secondary btn-sm"; }); renderizarVisaoAcompanhamento(); }
-  function visitaPertenceAoTecnicoLogado(v) {
-    if (perfilLogado !== "tecnico") return true;
-    if (tecnicoFazendaFixa) return String(v.fazenda || "").toLowerCase().includes(tecnicoFazendaFixa.toLowerCase());
-    const t = resolverNomeTecnicoExibicao(v.tecnico_ou_produtor).toLowerCase(), cand = [obterNomeTecnicoConectado(), tecnicoUsuarioLogin].map(x => String(x || "").toLowerCase()).filter(Boolean);
-    return !cand.length || cand.some(c => t === c || t.includes(c));
+
+  function solicitarConclusaoVisita(id, fazenda) { if (perfilLogado === "gestor") { pendenciaConclusao = { id: String(id), fazenda: fazenda || "Visita" }; document.getElementById("textoConfirmarConclusao").textContent = `Deseja mesmo concluir a visita de "${pendenciaConclusao.fazenda}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); } }
+  function cancelarConfirmacaoConclusao() { pendenciaConclusao = null; document.getElementById("modalConfirmarConclusao").classList.add("hidden"); }
+  async function confirmarConclusaoDefinitiva() { if (!pendenciaConclusao) return; const { id } = pendenciaConclusao; cancelarConfirmacaoConclusao(); await concluirVisita(id); }
+  async function concluirVisita(id) {
+    if (perfilLogado !== "gestor") return;
+    const agora = formatarDataHoraCurta(new Date().toISOString()), alvo = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
+    const hist = mesclarHistoricosEtapas(alvo ? construirHistoricoEtapas(alvo) : [], [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: "Visita aprovada e encerrada." }]);
+    if (alvo) { alvo.status = "Concluido"; alvo.data_conclusao = agora; alvo.historico_etapas = hist; }
+    salvarCacheStatusVisita(id, { status: "Concluido", data_conclusao: agora, historico_etapas: hist }); renderizarTabela();
+    try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "concluir", id, id_visita: id, status: "Concluido", data_conclusao: agora, historico_etapas: hist }) }); mostrarToast("Visita concluida!"); } catch {}
+  }
+
+  function definirFiltro(f) { filtroAtual = f; mostrarTodosMesesConcluidas = false; document.getElementById("btnFiltroPendente").className = f === "Pendente" ? "btn-primary btn-sm" : "btn-secondary btn-sm"; document.getElementById("btnFiltroEnviadaCorrecao").className = f === "Em Correcao" ? "btn-primary btn-sm" : "btn-secondary btn-sm"; document.getElementById("btnFiltroConcluido").className = f === "Concluido" ? "btn-primary btn-sm" : "btn-secondary btn-sm"; renderizarTabela(); }
+  function definirFiltroProdutor(f) { filtroProdutorAtual = f; ["btnProdTodos", "btnProdFila", "btnProdCorrecao", "btnProdConcluido"].forEach(id => document.getElementById(id).className = "btn-secondary btn-sm"); const mapa = { Todos: "btnProdTodos", Pendente: "btnProdFila", "Em Correcao": "btnProdCorrecao", Concluido: "btnProdConcluido" }; if (mapa[f]) document.getElementById(mapa[f]).className = "btn-primary btn-sm"; renderizarVisaoAcompanhamento(); }
+  function sincronizarFiltroProdutor(v) { const s = document.getElementById("selectProdutor"); if (s && s.value !== v) s.value = v; renderizarVisaoAcompanhamento(); }
+  function renderizarPlanosGestor() {
+    const tb = document.getElementById("tabelaPlanosGestor"); if (!tb) return;
+    const rows = [];
+    todasVisitas.forEach(v => {
+      const planos = Array.isArray(v.planos_acao) ? v.planos_acao : [];
+      planos.forEach(p => {
+        if (!p || !String(p.acao || "").trim()) return;
+        rows.push({ data: formatarDataHoraCurta(v.data_hora_visita || v.data_visita), fazenda: v.fazenda || "-", produtor: v.entrevistado_nome || "-", item: p.item || "Item", acao: p.acao, responsavel: p.responsavel || "-", prazo: p.prazo || "-", prioridade: p.prioridade || "Media", status: v.status || "Pendente" });
+      });
+    });
+    if (!rows.length) { tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao encontrado.</td></tr>`; return; }
+    tb.innerHTML = rows.map(r => `<tr><td>${r.data}</td><td><strong>${escapeHtml(r.fazenda)}</strong><br><small style="color:var(--muted);">${escapeHtml(r.produtor)}</small></td><td>${escapeHtml(r.item)}</td><td><strong>${escapeHtml(r.acao)}</strong><br><small style="color:var(--muted);">Resp.: ${escapeHtml(r.responsavel)} • Prazo: ${escapeHtml(r.prazo)} • ${escapeHtml(r.prioridade)}</small></td><td><span class="situacao-badge situacao-correcao">${escapeHtml(r.status)}</span></td></tr>`).join("");
+  }
+
+  function renderizarTabela() {
+    atualizarContadoresAbasGestor(); atualizarSeletorMesAnoConcluidas();
+    const tb = document.getElementById("tabelaVisitas"), fila = lerFila();
+    if (perfilLogado === "gestor") {
+      const fazFiltro = (document.getElementById("filtroGestorFazenda")?.value || "").trim().toLowerCase();
+      const tecFiltro = (document.getElementById("filtroGestorTecnico")?.value || "").trim().toLowerCase();
+      const regFiltro = (document.getElementById("filtroGestorRegiao")?.value || "").trim().toLowerCase();
+      const codFiltro = (document.getElementById("filtroGestorCodigo")?.value || "").trim().toLowerCase();
+      const deFiltro = (document.getElementById("filtroGestorDe")?.value || "").trim();
+      const ateFiltro = (document.getElementById("filtroGestorAte")?.value || "").trim();
+
+      let lista = todasVisitas.filter(v => {
+        const st = (v.status || "Pendente").trim();
+        if (filtroAtual === "Concluido") {
+          if (st !== "Concluido") return false;
+          if (!mostrarTodosMesesConcluidas && extrairChaveMesAnoVisita(v) !== mesAnoConcluidasSelecionado) return false;
+        } else if (filtroAtual === "Em Correcao") {
+          if (st !== "Em Correcao") return false;
+        } else if (st === "Concluido" || st === "Em Correcao") {
+          return false;
+        }
+        if (fazFiltro && !String(v.fazenda || "").toLowerCase().includes(fazFiltro)) return false;
+        const nomeTec = resolverNomeTecnicoExibicao(v.tecnico_ou_produtor).toLowerCase();
+        if (tecFiltro && !nomeTec.includes(tecFiltro)) return false;
+        const metaAg = v.meta_agendamento || extrairMetaAgendamentoDeRespostas(v.respostas);
+        if (regFiltro && !String(metaAg.regiao_grupo || "").toLowerCase().includes(regFiltro)) return false;
+        const buscaBlob = `${v.id_visita || ""} ${v.fazenda || ""} ${v.entrevistado_nome || ""} ${v.modelo_nome || ""}`.toLowerCase();
+        if (codFiltro && !buscaBlob.includes(codFiltro)) return false;
+        const iso = extrairIsoDataVisita(v);
+        if (deFiltro && iso && iso < deFiltro) return false;
+        if (ateFiltro && iso && iso > ateFiltro) return false;
+        return true;
+      });
+      if (!lista.length) tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita neste filtro.</td></tr>`;
+      else tb.innerHTML = lista.map(v => {
+        const id = String(v.id_visita || v.id), st = (v.status || "Pendente").trim(), fz = escapeAttrJs(v.fazenda || "Visita"), nota = obterNotaVisita(v), nomeTec = resolverNomeTecnicoExibicao(v.tecnico_ou_produtor);
+        let ac = `<div class="action-group"><button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${id}')">Ver</button><button type="button" class="btn-warn btn-sm" onclick="abrirModalEdicaoCorrecao('${id}','gestor')">Editar</button>`;
+        if (st !== "Concluido") {
+          ac += `<button type="button" class="btn-primary btn-sm" onclick="solicitarConclusaoVisita('${id}','${fz}')">Concluir</button>`;
+          if (st !== "Em Correcao") ac += `<button type="button" class="btn-secondary btn-sm" onclick="abrirCaixaCorrecaoProdutor('${id}')">Devolver</button>`;
+        }
+        ac += `</div>`;
+        if (correcaoAbertaId === id && st !== "Concluido") ac += `<div class="corr-box"><input id="motivo_${id}" type="text" placeholder="Motivo da devolucao..." /><div class="action-group"><button type="button" class="btn-warn btn-sm" onclick="voltarParaCorrecaoProdutor('${id}',this)">Confirmar Devolucao</button><button type="button" class="btn-secondary btn-sm" onclick="correcaoAbertaId=null; renderizarTabela();">Cancelar</button></div></div>`;
+        const temFoto = Boolean(v.fotos_links) || (Array.isArray(v.fotos) && v.fotos.length > 0);
+        return `<tr><td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td><td><strong>${escapeHtml(v.fazenda || "-")}</strong><br><small style="color:var(--muted);">${escapeHtml(nomeTec)} • ${escapeHtml(v.entrevistado_nome || "-")}</small></td><td>${renderizarPastaObservacoesHtml(v, "gestor")}</td><td><span class="${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} pts</span><br><small style="color:${temFoto ? "#0284c7" : "var(--muted)"};">${temFoto ? "Com foto" : "Sem foto"}</small></td><td>${ac}</td></tr>`;
+      }).join("");
+    }
+    renderizarVisaoAcompanhamento();
+    renderizarPlanosGestor();
   }
   function renderizarVisaoAcompanhamento() {
-    if (perfilLogado !== "tecnico") return; const tb = document.getElementById("tabelaProdutor"); if (!tb) return;
-    const termo = (tecnicoFazendaFixa || document.getElementById("filtroProdutorTexto").value || "").trim().toLowerCase();
-    const fil = todasVisitas.filter(v => visitaPertenceAoTecnicoLogado(v) && (!termo || (v.fazenda || "").toLowerCase().includes(termo) || (v.entrevistado_nome || "").toLowerCase().includes(termo)));
-    document.getElementById("qtdFilaGestor").textContent = fil.filter(v => (v.status || "Pendente").trim() === "Pendente").length;
-    document.getElementById("qtdVoltouCorrecao").textContent = fil.filter(v => (v.status || "Pendente").trim() === "Em Correcao").length;
-    document.getElementById("qtdConcluidasProdutor").textContent = fil.filter(v => (v.status || "Pendente").trim() === "Concluido").length;
-    const ex = filtroProdutorAtual === "Todos" ? fil : fil.filter(v => (v.status || "Pendente").trim() === filtroProdutorAtual);
-    if (!ex.length) { tb.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Nenhuma visita encontrada.</td></tr>`; return; }
-    tb.innerHTML = ex.map(v => {
-      const id = String(v.id_visita || v.id || ""), st = (v.status || "Pendente").trim(), naoReal = v.visita_realizada === false;
-      const stHtml = naoReal
-        ? `<span class="situacao-badge situacao-nao-realizada">Nao Realizada</span>`
-        : st === "Em Correcao"
-          ? `<span class="situacao-badge situacao-correcao">Correcao</span>`
-          : st === "Concluido"
-            ? `<span class="situacao-badge situacao-concluido">Concluido</span>`
-            : `<span class="situacao-badge situacao-fila">Aguardando</span>`;
-      const btn = st === "Em Correcao"
-        ? `<button type="button" class="btn-warn btn-sm acomp-acao-btn" onclick="abrirModalEdicaoCorrecao('${id}','tecnico')">Editar</button>`
-        : `<button type="button" class="btn-secondary btn-sm acomp-acao-btn" onclick="abrirModalVisita('${id}')">Ver</button>`;
-      return `<tr>
-        <td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
-        <td class="acomp-col-fazenda"><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">${v.modelo_nome || "Checklist"}</small></td>
-        <td class="acomp-col-situacao">${stHtml}</td>
-        <td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}${btn}</td>
-      </tr>`;
-    }).join("");
-  }
-  function renderizarPlanosAcaoGestor() {
-    const tb = document.getElementById("tabelaPlanosGestor"); if (!tb) return; const planos = [];
-    todasVisitas.forEach(v => (Array.isArray(v.planos_acao) ? v.planos_acao : []).forEach(p => p?.acao && planos.push({ data: formatarDataHoraCurta(v.data_hora_visita), fazenda: v.fazenda || "-", entrevistado: v.entrevistado_nome || "", pergunta: p.item || "Item", acao: String(p.acao).trim(), responsavel: p.responsavel || "", prazo: p.prazo || "", prioridade: p.prioridade || "", status: (v.status || "Pendente").trim() })));
-    tb.innerHTML = planos.length ? planos.map(pl => `<tr><td class="data-hora-cell">${formatarDataHoraDuasLinhas(pl.data)}</td><td><strong>${pl.fazenda}</strong><br><small style="color:var(--muted);">${pl.entrevistado}</small></td><td>${pl.pergunta}</td><td style="color:#b45309;font-weight:700;">${pl.acao}<br><small style="color:var(--text-soft);font-weight:500;">${[pl.responsavel && `Resp.: ${pl.responsavel}`, pl.prazo && `Prazo: ${pl.prazo}`, pl.prioridade].filter(Boolean).join(" • ")}</small></td><td><span class="situacao-badge ${pl.status === "Concluido" ? "situacao-concluido" : "situacao-correcao"}">${pl.status}</span></td></tr>`).join("") : `<tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao registrado.</td></tr>`;
-  }
-  function renderizarTabela() {
-    renderizarSelectFazendas(); atualizarContadoresAbasGestor(); atualizarSeletorMesAnoConcluidas();
-    if (perfilLogado === "tecnico") renderizarVisaoAcompanhamento();
-    renderizarPlanosAcaoGestor();
-    const tb = document.getElementById("tabelaVisitas"); if (!tb) return;
-    const fazFiltro = (document.getElementById("filtroGestorFazenda")?.value || "").trim().toLowerCase();
-    const tecFiltro = (document.getElementById("filtroGestorTecnico")?.value || "").trim().toLowerCase();
-    const fil = todasVisitas.filter(v => {
-      const s = (v.status || "Pendente").trim();
-      const matchStatus = filtroAtual === "Pendente"
-        ? (s !== "Concluido" && s !== "Em Correcao")
-        : filtroAtual === "Em Correcao"
-          ? s === "Em Correcao"
-          : (s === "Concluido" && (mostrarTodosMesesConcluidas || extrairChaveMesAnoVisita(v) === mesAnoConcluidasSelecionado));
-      if (!matchStatus) return false;
-      if (fazFiltro && String(v.fazenda || "").trim().toLowerCase() !== fazFiltro) return false;
-      if (tecFiltro && resolverNomeTecnicoExibicao(v.tecnico_ou_produtor).trim().toLowerCase() !== tecFiltro) return false;
+    const tb = document.getElementById("tabelaProdutor"); if (!tb) return;
+    const fz = (document.getElementById("selectProdutor")?.value || "").trim().toLowerCase();
+    const reg = (document.getElementById("filtroAcompRegiao")?.value || "").trim().toLowerCase();
+    const tx = (document.getElementById("filtroProdutorTexto")?.value || "").trim().toLowerCase();
+    const de = (document.getElementById("filtroAcompDe")?.value || "").trim();
+    const ate = (document.getElementById("filtroAcompAte")?.value || "").trim();
+    const tec = obterNomeTecnicoConectado().toLowerCase();
+    const base = todasVisitas.filter(v => resolverNomeTecnicoExibicao(v.tecnico_ou_produtor).toLowerCase() === tec);
+    const fila = base.filter(v => (v.status || "Pendente").trim() === "Pendente").length, corr = base.filter(v => (v.status || "Pendente").trim() === "Em Correcao").length, conc = base.filter(v => (v.status || "Pendente").trim() === "Concluido").length;
+    document.getElementById("qtdFilaGestor").textContent = fila; document.getElementById("qtdVoltouCorrecao").textContent = corr; document.getElementById("qtdConcluidasProdutor").textContent = conc;
+    const vis = base.filter(v => {
+      const st = (v.status || "Pendente").trim();
+      if (filtroProdutorAtual !== "Todos" && st !== filtroProdutorAtual) return false;
+      if (fz && !(v.fazenda || "").toLowerCase().includes(fz)) return false;
+      const metaAg = v.meta_agendamento || extrairMetaAgendamentoDeRespostas(v.respostas);
+      if (reg && !String(metaAg.regiao_grupo || "").toLowerCase().includes(reg)) return false;
+      if (tx && !`${v.fazenda || ""} ${v.entrevistado_nome || ""} ${v.id_visita || ""}`.toLowerCase().includes(tx)) return false;
+      const iso = extrairIsoDataVisita(v);
+      if (de && iso && iso < de) return false;
+      if (ate && iso && iso > ate) return false;
       return true;
     });
-    if (!fil.length) { tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita encontrada.</td></tr>`; return; }
-    tb.innerHTML = fil.map(v => {
-      const id = String(v.id_visita || v.id || ""), s = (v.status || "Pendente").trim(), nota = obterNotaVisita(v), tec = resolverNomeTecnicoExibicao(v.tecnico_ou_produtor), naoReal = v.visita_realizada === false;
-      const corrBox = (perfilLogado === "gestor" && correcaoAbertaId === id) ? `<div class="corr-box"><input type="text" id="motivo_${id}" value="${(v.motivo_correcao || "").replace(/"/g, "&quot;")}" placeholder="O que precisa corrigir?" /><div class="action-group"><button type="button" class="btn-warn btn-sm" onclick="voltarParaCorrecaoProdutor('${id}',this)">Confirmar</button><button type="button" class="btn-secondary btn-sm" onclick="abrirCaixaCorrecaoProdutor('${id}')">Cancelar</button></div></div>` : "";
-      const acoes = perfilLogado === "gestor"
-        ? (s === "Concluido"
-          ? `<div class="action-group"><button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${id}')">Ver</button><button type="button" class="btn-warn btn-sm" onclick="abrirModalEdicaoCorrecao('${id}','gestor')">Editar</button></div>`
-          : `<div class="action-group"><button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${id}')">Ver</button><button type="button" class="btn-warn btn-sm" onclick="abrirCaixaCorrecaoProdutor('${id}')">Corrigir</button><button type="button" class="btn-primary btn-sm" onclick="concluirVisita('${id}',this)">Concluir</button></div>${corrBox}`)
-        : `<button type="button" class="btn-secondary btn-sm" onclick="abrirModalVisita('${id}')">Ver</button>`;
-      const notaHtml = naoReal ? `<span class="situacao-badge situacao-nao-realizada">Nao Realizada</span>` : `<span class="${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} / 100</span>`;
-      return `<tr><td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td><td><strong>${v.fazenda || "-"}</strong><br><small style="color:var(--muted);">Tec.: ${tec} • ${v.modelo_nome || "Checklist"}</small></td><td>${renderizarPastaObservacoesHtml(v, "gestor")}</td><td>${notaHtml}<br>${montarLinksFotosHtml(v.fotos_links)}</td><td>${acoes}</td></tr>`;
+    if (!vis.length) { tb.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Nenhuma visita encontrada.</td></tr>`; return; }
+    tb.innerHTML = vis.map(v => {
+      const id = String(v.id_visita || v.id), st = (v.status || "Pendente").trim(), nota = obterNotaVisita(v);
+      const cls = st === "Concluido" ? "situacao-concluido" : st === "Em Correcao" ? "situacao-correcao" : "situacao-fila";
+      const lbl = st === "Concluido" ? "Concluida" : st === "Em Correcao" ? "Devolvida" : "Na Fila";
+      const btn = st === "Em Correcao" ? `<button type="button" class="btn-warn btn-sm acomp-acao-btn" onclick="abrirModalEdicaoCorrecao('${id}','tecnico')">Corrigir</button>` : `<button type="button" class="btn-secondary btn-sm acomp-acao-btn" onclick="abrirModalVisita('${id}')">Ver</button>`;
+      return `<tr><td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td><td class="acomp-col-fazenda"><strong>${escapeHtml(v.fazenda || "-")}</strong><br><small style="color:var(--muted);">${escapeHtml(v.entrevistado_nome || "-")}</small></td><td class="acomp-col-nota"><span class="${nota >= 80 ? "pill-ok" : "pill-warn"}">${nota} pts</span></td><td class="acomp-col-situacao"><span class="situacao-badge ${cls}">${lbl}</span></td><td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}${btn}</td></tr>`;
     }).join("");
   }
-  function concluirVisita(id, btn) { if (perfilLogado === "gestor") { pendenciaConclusao = { idVisita: String(id), btn }; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); } }
-  function cancelarConfirmacaoConclusao() { pendenciaConclusao = null; document.getElementById("modalConfirmarConclusao").classList.add("hidden"); }
-  async function confirmarConclusaoDefinitiva() {
-    if (!pendenciaConclusao || perfilLogado !== "gestor") return;
-    const { idVisita, btn } = pendenciaConclusao; cancelarConfirmacaoConclusao(); if (btn) btn.disabled = true;
-    const dt = formatarDataHoraCurta(new Date().toISOString()), alvo = todasVisitas.find(x => String(x.id_visita || x.id) === idVisita);
-    const hist = mesclarHistoricosEtapas(alvo ? construirHistoricoEtapas(alvo) : [], [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo})`, dataHora: dt, detalhe: "Visita aprovada." }]);
-    if (alvo) { alvo.status = "Concluido"; alvo.data_conclusao = dt; alvo.historico_etapas = hist; }
-    salvarCacheStatusVisita(idVisita, { status: "Concluido", data_conclusao: dt, historico_etapas: hist }); renderizarTabela();
-    try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "concluir", id: idVisita, id_visita: idVisita, status: "Concluido", data_conclusao: dt, historico_etapas: hist }) }); mostrarToast("Visita concluida!"); } catch {}
+
+  function obterAbasVisiveisPerfil() {
+    const id = perfilLogado === "gestor" ? "barraAbasGestor" : "barraAbasTecnico";
+    return Array.from(document.querySelectorAll(`#${id} .tab-btn`)).map(b => b.getAttribute("onclick")?.match(/mudarAba\('([^']+)'\)/)?.[1]).filter(Boolean);
   }
-  function ciclarAbaMobile(direcao) {
-    const ordem = perfilLogado === "gestor" ? ["gestor", "planos_gestor", "modelos", "config_tecnicos"] : ["campo", "rascunhos", "acompanhamento"];
-    const idxAtual = Math.max(0, ordem.indexOf(abaAtiva));
-    mudarAba(ordem[(idxAtual + direcao + ordem.length) % ordem.length]);
-  }
+  function ciclarAbaMobile(d) { const a = obterAbasVisiveisPerfil(); if (!a.length) return; const i = a.indexOf(abaAtiva); mudarAba(a[(i < 0 ? 0 : i + d + a.length) % a.length]); }
   function mudarAba(aba) {
-    if (perfilLogado === "tecnico") salvarRascunhoAutomatico(true);
-    if (perfilLogado !== "gestor" && (aba === "modelos" || aba === "config_tecnicos")) aba = "campo";
-    abaAtiva = aba; if (perfilLogado === "tecnico") salvarSessaoAtual();
-    const g = perfilLogado === "gestor";
-    ["campo", "rascunhos", "acompanhamento"].forEach(k => document.getElementById("sec" + k[0].toUpperCase() + k.slice(1)).classList.toggle("hidden", g || aba !== k));
-    document.getElementById("secGestor").classList.toggle("hidden", !g || aba !== "gestor");
-    document.getElementById("secPlanosGestor").classList.toggle("hidden", !g || aba !== "planos_gestor");
-    document.getElementById("secModelos").classList.toggle("hidden", !g || aba !== "modelos");
-    document.getElementById("secConfigTecnicos").classList.toggle("hidden", !g || aba !== "config_tecnicos");
-    ["tabCampo", "tabRascunhos", "tabAcompanhamento", "tabGestorFila", "tabGestorPlanos", "tabGestorModelos", "tabGestorTecnicos"].forEach(id => document.getElementById(id)?.classList.remove("active"));
-    const map = { campo: "tabCampo", rascunhos: "tabRascunhos", acompanhamento: "tabAcompanhamento", gestor: "tabGestorFila", planos_gestor: "tabGestorPlanos", modelos: "tabGestorModelos", config_tecnicos: "tabGestorTecnicos" };
-    document.getElementById(map[aba])?.classList.add("active");
-    if (aba === "campo") { renderizarAbasModelos(); atualizarContadorChecklist(); atualizarLegendaAssinaturaProdutor(); if (etapaCampoAtual === 3) setTimeout(inicializarCanvasAssinatura, 40); }
+    if (perfilLogado === "tecnico" && abaAtiva === "campo" && aba !== "campo") salvarRascunhoAutomatico(true);
+    if (perfilLogado !== "gestor" && (aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais")) aba = "campo";
+    abaAtiva = aba; salvarSessaoAtual();
+    document.getElementById("secCampo").classList.toggle("hidden", aba !== "campo");
+    document.getElementById("secRascunhos").classList.toggle("hidden", aba !== "rascunhos");
+    document.getElementById("secAcompanhamento").classList.toggle("hidden", aba !== "acompanhamento");
+    document.getElementById("secGestor").classList.toggle("hidden", aba !== "gestor");
+    document.getElementById("secPlanosGestor").classList.toggle("hidden", aba !== "planos_gestor");
+    document.getElementById("secFazendasGlobais").classList.toggle("hidden", aba !== "fazendas_globais");
+    document.getElementById("secModelos").classList.toggle("hidden", aba !== "modelos");
+    document.getElementById("secConfigTecnicos").classList.toggle("hidden", aba !== "config_tecnicos");
+    const mapa = { campo: "tabCampo", rascunhos: "tabRascunhos", acompanhamento: "tabAcompanhamento", gestor: "tabGestorFila", planos_gestor: "tabGestorPlanos", fazendas_globais: "tabGestorFazendas", modelos: "tabGestorModelos", config_tecnicos: "tabGestorTecnicos" };
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    if (mapa[aba]) document.getElementById(mapa[aba])?.classList.add("active");
+    if (aba === "campo") { atualizarContadorChecklist(); irParaEtapaCampo(etapaCampoAtual); }
     if (aba === "rascunhos") { renderizarTabelaRascunhos(); sincronizarRascunhosNuvem(true); }
-    if (aba === "acompanhamento") renderizarVisaoAcompanhamento();
-    if (aba === "gestor" || aba === "planos_gestor") { atualizarSeletorMesAnoConcluidas(); renderizarTabela(); }
-    if (aba === "modelos" && g) { renderizarConstrutorModelo(); renderizarListaModelosExistentes(); }
-    if (aba === "config_tecnicos" && g) renderizarConfigTecnicosGestor();
+    if (aba === "acompanhamento") { renderizarVisaoAcompanhamento(); carregarVisitasNuvem(true); }
+    if (aba === "gestor") { renderizarFiltrosGestor(); renderizarTabela(); carregarVisitasNuvem(true); }
+    if (aba === "planos_gestor") { renderizarPlanosGestor(); carregarVisitasNuvem(true); }
+    if (aba === "fazendas_globais") { renderizarListaFazendasGlobais(); sincronizarFazendasGlobaisNuvem(true); }
+    if (aba === "modelos") { renderizarConstrutorModelo(); renderizarListaModelosExistentes(); }
+    if (aba === "config_tecnicos") { renderizarConfigTecnicosGestor(); }
   }
-  function mostrarToast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3200); }
+  function mostrarToast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add("hidden"), 2600); }
 
-  ["loginTecnicoUsuario", "loginTecnicoSenha"].forEach(id => {
-    document.getElementById(id)?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); fazerLoginTecnico(); }
-    });
-  });
-  ["loginIdentificadorGestor", "loginSenha", "loginTotp"].forEach(id => {
-    document.getElementById(id)?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); fazerLoginGestor(); }
-    });
-  });
-
-  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarFila(false); sincronizarRascunhosNuvem(true); });
+  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarFila(true); sincronizarFazendasGlobaisNuvem(true); if (perfilLogado === "tecnico") { salvarRascunhoAutomatico(true); sincronizarRascunhosNuvem(true); } });
   window.addEventListener("offline", atualizarStatusRede);
-  window.addEventListener("beforeunload", () => { if (perfilLogado === "tecnico") { salvarRascunhoAutomatico(false); salvarSessaoAtual(); } });
-  document.addEventListener("visibilitychange", () => { if (document.hidden && perfilLogado === "tecnico") { salvarRascunhoAutomatico(true); salvarSessaoAtual(); } });
+  window.addEventListener("pagehide", () => { if (perfilLogado === "tecnico") salvarRascunhoAutomatico(true); });
+  window.addEventListener("beforeunload", () => { if (perfilLogado === "tecnico") salvarRascunhoAutomatico(true); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && perfilLogado === "tecnico") salvarRascunhoAutomatico(true); });
 
-  atualizarStatusRede(); renderizarSelectFazendas(); atualizarBadgeRascunhos(); iniciarChecklist(); renderizarPreviewFotos();
-  const sess = restaurarSessaoTecnico(); aplicarEstadoSessao(); carregarVisitasNuvem(true);
-  if (sess) sincronizarRascunhosNuvem(true);
+  atualizarStatusRede(); renderizarAbasModelos(); renderizarSelectFazendas(); atualizarBadgeRascunhos(); iniciarChecklist();
+  setInterval(() => { if (perfilLogado && estaOnline()) carregarVisitasNuvem(true); }, INTERVALO_AUTO_MS);
   setInterval(() => { if (perfilLogado === "tecnico" && estaOnline()) { salvarRascunhoAutomatico(true); sincronizarRascunhosNuvem(true); } }, INTERVALO_SYNC_RASCUNHO_MS);
-  setInterval(() => { if (!estaOnline()) return; if (lerFila().length > 0) sincronizarFila(true); carregarVisitasNuvem(true); }, INTERVALO_AUTO_MS);
+  if (restaurarSessaoTecnico()) aplicarEstadoSessao(); else aplicarEstadoSessao();
 </script>
 </body>
 </html>

@@ -646,7 +646,45 @@
           <div><label>Observacao / Orientacao</label><input id="agObs" type="text" placeholder="Ex.: Coleta de solo e revisao de silo" /></div>
         </div>
         <div style="margin-top:14px;">
-          <h3>Agendamentos Ativos</h3>
+          <div class="filter-collapse-bar">
+            <button type="button" class="filter-collapse-btn" onclick="alternarFiltroAgendamentosGestor()">
+              <span id="setaFiltroAgGestor">▸</span>
+              <span>Filtros &amp; Historico Mensal</span>
+              <span id="badgeFiltroAgGestorAtivo" class="filter-active-pill">Mes Atual</span>
+            </button>
+            <div class="action-group">
+              <button type="button" id="btnAgSubAtivos" class="btn-primary btn-sm" onclick="definirSubAbaAgendamentosGestor('ativos')">Ativos (<span id="badgeQtdAgAtivosSub">0</span>)</button>
+              <button type="button" id="btnAgSubConcluidos" class="btn-secondary btn-sm" onclick="definirSubAbaAgendamentosGestor('concluidos')">Concluidos (<span id="badgeQtdAgConcluidosSub">0</span>)</button>
+            </div>
+          </div>
+          <div id="painelFiltroAgendamentosGestor" class="filter-drawer-panel hidden">
+            <div class="grid-4" style="margin-bottom:8px;">
+              <div>
+                <label>Periodo / Mes</label>
+                <select id="filtroAgPeriodo" onchange="renderizarAgendamentosGestor()">
+                  <option value="mes_atual">Mes Atual (Vira dia 01)</option>
+                  <option value="passados">Agendamentos Passados</option>
+                  <option value="todos">Todos os Meses</option>
+                </select>
+              </div>
+              <div>
+                <label>Mes Especifico</label>
+                <select id="filtroAgMesAno" onchange="selecionarMesEspecificoAgendamento(this.value)"></select>
+              </div>
+              <div>
+                <label>Tecnico</label>
+                <select id="filtroAgTecnico" onchange="renderizarAgendamentosGestor()"></select>
+              </div>
+              <div>
+                <label>Buscar Fazenda / Obs.</label>
+                <input id="filtroAgTexto" type="text" placeholder="Digite para filtrar..." oninput="renderizarAgendamentosGestor()" />
+              </div>
+            </div>
+            <div class="action-group" style="justify-content:flex-end;">
+              <button type="button" class="btn-secondary btn-sm" onclick="limparFiltrosAgendamentosGestor()">Resetar p/ Mes Atual</button>
+            </div>
+          </div>
+          <h3 id="tituloListaAgendamentosGestor">Agendamentos Ativos</h3>
           <div id="listaAgendamentosGestor" class="file-list"></div>
         </div>
       </div>
@@ -817,7 +855,7 @@
   let agendamentoAtivoObj = null;
   let respostas = {}, planosAcao = {}, planosMeta = {}, notasPerguntas = {}, fotosPerguntas = {}, notaAbertaPorPergunta = {}, infoAbertaPorPergunta = {}, fotosAnexadas = [], todasVisitas = [];
   let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Todos", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
-  let filtroGestorAberto = false, filtroAcompAberto = false;
+  let filtroGestorAberto = false, filtroAcompAberto = false, filtroAgGestorAberto = false, subAbaAgendamentosGestor = "ativos";
   let atualizandoDados = false, correcaoAbertaId = null, pendenciaConclusao = null, pendenciaExclusaoVisita = null, splashTimer = null, splashRetornoTimer = null, telaEnvioTravada = false;
   let editVisitaId = null, editModoPerfil = "tecnico", editItensModelo = [], editRespostas = {}, editPlanos = {}, editPlanosMeta = {}, editFotosNovas = [], modalDetalhesVisitaId = null;
   let editAssinaturaOriginal = "", editAssinaturaNova = "", editAssinaturaDesenhada = false, editAssinaturaModoCanvas = false;
@@ -1424,7 +1462,67 @@
       sel.innerHTML = `<option value="">Selecione o tecnico</option>` + TECNICOS_AUTORIZADOS.map(t => `<option value="${escapeHtml(t.nome)}">${escapeHtml(t.nome)} (@${escapeHtml(t.usuario)})</option>`).join("");
       if (atual) sel.value = atual;
     }
+    const selFiltroTec = document.getElementById("filtroAgTecnico");
+    if (selFiltroTec) {
+      const atualFiltro = selFiltroTec.value;
+      selFiltroTec.innerHTML = `<option value="">Todos os tecnicos</option>` + TECNICOS_AUTORIZADOS.map(t => `<option value="${escapeHtml(t.nome)}">${escapeHtml(t.nome)}</option>`).join("");
+      if (atualFiltro) selFiltroTec.value = atualFiltro;
+    }
     if (dl) dl.innerHTML = lerFazendasSalvas("").map(f => `<option value="${escapeHtml(f)}"></option>`).join("");
+  }
+  function extrairChaveMesAnoAgendamento(ag) {
+    const ref = String(ag?.inicio || ag?.criadoEm || "").trim();
+    const iso = ref.match(/^(\d{4})-(\d{2})/);
+    if (iso) return `${iso[1]}-${iso[2]}`;
+    const br = ref.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
+    if (br) return `${br[3].length === 2 ? "20" + br[3] : br[3]}-${br[2]}`;
+    return obterChaveMesAnoAtual();
+  }
+  function alternarFiltroAgendamentosGestor() {
+    filtroAgGestorAberto = !filtroAgGestorAberto;
+    document.getElementById("painelFiltroAgendamentosGestor")?.classList.toggle("hidden", !filtroAgGestorAberto);
+    const seta = document.getElementById("setaFiltroAgGestor");
+    if (seta) seta.textContent = filtroAgGestorAberto ? "▾" : "▸";
+  }
+  function definirSubAbaAgendamentosGestor(sub) {
+    subAbaAgendamentosGestor = sub === "concluidos" ? "concluidos" : "ativos";
+    const btnA = document.getElementById("btnAgSubAtivos");
+    const btnC = document.getElementById("btnAgSubConcluidos");
+    if (btnA) btnA.className = subAbaAgendamentosGestor === "ativos" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+    if (btnC) btnC.className = subAbaAgendamentosGestor === "concluidos" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+    renderizarAgendamentosGestor();
+  }
+  function selecionarMesEspecificoAgendamento(val) {
+    const selPer = document.getElementById("filtroAgPeriodo");
+    if (selPer) {
+      if (!val) selPer.value = "mes_atual";
+      else if (val === obterChaveMesAnoAtual()) selPer.value = "mes_atual";
+      else selPer.value = "mes_especifico";
+    }
+    renderizarAgendamentosGestor();
+  }
+  function limparFiltrosAgendamentosGestor() {
+    const selPer = document.getElementById("filtroAgPeriodo");
+    const selMes = document.getElementById("filtroAgMesAno");
+    const selTec = document.getElementById("filtroAgTecnico");
+    const inpTxt = document.getElementById("filtroAgTexto");
+    if (selPer) selPer.value = "mes_atual";
+    if (selMes) selMes.value = obterChaveMesAnoAtual();
+    if (selTec) selTec.value = "";
+    if (inpTxt) inpTxt.value = "";
+    renderizarAgendamentosGestor();
+  }
+  function atualizarOpcoesMesAgendamentosGestor(listaCompleta) {
+    const selMes = document.getElementById("filtroAgMesAno");
+    if (!selMes) return;
+    const mesAtual = obterChaveMesAnoAtual();
+    const setMeses = new Set([mesAtual]);
+    (listaCompleta || []).forEach(a => setMeses.add(extrairChaveMesAnoAgendamento(a)));
+    const ordenado = Array.from(setMeses).sort().reverse();
+    const valorAnterior = selMes.value;
+    selMes.innerHTML = `<option value="">Todos os meses</option>` + ordenado.map(m => `<option value="${m}">${formatarRotuloMesAno(m)}${m === mesAtual ? " (Atual)" : ""}</option>`).join("");
+    if (valorAnterior && (valorAnterior === "" || ordenado.includes(valorAnterior))) selMes.value = valorAnterior;
+    else selMes.value = mesAtual;
   }
   async function criarAgendamentoGestor() {
     if (perfilLogado !== "gestor") return;
@@ -1468,13 +1566,56 @@
     popularSelectAgendamentoGestor();
     atualizarBadgeAgendamentosGestor();
     const el = document.getElementById("listaAgendamentosGestor"); if (!el) return;
-    const lista = lerAgendamentosGestor();
-    el.innerHTML = lista.length ? lista.map(a => {
+    const listaCompleta = lerAgendamentosGestor();
+    atualizarOpcoesMesAgendamentosGestor(listaCompleta);
+
+    const mesAtual = obterChaveMesAnoAtual();
+    const periodo = document.getElementById("filtroAgPeriodo")?.value || "mes_atual";
+    const mesEspecifico = document.getElementById("filtroAgMesAno")?.value || "";
+    const tecFiltro = (document.getElementById("filtroAgTecnico")?.value || "").trim().toLowerCase();
+    const txtFiltro = (document.getElementById("filtroAgTexto")?.value || "").trim().toLowerCase();
+
+    const filtradaPorPeriodo = listaCompleta.filter(a => {
+      const chMes = extrairChaveMesAnoAgendamento(a);
+      if (periodo === "mes_atual" && chMes !== mesAtual) return false;
+      if (periodo === "passados" && chMes >= mesAtual) return false;
+      if (periodo === "mes_especifico" && mesEspecifico && chMes !== mesEspecifico) return false;
+      if (tecFiltro && String(a.tecnico || "").trim().toLowerCase() !== tecFiltro) return false;
+      if (txtFiltro && !`${a.fazenda || ""} ${a.tecnico || ""} ${a.obs || ""}`.toLowerCase().includes(txtFiltro)) return false;
+      return true;
+    });
+
+    const ativosLista = filtradaPorPeriodo.filter(a => !a.concluido);
+    const concluidosLista = filtradaPorPeriodo.filter(a => Boolean(a.concluido));
+
+    const bAtivos = document.getElementById("badgeQtdAgAtivosSub");
+    const bConc = document.getElementById("badgeQtdAgConcluidosSub");
+    if (bAtivos) bAtivos.textContent = ativosLista.length;
+    if (bConc) bConc.textContent = concluidosLista.length;
+
+    const pill = document.getElementById("badgeFiltroAgGestorAtivo");
+    if (pill) {
+      let rotulo = formatarRotuloMesAno(mesAtual);
+      if (periodo === "passados") rotulo = "Passados";
+      else if (periodo === "todos") rotulo = "Todos";
+      else if (periodo === "mes_especifico" && mesEspecifico) rotulo = formatarRotuloMesAno(mesEspecifico);
+      if (tecFiltro || txtFiltro) rotulo += " + Filtro";
+      pill.textContent = rotulo;
+    }
+
+    const tituloEl = document.getElementById("tituloListaAgendamentosGestor");
+    const exibidos = subAbaAgendamentosGestor === "concluidos" ? concluidosLista : ativosLista;
+    if (tituloEl) {
+      const sufixoPeriodo = periodo === "mes_atual" ? `(${formatarRotuloMesAno(mesAtual)})` : periodo === "passados" ? "(Meses Passados)" : periodo === "mes_especifico" && mesEspecifico ? `(${formatarRotuloMesAno(mesEspecifico)})` : "(Todos os Meses)";
+      tituloEl.textContent = `${subAbaAgendamentosGestor === "concluidos" ? "Agendamentos Concluidos" : "Agendamentos Ativos"} ${sufixoPeriodo}`;
+    }
+
+    el.innerHTML = exibidos.length ? exibidos.map(a => {
       const badgeStatus = a.concluido
         ? `<span class="file-chip-icon" style="background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;">REALIZADO</span>`
         : `<span class="file-chip-icon">AGENDADO</span>`;
       return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info">${badgeStatus}<div class="file-chip-text"><div class="file-chip-name">${escapeHtml(a.fazenda)} • ${escapeHtml(a.tecnico)}</div><div class="file-chip-size">${escapeHtml(formatarDataHoraCurta(a.inicio))}${a.fim ? ` → ${escapeHtml(formatarDataHoraCurta(a.fim))}` : ""} • ${escapeHtml(a.repeticao)}${a.obs ? ` • ${escapeHtml(a.obs)}` : ""}${a.concluidoEm ? ` • Concluido em ${escapeHtml(a.concluidoEm)}` : ""}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerAgendamentoGestor('${escapeAttrJs(a.id)}')">Excluir</button></div></div>`;
-    }).join("") : `<div style="color:var(--muted);font-size:0.8rem;">Nenhum agendamento ativo para tecnicos.</div>`;
+    }).join("") : `<div style="color:var(--muted);font-size:0.8rem;">Nenhum agendamento ${subAbaAgendamentosGestor === "concluidos" ? "concluido" : "ativo"} encontrado neste filtro.</div>`;
   }
   function atualizarBannerAgendamentoAtivo() {
     const box = document.getElementById("bannerAgendamentoAtivo");

@@ -505,7 +505,10 @@
               <div class="sig-legenda"><strong>Produtor:</strong> <span id="legendaAssinaturaProdutor">Nao informado</span> - <strong>Cargo:</strong> <span id="legendaAssinaturaCargo">Nao informado</span></div>
               <div class="sig-footer">
                 <span id="statusAssinaturaLabel" style="font-size:0.78rem; color:var(--warn); font-weight:600;">Assine no quadro acima para liberar o envio.</span>
-                <button type="button" class="btn-secondary btn-sm" onclick="limparAssinaturaTecnico()">Limpar Assinatura</button>
+                <div class="action-group">
+                  <button id="btnDesfazerAssinatura" type="button" class="btn-secondary btn-sm" disabled onclick="desfazerUltimoTracoAssinatura()">↩ Desfazer Traco</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="limparAssinaturaTecnico()">Limpar Assinatura</button>
+                </div>
               </div>
             </div>
           </div>
@@ -794,7 +797,7 @@
     </div>
     <div style="margin-top:10px;"><label>Comentario / Observacoes Gerais</label><textarea id="editObservacoes" rows="3"></textarea></div>
     <div style="margin-top:12px;">
-      <div class="card-header-flex" style="margin-bottom:6px;"><label style="margin:0;">Assinatura do Produtor / Entrevistado</label><div class="action-group"><button type="button" class="btn-secondary btn-sm" onclick="alternarEdicaoAssinatura()">Refazer Assinatura</button><button id="btnLimparAssinaturaEdit" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparAssinaturaEdicao()">Limpar</button></div></div>
+      <div class="card-header-flex" style="margin-bottom:6px;"><label style="margin:0;">Assinatura do Produtor / Entrevistado</label><div class="action-group"><button type="button" class="btn-secondary btn-sm" onclick="alternarEdicaoAssinatura()">Refazer Assinatura</button><button id="btnDesfazerAssinaturaEdit" type="button" class="btn-secondary btn-sm hidden" disabled onclick="desfazerUltimoTracoAssinaturaEdicao()">↩ Desfazer Traco</button><button id="btnLimparAssinaturaEdit" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparAssinaturaEdicao()">Limpar</button></div></div>
       <div class="sig-box">
         <div id="editAssinaturaPreviewWrap" style="text-align:center; padding:6px;"><img id="editAssinaturaImg" alt="Assinatura atual" class="hidden" style="max-height:95px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; padding:4px;" /><div id="editAssinaturaSemImg" style="color:var(--muted); font-size:0.82rem;">Nenhuma assinatura registrada.</div></div>
         <div id="editAssinaturaCanvasWrap" class="hidden"><canvas id="editCanvasAssinatura" class="sig-canvas"></canvas><div class="sig-footer"><span id="editStatusAssinaturaLabel" style="font-size:0.76rem; color:var(--warn); font-weight:600;">Desenhe a nova assinatura acima.</span><button type="button" class="btn-secondary btn-sm" onclick="cancelarEdicaoAssinatura()">Cancelar Troca</button></div></div>
@@ -883,6 +886,7 @@
   let editVisitaId = null, editModoPerfil = "tecnico", editItensModelo = [], editRespostas = {}, editPlanos = {}, editPlanosMeta = {}, editFotosNovas = [], modalDetalhesVisitaId = null;
   let editAssinaturaOriginal = "", editAssinaturaNova = "", editAssinaturaDesenhada = false, editAssinaturaModoCanvas = false;
   let perguntasConstrutorTemp = [], assinaturaTecnicoDataUrl = "", assinaturaDesenhada = false, sincronizandoRascunhos = false, etapasExpandidasPorId = {};
+  let historicoTracosAssinatura = [], editHistoricoTracosAssinatura = [];
   const ASSINATURAS_MEMORIA = new Map();
 
   function ehRascunhoId(id) { return String(id || "").trim().toUpperCase().startsWith("RASC-"); }
@@ -999,17 +1003,43 @@
         });
       } catch {}
     });
+    if (Array.isArray(visita?.legendas_fotos)) {
+      visita.legendas_fotos.forEach((entry, i) => {
+        if (!entry) return;
+        const leg = typeof entry === "string" ? entry.trim() : String(entry.legenda || "").trim();
+        if (!leg) return;
+        mapa.set(String(entry.idx ?? i), leg);
+        if (entry.nome) mapa.set(String(entry.nome).trim().toLowerCase(), leg);
+      });
+    }
+    if (visita?.fotos_legendas && typeof visita.fotos_legendas === "object") {
+      Object.entries(visita.fotos_legendas).forEach(([k, v]) => {
+        const leg = String(v || "").trim();
+        if (leg) mapa.set(String(k).trim().toLowerCase(), leg);
+      });
+    }
     return mapa;
   }
   function extrairImagensVisita(visita) {
     const out = [], vistos = new Set(), legendasMap = extrairLegendasFotosVisita(visita);
+    const idVisita = String(visita?.id_visita || visita?.id || "").trim();
+    const syncReg = idVisita ? lerMapaSyncVisitas()[idVisita] : null;
+    const legendasSync = syncReg && Array.isArray(syncReg.legendas_fotos) ? syncReg.legendas_fotos : [];
+
     const add = (src, nomeBase, legendaExplicit, idx) => {
       const limpo = converterLinkImagemParaExibicao(src);
       if (!limpo || vistos.has(limpo)) return;
       vistos.add(limpo);
-      const legenda = String(legendaExplicit || legendasMap.get(String(idx)) || legendasMap.get(String(nomeBase || "").trim().toLowerCase()) || "").trim();
+      const legSyncItem = legendasSync.find(x => String(x?.idx) === String(idx)) || legendasSync[idx];
+      const legenda = String(
+        legendaExplicit ||
+        legendasMap.get(String(idx)) ||
+        legendasMap.get(String(nomeBase || "").trim().toLowerCase()) ||
+        (legSyncItem && legSyncItem.legenda) ||
+        ""
+      ).trim();
       const baseRotulo = nomeBase || `Evidencia ${idx + 1}`;
-      out.push({ src: limpo, original: String(src || "").trim(), label: legenda ? `${baseRotulo} — ${legenda}` : baseRotulo, legenda });
+      out.push({ src: limpo, original: String(src || "").trim(), baseRotulo, label: legenda ? `${baseRotulo} — ${legenda}` : baseRotulo, legenda });
     };
     if (visita?.fotos_links) String(visita.fotos_links).split(" | ").map(s => s.trim()).filter(Boolean).forEach((u, i) => add(u, `Evidencia ${i + 1}`, "", i));
     if (Array.isArray(visita?.fotos)) visita.fotos.forEach((f, i) => {
@@ -1967,6 +1997,43 @@
 
   /* CANVAS ASSINATURA */
   let _mouseupAssinaturaRegistrado = false;
+  function desenharDataUrlNoCanvas(canvas, dataUrl, callback) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!dataUrl) {
+      if (callback) callback();
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (callback) callback();
+    };
+    img.src = dataUrl;
+  }
+  function atualizarBotaoDesfazerAssinatura() {
+    const btn = document.getElementById("btnDesfazerAssinatura");
+    if (btn) btn.disabled = historicoTracosAssinatura.length === 0;
+  }
+  function desfazerUltimoTracoAssinatura() {
+    const canvas = document.getElementById("canvasAssinatura");
+    if (!canvas || historicoTracosAssinatura.length === 0) return;
+    const estadoAnterior = historicoTracosAssinatura.pop();
+    atualizarBotaoDesfazerAssinatura();
+    if (!estadoAnterior) {
+      assinaturaTecnicoDataUrl = "";
+      assinaturaDesenhada = false;
+      ASSINATURAS_MEMORIA.delete("__rascunho_atual__");
+      desenharDataUrlNoCanvas(canvas, "", atualizarStatusAssinaturaUi);
+      return;
+    }
+    assinaturaTecnicoDataUrl = estadoAnterior;
+    assinaturaDesenhada = true;
+    ASSINATURAS_MEMORIA.set("__rascunho_atual__", estadoAnterior);
+    desenharDataUrlNoCanvas(canvas, estadoAnterior, atualizarStatusAssinaturaUi);
+  }
   function inicializarCanvasAssinatura() {
     atualizarLegendaAssinaturaProdutor();
     const canvas = document.getElementById("canvasAssinatura");
@@ -1987,7 +2054,16 @@
       const r = canvas.getBoundingClientRect(), t = evt.touches && evt.touches[0];
       return { x: (((t ? t.clientX : evt.clientX) - r.left) / r.width) * canvas.width, y: (((t ? t.clientY : evt.clientY) - r.top) / r.height) * canvas.height };
     };
-    const iniciar = (evt) => { evt.preventDefault(); desenhando = true; const p = pos(evt); ultimoX = p.x; ultimoY = p.y; ctx.beginPath(); ctx.moveTo(ultimoX, ultimoY); };
+    const iniciar = (evt) => {
+      evt.preventDefault();
+      historicoTracosAssinatura.push(assinaturaDesenhada ? canvas.toDataURL("image/png") : "");
+      if (historicoTracosAssinatura.length > 25) historicoTracosAssinatura.shift();
+      atualizarBotaoDesfazerAssinatura();
+      desenhando = true;
+      const p = pos(evt);
+      ultimoX = p.x; ultimoY = p.y;
+      ctx.beginPath(); ctx.moveTo(ultimoX, ultimoY);
+    };
     const mover = (evt) => {
       if (!desenhando) return;
       evt.preventDefault();
@@ -2011,13 +2087,16 @@
     canvas.onmousedown = iniciar; canvas.onmousemove = mover;
     if (!_mouseupAssinaturaRegistrado) { window.addEventListener("mouseup", encerrar); _mouseupAssinaturaRegistrado = true; }
     canvas.ontouchstart = iniciar; canvas.ontouchmove = mover; canvas.ontouchend = encerrar; canvas.ontouchcancel = encerrar;
+    atualizarBotaoDesfazerAssinatura();
     atualizarStatusAssinaturaUi();
   }
   function limparAssinaturaTecnico() {
     const canvas = document.getElementById("canvasAssinatura");
     assinaturaTecnicoDataUrl = ""; assinaturaDesenhada = false;
+    historicoTracosAssinatura = [];
     ASSINATURAS_MEMORIA.delete("__rascunho_atual__");
     if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    atualizarBotaoDesfazerAssinatura();
     atualizarStatusAssinaturaUi();
   }
   function atualizarStatusAssinaturaUi() {
@@ -2030,6 +2109,7 @@
     const img = document.getElementById("editAssinaturaImg"), sem = document.getElementById("editAssinaturaSemImg");
     const wrapPrev = document.getElementById("editAssinaturaPreviewWrap"), wrapCanvas = document.getElementById("editAssinaturaCanvasWrap");
     const btnLimpar = document.getElementById("btnLimparAssinaturaEdit");
+    const btnDesfazer = document.getElementById("btnDesfazerAssinaturaEdit");
     const src = editAssinaturaNova || editAssinaturaOriginal || "";
     if (img && sem) {
       if (src) { img.src = src; img.classList.remove("hidden"); sem.classList.add("hidden"); }
@@ -2038,6 +2118,30 @@
     if (wrapPrev) wrapPrev.classList.toggle("hidden", editAssinaturaModoCanvas);
     if (wrapCanvas) wrapCanvas.classList.toggle("hidden", !editAssinaturaModoCanvas);
     if (btnLimpar) btnLimpar.classList.toggle("hidden", !editAssinaturaModoCanvas);
+    if (btnDesfazer) {
+      btnDesfazer.classList.toggle("hidden", !editAssinaturaModoCanvas);
+      btnDesfazer.disabled = editHistoricoTracosAssinatura.length === 0;
+    }
+  }
+  function desfazerUltimoTracoAssinaturaEdicao() {
+    const canvas = document.getElementById("editCanvasAssinatura");
+    if (!canvas || editHistoricoTracosAssinatura.length === 0) return;
+    const estadoAnterior = editHistoricoTracosAssinatura.pop();
+    atualizarPreviewAssinaturaEdicao();
+    const lbl = document.getElementById("editStatusAssinaturaLabel");
+    if (!estadoAnterior) {
+      editAssinaturaDesenhada = false;
+      editAssinaturaNova = "";
+      desenharDataUrlNoCanvas(canvas, "", () => {
+        if (lbl) { lbl.textContent = "Desenhe a nova assinatura acima."; lbl.style.color = "var(--warn)"; }
+      });
+      return;
+    }
+    editAssinaturaDesenhada = true;
+    desenharDataUrlNoCanvas(canvas, estadoAnterior, () => {
+      editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas);
+      if (lbl) { lbl.textContent = "Ultimo traco desfeito."; lbl.style.color = "#15803d"; }
+    });
   }
   function inicializarCanvasEdicaoAssinatura() {
     const canvas = document.getElementById("editCanvasAssinatura");
@@ -2052,7 +2156,16 @@
       const r = canvas.getBoundingClientRect(), t = evt.touches && evt.touches[0];
       return { x: (((t ? t.clientX : evt.clientX) - r.left) / r.width) * canvas.width, y: (((t ? t.clientY : evt.clientY) - r.top) / r.height) * canvas.height };
     };
-    const iniciar = (evt) => { evt.preventDefault(); desenhando = true; const p = pos(evt); ux = p.x; uy = p.y; ctx.beginPath(); ctx.moveTo(ux, uy); };
+    const iniciar = (evt) => {
+      evt.preventDefault();
+      editHistoricoTracosAssinatura.push(editAssinaturaDesenhada ? canvas.toDataURL("image/png") : "");
+      if (editHistoricoTracosAssinatura.length > 25) editHistoricoTracosAssinatura.shift();
+      atualizarPreviewAssinaturaEdicao();
+      desenhando = true;
+      const p = pos(evt);
+      ux = p.x; uy = p.y;
+      ctx.beginPath(); ctx.moveTo(ux, uy);
+    };
     const mover = (evt) => {
       if (!desenhando) return;
       evt.preventDefault();
@@ -2068,92 +2181,9 @@
     canvas.onmousedown = iniciar; canvas.onmousemove = mover; canvas.onmouseup = encerrar;
     canvas.ontouchstart = iniciar; canvas.ontouchmove = mover; canvas.ontouchend = encerrar; canvas.ontouchcancel = encerrar;
   }
-  function alternarEdicaoAssinatura() { editAssinaturaModoCanvas = true; editAssinaturaDesenhada = false; editAssinaturaNova = ""; atualizarPreviewAssinaturaEdicao(); setTimeout(inicializarCanvasEdicaoAssinatura, 30); }
-  function limparAssinaturaEdicao() { const canvas = document.getElementById("editCanvasAssinatura"); editAssinaturaDesenhada = false; editAssinaturaNova = ""; if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); } }
-  function cancelarEdicaoAssinatura() { editAssinaturaModoCanvas = false; editAssinaturaDesenhada = false; editAssinaturaNova = ""; atualizarPreviewAssinaturaEdicao(); }
-
-  /* EXPORTACAO PDF ORGANIZADO (COM E SEM MIDIAS), CSV LIMPO E ZIP DE PNGS + PDF */
-  function converterDataUrlParaPng(src) {
-    return new Promise((resolve) => {
-      if (!src) return resolve(null);
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth || img.width || 800;
-          canvas.height = img.naturalHeight || img.height || 600;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0);
-          const pngUrl = canvas.toDataURL("image/png");
-          resolve({ dataUrl: pngUrl, base64: pngUrl.split(",")[1] || "", width: canvas.width, height: canvas.height });
-        } catch {
-          resolve(null);
-        }
-      };
-      img.onerror = () => resolve(null);
-      img.src = src;
-    });
-  }
-
-  async function construirDocumentoPdfVisita(visita, incluirMidias = true) {
-    if (!window.jspdf || !window.jspdf.jsPDF) return null;
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
-    const pageW = doc.internal.pageSize.getWidth();
-    const pageH = doc.internal.pageSize.getHeight();
-    const margin = 14;
-    const contentW = pageW - margin * 2;
-    let y = 14;
-
-    const nota = obterNotaVisita(visita);
-    const nomeTec = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
-    const produtorNome = String(visita.entrevistado_nome || "Nao informado").trim();
-    const produtorCargo = String(visita.entrevistado_cargo || "Nao informado").trim();
-    const latStr = String(visita.latitude || "").trim();
-    const lonStr = String(visita.longitude || "").trim();
-    const gpsTexto = (latStr && lonStr) ? `${latStr}, ${lonStr}` : (latStr || lonStr || "Nao informada");
-    const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis
-      .filter(r => r && !String(r.pergunta || "").startsWith("__") && !String(r.status || "").startsWith("data:image/"));
-    const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
-    const imagens = incluirMidias ? extrairImagensVisita(visita) : [];
-    const assUrl = obterAssinaturaVisita(visita);
-
-    const garantirEspaco = (alturaNecessaria) => {
-      if (y + alturaNecessaria > pageH - 16) {
-        doc.addPage();
-        y = 14;
-      }
-    };
-
-    doc.setFillColor(27, 138, 75);
-    doc.roundedRect(margin, y, contentW, 20, 2.5, 2.5, "F");
-    doc.setTextColor(255, 255, 255);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(13.5);
-    doc.text(String(visita.modelo_nome || "Visita Tecnica - Pecuaria"), margin + 4, y + 8.5);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.text(`Propriedade: ${visita.fazenda || "-"}   •   ID: ${visita.id_visita || visita.id || "-"}`, margin + 4, y + 15);
-
-    doc.setFillColor(255, 255, 255);
-    doc.roundedRect(pageW - margin - 35, y + 2.8, 31, 14.4, 2, 2, "F");
-    doc.setTextColor(22, 101, 52);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(7.2);
-    doc.text("NOTA FINAL", pageW - margin - 19.5, y + 7.5, { align: "center" });
-    doc.setFontSize(11);
-    doc.text(`${nota}/100`, pageW - margin - 19.5, y + 13.8, { align: "center" });
-    y += 24;
-
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(203, 213, 225);
-    doc.roundedRect(margin, y, contentW, 23, 2, 2, "FD");
-    doc.setTextColor(30, 41, 59);
-    doc.setFontSize(8.8);
-    doc.setFont("helvetica", "bold");
-    doc.text("Data/Hora:", margin + 3.5, y + 6);
-    doc.setFont("helvetica", "normal");
+  function alternarEdicaoAssinatura() { editAssinaturaModoCanvas = true; editAssinaturaDesenhada = false; editAssinaturaNova = ""; editHistoricoTracosAssinatura = []; atualizarPreviewAssinaturaEdicao(); setTimeout(inicializarCanvasEdicaoAssinatura, 30); }
+  function limparAssinaturaEdicao() { const canvas = document.getElementById("editCanvasAssinatura"); editAssinaturaDesenhada = false; editAssinaturaNova = ""; editHistoricoTracosAssinatura = []; atualizarPreviewAssinaturaEdicao(); if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); } }
+  function cancelarEdicaoAssinatura() { editAssinaturaModoCanvas = false; editAssinaturaDesenhada = false; editAssinaturaNova = ""; editHistoricoTracosAssinatura = []; atualizarPreviewAssinaturaEdicao(); }
     doc.text(formatarDataHoraCurta(visita.data_hora_visita), margin + 22, y + 6);
 
     doc.setFont("helvetica", "bold");
@@ -2758,8 +2788,28 @@
     const resp = ext.respostasVisiveis.length ? ext.respostasVisiveis : extA.respostasVisiveis;
     const id = String(v?.id_visita || v?.id || ant?.id_visita || ant?.id || "").trim(), cache = id ? lerCacheStatusVisitas()[id] : null;
     const syncGlobal = id ? lerMapaSyncVisitas()[id] : null;
+    const legendasMescladas = [];
+    const vistosLeg = new Set();
+    [extrairLegendasFotosVisita(ant), extrairLegendasFotosVisita(v), syncGlobal?.legendas_fotos].forEach(fonte => {
+      if (fonte instanceof Map) {
+        fonte.forEach((leg, k) => {
+          if (/^\d+$/.test(String(k)) && !vistosLeg.has(String(k))) {
+            vistosLeg.add(String(k));
+            legendasMescladas.push({ idx: Number(k), legenda: leg });
+          }
+        });
+      } else if (Array.isArray(fonte)) {
+        fonte.forEach((item, i) => {
+          const idxKey = String(item?.idx ?? i);
+          if (item?.legenda && !vistosLeg.has(idxKey)) {
+            vistosLeg.add(idxKey);
+            legendasMescladas.push({ idx: Number(idxKey), nome: item.nome || "", legenda: String(item.legenda).trim() });
+          }
+        });
+      }
+    });
     const hist = mesclarHistoricosEtapas(mesclarHistoricosEtapas(mesclarHistoricosEtapas(ant?.historico_etapas, v?.historico_etapas), cache?.historico_etapas), syncGlobal?.historico_etapas);
-    let base = { ...(ant || {}), ...v, respostas: resp, tecnico_ou_produtor: resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor || ant?.tecnico_ou_produtor), assinatura_tecnico: ass || v?.assinatura_tecnico || "", conformidade_pct: obterNotaVisita({ ...v, respostas: resp }), historico_etapas: hist };
+    let base = { ...(ant || {}), ...v, respostas: resp, legendas_fotos: legendasMescladas, tecnico_ou_produtor: resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor || ant?.tecnico_ou_produtor), assinatura_tecnico: ass || v?.assinatura_tecnico || "", conformidade_pct: obterNotaVisita({ ...v, respostas: resp }), historico_etapas: hist };
 
     if (syncGlobal && Number(syncGlobal.atualizadoEmTs || 0) > 0) {
       base = {
@@ -2774,6 +2824,7 @@
         entrevistado_cargo: syncGlobal.entrevistado_cargo || base.entrevistado_cargo,
         observacoes: syncGlobal.observacoes !== undefined ? syncGlobal.observacoes : base.observacoes,
         respostas: Array.isArray(syncGlobal.respostas) && syncGlobal.respostas.length ? syncGlobal.respostas : base.respostas,
+        legendas_fotos: legendasMescladas,
         planos_acao: Array.isArray(syncGlobal.planos_acao) ? syncGlobal.planos_acao : base.planos_acao,
         conformidade_pct: syncGlobal.conformidade_pct !== undefined ? syncGlobal.conformidade_pct : base.conformidade_pct,
         historico_etapas: hist
@@ -3464,13 +3515,15 @@
     const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), [lat, lon] = gps.split(",").map(s => s.trim()), fotos = fotoNaoRealizadaObj ? [fotoNaoRealizadaObj] : [];
     const idVis = "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
-    const payload = { acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: false, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: 0, respostas: embutirLegendasFotosEmRespostas([{ pergunta: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, status: "Nao", nota: just }], fotos), planos_acao: [], observacoes: `VISITA NAO REALIZADA: ${just}`, fotos };
+    const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim() }));
+    const payload = { acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: false, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: 0, respostas: embutirLegendasFotosEmRespostas([{ pergunta: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, status: "Nao", nota: just }], fotos), legendas_fotos: legendasFotosLista, planos_acao: [], observacoes: `VISITA NAO REALIZADA: ${just}`, fotos };
     registrarFazenda(fazenda, "", true);
     if (agVinculado?.id) concluirAgendamentoPorId(agVinculado.id, idVis);
     mostrarTelaEnvioVisita(fazenda, fotos.length);
     const rascId = rascunhoAtivoId;
     limparFormulario();
     if (rascId) await removerRascunhoPorId(rascId);
+    if (legendasFotosLista.length) publicarSyncVisitaGlobal(idVis, { legendas_fotos: legendasFotosLista });
     const ok = await enviarParaNuvem(payload);
     if (!ok) { const f = lerFila(); f.push(payload); salvarFila(f); }
     todasVisitas.unshift(mesclarVisitaComCacheStatus(payload));
@@ -3489,7 +3542,8 @@
     const listaPlanos = itens.map((it, i) => String(planosAcao[i] || "").trim() ? { item: it.texto, acao: planosAcao[i].trim(), ...(planosMeta[i] || {}), situacao: "Aberto" } : null).filter(Boolean);
     const idVis = "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
-    const payload = { acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: true, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: calc.nota100, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assinaturaTecnicoDataUrl), fotos), planos_acao: listaPlanos, observacoes: obs, assinatura_tecnico: assinaturaTecnicoDataUrl, fotos };
+    const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim() }));
+    const payload = { acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: true, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: calc.nota100, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assinaturaTecnicoDataUrl), fotos), legendas_fotos: legendasFotosLista, planos_acao: listaPlanos, observacoes: obs, assinatura_tecnico: assinaturaTecnicoDataUrl, fotos };
     salvarAssinaturaCache(idVis, assinaturaTecnicoDataUrl);
     registrarFazenda(fazenda, "", true);
     if (agVinculado?.id) concluirAgendamentoPorId(agVinculado.id, idVis);
@@ -3497,6 +3551,7 @@
     const rascId = rascunhoAtivoId;
     limparFormulario();
     if (rascId) await removerRascunhoPorId(rascId);
+    if (legendasFotosLista.length) publicarSyncVisitaGlobal(idVis, { legendas_fotos: legendasFotosLista });
     const ok = await enviarParaNuvem(payload);
     if (!ok) { const f = lerFila(); f.push(payload); salvarFila(f); }
     todasVisitas.unshift(mesclarVisitaComCacheStatus(payload));
@@ -3833,8 +3888,8 @@
       }).join("")}
       <div class="detalhe-item"><strong>Observacoes:</strong> ${escapeHtml(v.observacoes || "Sem observacoes.")}</div>
       ${renderizarPastaObservacoesHtml(v, "modal")}
-      ${imgs.length ? `<div class="detalhe-item"><strong>Fotos (${imgs.length}):</strong><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px;">${imgs.map(im => `<div style="border:1px solid var(--border);border-radius:8px;padding:6px;background:#fff;"><img src="${im.src}" alt="${escapeHtml(im.label)}" style="width:100%;height:120px;object-fit:cover;border-radius:6px;" /><div style="font-size:0.75rem;color:var(--text-soft);margin-top:5px;line-height:1.25;">${escapeHtml(im.label)}</div></div>`).join("")}</div></div>` : ""}
-      ${ass ? `<div class="detalhe-item"><strong>Assinatura do Produtor:</strong><br><img src="${ass}" style="max-height:95px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px;margin-top:6px;" /></div>` : ""}
+      ${imgs.length ? `<div class="detalhe-item"><strong>Fotos (${imgs.length}):</strong><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:8px;">${imgs.map((im, idx) => `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;background:#fff;"><img src="${im.src}" alt="${escapeHtml(im.label)}" style="width:100%;height:125px;object-fit:cover;border-radius:6px;" /><div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:5px;">${escapeHtml(im.baseRotulo || `Evidencia ${idx + 1}`)}</div><div style="font-size:0.78rem;color:var(--text);margin-top:2px;line-height:1.3;"><strong>Legenda:</strong> ${escapeHtml(im.legenda || "Sem legenda informada")}</div></div>`).join("")}</div></div>` : ""}
+      ${ass ? `<div class="detalhe-item"><strong>Assinatura do Produtor:</strong><br><img src="${ass}" style="max-height:95px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px;margin-top:6px;" /><div class="sig-legenda" style="margin-top:6px;"><strong>Produtor:</strong> ${escapeHtml(v.entrevistado_nome || "Nao informado")} &nbsp;•&nbsp; <strong>Cargo:</strong> ${escapeHtml(v.entrevistado_cargo || "Nao informado")}</div></div>` : ""}
     `;
     document.getElementById("modalVerVisita").classList.remove("hidden");
   }
@@ -3898,7 +3953,10 @@
     const listaPlanos = editItensModelo.map((it, i) => String(editPlanos[i] || "").trim() ? { item: it.texto, acao: editPlanos[i].trim(), ...(editPlanosMeta[i] || {}), situacao: "Aberto" } : null).filter(Boolean);
     const calc = calcularPontuacaoChecklist(editItensModelo, editRespostas), novoStatus = editModoPerfil === "tecnico" ? "Pendente" : (orig.status || "Pendente");
     const hist = mesclarHistoricosEtapas(construirHistoricoEtapas(orig), [{ tipo: editModoPerfil === "tecnico" ? "reenvio" : "edicao_gestor", titulo: editModoPerfil === "tecnico" ? "Corrigido e reenviado pelo tecnico" : `Editado pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: "Alteracoes registradas." }]);
-    const atualizado = { ...orig, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), editFotosNovas), planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
+    const legendasAnteriores = Array.isArray(orig.legendas_fotos) ? orig.legendas_fotos : [];
+    const legendasNovas = editFotosNovas.map((f, i) => ({ idx: legendasAnteriores.length + i, nome: String(f?.nome || `Foto ${legendasAnteriores.length + i + 1}`).trim(), legenda: String(f?.legenda || "").trim() }));
+    const legendasCombinadas = [...legendasAnteriores, ...legendasNovas];
+    const atualizado = { ...orig, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), editFotosNovas), legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
     todasVisitas[idx] = atualizado;
     salvarCacheStatusVisita(editVisitaId, { status: novoStatus, reenviadoEm: editModoPerfil === "tecnico" ? Date.now() : undefined, historico_etapas: hist });
     const vid = editVisitaId;
@@ -3914,10 +3972,11 @@
       status: novoStatus,
       data_hora_edicao: agora,
       respostas: atualizado.respostas,
+      legendas_fotos: legendasCombinadas,
       planos_acao: listaPlanos,
       historico_etapas: hist
     });
-    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "editar_visita", id: vid, id_visita: vid, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist }) }).catch(() => {});
+    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "editar_visita", id: vid, id_visita: vid, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist }) }).catch(() => {});
   }
 
   function mostrarToast(m) { const t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.classList.remove("hidden"); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add("hidden"), 2800); }

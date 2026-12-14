@@ -773,7 +773,8 @@
   const FAZENDAS_BACKUP_KEY = "checklist_fazendas_backup_permanente_v5", FAZENDAS_POR_TECNICO_KEY = "checklist_fazendas_por_tecnico_v5";
   const FAZENDAS_EXCLUIDAS_KEY = "checklist_fazendas_excluidas_v5", VISITAS_EXCLUIDAS_KEY = "checklist_visitas_excluidas_v5";
   const CATALOGO_FAZENDAS_ID = "__CATALOGO_FAZENDAS_GLOBAIS__", CATALOGO_AGENDAMENTOS_ID = "__CATALOGO_AGENDAMENTOS_GLOBAIS__";
-  const CATALOGO_VISITAS_EXCLUIDAS_ID = "__CATALOGO_VISITAS_EXCLUIDAS__";
+  const CATALOGO_VISITAS_EXCLUIDAS_ID = "__CATALOGO_VISITAS_EXCLUIDAS__", CATALOGO_SINCRONIZACAO_VISITAS_ID = "__CATALOGO_SINCRONIZACAO_VISITAS__";
+  const SINCRONIZACAO_VISITAS_KEY = "checklist_sincronizacao_visitas_v5";
   const AGENDAMENTOS_EXCLUIDOS_KEY = "checklist_agendamentos_excluidos_v5", AGENDAMENTOS_VISTOS_KEY = "checklist_agendamentos_vistos_v5";
   const RASCUNHOS_KEY = "checklist_rascunhos_v5", RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v5", MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v5";
   const CONFIG_TECNICOS_KEY = "checklist_config_tecnicos_v5", SESSAO_KEY = "checklist_sessao_tecnico_v5", ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v5";
@@ -826,7 +827,107 @@
   function ehRascunhoId(id) { return String(id || "").trim().toUpperCase().startsWith("RASC-"); }
   function ehRegistroSistemaId(id) {
     const k = String(id || "").trim().toUpperCase();
-    return k.startsWith("RASC-") || k === CATALOGO_FAZENDAS_ID || k === CATALOGO_AGENDAMENTOS_ID || k === CATALOGO_VISITAS_EXCLUIDAS_ID || k.startsWith("__CATALOGO_");
+    return k.startsWith("RASC-") || k === CATALOGO_FAZENDAS_ID || k === CATALOGO_AGENDAMENTOS_ID || k === CATALOGO_VISITAS_EXCLUIDAS_ID || k === CATALOGO_SINCRONIZACAO_VISITAS_ID || k.startsWith("__CATALOGO_");
+  }
+  function escapeAttrJs(val) { return String(val || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
+  function escapeHtml(val) { return String(val || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  /* SINCRONIZACAO DE CORRECOES, REENVIOS, CONCLUSOES E REGISTROS ENTRE GESTOR E TECNICO */
+  function lerMapaSincronizacaoVisitas() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SINCRONIZACAO_VISITAS_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch { return {}; }
+  }
+  function salvarMapaSincronizacaoVisitas(mapa) {
+    try { localStorage.setItem(SINCRONIZACAO_VISITAS_KEY, JSON.stringify(mapa || {})); } catch {}
+  }
+  function registrarSincronizacaoVisitaLocal(id, patch) {
+    const chave = String(id || "").trim();
+    if (!chave) return null;
+    const mapa = lerMapaSincronizacaoVisitas();
+    const atual = mapa[chave] || {};
+    const histMesclado = mesclarHistoricosEtapas(atual.historico_etapas, patch.historico_etapas);
+    const atualizado = {
+      ...atual,
+      ...patch,
+      id: chave,
+      historico_etapas: histMesclado,
+      ts: Number(patch.ts || Date.now())
+    };
+    mapa[chave] = atualizado;
+    salvarMapaSincronizacaoVisitas(mapa);
+    return mapa;
+  }
+  function extrairCatalogoSincronizacaoVisitasDeSistema(visita) {
+    let lista = [];
+    if (Array.isArray(visita?.respostas)) lista = visita.respostas;
+    else if (typeof visita?.respostas === "string" && visita.respostas.trim()) {
+      try { const p = JSON.parse(visita.respostas); if (Array.isArray(p)) lista = p; } catch {}
+    }
+    for (const item of lista) {
+      if (item && String(item.pergunta || "").trim() === "__catalogo_sincronizacao_visitas__") {
+        try {
+          const parsed = JSON.parse(String(item.status || "{}"));
+          if (parsed && typeof parsed.visitas === "object") return parsed;
+        } catch {}
+      }
+    }
+    return null;
+  }
+  async function enviarCatalogoSincronizacaoVisitasParaNuvem(mapaOverride = null) {
+    if (!estaOnline()) return false;
+    const mapa = mapaOverride || lerMapaSincronizacaoVisitas();
+    const agoraIso = new Date().toISOString();
+    const dh = formatarDataHoraCurta(agoraIso);
+    const payload = {
+      acao: "criar",
+      id: CATALOGO_SINCRONIZACAO_VISITAS_ID,
+      id_visita: CATALOGO_SINCRONIZACAO_VISITAS_ID,
+      modelo_nome: "__CATALOGO_SINCRONIZACAO_VISITAS__",
+      data_visita: agoraIso.slice(0, 10),
+      data_hora_visita: dh,
+      status: "Sistema",
+      tecnico_ou_produtor: gestorUsuarioAtivo || obterNomeTecnicoConectado() || "sistema",
+      fazenda: "__CATALOGO_SINCRONIZACAO_VISITAS__",
+      conformidade_pct: 100,
+      respostas: [{
+        pergunta: "__catalogo_sincronizacao_visitas__",
+        tipo: "sistema",
+        peso: 0,
+        status: JSON.stringify({ visitas: mapa, atualizadoEm: agoraIso })
+      }],
+      planos_acao: [],
+      observacoes: `Sincronizacao de correcoes e registros (${Object.keys(mapa).length})`
+    };
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    } catch { return false; }
+  }
+  function aplicarCatalogoSincronizacaoVisitasNuvem(dadosCat) {
+    if (!dadosCat || typeof dadosCat.visitas !== "object") return;
+    const local = lerMapaSincronizacaoVisitas();
+    const nuvem = dadosCat.visitas || {};
+    const mesclado = { ...local };
+    Object.keys(nuvem).forEach(id => {
+      const regN = nuvem[id];
+      const regL = mesclado[id];
+      if (!regN || typeof regN !== "object") return;
+      const tsN = Number(regN.ts || 0);
+      const tsL = Number(regL?.ts || 0);
+      const histUnificado = mesclarHistoricosEtapas(regL?.historico_etapas, regN.historico_etapas);
+      if (!regL || tsN >= tsL) {
+        mesclado[id] = { ...regL, ...regN, id, historico_etapas: histUnificado };
+      } else {
+        mesclado[id] = { ...regL, historico_etapas: histUnificado };
+      }
+    });
+    salvarMapaSincronizacaoVisitas(mesclado);
   }
   function escapeAttrJs(val) { return String(val || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
   function escapeHtml(val) { return String(val || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -1545,7 +1646,7 @@
   function extrairAssinaturaDeRespostas(respostasBrutas) {
     let lista = []; if (Array.isArray(respostasBrutas)) lista = respostasBrutas; else if (typeof respostasBrutas === "string" && respostasBrutas.trim()) { try { const p = JSON.parse(respostasBrutas); if (Array.isArray(p)) lista = p; } catch {} }
     let assinatura = ""; const respostasVisiveis = [];
-    lista.forEach(item => { if (!item || typeof item !== "object") return; const perg = String(item.pergunta || "").trim(), st = String(item.status || "").trim(); if (perg === "__legendas_fotos__" || perg === "__meta_agendamento__" || perg === "__catalogo_fazendas__" || perg === "__catalogo_agendamentos__" || perg === "__catalogo_visitas_excluidas__") return; if (perg === "__assinatura_tecnico__" || st.startsWith("data:image/")) { const norm = normalizarDataUrlImagem(st); if (norm) assinatura = norm; } else respostasVisiveis.push(item); });
+    lista.forEach(item => { if (!item || typeof item !== "object") return; const perg = String(item.pergunta || "").trim(), st = String(item.status || "").trim(); if (perg === "__legendas_fotos__" || perg === "__meta_agendamento__" || perg === "__catalogo_fazendas__" || perg === "__catalogo_agendamentos__" || perg === "__catalogo_visitas_excluidas__" || perg === "__catalogo_sincronizacao_visitas__") return; if (perg === "__assinatura_tecnico__" || st.startsWith("data:image/")) { const norm = normalizarDataUrlImagem(st); if (norm) assinatura = norm; } else respostasVisiveis.push(item); });
     return { assinatura, respostasVisiveis };
   }
   function embutirAssinaturaEmRespostas(listaRespostas, ass) { const base = Array.isArray(listaRespostas) ? listaRespostas.filter(r => r && String(r.pergunta || "").trim() !== "__assinatura_tecnico__") : []; const norm = normalizarDataUrlImagem(ass); return norm ? [...base, { pergunta: "__assinatura_tecnico__", tipo: "assinatura", peso: 0, status: norm }] : base; }
@@ -1718,9 +1819,50 @@
     const ass = obterAssinaturaVisita({ ...v, assinatura_tecnico: ext.assinatura || v?.assinatura_tecnico || "" }) || obterAssinaturaVisita(ant) || "";
     if (ass) salvarAssinaturaCache(v, ass);
     const resp = ext.respostasVisiveis.length ? ext.respostasVisiveis : extA.respostasVisiveis;
-    const id = String(v?.id_visita || v?.id || ant?.id_visita || ant?.id || "").trim(), cache = id ? lerCacheStatusVisitas()[id] : null;
-    const hist = mesclarHistoricosEtapas(mesclarHistoricosEtapas(ant?.historico_etapas, v?.historico_etapas), cache?.historico_etapas);
-    const base = { ...(ant || {}), ...v, respostas: resp, tecnico_ou_produtor: resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor || ant?.tecnico_ou_produtor), assinatura_tecnico: ass || v?.assinatura_tecnico || "", conformidade_pct: obterNotaVisita({ ...v, respostas: resp }), historico_etapas: hist };
+    const id = String(v?.id_visita || v?.id || ant?.id_visita || ant?.id || "").trim();
+    const cache = id ? lerCacheStatusVisitas()[id] : null;
+    const syncGlobal = id ? lerMapaSincronizacaoVisitas()[id] : null;
+
+    let hist = mesclarHistoricosEtapas(ant?.historico_etapas, v?.historico_etapas);
+    hist = mesclarHistoricosEtapas(hist, cache?.historico_etapas);
+    hist = mesclarHistoricosEtapas(hist, syncGlobal?.historico_etapas);
+
+    let base = {
+      ...(ant || {}),
+      ...v,
+      respostas: resp,
+      tecnico_ou_produtor: resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor || ant?.tecnico_ou_produtor),
+      assinatura_tecnico: ass || v?.assinatura_tecnico || "",
+      conformidade_pct: obterNotaVisita({ ...v, respostas: resp }),
+      historico_etapas: hist
+    };
+
+    if (syncGlobal) {
+      if (Array.isArray(syncGlobal.respostas) && syncGlobal.respostas.length > 0) {
+        const extSync = extrairAssinaturaDeRespostas(syncGlobal.respostas);
+        if (extSync.respostasVisiveis.length > 0) {
+          base.respostas = extSync.respostasVisiveis;
+          base.conformidade_pct = normalizarNotaSegura(syncGlobal.conformidade_pct) ?? obterNotaVisita({ ...base, respostas: extSync.respostasVisiveis });
+        }
+      }
+      if (Array.isArray(syncGlobal.planos_acao)) base.planos_acao = syncGlobal.planos_acao;
+      if (syncGlobal.fazenda) base.fazenda = syncGlobal.fazenda;
+      if (syncGlobal.entrevistado_nome) base.entrevistado_nome = syncGlobal.entrevistado_nome;
+      if (syncGlobal.entrevistado_cargo) base.entrevistado_cargo = syncGlobal.entrevistado_cargo;
+      if (syncGlobal.latitude) base.latitude = syncGlobal.latitude;
+      if (syncGlobal.longitude) base.longitude = syncGlobal.longitude;
+      if (syncGlobal.observacoes !== undefined) base.observacoes = syncGlobal.observacoes;
+      if (syncGlobal.motivo_correcao !== undefined) base.motivo_correcao = syncGlobal.motivo_correcao;
+      if (syncGlobal.data_correcao) base.data_correcao = syncGlobal.data_correcao;
+      if (syncGlobal.data_hora_edicao) base.data_hora_edicao = syncGlobal.data_hora_edicao;
+      if (syncGlobal.data_conclusao) base.data_conclusao = syncGlobal.data_conclusao;
+      if (syncGlobal.assinatura_tecnico) {
+        base.assinatura_tecnico = syncGlobal.assinatura_tecnico;
+        salvarAssinaturaCache(id, syncGlobal.assinatura_tecnico);
+      }
+      if (syncGlobal.status) base.status = syncGlobal.status;
+    }
+
     if (!id || !cache) return base;
     if (cache.reenviadoEm && (base.status === "Pendente" || base.status === "Concluido")) { removerCacheStatusVisita(id); return base; }
     if (cache.status === "Concluido") return { ...base, status: "Concluido", data_conclusao: cache.data_conclusao || base.data_conclusao || formatarDataHoraCurta(new Date().toISOString()) };
@@ -2083,18 +2225,48 @@
   function renderizarPreviewFotosEdicao() { document.getElementById("editContadorFotosBadge").textContent = `${editFotosNovas.length} nova(s)`; document.getElementById("editPreviewFotosGrid").innerHTML = editFotosNovas.map(f => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><img src="${escapeHtml(f.base64)}" alt="${escapeHtml(f.nome)}" style="width:40px;height:40px;object-fit:cover;border-radius:5px;" /><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(f.nome)}</div><div class="file-chip-size">~${f.tamanhoKb} KB • HD</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoEdicao('${escapeAttrJs(f.id)}')">Remover</button></div><input type="text" class="foto-item-legenda" value="${escapeHtml(f.legenda || "")}" placeholder="Legenda obrigatoria da foto *" oninput="atualizarLegendaFotoEdicao('${escapeAttrJs(f.id)}',this.value)" /></div>`).join(""); }
   function renderizarItensEdicao() { document.getElementById("modalEditItens").innerHTML = editItensModelo.map((it, i) => { const v = String(editRespostas[i] || ""); const c = it.tipo === "conformidade" ? `<div class="opt-group"><button type="button" class="opt-btn ${v === "Conforme" ? "sel-ok" : ""}" onclick="editRespostas[${i}]='Conforme';renderizarItensEdicao()">Conforme</button><button type="button" class="opt-btn ${v === "Nao Conforme" ? "sel-nc" : ""}" onclick="editRespostas[${i}]='Nao Conforme';renderizarItensEdicao()">Nao Conforme</button><button type="button" class="opt-btn ${v === "N/A" ? "sel-na" : ""}" onclick="editRespostas[${i}]='N/A';renderizarItensEdicao()">N/A</button></div>` : it.tipo === "sim_nao" ? `<div class="opt-group two-cols"><button type="button" class="opt-btn ${v === "Sim" ? "sel-ok" : ""}" onclick="editRespostas[${i}]='Sim';renderizarItensEdicao()">Sim</button><button type="button" class="opt-btn ${v === "Nao" ? "sel-nc" : ""}" onclick="editRespostas[${i}]='Nao';renderizarItensEdicao()">Nao</button></div>` : `<input type="text" value="${escapeHtml(v)}" oninput="editRespostas[${i}]=this.value" />`; return `<div class="item-check"><div class="item-header">${escapeHtml(it.texto)}</div>${c}<div class="nc-box"><label>Plano de Acao / Solucao:</label><input type="text" value="${escapeHtml(editPlanos[i] || "")}" oninput="editPlanos[${i}]=this.value" /></div></div>`; }).join(""); }
   async function salvarEdicaoUnificada() {
-    if (!editVisitaId) return; const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(editVisitaId)); if (!v) return;
+    if (!editVisitaId) return;
+    const idAlvo = String(editVisitaId);
+    const v = todasVisitas.find(x => String(x.id_visita || x.id) === idAlvo);
+    if (!v) return;
     if (editFotosNovas.some(f => !String(f.legenda || "").trim())) { mostrarToast("Preencha a legenda obrigatoria de todas as fotos novas."); return; }
-    const fazenda = document.getElementById("editFazendaNome").value.trim(), entrNome = document.getElementById("editEntrevistadoNome").value.trim(), entrCargo = document.getElementById("editEntrevistadoCargo").value.trim(), obs = document.getElementById("editObservacoes").value.trim(), gps = document.getElementById("editGps").value.split(","), agora = formatarDataHoraCurta(new Date().toISOString());
-    const assFinal = editAssinaturaModoCanvas ? (editAssinaturaNova || editAssinaturaOriginal) : editAssinaturaOriginal; if (assFinal) salvarAssinaturaCache(editVisitaId, assFinal);
+    const fazenda = document.getElementById("editFazendaNome").value.trim(), entrNome = document.getElementById("editEntrevistadoNome").value.trim(), entrCargo = document.getElementById("editEntrevistadoCargo").value.trim(), obs = document.getElementById("editObservacoes").value.trim(), gps = document.getElementById("editGps").value.split(","), agoraTs = Date.now(), agora = formatarDataHoraCurta(new Date(agoraTs).toISOString());
+    const assFinal = editAssinaturaModoCanvas ? (editAssinaturaNova || editAssinaturaOriginal) : editAssinaturaOriginal; if (assFinal) salvarAssinaturaCache(idAlvo, assFinal);
     const respArr = [], planosArr = []; editItensModelo.forEach((it, i) => { const st = String(editRespostas[i] || "").trim(), ac = String(editPlanos[i] || "").trim(); respArr.push({ pergunta: it.texto, tipo: it.tipo, peso: it.peso, status: st }); if (ac) planosArr.push({ item: it.texto, acao: ac }); });
-    const calc = calcularPontuacaoChecklist(editItensModelo, editRespostas), stNovo = editModoPerfil === "gestor" ? (v.status || "Pendente") : "Pendente", hist = mesclarHistoricosEtapas(construirHistoricoEtapas(v), [{ tipo: editModoPerfil === "gestor" ? "edicao_gestor" : "reenvio", titulo: editModoPerfil === "gestor" ? `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})` : "Corrigido e reenviado pelo tecnico", dataHora: agora, detalhe: obs }]);
+    const calc = calcularPontuacaoChecklist(editItensModelo, editRespostas), stNovo = editModoPerfil === "gestor" ? (v.status || "Pendente") : "Pendente";
+    const hist = mesclarHistoricosEtapas(construirHistoricoEtapas(v), [{
+      tipo: editModoPerfil === "gestor" ? "edicao_gestor" : "reenvio",
+      titulo: editModoPerfil === "gestor" ? `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})` : `Corrigido e reenviado pelo tecnico (${obterNomeTecnicoConectado() || "tecnico"})`,
+      dataHora: agora,
+      detalhe: obs || "Ajustes concluidos e enviados."
+    }]);
     const fotosPayload = editFotosNovas.map(f => ({ base64: f.base64, base64Puro: f.base64Puro, nome: f.nome, tipo: f.tipo, legenda: f.legenda }));
     const respostasComMeta = embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(respArr, assFinal), fotosPayload);
-    const pay = { acao: editModoPerfil === "gestor" ? "editar_gestor" : "reenviar_correcao", id: editVisitaId, id_visita: editVisitaId, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: (gps[0] || v.latitude || "").trim(), longitude: (gps[1] || v.longitude || "").trim(), conformidade_pct: calc.nota100, respostas: respostasComMeta, planos_acao: planosArr, observacoes: obs, assinatura_tecnico: assFinal, status: stNovo, data_hora_edicao: agora, historico_etapas: hist, fotos: fotosPayload };
-    if (editModoPerfil === "tecnico") removerCacheStatusVisita(editVisitaId); else salvarCacheStatusVisita(editVisitaId, { status: stNovo, historico_etapas: hist });
-    atualizarVisitaLocal({ ...pay, respostas: respArr }); fecharModalEdicaoCorrecao(); mostrarToast(editModoPerfil === "gestor" ? "Alteracoes salvas!" : "Reenviado ao gestor!");
-    try { if (estaOnline()) await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pay) }); } catch {}
+    const pay = { acao: editModoPerfil === "gestor" ? "editar_gestor" : "reenviar_correcao", id: idAlvo, id_visita: idAlvo, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: (gps[0] || v.latitude || "").trim(), longitude: (gps[1] || v.longitude || "").trim(), conformidade_pct: calc.nota100, respostas: respostasComMeta, planos_acao: planosArr, observacoes: obs, assinatura_tecnico: assFinal, status: stNovo, data_hora_edicao: agora, historico_etapas: hist, fotos: fotosPayload };
+    if (editModoPerfil === "tecnico") removerCacheStatusVisita(idAlvo); else salvarCacheStatusVisita(idAlvo, { status: stNovo, historico_etapas: hist });
+
+    const mapaSync = registrarSincronizacaoVisitaLocal(idAlvo, {
+      status: stNovo,
+      fazenda,
+      entrevistado_nome: entrNome,
+      entrevistado_cargo: entrCargo,
+      latitude: (gps[0] || v.latitude || "").trim(),
+      longitude: (gps[1] || v.longitude || "").trim(),
+      conformidade_pct: calc.nota100,
+      respostas: respArr,
+      planos_acao: planosArr,
+      observacoes: obs,
+      assinatura_tecnico: assFinal,
+      data_hora_edicao: agora,
+      historico_etapas: hist,
+      ts: agoraTs
+    });
+
+    atualizarVisitaLocal({ ...pay, respostas: respArr }); fecharModalEdicaoCorrecao(); mostrarToast(editModoPerfil === "gestor" ? "Alteracoes salvas e sincronizadas!" : "Corrigido e reenviado ao gestor!");
+    try {
+      await enviarCatalogoSincronizacaoVisitasParaNuvem(mapaSync);
+      if (estaOnline()) await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pay) });
+    } catch {}
   }
 
   function estaOnline() { return navigator.onLine; }
@@ -2206,11 +2378,65 @@
     renderizarTabela();
   }
   function abrirCorrecao(id) { correcaoAbertaId = correcaoAbertaId === id ? null : id; renderizarTabela(); }
-  async function confirmarCorrecao(id) { if (perfilLogado !== "gestor") return; const m = document.getElementById(`motivo_${id}`).value.trim(); if (!m) { mostrarToast("Digite o motivo."); return; } const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id)), agora = formatarDataHoraCurta(new Date().toISOString()); correcaoAbertaId = null; const h = mesclarHistoricosEtapas(construirHistoricoEtapas(v), [{ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`, dataHora: agora, detalhe: m }]); salvarCacheStatusVisita(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h }); if (v) atualizarVisitaLocal({ ...v, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h }); try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "correcao", id, id_visita: id, motivo: m, motivo_correcao: m, data_correcao: agora, historico_etapas: h }) }); } catch {} }
+  async function confirmarCorrecao(id) {
+    if (perfilLogado !== "gestor") return;
+    const idAlvo = String(id);
+    const m = document.getElementById(`motivo_${idAlvo}`).value.trim();
+    if (!m) { mostrarToast("Digite o motivo."); return; }
+    const v = todasVisitas.find(x => String(x.id_visita || x.id) === idAlvo), agoraTs = Date.now(), agora = formatarDataHoraCurta(new Date(agoraTs).toISOString());
+    correcaoAbertaId = null;
+    const h = mesclarHistoricosEtapas(construirHistoricoEtapas(v), [{
+      tipo: "correcao",
+      titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`,
+      dataHora: agora,
+      detalhe: m
+    }]);
+    salvarCacheStatusVisita(idAlvo, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
+    const mapaSync = registrarSincronizacaoVisitaLocal(idAlvo, {
+      status: "Em Correcao",
+      motivo_correcao: m,
+      data_correcao: agora,
+      historico_etapas: h,
+      ts: agoraTs
+    });
+    if (v) atualizarVisitaLocal({ ...v, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
+    mostrarToast("Devolvida ao tecnico e sincronizada!");
+    try {
+      await enviarCatalogoSincronizacaoVisitasParaNuvem(mapaSync);
+      if (estaOnline()) {
+        await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "correcao", id: idAlvo, id_visita: idAlvo, motivo: m, motivo_correcao: m, data_correcao: agora, historico_etapas: h }) });
+      }
+    } catch {}
+  }
   function solicitarConfirmacaoConclusao(id, f) { if (perfilLogado === "gestor") { pendenciaConclusao = { id, fazenda: f }; document.getElementById("textoConfirmarConclusao").textContent = `Deseja mesmo concluir "${f}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); } }
   function cancelarConfirmacaoConclusao() { pendenciaConclusao = null; document.getElementById("modalConfirmarConclusao").classList.add("hidden"); }
   function confirmarConclusaoDefinitiva() { if (!pendenciaConclusao) return; const { id } = pendenciaConclusao; cancelarConfirmacaoConclusao(); concluirVisita(id); }
-  async function concluirVisita(id) { if (perfilLogado !== "gestor") return; const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id)), agora = formatarDataHoraCurta(new Date().toISOString()); const h = mesclarHistoricosEtapas(construirHistoricoEtapas(v), [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: agora, detalhe: "Visita aprovada e encerrada." }]); salvarCacheStatusVisita(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h }); if (v) atualizarVisitaLocal({ ...v, status: "Concluido", data_conclusao: agora, historico_etapas: h }); try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "concluir", id, id_visita: id, data_conclusao: agora, historico_etapas: h }) }); } catch {} }
+  async function concluirVisita(id) {
+    if (perfilLogado !== "gestor") return;
+    const idAlvo = String(id);
+    const v = todasVisitas.find(x => String(x.id_visita || x.id) === idAlvo), agoraTs = Date.now(), agora = formatarDataHoraCurta(new Date(agoraTs).toISOString());
+    const h = mesclarHistoricosEtapas(construirHistoricoEtapas(v), [{
+      tipo: "concluido",
+      titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`,
+      dataHora: agora,
+      detalhe: "Visita aprovada e encerrada."
+    }]);
+    salvarCacheStatusVisita(idAlvo, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
+    const mapaSync = registrarSincronizacaoVisitaLocal(idAlvo, {
+      status: "Concluido",
+      data_conclusao: agora,
+      historico_etapas: h,
+      ts: agoraTs
+    });
+    if (v) atualizarVisitaLocal({ ...v, status: "Concluido", data_conclusao: agora, historico_etapas: h });
+    mostrarToast("Visita concluida e sincronizada!");
+    try {
+      await enviarCatalogoSincronizacaoVisitasParaNuvem(mapaSync);
+      if (estaOnline()) {
+        await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "concluir", id: idAlvo, id_visita: idAlvo, data_conclusao: agora, historico_etapas: h }) });
+      }
+    } catch {}
+  }
 
   async function carregarVisitasNuvem(sil = false) {
     if (!estaOnline() || atualizandoDados) return;
@@ -2255,6 +2481,13 @@
           if (dadosExc) aplicarCatalogoVisitasExcluidasNuvem(dadosExc);
         }
 
+        const registrosCatalogoSync = j.visitas.filter(v => String(v?.id_visita || v?.id || v?.fazenda || "").trim() === CATALOGO_SINCRONIZACAO_VISITAS_ID);
+        if (registrosCatalogoSync.length > 0) {
+          const maisRecenteSync = registrosCatalogoSync.sort((a, b) => parseDataHoraOrdenacao(b.data_hora_visita || b.data_visita) - parseDataHoraOrdenacao(a.data_hora_visita || a.data_visita))[0];
+          const dadosSync = extrairCatalogoSincronizacaoVisitasDeSistema(maisRecenteSync);
+          if (dadosSync) aplicarCatalogoSincronizacaoVisitasNuvem(dadosSync);
+        }
+
         const m = new Map();
         todasVisitas.forEach(v => {
           const id = String(v.id_visita || v.id || "");
@@ -2272,6 +2505,7 @@
         renderizarAgendamentosGestor();
         renderizarAgendamentosTecnico();
         if (abaAtiva === "agendamentos_tecnico") marcarAgendamentosAtuaisComoVistos();
+        if (!sil) mostrarToast("Visitas e registros sincronizados!");
       }
     } catch {} finally { atualizandoDados = false; }
   }

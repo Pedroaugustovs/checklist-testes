@@ -261,11 +261,12 @@
       #tabelaProdutor td.acomp-col-nota { grid-column: 2; grid-row: 1; text-align: right; font-size: 0.74rem; white-space: nowrap; }
       #tabelaProdutor td.acomp-col-situacao { grid-column: 2; grid-row: 2; display: flex; align-items: center; justify-content: flex-end; }
       #tabelaProdutor .situacao-badge { font-size: 0.66rem; padding: 2px 7px; }
-      #tabelaProdutor td.acomp-col-registros { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--border-soft); }
-      #tabelaProdutor .obs-folder-box { flex: 1; max-width: none; }
+      #tabelaProdutor td.acomp-col-registros { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--border-soft); position: relative; }
+      #tabelaProdutor .obs-folder-box { flex: 1; max-width: none; min-width: 0; }
       #tabelaProdutor .obs-folder-toggle, #tabelaProdutor .acomp-acao-btn { height: 28px; min-height: 28px; padding: 0 10px; font-size: 0.7rem; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
       #tabelaProdutor .obs-folder-toggle { width: 100%; justify-content: space-between; }
-      #tabelaProdutor .acomp-acao-btn { min-width: 72px; flex-shrink: 0; }
+      #tabelaProdutor .obs-folder-body { width: 100%; max-width: 100%; box-sizing: border-box; }
+      #tabelaProdutor .acomp-acao-btn { min-width: 72px; flex-shrink: 0; align-self: flex-start; }
       #tabelaProdutor tr + tr { border-top: 1px solid var(--border); }
     }
   </style>
@@ -2106,70 +2107,70 @@
     doc.roundedRect(margin, y, contentW, 20, 2.5, 2.5, "F");
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(13);
-    doc.text(String(visita.modelo_nome || "Relatorio de Visita Tecnica"), margin + 4, y + 8);
+    doc.setFontSize(13.5);
+    doc.text(String(visita.modelo_nome || "Visita Tecnica - Pecuaria"), margin + 4, y + 8.5);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.text(`Propriedade: ${visita.fazenda || "-"}  •  ID: ${visita.id_visita || visita.id || "-"}`, margin + 4, y + 14.5);
+    doc.text(`Propriedade: ${visita.fazenda || "-"}   •   ID: ${visita.id_visita || visita.id || "-"}`, margin + 4, y + 15);
 
     doc.setFillColor(255, 255, 255);
-    doc.roundedRect(pageW - margin - 34, y + 3, 30, 14, 2, 2, "F");
+    doc.roundedRect(pageW - margin - 35, y + 2.8, 31, 14.4, 2, 2, "F");
     doc.setTextColor(22, 101, 52);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(7.5);
-    doc.text("NOTA FINAL", pageW - margin - 19, y + 7.5, { align: "center" });
-    doc.setFontSize(10.5);
-    doc.text(`${nota}/100`, pageW - margin - 19, y + 13.5, { align: "center" });
-    y += 25;
+    doc.setFontSize(7.2);
+    doc.text("NOTA FINAL", pageW - margin - 19.5, y + 7.5, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(`${nota}/100`, pageW - margin - 19.5, y + 13.8, { align: "center" });
+    y += 24;
 
     doc.setFillColor(248, 250, 252);
     doc.setDrawColor(203, 213, 225);
-    doc.roundedRect(margin, y, contentW, 24, 2, 2, "FD");
+    doc.roundedRect(margin, y, contentW, 23, 2, 2, "FD");
     doc.setTextColor(30, 41, 59);
     doc.setFontSize(8.8);
     doc.setFont("helvetica", "bold");
-    doc.text("Data/Hora:", margin + 3, y + 6);
+    doc.text("Data/Hora:", margin + 3.5, y + 6);
     doc.setFont("helvetica", "normal");
     doc.text(formatarDataHoraCurta(visita.data_hora_visita), margin + 22, y + 6);
 
     doc.setFont("helvetica", "bold");
-    doc.text("Status:", margin + 95, y + 6);
+    doc.text("Status:", margin + 96, y + 6);
     doc.setFont("helvetica", "normal");
-    doc.text(String(visita.status || "Pendente"), margin + 109, y + 6);
+    doc.text(String(visita.status || "Pendente"), margin + 110, y + 6);
 
     doc.setFont("helvetica", "bold");
-    doc.text("Tecnico:", margin + 3, y + 12.5);
+    doc.text("Tecnico:", margin + 3.5, y + 12.2);
     doc.setFont("helvetica", "normal");
-    doc.text(nomeTec, margin + 22, y + 12.5);
+    doc.text(nomeTec, margin + 22, y + 12.2);
 
     doc.setFont("helvetica", "bold");
-    doc.text("Produtor:", margin + 95, y + 12.5);
+    doc.text("Produtor:", margin + 96, y + 12.2);
     doc.setFont("helvetica", "normal");
     const prodLines = doc.splitTextToSize(`${produtorNome} (${produtorCargo})`, 66);
-    doc.text(prodLines[0], margin + 112, y + 12.5);
+    doc.text(prodLines[0], margin + 113, y + 12.2);
 
     doc.setFont("helvetica", "bold");
-    doc.text("GPS:", margin + 3, y + 19);
+    doc.text("GPS:", margin + 3.5, y + 18.4);
     doc.setFont("helvetica", "normal");
-    doc.text(gpsTexto, margin + 22, y + 19);
-    y += 29;
+    doc.text(gpsTexto, margin + 22, y + 18.4);
+    y += 28.5;
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
+    doc.setFontSize(10.5);
     doc.setTextColor(22, 101, 52);
     doc.text("Itens Avaliados", margin, y);
     y += 3;
 
-    const colW1 = 84, colW2 = 34, colW3 = contentW - colW1 - colW2;
+    const colW1 = 84, colW2 = 32, colW3 = contentW - colW1 - colW2;
     doc.setFillColor(241, 245, 249);
     doc.setDrawColor(203, 213, 225);
-    doc.rect(margin, y, contentW, 7, "FD");
+    doc.rect(margin, y, contentW, 7.5, "FD");
     doc.setTextColor(51, 65, 85);
-    doc.setFontSize(8);
-    doc.text("PERGUNTA", margin + 2, y + 4.8);
-    doc.text("RESPOSTA", margin + colW1 + 2, y + 4.8);
-    doc.text("PLANO / COMENTARIO", margin + colW1 + colW2 + 2, y + 4.8);
-    y += 7;
+    doc.setFontSize(7.8);
+    doc.text("PERGUNTA", margin + 2.5, y + 5);
+    doc.text("RESPOSTA", margin + colW1 + 2.5, y + 5);
+    doc.text("PLANO / COMENTARIO", margin + colW1 + colW2 + 2.5, y + 5);
+    y += 7.5;
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.2);
@@ -2180,33 +2181,41 @@
         r.nota ? `Obs.: ${r.nota}` : ""
       ].filter(Boolean).join(" | ") || "-";
 
-      const lPerg = doc.splitTextToSize(String(r.pergunta || `Item ${idx + 1}`), colW1 - 4);
-      const lResp = doc.splitTextToSize(String(r.status || "-"), colW2 - 4);
-      const lComp = doc.splitTextToSize(compTexto, colW3 - 4);
+      const lPerg = doc.splitTextToSize(String(r.pergunta || `Item ${idx + 1}`), colW1 - 5);
+      const lResp = doc.splitTextToSize(String(r.status || "-"), colW2 - 5);
+      const lComp = doc.splitTextToSize(compTexto, colW3 - 5);
       const maxLinhas = Math.max(lPerg.length, lResp.length, lComp.length);
-      const rowH = Math.max(7, maxLinhas * 4.2 + 3);
+      const rowH = Math.max(7.2, maxLinhas * 4.2 + 3);
 
       garantirEspaco(rowH);
+      if (idx % 2 === 1) {
+        doc.setFillColor(250, 252, 254);
+        doc.rect(margin, y, contentW, rowH, "F");
+      }
       doc.setDrawColor(226, 232, 240);
       doc.rect(margin, y, colW1, rowH);
       doc.rect(margin + colW1, y, colW2, rowH);
       doc.rect(margin + colW1 + colW2, y, colW3, rowH);
 
       doc.setTextColor(15, 23, 42);
-      doc.text(lPerg, margin + 2, y + 4.5);
+      doc.text(lPerg, margin + 2.5, y + 4.7);
       doc.setFont("helvetica", "bold");
-      doc.text(lResp, margin + colW1 + 2, y + 4.5);
+      const respStr = String(r.status || "");
+      if (respStr === "Nao" || respStr === "Nao Conforme") doc.setTextColor(180, 83, 9);
+      else if (respStr === "Sim" || respStr === "Conforme") doc.setTextColor(21, 128, 61);
+      else doc.setTextColor(15, 23, 42);
+      doc.text(lResp, margin + colW1 + 2.5, y + 4.7);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(71, 85, 105);
-      doc.text(lComp, margin + colW1 + colW2 + 2, y + 4.5);
+      doc.text(lComp, margin + colW1 + colW2 + 2.5, y + 4.7);
       y += rowH;
     });
 
-    y += 5;
+    y += 6;
 
     garantirEspaco(18);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
+    doc.setFontSize(10.5);
     doc.setTextColor(22, 101, 52);
     doc.text("Observacoes Gerais", margin, y);
     y += 3;
@@ -2220,45 +2229,45 @@
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
     doc.setTextColor(30, 41, 59);
-    doc.text(obsLinhas, margin + 3, y + 5.2);
-    y += obsBoxH + 6;
+    doc.text(obsLinhas, margin + 3.5, y + 5.5);
+    y += obsBoxH + 6.5;
 
     if (incluirMidias && imagens.length > 0) {
       garantirEspaco(14);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(10);
+      doc.setFontSize(10.5);
       doc.setTextColor(22, 101, 52);
       doc.text(`Evidencias Fotograficas (${imagens.length})`, margin, y);
-      y += 4;
+      y += 3.5;
 
       for (let i = 0; i < imagens.length; i++) {
         const im = imagens[i];
         const png = await converterDataUrlParaPng(im.src);
         const legTexto = `Foto ${i + 1} - Legenda: ${im.legenda || "Sem legenda informada"}`;
-        const legLinhas = doc.splitTextToSize(legTexto, contentW - 6);
-        const boxH = png ? 64 + legLinhas.length * 4 : 14 + legLinhas.length * 4;
-        garantirEspaco(boxH + 3);
+        const legLinhas = doc.splitTextToSize(legTexto, contentW - 7);
+        const boxH = png ? 65 + legLinhas.length * 4 : 14 + legLinhas.length * 4;
+        garantirEspaco(boxH + 3.5);
 
         doc.setFillColor(255, 255, 255);
         doc.setDrawColor(203, 213, 225);
         doc.roundedRect(margin, y, contentW, boxH, 2, 2, "FD");
 
         if (png && png.dataUrl) {
-          const ratio = Math.min((contentW - 8) / png.width, 54 / png.height);
+          const ratio = Math.min((contentW - 10) / png.width, 55 / png.height);
           const drawW = png.width * ratio;
           const drawH = png.height * ratio;
           doc.addImage(png.dataUrl, "PNG", margin + (contentW - drawW) / 2, y + 3, drawW, drawH);
           doc.setFont("helvetica", "bold");
-          doc.setFontSize(8.2);
+          doc.setFontSize(8.3);
           doc.setTextColor(15, 23, 42);
-          doc.text(legLinhas, margin + 3, y + 61);
+          doc.text(legLinhas, margin + 3.5, y + 62);
         } else {
           doc.setFont("helvetica", "normal");
           doc.setFontSize(8);
           doc.setTextColor(100, 116, 139);
-          doc.text(legLinhas, margin + 3, y + 6);
+          doc.text(legLinhas, margin + 3.5, y + 6);
         }
-        y += boxH + 3;
+        y += boxH + 3.5;
       }
     } else if (!incluirMidias) {
       garantirEspaco(12);
@@ -2272,34 +2281,34 @@
       y += 14;
     }
 
-    garantirEspaco(36);
+    garantirEspaco(38);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
+    doc.setFontSize(10.5);
     doc.setTextColor(22, 101, 52);
     doc.text("Assinatura do Produtor / Entrevistado", margin, y);
-    y += 3;
+    y += 3.5;
 
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(203, 213, 225);
-    doc.roundedRect(margin, y, 92, 30, 2, 2, "FD");
+    doc.roundedRect(margin, y, 95, 31, 2, 2, "FD");
 
     if (assUrl) {
       const assPng = await converterDataUrlParaPng(assUrl);
       if (assPng && assPng.dataUrl) {
-        const rAss = Math.min(82 / assPng.width, 16 / assPng.height);
-        doc.addImage(assPng.dataUrl, "PNG", margin + 5, y + 2, assPng.width * rAss, assPng.height * rAss);
+        const rAss = Math.min(84 / assPng.width, 16 / assPng.height);
+        doc.addImage(assPng.dataUrl, "PNG", margin + 5.5, y + 2.5, assPng.width * rAss, assPng.height * rAss);
       }
     }
     doc.setDrawColor(148, 163, 184);
-    doc.line(margin + 4, y + 20, margin + 88, y + 20);
+    doc.line(margin + 4.5, y + 20.5, margin + 90.5, y + 20.5);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.5);
+    doc.setFontSize(8.8);
     doc.setTextColor(15, 23, 42);
-    doc.text(produtorNome, margin + 4, y + 24.5);
+    doc.text(produtorNome, margin + 4.5, y + 25);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.8);
+    doc.setFontSize(8);
     doc.setTextColor(71, 85, 105);
-    doc.text(`Cargo / Funcao: ${produtorCargo}`, margin + 4, y + 28.5);
+    doc.text(`Cargo / Funcao: ${produtorCargo}`, margin + 4.5, y + 29);
 
     const totalPaginas = doc.getNumberOfPages();
     for (let p = 1; p <= totalPaginas; p++) {
@@ -3839,17 +3848,77 @@
     document.getElementById("btnGerarPdfModal").classList.toggle("hidden", !ehGestor);
     const corpo = document.getElementById("modalCorpoVisita"), nota = obterNotaVisita(v), nomeTec = resolverNomeTecnicoExibicao(v.tecnico_ou_produtor), imagens = extrairImagensVisita(v), assUrl = obterAssinaturaVisita(v);
     const regExc = lerMapaVisitasExcluidas()[String(id)];
+    const listaPlanos = Array.isArray(v.planos_acao) ? v.planos_acao : [];
     const listaResp = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis
       .filter(r => r && !String(r.pergunta || "").startsWith("__") && !String(r.status || "").startsWith("data:image/"));
-    const respHtml = listaResp.map(r => `<div class="detalhe-item"><div><strong>${escapeHtml(r.pergunta)}</strong> — <span class="${r.status === "Conforme" || r.status === "Sim" ? "pill-ok" : r.status === "Nao Conforme" || r.status === "Nao" ? "pill-warn" : ""}">${escapeHtml(r.status)}</span></div>${r.nota ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">Comentario: ${escapeHtml(r.nota)}</div>` : ""}</div>`).join("");
-    const imgsHtml = imagens.length
-      ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px;">${imagens.map((im, idx) => `<div style="border:1px solid var(--border-soft);border-radius:8px;padding:6px;background:var(--surface-alt);"><a href="${escapeHtml(im.original || im.src)}" target="_blank"><img src="${escapeHtml(im.src)}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;" /></a><div style="font-size:0.74rem;margin-top:4px;font-weight:600;">${escapeHtml(im.legenda || `Foto ${idx + 1}`)}</div></div>`).join("")}</div>`
-      : `<div style="color:var(--muted);font-size:0.82rem;">Nenhuma foto anexada.</div>`;
     const prodNomeModal = String(v.entrevistado_nome || "Nao informado").trim();
     const prodCargoModal = String(v.entrevistado_cargo || "Nao informado").trim();
-    const assinaturaBlocoHtml = `<h3 style="margin-top:12px;">Assinatura do Produtor</h3><div class="subcard-box" style="margin-top:0; display:inline-block; min-width:240px;">${assUrl ? `<img src="${escapeHtml(assUrl)}" style="max-height:90px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px;display:block;margin-bottom:6px;" />` : `<div style="color:var(--muted);font-size:0.8rem;margin-bottom:6px;">Sem assinatura digital capturada.</div>`}<div style="font-size:0.84rem;font-weight:700;color:var(--text);">${escapeHtml(prodNomeModal)}</div><div style="font-size:0.76rem;color:var(--muted);">Cargo / Funcao: <strong>${escapeHtml(prodCargoModal)}</strong></div></div>`;
+    const latStr = String(v.latitude || "").trim(), lonStr = String(v.longitude || "").trim();
+    const gpsModal = (latStr && lonStr) ? `${latStr}, ${lonStr}` : (latStr || lonStr || "Nao informada");
+
+    const tabelaItensHtml = `
+      <h3 style="color:#166534; margin:12px 0 6px 0;">Itens Avaliados</h3>
+      <div style="overflow-x:auto; border:1px solid var(--border-soft); border-radius:8px; margin-bottom:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>PERGUNTA</th>
+              <th>RESPOSTA</th>
+              <th>PLANO / COMENTARIO</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${listaResp.map(r => {
+              const pl = listaPlanos.find(p => p.item === r.pergunta);
+              const comp = [
+                pl?.acao ? `Plano: ${pl.acao}${pl.responsavel ? ` (${pl.responsavel})` : ""}` : "",
+                r.nota ? `Obs.: ${r.nota}` : ""
+              ].filter(Boolean).join(" • ") || "-";
+              const clsResp = (r.status === "Conforme" || r.status === "Sim") ? "pill-ok" : (r.status === "Nao Conforme" || r.status === "Nao") ? "pill-warn" : "";
+              return `<tr>
+                <td>${escapeHtml(r.pergunta)}</td>
+                <td><span class="${clsResp}">${escapeHtml(r.status)}</span></td>
+                <td style="color:var(--text-soft); font-size:0.8rem;">${escapeHtml(comp)}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    const imgsHtml = imagens.length
+      ? `<div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">${imagens.map((im, idx) => `<div style="border:1px solid var(--border);border-radius:8px;padding:10px;background:#fff;"><a href="${escapeHtml(im.original || im.src)}" target="_blank"><img src="${escapeHtml(im.src)}" style="width:100%;max-height:240px;object-fit:contain;border-radius:6px;background:#f8fafc;" /></a><div style="font-size:0.8rem;margin-top:6px;font-weight:700;color:var(--text);">Foto ${idx + 1} - Legenda: ${escapeHtml(im.legenda || "Sem legenda informada")}</div></div>`).join("")}</div>`
+      : `<div style="color:var(--muted);font-size:0.82rem;">Nenhuma foto anexada.</div>`;
+
+    const assinaturaBlocoHtml = `<h3 style="color:#166534; margin-top:14px;">Assinatura do Produtor / Entrevistado</h3><div style="border:1px solid var(--border); border-radius:8px; background:#fff; padding:12px; display:inline-block; min-width:260px; max-width:100%;">${assUrl ? `<img src="${escapeHtml(assUrl)}" style="max-height:85px;display:block;margin:0 auto 8px auto;" />` : `<div style="color:var(--muted);font-size:0.8rem;margin-bottom:8px;">Sem assinatura digital capturada.</div>`}<div style="border-top:1px solid #94a3b8; padding-top:6px;"><div style="font-size:0.88rem;font-weight:700;color:var(--text);">${escapeHtml(prodNomeModal)}</div><div style="font-size:0.78rem;color:var(--muted);">Cargo / Funcao: ${escapeHtml(prodCargoModal)}</div></div></div>`;
+
     if (corpo) {
-      corpo.innerHTML = `<div class="subcard-box" style="margin-top:0;margin-bottom:10px;"><div><strong>Fazenda:</strong> ${escapeHtml(v.fazenda || "-")} • <strong>Nota:</strong> ${nota}/100 pts</div><div><strong>Tecnico:</strong> ${escapeHtml(nomeTec)} • <strong>Produtor:</strong> ${escapeHtml(prodNomeModal)} (${escapeHtml(prodCargoModal)})</div><div><strong>Data/Hora:</strong> ${escapeHtml(formatarDataHoraCurta(v.data_hora_visita))} • <strong>Status:</strong> ${escapeHtml(v.status || "Pendente")}</div>${regExc ? `<div style="color:#b91c1c;margin-top:4px;"><strong>Excluida:</strong> ${escapeHtml(regExc.motivo || "-")}</div>` : ""}</div>${respHtml}<h3>Fotos &amp; Legendas (${imagens.length})</h3>${imgsHtml}<h3 style="margin-top:10px;">Observacoes</h3><div class="subcard-box" style="margin-top:0;">${escapeHtml(v.observacoes || "Sem observacoes.")}</div>${assinaturaBlocoHtml}`;
+      corpo.innerHTML = `
+        <div style="background:var(--primary); color:#fff; border-radius:9px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div style="min-width:0;">
+            <div style="font-weight:800; font-size:1rem;">${escapeHtml(v.modelo_nome || "Visita Tecnica - Pecuaria")}</div>
+            <div style="font-size:0.8rem; opacity:0.95; margin-top:2px;">Propriedade: <strong>${escapeHtml(v.fazenda || "-")}</strong> &nbsp;•&nbsp; ID: ${escapeHtml(String(v.id_visita || v.id || "-"))}</div>
+          </div>
+          <div style="background:#fff; color:#166534; border-radius:7px; padding:6px 12px; text-align:center; flex-shrink:0;">
+            <div style="font-size:0.65rem; font-weight:800; letter-spacing:0.03em;">NOTA FINAL</div>
+            <div style="font-size:1rem; font-weight:800;">${nota}/100</div>
+          </div>
+        </div>
+        <div class="subcard-box" style="margin-top:0; margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:0.84rem;">
+          <div><strong>Data/Hora:</strong> ${escapeHtml(formatarDataHoraCurta(v.data_hora_visita))}</div>
+          <div><strong>Status:</strong> ${escapeHtml(v.status || "Pendente")}</div>
+          <div><strong>Tecnico:</strong> ${escapeHtml(nomeTec)}</div>
+          <div><strong>Produtor:</strong> ${escapeHtml(prodNomeModal)} (${escapeHtml(prodCargoModal)})</div>
+          <div style="grid-column:1 / -1;"><strong>GPS:</strong> ${escapeHtml(gpsModal)}</div>
+          ${regExc ? `<div style="grid-column:1 / -1; color:#b91c1c;"><strong>Excluida:</strong> ${escapeHtml(regExc.motivo || "-")}</div>` : ""}
+        </div>
+        ${tabelaItensHtml}
+        <h3 style="color:#166534; margin-top:10px;">Observacoes Gerais</h3>
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 12px; font-size:0.84rem; margin-bottom:12px;">${escapeHtml(v.observacoes || "Sem observacoes.")}</div>
+        <h3 style="color:#166534;">Evidencias Fotograficas (${imagens.length})</h3>
+        ${imgsHtml}
+        ${assinaturaBlocoHtml}
+      `;
     }
     document.getElementById("modalVerVisita").classList.remove("hidden");
   }

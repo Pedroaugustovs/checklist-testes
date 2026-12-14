@@ -2184,12 +2184,97 @@
   function alternarEdicaoAssinatura() { editAssinaturaModoCanvas = true; editAssinaturaDesenhada = false; editAssinaturaNova = ""; editHistoricoTracosAssinatura = []; atualizarPreviewAssinaturaEdicao(); setTimeout(inicializarCanvasEdicaoAssinatura, 30); }
   function limparAssinaturaEdicao() { const canvas = document.getElementById("editCanvasAssinatura"); editAssinaturaDesenhada = false; editAssinaturaNova = ""; editHistoricoTracosAssinatura = []; atualizarPreviewAssinaturaEdicao(); if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); } }
   function cancelarEdicaoAssinatura() { editAssinaturaModoCanvas = false; editAssinaturaDesenhada = false; editAssinaturaNova = ""; editHistoricoTracosAssinatura = []; atualizarPreviewAssinaturaEdicao(); }
-    doc.text(formatarDataHoraCurta(visita.data_hora_visita), margin + 22, y + 6);
+
+  function converterDataUrlParaPng(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth || img.width || 400;
+          const h = img.naturalHeight || img.height || 300;
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL("image/png");
+          resolve({ dataUrl, base64: dataUrl.split(",")[1], width: w, height: h });
+        } catch {
+          if (String(src).startsWith("data:image/")) {
+            resolve({ dataUrl: src, base64: String(src).split(",")[1] || "", width: 400, height: 300 });
+          } else {
+            resolve(null);
+          }
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  async function construirDocumentoPdfVisita(visita, incluirMidias = true) {
+    if (!visita || !window.jspdf || !window.jspdf.jsPDF) return null;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 14;
+    const contentW = pageW - margin * 2;
+    let y = 14;
+
+    const garantirEspaco = (alturaNecessaria) => {
+      if (y + alturaNecessaria > pageH - 14) {
+        doc.addPage();
+        y = 14;
+      }
+    };
+
+    const nota = obterNotaVisita(visita);
+    const nomeTec = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
+    const produtorNome = String(visita.entrevistado_nome || "Nao informado").trim();
+    const produtorCargo = String(visita.entrevistado_cargo || "Nao informado").trim();
+    const latStr = String(visita.latitude || "").trim();
+    const lonStr = String(visita.longitude || "").trim();
+    const gpsTexto = (latStr && lonStr) ? `${latStr}, ${lonStr}` : (latStr || lonStr || "Nao informada");
+    const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
+    const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis
+      .filter(r => r && String(r.pergunta || "").trim() && !String(r.pergunta || "").trim().startsWith("__"));
+    const imagens = extrairImagensVisita(visita);
+    const assUrl = obterAssinaturaVisita(visita);
+
+    doc.setFillColor(27, 138, 75);
+    doc.rect(margin, y, contentW, 13, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text("RELATORIO DE VISITA TECNICA", margin + 4, y + 6);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.text(String(visita.modelo_nome || "Checklist de Campo"), margin + 4, y + 10.6);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text(`Nota: ${nota} / 100 pts`, pageW - margin - 4, y + 8, { align: "right" });
+    y += 16;
+
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(margin, y, contentW, 23, 2, 2, "FD");
+    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(8.5);
 
     doc.setFont("helvetica", "bold");
-    doc.text("Status:", margin + 96, y + 6);
+    doc.text("Fazenda:", margin + 3.5, y + 6);
     doc.setFont("helvetica", "normal");
-    doc.text(String(visita.status || "Pendente"), margin + 110, y + 6);
+    doc.text(String(visita.fazenda || "-").slice(0, 42), margin + 22, y + 6);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Data/Hora:", margin + 96, y + 6);
+    doc.setFont("helvetica", "normal");
+    doc.text(formatarDataHoraCurta(visita.data_hora_visita), margin + 115, y + 6);
 
     doc.setFont("helvetica", "bold");
     doc.text("Tecnico:", margin + 3.5, y + 12.2);
@@ -2206,6 +2291,11 @@
     doc.text("GPS:", margin + 3.5, y + 18.4);
     doc.setFont("helvetica", "normal");
     doc.text(gpsTexto, margin + 22, y + 18.4);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Status:", margin + 96, y + 18.4);
+    doc.setFont("helvetica", "normal");
+    doc.text(String(visita.status || "Pendente"), margin + 110, y + 18.4);
     y += 28.5;
 
     doc.setFont("helvetica", "bold");

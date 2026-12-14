@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Checklist testes • Campo &amp; Gestao</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
       --bg: #f3f5f8; --sidebar-bg: #eef2f6; --surface: #ffffff; --surface-alt: #f8fafc;
@@ -213,6 +214,10 @@
     .encerrar-box { margin-top: 10px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; }
     .foto-item-legenda { width: 100%; margin-top: 4px; font-size: 0.82rem; }
     .tec-config-card { border: 1px solid var(--border-soft); border-radius: 8px; padding: 12px; background: var(--surface-alt); margin-bottom: 10px; }
+    .fazenda-chips-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .fazenda-toggle-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-soft); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; user-select: none; }
+    .fazenda-toggle-chip:hover { border-color: var(--primary); }
+    .fazenda-toggle-chip.selecionada { background: var(--primary-soft); border-color: var(--primary); color: #166534; font-weight: 700; }
     .ag-banner-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: #1e3a8a; }
     @media (max-width: 900px) {
       .container { grid-template-columns: 1fr; gap: 10px; padding: 0 10px; margin: 10px auto; }
@@ -692,7 +697,7 @@
     <section id="secPlanosGestor" class="hidden">
       <div class="card">
         <div class="card-header-flex"><div><h2>Planos de Acao Registrados</h2><small style="color:var(--muted);">Acoes corretivas registradas nas visitas</small></div><button type="button" class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button></div>
-        <div style="overflow-x:auto;"><table><thead><tr><th>Data</th><th>Fazenda &amp; Produtor</th><th>Item Avaliado</th><th>Plano / Responsavel / Prazo</th><th>Situacao</th></tr></thead><tbody id="tabelaPlanosGestor"><tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao encontrado.</td></tr></tbody></table></div>
+        <div style="overflow-x:auto;"><table><thead><tr><th>Data</th><th>Fazenda &amp; Produtor</th><th>Item Avaliado</th><th>Plano / Responsavel / Prazo</th><th>Situacao &amp; Acao</th></tr></thead><tbody id="tabelaPlanosGestor"><tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao encontrado.</td></tr></tbody></table></div>
       </div>
     </section>
     <section id="secFazendasGlobais" class="hidden">
@@ -716,7 +721,11 @@
     <section id="secModelos" class="hidden">
       <div class="card">
         <div class="card-header-flex"><div><h2>Criar Nova Aba / Checklist (Gestor)</h2><small style="color:var(--muted);">Pontuacao de 0 a 100 pontos</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()">Voltar ao Painel</button></div>
-        <div class="grid-2" style="margin-bottom:10px;"><div><label>Nome da Aba / Modelo *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div><div><label>Categoria / Area Padrao</label><input id="novoModeloArea" type="text" value="Visita Tecnica" /></div></div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div><label>Nome da Aba / Checklist *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div>
+          <div><label>Fazenda / Produtor do Checklist (opcional)</label><input id="novoModeloFazenda" type="text" list="datalistFazendasModelo" placeholder="Todas ou selecione/digite" /><datalist id="datalistFazendasModelo"></datalist></div>
+          <div><label>Categoria / Area Padrao</label><input id="novoModeloArea" type="text" value="Visita Tecnica" /></div>
+        </div>
         <div style="background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:8px; padding:12px; margin-bottom:12px;">
           <h3>Adicionar Pergunta na Aba</h3>
           <div class="grid-2" style="margin-bottom:8px;"><div><label>Texto da Pergunta *</label><input id="novaPerguntaTexto" type="text" /></div><div><label>Peso da Pergunta (0 a 100)</label><input id="novaPerguntaPeso" type="number" min="0" max="100" value="20" /></div></div>
@@ -748,6 +757,8 @@
       <h2 id="modalTituloVisita">Detalhes da Visita</h2>
       <div class="action-group">
         <button id="btnAbrirEditarDeDetalhes" type="button" class="btn-warn btn-sm hidden" onclick="abrirEdicaoGestorDoModal()">Editar Visita</button>
+        <button id="btnGerarCsvModal" type="button" class="btn-secondary btn-sm hidden" onclick="gerarCsvVisita()">Exportar CSV</button>
+        <button id="btnExtrairZipModal" type="button" class="btn-secondary btn-sm hidden" onclick="extrairMidiaZipESemMidiaPdf()">Extrair Midia (ZIP) + PDF</button>
         <button id="btnGerarPdfModal" type="button" class="btn-primary btn-sm hidden" onclick="gerarRelatorioPdfVisita()">Gerar PDF</button>
         <button type="button" class="btn-secondary btn-sm" onclick="fecharModalVisita()">Fechar</button>
       </div>
@@ -1747,372 +1758,293 @@
   }
   function obterConfigTecnicoAtual() { const cfg = lerConfigTecnicos(), k = String(tecnicoUsuarioLogin || tecnicoUsuarioAtivo || "").trim().toLowerCase(); return cfg[k] || { permitePlanoAcao: true, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] }; }
   function renderizarConfigTecnicosGestor() {
-    const el = document.getElementById("listaConfigTecnicos"); if (!el) return; const cfg = lerConfigTecnicos();
-    el.innerHTML = TECNICOS_AUTORIZADOS.map(t => { const c = cfg[t.usuario.toLowerCase()] || { permitePlanoAcao: true, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] }; return `<div class="tec-config-card" data-tec="${t.usuario.toLowerCase()}"><div class="card-header-flex" style="margin-bottom:8px;"><strong>${t.nome} (@${t.usuario})</strong></div><div class="grid-2" style="margin-bottom:8px;"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-plano" style="width:auto;" ${c.permitePlanoAcao ? "checked" : ""} /><span>Permitir plano de acao</span></label><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita nao realizada</span></label></div><div><label>Fazendas permitidas (separadas por virgula; vazio = todas)</label><input type="text" class="cfg-fazendas" value="${escapeHtml((c.fazendasPermitidas || []).join(", "))}" placeholder="Ex.: Fazenda Boa Vista, Sitio Santa Luzia" /></div></div>`; }).join("");
+    const el = document.getElementById("listaConfigTecnicos"); if (!el) return;
+    const cfg = lerConfigTecnicos();
+    const todasFazendas = lerFazendasSalvas("");
+    el.innerHTML = TECNICOS_AUTORIZADOS.map(t => {
+      const k = t.usuario.toLowerCase();
+      const c = cfg[k] || { permitePlanoAcao: true, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] };
+      const permitidasSet = new Set((c.fazendasPermitidas || []).map(f => String(f).trim().toLowerCase()));
+      const chipsHtml = todasFazendas.length
+        ? todasFazendas.map(faz => {
+            const marcada = permitidasSet.has(faz.toLowerCase());
+            return `<button type="button" class="fazenda-toggle-chip ${marcada ? "selecionada" : ""}" data-fazenda="${escapeHtml(faz)}" onclick="alternarFazendaChipTecnico(this)">${marcada ? "✓" : "+"} ${escapeHtml(faz)}</button>`;
+          }).join("")
+        : `<span style="font-size:0.78rem; color:var(--muted);">Nenhuma fazenda cadastrada em Fazendas Globais.</span>`;
+      return `<div class="tec-config-card" data-tec="${k}">
+        <div class="card-header-flex" style="margin-bottom:8px;">
+          <strong>${escapeHtml(t.nome)} (@${escapeHtml(t.usuario)})</strong>
+          <small style="color:var(--muted);">${permitidasSet.size === 0 ? "Acesso a todas as fazendas" : `${permitidasSet.size} fazenda(s) selecionada(s)`}</small>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-plano" style="width:auto;" ${c.permitePlanoAcao ? "checked" : ""} /><span>Permitir plano de acao</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita nao realizada</span></label>
+        </div>
+        <div>
+          <label>Fazendas permitidas (clique para marcar/desmarcar; nenhuma marcada = todas):</label>
+          <div class="fazenda-chips-grid">${chipsHtml}</div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+  function alternarFazendaChipTecnico(btn) {
+    if (!btn) return;
+    const marcada = btn.classList.toggle("selecionada");
+    const faz = btn.getAttribute("data-fazenda") || "";
+    btn.textContent = `${marcada ? "✓" : "+"} ${faz}`;
+    const card = btn.closest(".tec-config-card");
+    const lbl = card?.querySelector(".card-header-flex small");
+    if (card && lbl) {
+      const qtd = card.querySelectorAll(".fazenda-toggle-chip.selecionada").length;
+      lbl.textContent = qtd === 0 ? "Acesso a todas as fazendas" : `${qtd} fazenda(s) selecionada(s)`;
+    }
   }
   async function salvarConfigTecnicosGestor() {
-    if (perfilLogado !== "gestor") return; const atual = lerConfigTecnicos();
-    document.querySelectorAll("#listaConfigTecnicos .tec-config-card").forEach(card => { const k = card.getAttribute("data-tec"); atual[k] = { ...(atual[k] || {}), usuario: k, permitePlanoAcao: Boolean(card.querySelector(".cfg-plano")?.checked), podeEncerrarNaoRealizada: Boolean(card.querySelector(".cfg-encerrar")?.checked), fazendasPermitidas: String(card.querySelector(".cfg-fazendas")?.value || "").split(",").map(s => s.trim()).filter(Boolean) }; });
-    localStorage.setItem(CONFIG_TECNICOS_KEY, JSON.stringify(atual)); mostrarToast("Configuracoes dos tecnicos salvas!");
-    if (estaOnline()) { try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "salvar_config_tecnicos", config: atual }) }); } catch {} }
-  }
-  function atualizarLegendaAssinaturaProdutor() {
-    if (document.getElementById("legendaAssinaturaProdutor")) document.getElementById("legendaAssinaturaProdutor").textContent = (document.getElementById("entrevistadoNome")?.value || "").trim() || "Nao informado";
-    if (document.getElementById("legendaAssinaturaCargo")) document.getElementById("legendaAssinaturaCargo").textContent = (document.getElementById("entrevistadoCargo")?.value || "").trim() || "Nao informado";
-  }
-  function atualizarSidebarPerfil() {
-    const ehGestor = perfilLogado === "gestor", nome = ehGestor ? (gestorUsuarioAtivo || "Gestor") : (obterNomeTecnicoConectado() || "Tecnico");
-    if (document.getElementById("sidebarAvatar")) document.getElementById("sidebarAvatar").textContent = nome.slice(0, 2).toUpperCase();
-    if (document.getElementById("sidebarNomePerfil")) document.getElementById("sidebarNomePerfil").textContent = nome;
-    if (document.getElementById("sidebarSubPerfil")) {
-      document.getElementById("sidebarSubPerfil").textContent = ehGestor ? "Gestor • Validacao" : "Tecnico • Campo";
-      document.getElementById("sidebarSubPerfil").style.color = "var(--muted)";
-      document.getElementById("sidebarSubPerfil").style.fontWeight = "400";
+    if (perfilLogado !== "gestor") return;
+    const atual = lerConfigTecnicos();
+    document.querySelectorAll("#listaConfigTecnicos .tec-config-card").forEach(card => {
+      const k = card.getAttribute("data-tec");
+      const selecionadas = Array.from(card.querySelectorAll(".fazenda-toggle-chip.selecionada")).map(btn => String(btn.getAttribute("data-fazenda") || "").trim()).filter(Boolean);
+      atual[k] = {
+        ...(atual[k] || {}),
+        usuario: k,
+        permitePlanoAcao: Boolean(card.querySelector(".cfg-plano")?.checked),
+        podeEncerrarNaoRealizada: Boolean(card.querySelector(".cfg-encerrar")?.checked),
+        fazendasPermitidas: selecionadas
+      };
+    });
+    localStorage.setItem(CONFIG_TECNICOS_KEY, JSON.stringify(atual));
+    renderizarSelectFazendas();
+    mostrarToast("Configuracoes dos tecnicos salvas!");
+    if (estaOnline()) {
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ acao: "salvar_config_tecnicos", config: atual })
+        });
+      } catch {}
     }
-    if (document.getElementById("sidebarCtaTecnico")) document.getElementById("sidebarCtaTecnico").classList.toggle("hidden", ehGestor);
-    atualizarBadgeAgendamentosTecnico();
   }
-  function obterNomeTecnicoConectado() { return String(tecnicoUsuarioAtivo || tecnicoUsuarioLogin || "").trim(); }
-  function resolverNomeTecnicoExibicao(v) { const b = String(v || "").trim(); return (!b || b.toLowerCase() === "tecnico") ? (obterNomeTecnicoConectado() || "Tecnico") : b; }
-  function normalizarDataUrlImagem(v) { const t = String(v || "").trim(); if (!t) return ""; if (t.startsWith("data:image/") || /^https?:\/\//i.test(t)) return t; if (/^[A-Za-z0-9+/=]{120,}$/.test(t)) return `data:image/png;base64,${t}`; return ""; }
-  function converterLinkImagemParaExibicao(url) { const raw = String(url || "").trim(); if (!raw) return ""; if (raw.startsWith("data:image/")) return raw; const m1 = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/); if (m1) return `https://lh3.googleusercontent.com/d/${m1[1]}`; const m2 = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/); if (raw.includes("drive.google.com") && m2) return `https://lh3.googleusercontent.com/d/${m2[1]}`; return raw; }
-  function extrairImagensVisita(visita) {
-    const out = [], vistos = new Set(), legendasMap = extrairLegendasFotosVisita(visita);
-    const add = (src, nomeBase, legendaExplicit, idx) => { const limpo = converterLinkImagemParaExibicao(src); if (!limpo || vistos.has(limpo)) return; vistos.add(limpo); const legenda = String(legendaExplicit || legendasMap.get(String(idx)) || legendasMap.get(String(nomeBase || "").trim().toLowerCase()) || "").trim(); const baseRotulo = nomeBase || `Evidencia ${idx + 1}`; out.push({ src: limpo, original: String(src || "").trim(), label: legenda ? `${baseRotulo} — ${legenda}` : baseRotulo, legenda }); };
-    if (visita?.fotos_links) String(visita.fotos_links).split(" | ").map(s => s.trim()).filter(Boolean).forEach((u, i) => add(u, `Evidencia ${i + 1}`, "", i));
-    if (Array.isArray(visita?.fotos)) visita.fotos.forEach((f, i) => { const b = f && (f.base64 || (f.base64Puro ? `data:${f.tipo || "image/jpeg"};base64,${f.base64Puro}` : "")); if (b) add(b, f.nome || `Foto ${i + 1}`, f.legenda || "", i); });
-    return out;
-  }
-  function gerarDataUrlAssinaturaCompacta(canvasOrigem) { if (!canvasOrigem) return ""; try { const t = document.createElement("canvas"); t.width = 260; t.height = 88; const c = t.getContext("2d"); c.fillStyle = "#ffffff"; c.fillRect(0, 0, 260, 88); c.drawImage(canvasOrigem, 0, 0, 260, 88); return t.toDataURL("image/png"); } catch { return ""; } }
-  function extrairAssinaturaDeRespostas(respostasBrutas) {
-    let lista = []; if (Array.isArray(respostasBrutas)) lista = respostasBrutas; else if (typeof respostasBrutas === "string" && respostasBrutas.trim()) { try { const p = JSON.parse(respostasBrutas); if (Array.isArray(p)) lista = p; } catch {} }
-    let assinatura = ""; const respostasVisiveis = [];
-    lista.forEach(item => { if (!item || typeof item !== "object") return; const perg = String(item.pergunta || "").trim(), st = String(item.status || "").trim(); if (perg === "__legendas_fotos__" || perg === "__meta_agendamento__" || perg === "__catalogo_fazendas__" || perg === "__catalogo_agendamentos__" || perg === "__catalogo_visitas_excluidas__" || perg === "__catalogo_sincronizacao_visitas__") return; if (perg === "__assinatura_tecnico__" || st.startsWith("data:image/")) { const norm = normalizarDataUrlImagem(st); if (norm) assinatura = norm; } else respostasVisiveis.push(item); });
-    return { assinatura, respostasVisiveis };
-  }
-  function embutirAssinaturaEmRespostas(listaRespostas, ass) { const base = Array.isArray(listaRespostas) ? listaRespostas.filter(r => r && String(r.pergunta || "").trim() !== "__assinatura_tecnico__") : []; const norm = normalizarDataUrlImagem(ass); return norm ? [...base, { pergunta: "__assinatura_tecnico__", tipo: "assinatura", peso: 0, status: norm }] : base; }
-  function salvarAssinaturaCache(visitaOuId, dataUrl) { const norm = normalizarDataUrlImagem(dataUrl); if (!norm) return; const id = typeof visitaOuId === "object" && visitaOuId ? String(visitaOuId.id_visita || visitaOuId.id || "").trim() : String(visitaOuId || "").trim(); if (id) ASSINATURAS_MEMORIA.set(id, norm); try { const cache = JSON.parse(localStorage.getItem(ASSINATURAS_CACHE_KEY) || "{}"); if (id) cache[id] = norm; const k = Object.keys(cache); if (k.length > 35) delete cache[k[0]]; localStorage.setItem(ASSINATURAS_CACHE_KEY, JSON.stringify(cache)); } catch {} }
-  function obterAssinaturaVisita(visita) { if (!visita) return ""; for (const c of [visita.assinatura_tecnico, visita.assinatura, visita.assinaturaUrl, visita.assinatura_url, visita.assinatura_base64]) { const norm = normalizarDataUrlImagem(c); if (norm) return norm; } const ext = extrairAssinaturaDeRespostas(visita.respostas); if (ext.assinatura) return ext.assinatura; const id = String(visita.id_visita || visita.id || "").trim(); if (id && ASSINATURAS_MEMORIA.has(id)) return ASSINATURAS_MEMORIA.get(id); try { const cache = JSON.parse(localStorage.getItem(ASSINATURAS_CACHE_KEY) || "{}"); if (id && cache[id]) return normalizarDataUrlImagem(cache[id]); } catch {} return ""; }
-  function normalizarNotaSegura(v) { if (v === null || v === undefined || v === "") return null; if (typeof v === "number") return Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : null; const t = String(v).trim(); if (/^\d{4}-\d{2}-\d{2}/.test(t) || t.includes("T00:00")) return null; const n = Number(t.replace(",", ".").replace(/[^0-9.-]/g, "")); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; }
-  function obterNotaVisita(visita) { if (!visita) return 0; if (visita.visita_realizada === false || visita.status === "Nao Realizada") return 0; const resp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis; let calc = null; if (resp.length > 0) { const itensP = resp.map(r => ({ tipo: r.tipo || (r.status === "Sim" || r.status === "Nao" ? "sim_nao" : "conformidade"), peso: r.peso !== undefined && Number(r.peso) > 0 ? Number(r.peso) : 10 })); const mapaP = {}; resp.forEach((r, idx) => { mapaP[idx] = r.status; }); calc = calcularPontuacaoChecklist(itensP, mapaP).nota100; } const dir = normalizarNotaSegura(visita.conformidade_pct); if (dir === 0 && typeof calc === "number" && calc > 0) return calc; return dir !== null ? dir : (typeof calc === "number" ? calc : 0); }
-  function obterChaveMesAnoAtual() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
-  function extrairChaveMesAnoVisita(v) { for (const c of [v?.data_conclusao, v?.data_hora_visita, v?.data_visita]) { const t = String(c || "").trim(); if (!t || t === "-") continue; const iso = t.match(/^(\d{4})-(\d{2})/); if (iso) return `${iso[1]}-${iso[2]}`; const br = t.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/); if (br) return `${br[3].length === 2 ? "20" + br[3] : br[3]}-${br[2]}`; } return obterChaveMesAnoAtual(); }
-  function extrairIsoDataVisita(v) { for (const c of [v?.data_visita, v?.data_hora_visita]) { const t = String(c || "").trim(); if (!t || t === "-") continue; const iso = t.match(/^(\d{4}-\d{2}-\d{2})/); if (iso) return iso[1]; const br = t.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/); if (br) return `${br[3].length === 2 ? "20" + br[3] : br[3]}-${br[2]}-${br[1]}`; } return ""; }
-  function formatarRotuloMesAno(ch) { const n = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]; const p = String(ch || "").split("-"); return p.length === 2 ? `${n[Math.max(0, Math.min(11, Number(p[1]) - 1))]}/${p[0]}` : ch; }
-  function atualizarContadoresAbasGestor() {
-    const base = todasVisitas.filter(v => !ehRegistroSistemaId(v.id_visita || v.id) && !visitaFoiExcluida(v.id_visita || v.id));
-    document.getElementById("badgeQtdPendentesGestor").textContent = base.filter(v => { const s = (v.status || "Pendente").trim(); return s !== "Concluido" && s !== "Em Correcao"; }).length;
-    document.getElementById("badgeQtdCorrecaoGestor").textContent = base.filter(v => (v.status || "Pendente").trim() === "Em Correcao").length;
-    document.getElementById("badgeQtdConcluidasGestor").textContent = base.filter(v => (v.status || "Pendente").trim() === "Concluido").length;
-    const badgeExc = document.getElementById("badgeQtdExcluidasGestor");
-    if (badgeExc) badgeExc.textContent = obterVisitasExcluidasLista().length;
-  }
-  function atualizarSeletorMesAnoConcluidas() {
-    const barra = document.getElementById("barraFiltroMesConcluidas"), sel = document.getElementById("selectMesAnoConcluidas"), btn = document.getElementById("btnVerTodosMesesConcluidas");
-    if (!barra || !sel) return; barra.classList.toggle("hidden", filtroAtual !== "Concluido"); if (filtroAtual !== "Concluido") return;
-    if (!mesAnoConcluidasSelecionado) mesAnoConcluidasSelecionado = obterChaveMesAnoAtual();
-    const set = new Set([obterChaveMesAnoAtual(), mesAnoConcluidasSelecionado]);
-    todasVisitas.forEach(v => { if (!ehRegistroSistemaId(v.id_visita || v.id) && !visitaFoiExcluida(v.id_visita || v.id) && (v.status || "").trim() === "Concluido") set.add(extrairChaveMesAnoVisita(v)); });
-    const ord = Array.from(set).sort().reverse(); sel.innerHTML = ord.map(m => `<option value="${m}">${formatarRotuloMesAno(m)}</option>`).join(""); sel.value = mesAnoConcluidasSelecionado; sel.disabled = mostrarTodosMesesConcluidas;
-    if (btn) { btn.className = mostrarTodosMesesConcluidas ? "btn-primary btn-sm" : "btn-secondary btn-sm"; btn.textContent = mostrarTodosMesesConcluidas ? "Filtrando: Todos os Meses" : "Mostrar Todos os Meses"; }
-  }
-  function selecionarMesAnoConcluidas(v) { if (!v) return; mesAnoConcluidasSelecionado = v; mostrarTodosMesesConcluidas = false; renderizarTabela(); }
-  function alternarTodosMesesConcluidas() { mostrarTodosMesesConcluidas = !mostrarTodosMesesConcluidas; renderizarTabela(); }
-  function calcularPontuacaoChecklist(itens, mapaRespostas) {
-    if (!Array.isArray(itens) || itens.length === 0) return { nota100: 0, pontosObtidos: 0, pontosPossiveis: 100, pesoPorItem: 0 };
-    const pesos = itens.map(it => { const p = Number(it && it.peso !== undefined ? it.peso : 1); return Number.isFinite(p) && p > 0 ? p : 1; });
-    const somaTotal = pesos.reduce((a, b) => a + b, 0) || 1; let ativos = 0, pontuados = 0;
-    itens.forEach((item, idx) => { const val = String(mapaRespostas[idx] || "").trim(), pn = (pesos[idx] / somaTotal) * 100; if (val === "N/A") return; ativos += pn; if (item.tipo === "conformidade") { if (val === "Conforme") pontuados += pn; } else if (item.tipo === "sim_nao") { if (val === "Sim") pontuados += pn; } else if (item.tipo === "numero") { if (val !== "" && Number.isFinite(Number(val.replace(",", ".")))) pontuados += pn; } else if (item.tipo === "texto") { if (val.length >= 1) pontuados += pn; } else if (val !== "") pontuados += pn; });
-    const notaFinal = ativos > 0 ? (normalizarNotaSegura((pontuados / ativos) * 100) ?? 0) : 0;
-    return { nota100: notaFinal, pontosObtidos: notaFinal, pontosPossiveis: 100, pesoPorItem: Number((100 / itens.length).toFixed(1)) };
-  }
-
-  let _mouseupAssinaturaRegistrado = false;
-  function inicializarCanvasAssinatura() {
-    atualizarLegendaAssinaturaProdutor(); const canvas = document.getElementById("canvasAssinatura"); if (!canvas) return;
-    const assinaturaPreservada = assinaturaTecnicoDataUrl || "", tinhaAssinatura = Boolean(assinaturaDesenhada && assinaturaPreservada);
-    const rect = canvas.getBoundingClientRect(), largura = Math.max(280, Math.floor(rect.width || 420)); canvas.width = largura; canvas.height = 150;
-    const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, largura, 150); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    if (tinhaAssinatura) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, largura, 150); img.src = assinaturaPreservada; }
-    let desenhando = false, ultimoX = 0, ultimoY = 0;
-    const pos = (evt) => { const r = canvas.getBoundingClientRect(), t = evt.touches && evt.touches[0]; return { x: (((t ? t.clientX : evt.clientX) - r.left) / r.width) * canvas.width, y: (((t ? t.clientY : evt.clientY) - r.top) / r.height) * canvas.height }; };
-    const iniciar = (evt) => { evt.preventDefault(); desenhando = true; const p = pos(evt); ultimoX = p.x; ultimoY = p.y; ctx.beginPath(); ctx.moveTo(ultimoX, ultimoY); };
-    const mover = (evt) => { if (!desenhando) return; evt.preventDefault(); const p = pos(evt); ctx.lineTo(p.x, p.y); ctx.stroke(); ultimoX = p.x; ultimoY = p.y; assinaturaDesenhada = true; assinaturaTecnicoDataUrl = gerarDataUrlAssinaturaCompacta(canvas); if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl); atualizarStatusAssinaturaUi(); };
-    const encerrar = () => { if (!desenhando) return; desenhando = false; if (assinaturaDesenhada) { assinaturaTecnicoDataUrl = gerarDataUrlAssinaturaCompacta(canvas); if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl); atualizarStatusAssinaturaUi(); } };
-    canvas.onmousedown = iniciar; canvas.onmousemove = mover; if (!_mouseupAssinaturaRegistrado) { window.addEventListener("mouseup", encerrar); _mouseupAssinaturaRegistrado = true; }
-    canvas.ontouchstart = iniciar; canvas.ontouchmove = mover; canvas.ontouchend = encerrar; canvas.ontouchcancel = encerrar; atualizarStatusAssinaturaUi();
-  }
-  function limparAssinaturaTecnico() { const canvas = document.getElementById("canvasAssinatura"); assinaturaTecnicoDataUrl = ""; assinaturaDesenhada = false; ASSINATURAS_MEMORIA.delete("__rascunho_atual__"); if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); } atualizarStatusAssinaturaUi(); }
-  function atualizarStatusAssinaturaUi() { const lbl = document.getElementById("statusAssinaturaLabel"); if (!lbl) return; lbl.textContent = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "Assinatura do produtor registrada." : "Assine no quadro acima para liberar o envio."; lbl.style.color = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "#15803d" : "var(--warn)"; }
-  function atualizarPreviewAssinaturaEdicao() { const img = document.getElementById("editAssinaturaImg"), sem = document.getElementById("editAssinaturaSemImg"), wrapPrev = document.getElementById("editAssinaturaPreviewWrap"), wrapCanvas = document.getElementById("editAssinaturaCanvasWrap"), btnLimpar = document.getElementById("btnLimparAssinaturaEdit"); const src = editAssinaturaNova || editAssinaturaOriginal || ""; if (img && sem) { if (src) { img.src = src; img.classList.remove("hidden"); sem.classList.add("hidden"); } else { img.removeAttribute("src"); img.classList.add("hidden"); sem.classList.remove("hidden"); } } if (wrapPrev) wrapPrev.classList.toggle("hidden", editAssinaturaModoCanvas); if (wrapCanvas) wrapCanvas.classList.toggle("hidden", !editAssinaturaModoCanvas); if (btnLimpar) btnLimpar.classList.toggle("hidden", !editAssinaturaModoCanvas); }
-  function inicializarCanvasEdicaoAssinatura() { const canvas = document.getElementById("editCanvasAssinatura"); if (!canvas) return; const rect = canvas.getBoundingClientRect(), largura = Math.max(260, Math.floor(rect.width || 420)); canvas.width = largura; canvas.height = 135; const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, largura, 135); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"; let desenhando = false, ux = 0, uy = 0; const pos = (evt) => { const r = canvas.getBoundingClientRect(), t = evt.touches && evt.touches[0]; return { x: (((t ? t.clientX : evt.clientX) - r.left) / r.width) * canvas.width, y: (((t ? t.clientY : evt.clientY) - r.top) / r.height) * canvas.height }; }; const iniciar = (evt) => { evt.preventDefault(); desenhando = true; const p = pos(evt); ux = p.x; uy = p.y; ctx.beginPath(); ctx.moveTo(ux, uy); }; const mover = (evt) => { if (!desenhando) return; evt.preventDefault(); const p = pos(evt); ctx.lineTo(p.x, p.y); ctx.stroke(); ux = p.x; uy = p.y; editAssinaturaDesenhada = true; editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas); const lbl = document.getElementById("editStatusAssinaturaLabel"); if (lbl) { lbl.textContent = "Nova assinatura capturada."; lbl.style.color = "#15803d"; } }; const encerrar = () => { if (!desenhando) return; desenhando = false; if (editAssinaturaDesenhada) editAssinaturaNova = gerarDataUrlAssinaturaCompacta(canvas); }; canvas.onmousedown = iniciar; canvas.onmousemove = mover; canvas.onmouseup = encerrar; canvas.ontouchstart = iniciar; canvas.ontouchmove = mover; canvas.ontouchend = encerrar; canvas.ontouchcancel = encerrar; }
-  function alternarEdicaoAssinatura() { editAssinaturaModoCanvas = true; editAssinaturaDesenhada = false; editAssinaturaNova = ""; atualizarPreviewAssinaturaEdicao(); setTimeout(inicializarCanvasEdicaoAssinatura, 30); }
-  function limparAssinaturaEdicao() { const canvas = document.getElementById("editCanvasAssinatura"); editAssinaturaDesenhada = false; editAssinaturaNova = ""; if (canvas) { const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); } }
-  function cancelarEdicaoAssinatura() { editAssinaturaModoCanvas = false; editAssinaturaDesenhada = false; editAssinaturaNova = ""; atualizarPreviewAssinaturaEdicao(); }
-
-  function gerarRelatorioPdfVisita() {
+  function gerarRelatorioPdfVisita(ocultarMidias = false) {
     if (!modalDetalhesVisitaId) return; const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId)); if (!visita) return;
     const nota = obterNotaVisita(visita), nomeTec = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor), assUrl = obterAssinaturaVisita(visita);
     const produtorNome = visita.entrevistado_nome || "Produtor nao informado", produtorCargo = visita.entrevistado_cargo || "Cargo nao informado";
-    const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis, listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [], imagens = extrairImagensVisita(visita);
+    const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis, listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [], imagens = ocultarMidias ? [] : extrairImagensVisita(visita);
     const latStr = String(visita.latitude || "").trim(), lonStr = String(visita.longitude || "").trim(), coordsTexto = (latStr && lonStr) ? `${latStr}, ${lonStr}` : (latStr || lonStr || "Nao informada");
     const coordsLimpa = coordsTexto.replace(/\s*\(Simulado\)/i, "").trim(), temCoordValida = /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(coordsLimpa);
     const localizacaoHtml = temCoordValida ? `${coordsTexto} (<a href="https://www.google.com/maps?q=${encodeURIComponent(coordsLimpa)}" target="_blank" style="color:#0369a1;text-decoration:underline;">Abrir no Mapa</a>)` : coordsTexto;
     const linhasRespHtml = listaResp.map((r, i) => { const pl = listaPlanos.find(p => p.item === r.pergunta); const comp = [pl && pl.acao ? `${pl.acao}${pl.responsavel ? ` [${pl.responsavel}]` : ""}${pl.prazo ? ` (${pl.prazo})` : ""}` : "", r.nota ? `Nota: ${r.nota}` : ""].filter(Boolean).join(" • ") || "-"; return `<tr><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:600;">${escapeHtml(r.pergunta || `Item ${i + 1}`)}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:700;">${escapeHtml(r.status || "-")}</td><td style="padding:7px 8px;border:1px solid #cbd5e1;color:#92400e;">${escapeHtml(comp)}</td></tr>`; }).join("");
-    const fotosGridHtml = imagens.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">${imagens.map((img, idx) => { const caption = img.legenda || img.label || `Evidencia ${idx + 1}`; return `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px;text-align:center;page-break-inside:avoid;"><img class="pdf-evidencia-img" src="${escapeHtml(img.src)}" data-orig="${escapeHtml(img.original)}" alt="${escapeHtml(caption)}" crossorigin="anonymous" referrerpolicy="no-referrer" style="width:100%;max-height:260px;object-fit:contain;background:#f8fafc;border-radius:4px;" /><div style="font-size:11px;color:#0f172a;font-weight:700;margin-top:5px;">${escapeHtml(caption)}</div></div>`; }).join("")}</div>` : `<div style="color:#64748b;font-size:12px;">Nenhuma foto anexada nesta visita.</div>`;
+    const fotosGridHtml = ocultarMidias
+      ? `<div style="color:#475569;font-size:12px;background:#f8fafc;border:1px solid #cbd5e1;padding:8px 10px;border-radius:6px;">Midias extraidas separadamente no pacote ZIP desta visita.</div>`
+      : (imagens.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">${imagens.map((img, idx) => { const legendaTexto = img.legenda || `Evidencia ${idx + 1} (sem legenda informada)`; return `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;text-align:center;page-break-inside:avoid;background:#ffffff;"><img class="pdf-evidencia-img" src="${escapeHtml(img.src)}" data-orig="${escapeHtml(img.original)}" alt="${escapeHtml(legendaTexto)}" crossorigin="anonymous" referrerpolicy="no-referrer" style="width:100%;max-height:240px;object-fit:contain;background:#f8fafc;border-radius:4px;" /><div style="font-size:11px;color:#0f172a;font-weight:700;margin-top:6px;padding-top:5px;border-top:1px dashed #e2e8f0;text-align:left;"><strong>Foto ${idx + 1} — Legenda:</strong> ${escapeHtml(legendaTexto)}</div></div>`; }).join("")}</div>` : `<div style="color:#64748b;font-size:12px;">Nenhuma foto anexada nesta visita.</div>`);
     const assHtml = assUrl ? `<img src="${escapeHtml(assUrl)}" style="max-height:95px;border:1px solid #cbd5e1;padding:4px;background:#fff;border-radius:4px;" />` : `<div style="border-bottom:1px solid #334155;width:240px;height:42px;"></div>`;
+    const htmlRelatorio = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>Relatorio - ${escapeHtml(visita.fazenda || "Propriedade")}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}.topo{display:flex;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:14px}.nota-box{background:#f0fdf4;border:1px solid #16a34a;color:#166534;padding:8px 14px;border-radius:8px;font-weight:800;text-align:center}.grid-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:7px 8px;border:1px solid #cbd5e1}.obs-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#1b8a4b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar / Imprimir PDF</button></div><div class="topo"><div><h2 style="margin:0;color:#166534;">${escapeHtml(visita.modelo_nome || "Relatorio de Visita Tecnica")}</h2><div>Propriedade: <strong>${escapeHtml(visita.fazenda || "-")}</strong> • ID: ${escapeHtml(visita.id_visita || "-")}</div></div><div class="nota-box">Nota Final<br>${nota} / 100 pts</div></div><div class="grid-info"><div><strong>Data/Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div><div><strong>Status:</strong> ${escapeHtml(visita.status || "Pendente")}</div><div><strong>Tecnico:</strong> ${escapeHtml(nomeTec)}</div><div><strong>Produtor:</strong> ${escapeHtml(produtorNome)} (${escapeHtml(produtorCargo)})</div><div style="grid-column:1 / -1;"><strong>Localizacao (GPS):</strong> ${localizacaoHtml}</div></div><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Plano / Comentario</th></tr></thead><tbody>${linhasRespHtml}</tbody></table><h3>${ocultarMidias ? "Evidencias" : `Evidencias (${imagens.length})`}</h3>${fotosGridHtml}<h3>Observacoes</h3><div class="obs-box">${escapeHtml(visita.observacoes || "Sem observacoes.")}</div><div style="margin-top:20px;">${assHtml}<div style="font-weight:700;margin-top:4px;">${escapeHtml(produtorNome)} — ${escapeHtml(produtorCargo)}</div></div><script>document.querySelectorAll('.pdf-evidencia-img').forEach(function(img){img.addEventListener('error',function(){if(img.dataset.fb!=='1'&&img.dataset.orig){img.dataset.fb='1';img.src=img.dataset.orig;}else{var box=document.createElement('div');box.style.cssText='padding:14px;color:#b45309;font-size:11px';var a=document.createElement('a');a.href=img.dataset.orig||'#';a.target='_blank';a.textContent='abrir link';box.appendChild(document.createTextNode('Imagem protegida no Drive: '));box.appendChild(a);img.replaceWith(box);}});});<\/script></body></html>`;
     const w = window.open("", "_blank"); if (!w) { mostrarToast("Permita pop-ups para abrir o relatorio PDF."); return; }
-    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>Relatorio - ${escapeHtml(visita.fazenda || "Propriedade")}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}.topo{display:flex;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:14px}.nota-box{background:#f0fdf4;border:1px solid #16a34a;color:#166534;padding:8px 14px;border-radius:8px;font-weight:800;text-align:center}.grid-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:7px 8px;border:1px solid #cbd5e1}.obs-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#1b8a4b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar / Imprimir PDF</button></div><div class="topo"><div><h2 style="margin:0;color:#166534;">${escapeHtml(visita.modelo_nome || "Relatorio de Visita Tecnica")}</h2><div>Propriedade: <strong>${escapeHtml(visita.fazenda || "-")}</strong> • ID: ${escapeHtml(visita.id_visita || "-")}</div></div><div class="nota-box">Nota Final<br>${nota} / 100 pts</div></div><div class="grid-info"><div><strong>Data/Hora:</strong> ${formatarDataHoraCurta(visita.data_hora_visita)}</div><div><strong>Status:</strong> ${escapeHtml(visita.status || "Pendente")}</div><div><strong>Tecnico:</strong> ${escapeHtml(nomeTec)}</div><div><strong>Produtor:</strong> ${escapeHtml(produtorNome)} (${escapeHtml(produtorCargo)})</div><div style="grid-column:1 / -1;"><strong>Localizacao (GPS):</strong> ${localizacaoHtml}</div></div><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Plano / Comentario</th></tr></thead><tbody>${linhasRespHtml}</tbody></table><h3>Evidencias (${imagens.length})</h3>${fotosGridHtml}<h3>Observacoes</h3><div class="obs-box">${escapeHtml(visita.observacoes || "Sem observacoes.")}</div><div style="margin-top:20px;">${assHtml}<div style="font-weight:700;margin-top:4px;">${escapeHtml(produtorNome)} — ${escapeHtml(produtorCargo)}</div></div><script>document.querySelectorAll('.pdf-evidencia-img').forEach(function(img){img.addEventListener('error',function(){if(img.dataset.fb!=='1'&&img.dataset.orig){img.dataset.fb='1';img.src=img.dataset.orig;}else{var box=document.createElement('div');box.style.cssText='padding:14px;color:#b45309;font-size:11px';var a=document.createElement('a');a.href=img.dataset.orig||'#';a.target='_blank';a.textContent='abrir link';box.appendChild(document.createTextNode('Imagem protegida no Drive: '));box.appendChild(a);img.replaceWith(box);}});});<\/script></body></html>`);
+    w.document.write(htmlRelatorio);
     w.document.close();
   }
 
-  function alternarMenuCargos() { document.getElementById("menuCargosDropdown")?.classList.toggle("hidden"); }
-  function escolherCargoLista(c) { document.getElementById("entrevistadoCargo").value = c; document.getElementById("menuCargosDropdown")?.classList.add("hidden"); atualizarLegendaAssinaturaProdutor(); onAlterarDadosEtapa1(); }
-  document.addEventListener("click", (e) => { const w = document.querySelector(".cargo-picker-wrap"), m = document.getElementById("menuCargosDropdown"); if (m && w && !w.contains(e.target)) m.classList.add("hidden"); });
-  function obterTodosModelos() { try { const raw = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); return [...MODELOS_PADRAO, ...(Array.isArray(raw) ? raw : [])]; } catch { return MODELOS_PADRAO; } }
-  function obterModeloAtivo() { const l = obterTodosModelos(); return l.find(m => m.id === modeloAtivoId) || l[0]; }
-  function obterItensAtivos() { return Array.isArray(obterModeloAtivo().itens) ? obterModeloAtivo().itens : []; }
-  function normalizarMinutoHistorico(t) { const c = formatarDataHoraCurta(t || ""), m = c.match(/^(\d{2}\/\d{2}\/\d{2})\s*-\s*(\d{2}:\d{2})/); return m ? `${m[1]} ${m[2]}` : c.toLowerCase(); }
-  function chaveEventoHistorico(ev) { return `${String(ev?.tipo || "enviado").trim().toLowerCase()}|${normalizarMinutoHistorico(ev?.dataHora || "")}`; }
-  function parseDataHoraOrdenacao(t) { const raw = String(t || "").trim(); if (!raw || raw === "-") return 0; const br = raw.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:\s*-\s*(\d{2}):(\d{2}))?$/); if (br) return new Date(br[3].length === 2 ? 2000 + Number(br[3]) : Number(br[3]), Number(br[2]) - 1, Number(br[1]), Number(br[4] || 0), Number(br[5] || 0)).getTime() || 0; return new Date(raw).getTime() || 0; }
-  function pesoEtapaHistorico(tipo) { const o = { enviado: 1, correcao: 2, reenvio: 3, edicao_gestor: 4, concluido: 5, excluido: 6, revertido: 7 }; return o[String(tipo || "").trim().toLowerCase()] || 9; }
-  function mesclarHistoricosEtapas(a, b) { const m = new Map(); [a, b].forEach(arr => Array.isArray(arr) && arr.forEach(ev => { if (!ev || typeof ev !== "object") return; const t = String(ev.tipo || "enviado").trim().toLowerCase(); const n = { tipo: t === "edicao_gestor" ? "edicao_gestor" : t, titulo: String(ev.titulo || "Atualizacao").trim(), dataHora: formatarDataHoraCurta(ev.dataHora || ""), detalhe: String(ev.detalhe || "").trim() }; const k = chaveEventoHistorico(n); if (!k) return; const ant = m.get(k); if (!ant || n.titulo.length > ant.titulo.length || n.detalhe.length > ant.detalhe.length) m.set(k, n); })); return Array.from(m.values()).sort((x, y) => { const d = parseDataHoraOrdenacao(x.dataHora) - parseDataHoraOrdenacao(y.dataHora); return d !== 0 ? d : pesoEtapaHistorico(x.tipo) - pesoEtapaHistorico(y.tipo); }); }
-  function construirHistoricoEtapas(v) {
-    const d = [], dt = formatarDataHoraCurta(v?.data_hora_visita || v?.data_visita);
-    if (dt && dt !== "-") d.push({ tipo: "enviado", titulo: `Enviado pelo tecnico (${resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor)})`, dataHora: dt, detalhe: String(v?.observacoes || "").trim() || "Checklist aplicado em campo." });
-    const st = String(v?.status || "Pendente").trim();
-    if (v?.data_correcao || v?.motivo_correcao) d.push({ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_correcao || v.data_hora_edicao || ""), detalhe: v.motivo_correcao || "Ajuste solicitado pelo gestor." });
-    if (v?.data_hora_edicao) { const r = st === "Pendente" && Boolean(v.motivo_correcao || v.data_correcao); d.push({ tipo: r ? "reenvio" : "edicao_gestor", titulo: r ? "Corrigido e reenviado pelo tecnico" : `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_hora_edicao), detalhe: r ? "Correcao enviada para nova avaliacao." : "Ajustes realizados na revisao." }); }
-    if (st === "Concluido") d.push({ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_conclusao || v?.data_hora_edicao || ""), detalhe: "Visita aprovada e encerrada." });
-    const mesclado = Array.isArray(v?.historico_etapas) && v.historico_etapas.length ? mesclarHistoricosEtapas(d, v.historico_etapas) : mesclarHistoricosEtapas([], d);
-    if (st === "Concluido" && mesclado.length > 1) { const i = mesclado.findIndex(ev => String(ev.tipo || "").toLowerCase() === "concluido"); if (i >= 0 && i < mesclado.length - 1) { const [evC] = mesclado.splice(i, 1); mesclado.push(evC); } }
-    return mesclado;
+  function gerarCsvVisita() {
+    if (!modalDetalhesVisitaId) return;
+    const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
+    if (!visita) return;
+    const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis;
+    const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
+    const nota = obterNotaVisita(visita);
+    const nomeTec = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
+    const gps = (visita.latitude && visita.longitude) ? `${visita.latitude}, ${visita.longitude}` : (visita.latitude || visita.longitude || "");
+    const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    const cabecalho = [
+      "ID Visita",
+      "Data/Hora",
+      "Status",
+      "Modelo Checklist",
+      "Fazenda / Produtor",
+      "Entrevistado",
+      "Cargo",
+      "Tecnico",
+      "GPS",
+      "Nota Final (0-100)",
+      "Numero Item",
+      "Pergunta",
+      "Resposta",
+      "Comentario do Item",
+      "Plano de Acao",
+      "Responsavel Plano",
+      "Prazo Plano",
+      "Observacoes Gerais"
+    ];
+
+    const linhas = (listaResp.length ? listaResp : [{ pergunta: "Sem itens", status: "-" }]).map((r, idx) => {
+      const pl = listaPlanos.find(p => p.item === r.pergunta) || {};
+      return [
+        visita.id_visita || visita.id || "",
+        formatarDataHoraCurta(visita.data_hora_visita),
+        visita.status || "Pendente",
+        visita.modelo_nome || "Checklist",
+        visita.fazenda || "",
+        visita.entrevistado_nome || "",
+        visita.entrevistado_cargo || "",
+        nomeTec,
+        gps,
+        nota,
+        idx + 1,
+        r.pergunta || `Item ${idx + 1}`,
+        r.status || "",
+        r.nota || "",
+        pl.acao || "",
+        pl.responsavel || "",
+        pl.prazo || "",
+        visita.observacoes || ""
+      ].map(escCsv).join(";");
+    });
+
+    const conteudoCsv = "\uFEFF" + [cabecalho.map(escCsv).join(";"), ...linhas].join("\r\n");
+    const blob = new Blob([conteudoCsv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const slugFazenda = String(visita.fazenda || "visita").replace(/[^a-zA-Z0-9_-]+/g, "_");
+    a.href = url;
+    a.download = `checklist_${slugFazenda}_${String(visita.id_visita || Date.now())}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    mostrarToast("Arquivo CSV gerado com perguntas por linha!");
   }
-  function alternarEtapasPasta(k) { etapasExpandidasPorId[k] = !etapasExpandidasPorId[k]; renderizarTabela(); if (modalDetalhesVisitaId) abrirModalVisita(modalDetalhesVisitaId); }
-  function renderizarPastaObservacoesHtml(v, ctx = "tabela") {
-    const ch = `${ctx}_${String(v.id_visita || v.id || Math.random())}`, exp = Boolean(etapasExpandidasPorId[ch]), hist = construirHistoricoEtapas(v), obs = String(v.observacoes || "").trim();
-    return `<div class="obs-folder-box"><button type="button" class="obs-folder-toggle" onclick="alternarEtapasPasta('${escapeAttrJs(ch)}')"><span>REGISTROS</span><span>${hist.length} ${exp ? "▾" : "▸"}</span></button>${exp ? `<div class="obs-folder-body">${obs ? `<div class="obs-text-block"><strong>Obs.:</strong> ${escapeHtml(obs)}</div>` : ""}<div class="timeline-list">${hist.map(ev => `<div class="timeline-step step-${ev.tipo || "enviado"}"><div class="timeline-title">${escapeHtml(ev.titulo)}</div>${ev.dataHora && ev.dataHora !== "-" ? `<div class="timeline-time">${ev.dataHora}</div>` : ""}${ev.detalhe ? `<div class="timeline-detail">${escapeHtml(ev.detalhe)}</div>` : ""}</div>`).join("")}</div></div>` : ""}</div>`;
-  }
-  function atualizarPermissoesGestorUi() { if (perfilLogado !== "gestor" && (abaAtiva === "modelos" || abaAtiva === "config_tecnicos" || abaAtiva === "fazendas_globais" || abaAtiva === "agendamentos_gestor")) abaAtiva = "campo"; }
-  function renderizarAbasModelos() { atualizarPermissoesGestorUi(); const sel = document.getElementById("selectModeloCampo"), lista = obterTodosModelos(); if (!lista.some(m => m.id === modeloAtivoId)) modeloAtivoId = lista[0].id; if (sel) { sel.innerHTML = lista.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)} (${(m.itens || []).length} itens)</option>`).join(""); sel.value = modeloAtivoId; } if (document.getElementById("tituloModeloCampo")) document.getElementById("tituloModeloCampo").textContent = obterModeloAtivo().nome; }
-  function selecionarModeloChecklist(id) { if (!id || id === modeloAtivoId) return; modeloAtivoId = id; rascunhoAtivoId = ""; respostas = {}; planosAcao = {}; planosMeta = {}; notasPerguntas = {}; fotosPerguntas = {}; notaAbertaPorPergunta = {}; infoAbertaPorPergunta = {}; perguntaAtualIdx = 0; etapaCampoAtual = 1; renderizarAbasModelos(); atualizarContadorChecklist(); irParaEtapaCampo(1); }
 
-  function lerRascunhos() { try { const r = JSON.parse(localStorage.getItem(RASCUNHOS_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } }
-  function salvarListaRascunhos(l) { try { localStorage.setItem(RASCUNHOS_KEY, JSON.stringify(l || [])); } catch {} atualizarBadgeRascunhos(); }
-  function lerRascunhosExcluidos() { try { return JSON.parse(localStorage.getItem(RASCUNHOS_EXCLUIDOS_KEY) || "{}"); } catch { return {}; } }
-  function marcarRascunhoExcluido(id, ts = Date.now()) { const m = lerRascunhosExcluidos(); m[String(id)] = Number(ts); try { localStorage.setItem(RASCUNHOS_EXCLUIDOS_KEY, JSON.stringify(m)); } catch {} }
-  function desmarcarRascunhoExcluido(id) { const m = lerRascunhosExcluidos(); if (m[String(id)]) { delete m[String(id)]; try { localStorage.setItem(RASCUNHOS_EXCLUIDOS_KEY, JSON.stringify(m)); } catch {} } }
-  function atualizarBadgeRascunhos() { const el = document.getElementById("badgeQtdRascunhos"); if (el) el.textContent = lerRascunhos().length; }
-  function atualizarIndicadorSyncRascunho(t) { const b = document.getElementById("syncRascunhoBadge"), s = document.getElementById("statusSyncRascunhoTexto"); if (b) { b.classList.toggle("hidden", perfilLogado !== "tecnico"); if (t) b.textContent = t; } if (s && t) s.textContent = `${t} • Salvo apenas quando o tecnico marca como rascunho.`; }
-  async function enviarRascunhoParaNuvem(reg, acao = "salvar_rascunho") { if (!estaOnline() || !reg) return false; try { const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao, id_rascunho: reg.id, id: reg.id, tecnico: reg.tecnico || obterNomeTecnicoConectado(), timestamp: Number(reg.timestamp || Date.now()), rascunho: reg }) }); return r.ok; } catch { return false; } }
-  async function sincronizarRascunhosNuvem(sil = true) {
-    if (perfilLogado !== "tecnico" || !estaOnline() || sincronizandoRascunhos) return; sincronizandoRascunhos = true;
-    try {
-      const resp = await fetch(`${API_URL}?acao=listar_rascunhos&tecnico=${encodeURIComponent(obterNomeTecnicoConectado() || tecnicoUsuarioLogin || "")}&v=${Date.now()}`, { cache: "no-store" });
-      const json = await resp.json().catch(() => null), nuvem = Array.isArray(json?.rascunhos) ? json.rascunhos : [], exc = lerRascunhosExcluidos(), mapa = new Map();
-      lerRascunhos().forEach(r => r?.id && mapa.set(String(r.id), r));
-      nuvem.forEach(item => {
-        let obj = item?.rascunho && typeof item.rascunho === "object" ? item.rascunho : item; if (typeof obj === "string") { try { obj = JSON.parse(obj); } catch { obj = null; } }
-        const id = String(obj?.id || obj?.id_rascunho || item?.id_rascunho || item?.id || "").trim(); if (!id) return;
-        const tsN = Number(obj?.timestamp || item?.timestamp || 0), tsE = Number(exc[id] || 0); if (tsE > 0 && tsE >= tsN) return; if (tsE > 0 && tsN > tsE) desmarcarRascunhoExcluido(id);
-        const norm = { ...obj, id, timestamp: tsN || Date.now(), nota100: normalizarNotaSegura(obj?.nota100) ?? 0 };
-        if (!mapa.has(id) || Number(norm.timestamp || 0) > Number(mapa.get(id).timestamp || 0)) mapa.set(id, norm);
-      });
-      salvarListaRascunhos(Array.from(mapa.values()).sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0))); renderizarTabelaRascunhos();
-      const h = formatarDataHoraCurta(new Date().toISOString()).split(" - ")[1] || ""; atualizarIndicadorSyncRascunho(h ? `Rascunhos ${h}` : "Rascunhos");
-      if (!sil) mostrarToast("Rascunhos sincronizados!");
-    } catch {} finally { sincronizandoRascunhos = false; }
-  }
-  function salvarRascunhoManual() {
-    if (perfilLogado !== "tecnico" || telaEnvioTravada) return; const fEl = document.getElementById("fazenda"); if (!fEl) return;
-    const fazenda = (fEl.value || "").trim(), entrNome = (document.getElementById("entrevistadoNome").value || "").trim(), entrCargo = (document.getElementById("entrevistadoCargo").value || "").trim(), gps = (document.getElementById("gps").value || "").trim(), obs = (document.getElementById("observacoes").value || "").trim(), justNR = (document.getElementById("justificativaNaoRealizada")?.value || "").trim();
-    const qtdResp = Object.keys(respostas).filter(k => String(respostas[k] || "").trim() !== "").length, assAtual = assinaturaTecnicoDataUrl || ASSINATURAS_MEMORIA.get("__rascunho_atual__") || "";
-    if (!fazenda && !entrNome && !entrCargo && !gps && qtdResp === 0 && !obs && !assAtual && !justNR) { mostrarToast("Preencha algum dado antes de salvar como rascunho."); return; }
-    if (!rascunhoAtivoId) rascunhoAtivoId = "RASC-" + Date.now(); desmarcarRascunhoExcluido(rascunhoAtivoId);
-    const modelo = obterModeloAtivo(), itens = obterItensAtivos(), calc = calcularPontuacaoChecklist(itens, respostas), agoraTs = Date.now();
-    const reg = { id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, justificativaNaoRealizada: justNR, respostas: { ...respostas }, planosAcao: { ...planosAcao }, planosMeta: { ...planosMeta }, notasPerguntas: { ...notasPerguntas }, assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
-    const lista = lerRascunhos(), idx = lista.findIndex(r => r.id === rascunhoAtivoId); if (idx >= 0) lista[idx] = reg; else lista.unshift(reg);
-    salvarListaRascunhos(lista); enviarRascunhoParaNuvem(reg, "salvar_rascunho"); if (abaAtiva === "rascunhos") renderizarTabelaRascunhos(); mostrarToast("Salvo como rascunho!");
-  }
-  async function removerRascunhoPorId(id) { if (!id) return; const ts = Date.now(); marcarRascunhoExcluido(id, ts); if (rascunhoAtivoId === id) rascunhoAtivoId = ""; const alvo = lerRascunhos().find(r => r.id === id) || { id, tecnico: obterNomeTecnicoConectado(), timestamp: ts }; salvarListaRascunhos(lerRascunhos().filter(r => r.id !== id)); renderizarTabelaRascunhos(); await enviarRascunhoParaNuvem({ ...alvo, timestamp: ts }, "excluir_rascunho"); }
-  function continuarRascunho(id) { const r = lerRascunhos().find(x => x.id === id); if (!r) return; rascunhoAtivoId = r.id; modeloAtivoId = r.modeloId || MODELOS_PADRAO[0].id; renderizarAbasModelos(); document.getElementById("fazenda").value = r.fazenda === "Propriedade sem nome" ? "" : (r.fazenda || ""); document.getElementById("entrevistadoNome").value = r.entrevistadoNome || ""; document.getElementById("entrevistadoCargo").value = r.entrevistadoCargo || ""; document.getElementById("gps").value = r.gps || ""; document.getElementById("observacoes").value = r.observacoes || ""; if (document.getElementById("justificativaNaoRealizada")) document.getElementById("justificativaNaoRealizada").value = r.justificativaNaoRealizada || ""; respostas = { ...(r.respostas || {}) }; planosAcao = { ...(r.planosAcao || {}) }; planosMeta = { ...(r.planosMeta || {}) }; notasPerguntas = { ...(r.notasPerguntas || {}) }; fotosPerguntas = {}; assinaturaTecnicoDataUrl = normalizarDataUrlImagem(r.assinatura_tecnico || ""); assinaturaDesenhada = Boolean(assinaturaTecnicoDataUrl); if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl); perguntaAtualIdx = Number(r.perguntaAtualIdx || 0); atualizarLegendaAssinaturaProdutor(); onAlterarDadosEtapa1(); atualizarContadorChecklist(); mudarAba("campo"); irParaEtapaCampo(etapa1Completa() ? (r.etapaCampoAtual || 2) : 1); }
-  function iniciarNovoRascunhoLimpo() { rascunhoAtivoId = ""; agendamentoAtivoObj = null; atualizarBannerAgendamentoAtivo(); limparFormulario(); mudarAba("campo"); }
-  function renderizarTabelaRascunhos() { const tb = document.getElementById("tabelaRascunhos"); if (!tb) return; const l = lerRascunhos(); tb.innerHTML = l.length ? l.map(r => `<tr><td class="data-hora-cell rasc-col-data">${formatarDataHoraDuasLinhas(r.atualizadoEm)}</td><td class="rasc-col-prog"><span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span></td><td class="rasc-col-fazenda"><strong>${escapeHtml(r.fazenda)}</strong><br><small style="color:var(--muted);">${escapeHtml(r.modeloNome || "Checklist")} • ${escapeHtml(r.entrevistadoNome || "Produtor nao informado")}</small></td><td class="rasc-col-acoes"><button type="button" class="btn-primary btn-sm rasc-acao-btn" onclick="continuarRascunho('${escapeAttrJs(r.id)}')">Continuar</button><button type="button" class="btn-danger-outline btn-sm rasc-acao-btn" onclick="removerRascunhoPorId('${escapeAttrJs(r.id)}')">Excluir</button></td></tr>`).join("") : `<tr><td colspan="4" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>`; }
+  async function extrairMidiaZipESemMidiaPdf() {
+    if (!modalDetalhesVisitaId) return;
+    const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
+    if (!visita) return;
+    const imagens = extrairImagensVisita(visita);
+    gerarRelatorioPdfVisita(true);
 
-  function adicionarPerguntaNoConstrutor() { if (perfilLogado !== "gestor") return; const texto = (document.getElementById("novaPerguntaTexto").value || "").trim(); if (!texto) { mostrarToast("Digite o texto da pergunta."); return; } perguntasConstrutorTemp.push({ id: "perg_" + Date.now(), area: (document.getElementById("novoModeloArea").value || "Visita Tecnica").trim(), texto, dica: (document.getElementById("novaPerguntaDica").value || "").trim() || "Avalie este item.", tipo: document.getElementById("novaPerguntaTipo").value, peso: Math.max(0, Math.min(100, Number(document.getElementById("novaPerguntaPeso").value || 10))), planoModo: document.getElementById("novaPerguntaPlano").value, permiteFoto: Boolean(document.getElementById("novaPerguntaFoto")?.checked) }); document.getElementById("novaPerguntaTexto").value = ""; document.getElementById("novaPerguntaDica").value = ""; if (document.getElementById("novaPerguntaFoto")) document.getElementById("novaPerguntaFoto").checked = false; renderizarConstrutorModelo(); }
-  function removerPerguntaConstrutor(i) { if (perfilLogado === "gestor") { perguntasConstrutorTemp.splice(i, 1); renderizarConstrutorModelo(); } }
-  function limparConstrutorModelo() { document.getElementById("novoModeloNome").value = ""; perguntasConstrutorTemp = []; renderizarConstrutorModelo(); }
-  function renderizarConstrutorModelo() { const el = document.getElementById("listaPerguntasConstrutor"), sb = document.getElementById("somaPesosCriadorBadge"); if (!el || !sb) return; sb.textContent = `Soma: ${perguntasConstrutorTemp.reduce((a, p) => a + Number(p.peso || 0), 0)} pts (0-100)`; el.innerHTML = perguntasConstrutorTemp.length ? perguntasConstrutorTemp.map((p, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${p.peso} pts</span><div class="file-chip-text"><div class="file-chip-name">${i + 1}. ${escapeHtml(p.texto)}</div><div class="file-chip-size">Plano: ${p.planoModo} • Foto: ${p.permiteFoto ? "Sim" : "Nao"}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerPerguntaConstrutor(${i})">Remover</button></div></div>`).join("") : `<div style="color:var(--muted);font-size:0.82rem;">Nenhuma pergunta adicionada ainda.</div>`; }
-  function salvarNovoModeloPersonalizado() { if (perfilLogado !== "gestor") return; const nome = (document.getElementById("novoModeloNome").value || "").trim(); if (!nome || !perguntasConstrutorTemp.length) { mostrarToast("Informe o nome e ao menos 1 pergunta."); return; } let custom = []; try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {} const novo = { id: "mod_custom_" + Date.now(), nome, padraoSistema: false, itens: perguntasConstrutorTemp.map((p, i) => ({ ...p, texto: `${i + 1}. ${p.texto.replace(/^\d+\.\s*/, "")}` })) }; custom.push(novo); localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom)); limparConstrutorModelo(); modeloAtivoId = novo.id; renderizarAbasModelos(); renderizarListaModelosExistentes(); mostrarToast(`Aba "${nome}" criada!`); }
-  function excluirModeloPersonalizado(id) { if (perfilLogado !== "gestor") return; let custom = []; try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {} localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom.filter(m => m.id !== id))); if (modeloAtivoId === id) modeloAtivoId = MODELOS_PADRAO[0].id; renderizarAbasModelos(); renderizarListaModelosExistentes(); }
-  function renderizarListaModelosExistentes() { const el = document.getElementById("listaModelosExistentes"); if (!el) return; el.innerHTML = obterTodosModelos().map(m => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(m.nome)}</div></div></div>${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${escapeAttrJs(m.id)}')">Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`).join(""); }
-  function voltarParaTelaPrincipalPerfil() { mudarAba(perfilLogado === "gestor" ? "gestor" : "campo"); }
+    if (typeof JSZip === "undefined") {
+      mostrarToast("Biblioteca ZIP indisponivel no momento.");
+      return;
+    }
 
-  function salvarSessaoAtual() { try { if (perfilLogado === "tecnico") localStorage.setItem(SESSAO_KEY, JSON.stringify({ perfilLogado: "tecnico", tecnicoUsuarioLogin, tecnicoUsuarioAtivo: obterNomeTecnicoConectado(), tecnicoFazendaFixa, abaAtiva: (abaAtiva === "modelos" || abaAtiva === "config_tecnicos" || abaAtiva === "fazendas_globais" || abaAtiva === "agendamentos_gestor") ? "campo" : abaAtiva })); else localStorage.removeItem(SESSAO_KEY); } catch {} }
-  function restaurarSessaoTecnico() { try { const raw = JSON.parse(localStorage.getItem(SESSAO_KEY) || "null"); if (!raw || raw.perfilLogado !== "tecnico") return false; const conta = TECNICOS_AUTORIZADOS.find(t => t.usuario.toLowerCase() === String(raw.tecnicoUsuarioLogin || "").toLowerCase()); if (!conta) return false; perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = raw.abaAtiva || "campo"; atualizarTravaCampoTecnico(); atualizarSidebarPerfil(); return true; } catch { return false; } }
-  function formatarDataHoraCurta(v) { if (!v) return "-"; const t = String(v).trim(); const br = t.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:[,\s-]+(\d{2}):(\d{2}))?$/); if (br) return `${br[1]}/${br[2]}/${br[3].length === 4 ? br[3].slice(2) : br[3]} - ${br[4] || "00"}:${br[5] || "00"}`; const d = new Date(t); if (Number.isNaN(d.getTime())) return t; return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getFullYear()).slice(-2)} - ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
-  function formatarDataHoraDuasLinhas(v) { const c = formatarDataHoraCurta(v), p = c.split(" - "); return p.length === 2 ? `${p[0]}<br><small style="color:var(--muted);">${p[1]}</small>` : c; }
-  function lerCacheStatusVisitas() { try { return JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || "{}"); } catch { return {}; } }
-  function salvarCacheStatusVisita(id, patch) { const c = lerCacheStatusVisitas(); c[String(id)] = { ...(c[String(id)] || {}), ...patch, atualizadoEm: Date.now() }; try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(c)); } catch {} }
-  function removerCacheStatusVisita(id) { const c = lerCacheStatusVisitas(); delete c[String(id)]; try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(c)); } catch {} }
-  function mesclarVisitaComCacheStatus(v, ant = null) {
-    const ext = extrairAssinaturaDeRespostas(v?.respostas), extA = extrairAssinaturaDeRespostas(ant?.respostas);
-    const ass = obterAssinaturaVisita({ ...v, assinatura_tecnico: ext.assinatura || v?.assinatura_tecnico || "" }) || obterAssinaturaVisita(ant) || "";
-    if (ass) salvarAssinaturaCache(v, ass);
-    const resp = ext.respostasVisiveis.length ? ext.respostasVisiveis : extA.respostasVisiveis;
-    const id = String(v?.id_visita || v?.id || ant?.id_visita || ant?.id || "").trim();
-    const cache = id ? lerCacheStatusVisitas()[id] : null;
-    const syncGlobal = id ? lerMapaSincronizacaoVisitas()[id] : null;
+    mostrarToast("Gerando pacote ZIP de midias...");
+    const zip = new JSZip();
+    const pastaFotos = zip.folder("fotos_evidencias");
+    const manifesto = [];
 
-    let hist = mesclarHistoricosEtapas(ant?.historico_etapas, v?.historico_etapas);
-    hist = mesclarHistoricosEtapas(hist, cache?.historico_etapas);
-    hist = mesclarHistoricosEtapas(hist, syncGlobal?.historico_etapas);
-
-    let base = {
-      ...(ant || {}),
-      ...v,
-      respostas: resp,
-      tecnico_ou_produtor: resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor || ant?.tecnico_ou_produtor),
-      assinatura_tecnico: ass || v?.assinatura_tecnico || "",
-      conformidade_pct: obterNotaVisita({ ...v, respostas: resp }),
-      historico_etapas: hist
-    };
-
-    if (syncGlobal) {
-      if (Array.isArray(syncGlobal.respostas) && syncGlobal.respostas.length > 0) {
-        const extSync = extrairAssinaturaDeRespostas(syncGlobal.respostas);
-        if (extSync.respostasVisiveis.length > 0) {
-          base.respostas = extSync.respostasVisiveis;
-          base.conformidade_pct = normalizarNotaSegura(syncGlobal.conformidade_pct) ?? obterNotaVisita({ ...base, respostas: extSync.respostasVisiveis });
+    for (let i = 0; i < imagens.length; i++) {
+      const im = imagens[i];
+      const legenda = im.legenda || `Foto ${i + 1}`;
+      const nomeSeg = `foto_${String(i + 1).padStart(2, "0")}_${String(legenda).slice(0, 32).replace(/[^a-zA-Z0-9_-]+/g, "_") || "evidencia"}.jpg`;
+      manifesto.push(`${i + 1}. ${nomeSeg} — Legenda: ${legenda} — Origem: ${im.original || im.src}`);
+      try {
+        if (String(im.src).startsWith("data:image/")) {
+          const b64 = im.src.split(",")[1] || "";
+          if (b64) pastaFotos.file(nomeSeg, b64, { base64: true });
+        } else {
+          const resp = await fetch(im.src);
+          if (resp.ok) {
+            const blob = await resp.blob();
+            pastaFotos.file(nomeSeg, blob);
+          }
         }
-      }
-      if (Array.isArray(syncGlobal.planos_acao)) base.planos_acao = syncGlobal.planos_acao;
-      if (syncGlobal.fazenda) base.fazenda = syncGlobal.fazenda;
-      if (syncGlobal.entrevistado_nome) base.entrevistado_nome = syncGlobal.entrevistado_nome;
-      if (syncGlobal.entrevistado_cargo) base.entrevistado_cargo = syncGlobal.entrevistado_cargo;
-      if (syncGlobal.latitude) base.latitude = syncGlobal.latitude;
-      if (syncGlobal.longitude) base.longitude = syncGlobal.longitude;
-      if (syncGlobal.observacoes !== undefined) base.observacoes = syncGlobal.observacoes;
-      if (syncGlobal.motivo_correcao !== undefined) base.motivo_correcao = syncGlobal.motivo_correcao;
-      if (syncGlobal.data_correcao) base.data_correcao = syncGlobal.data_correcao;
-      if (syncGlobal.data_hora_edicao) base.data_hora_edicao = syncGlobal.data_hora_edicao;
-      if (syncGlobal.data_conclusao) base.data_conclusao = syncGlobal.data_conclusao;
-      if (syncGlobal.assinatura_tecnico) {
-        base.assinatura_tecnico = syncGlobal.assinatura_tecnico;
-        salvarAssinaturaCache(id, syncGlobal.assinatura_tecnico);
-      }
-      if (syncGlobal.status) base.status = syncGlobal.status;
+      } catch {}
     }
 
-    if (!id || !cache) return base;
-    if (cache.reenviadoEm && (base.status === "Pendente" || base.status === "Concluido")) { removerCacheStatusVisita(id); return base; }
-    if (cache.status === "Concluido") return { ...base, status: "Concluido", data_conclusao: cache.data_conclusao || base.data_conclusao || formatarDataHoraCurta(new Date().toISOString()) };
-    if (cache.status === "Em Correcao" && base.status !== "Concluido" && base.status !== "Pendente") return { ...base, status: "Em Correcao", motivo_correcao: cache.motivo_correcao || base.motivo_correcao || "" };
-    return base;
-  }
-  function atualizarTravaCampoTecnico() { const el = document.getElementById("tecnico"); if (el) { el.value = obterNomeTecnicoConectado(); el.readOnly = true; } }
+    zip.file(
+      "LEGENDAS_FOTOS.txt",
+      `Visita: ${visita.fazenda || "-"}\r\nID: ${visita.id_visita || "-"}\r\nData: ${formatarDataHoraCurta(visita.data_hora_visita)}\r\nTotal de midias: ${imagens.length}\r\n\r\n` +
+      (manifesto.length ? manifesto.join("\r\n") : "Nenhuma foto anexada nesta visita.")
+    );
 
-  function iniciarSplashBoasVindas() { clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = false; document.getElementById("telaInicialLogin").classList.add("hidden"); document.getElementById("appPrincipal").classList.add("hidden"); document.getElementById("telaCarregamento").classList.remove("hidden"); document.getElementById("splashBotoesPadrao").classList.remove("hidden"); document.getElementById("splashBotoesEnvio").classList.add("hidden"); document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Bem-vindo, Tecnico ${obterNomeTecnicoConectado()}` : `Bem-vindo, Gestor ${gestorUsuarioAtivo}`; if (estaOnline()) { sincronizarFazendasGlobaisNuvem(true); sincronizarAgendamentosNuvem(true); if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true); } let p = 15; splashTimer = setInterval(() => { p = Math.min(100, p + 25); document.getElementById("splashBarra").style.width = `${p}%`; document.getElementById("splashPercentual").textContent = `${p}%`; if (p >= 100) { clearInterval(splashTimer); splashRetornoTimer = setTimeout(concluirCarregamentoAgora, 350); } }, 280); }
-  function mostrarTelaEnvioVisita(f, q) { clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = true; document.getElementById("telaInicialLogin").classList.add("hidden"); document.getElementById("appPrincipal").classList.add("hidden"); document.getElementById("telaCarregamento").classList.remove("hidden"); document.getElementById("splashBotoesPadrao").classList.add("hidden"); document.getElementById("splashBotoesEnvio").classList.remove("hidden"); document.getElementById("btnEnvioAcompanhamento").disabled = true; document.getElementById("btnEnvioNovaVisita").disabled = true; document.getElementById("splashBoasVindas").textContent = `Enviando visita: ${f}`; document.getElementById("splashStatusTexto").textContent = `Enviando ${q} foto(s) e assinatura...`; document.getElementById("splashBarra").style.width = "45%"; document.getElementById("splashPercentual").textContent = "45%"; }
-  function concluirTelaEnvioVisita(ok) { document.getElementById("splashPill").textContent = ok ? "✓ Visita Concluida" : "● Salvo na Fila Local"; document.getElementById("splashPill").className = "splash-pill concluido"; document.getElementById("splashBarra").style.width = "100%"; document.getElementById("splashPercentual").textContent = "100%"; document.getElementById("btnEnvioAcompanhamento").disabled = false; document.getElementById("btnEnvioNovaVisita").disabled = false; }
-  function irParaAcompanhamentoAposEnvio() { telaEnvioTravada = false; document.getElementById("telaCarregamento").classList.add("hidden"); document.getElementById("appPrincipal").classList.remove("hidden"); mudarAba("acompanhamento"); }
-  function irParaNovaVisitaAposEnvio() { telaEnvioTravada = false; document.getElementById("telaCarregamento").classList.add("hidden"); document.getElementById("appPrincipal").classList.remove("hidden"); mudarAba("campo"); }
-  function reiniciarAnimacaoSplash() { iniciarSplashBoasVindas(); }
-  function concluirCarregamentoAgora() { if (telaEnvioTravada) return; clearInterval(splashTimer); clearTimeout(splashRetornoTimer); document.getElementById("telaCarregamento").classList.add("hidden"); if (!perfilLogado) { document.getElementById("telaInicialLogin").classList.remove("hidden"); return; } atualizarPermissoesGestorUi(); atualizarSidebarPerfil(); document.getElementById("appPrincipal").classList.remove("hidden"); const g = perfilLogado === "gestor"; document.getElementById("barraAbasTecnico").classList.toggle("hidden", g); document.getElementById("barraAbasGestor").classList.toggle("hidden", !g); if (g) { document.getElementById("gestorSessaoInfo").textContent = `Gestor: ${gestorUsuarioAtivo}`; atualizarBadgeAgendamentosGestor(); mudarAba("gestor"); } else { atualizarTravaCampoTecnico(); document.getElementById("tecnicoSessaoInfo").textContent = `Tecnico: ${obterNomeTecnicoConectado()}`; atualizarBadgeAgendamentosTecnico(); mudarAba(abaAtiva || "campo"); } }
-  function selecionarTipoLogin(t) { document.getElementById("cardEscolhaPerfil").classList.add("hidden"); document.getElementById("cardLoginTecnico").classList.toggle("hidden", t !== "tecnico"); document.getElementById("cardLoginGestor").classList.toggle("hidden", t !== "gestor"); setTimeout(() => { if (t === "tecnico") document.getElementById("loginTecnicoUsuario")?.focus(); if (t === "gestor") document.getElementById("loginIdentificadorGestor")?.focus(); }, 30); }
-  function voltarEscolhaPerfil() { document.getElementById("cardEscolhaPerfil").classList.remove("hidden"); document.getElementById("cardLoginTecnico").classList.add("hidden"); document.getElementById("cardLoginGestor").classList.add("hidden"); document.getElementById("qrAuthenticatorPanel").classList.add("hidden"); document.getElementById("loginLayout").classList.add("single-col"); }
-  function aplicarEstadoSessao() { clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = false; document.getElementById("telaCarregamento").classList.add("hidden"); const log = perfilLogado === "tecnico" || perfilLogado === "gestor"; document.getElementById("telaInicialLogin").classList.toggle("hidden", log); document.getElementById("appPrincipal").classList.toggle("hidden", !log); document.getElementById("btnTrocarConta").classList.toggle("hidden", !log); atualizarSidebarPerfil(); atualizarIndicadorSyncRascunho(); if (!log) { voltarEscolhaPerfil(); return; } iniciarSplashBoasVindas(); }
-  function sairGeral() { perfilLogado = ""; gestorUsuarioAtivo = ""; tecnicoUsuarioAtivo = ""; tecnicoUsuarioLogin = ""; tecnicoFazendaFixa = ""; abaAtiva = "campo"; try { localStorage.removeItem(SESSAO_KEY); } catch {} cancelarConfirmacaoConclusao(); fecharModalApagarVisitaGestor(); fecharModalVisita(); fecharModalEdicaoCorrecao(); aplicarEstadoSessao(); }
-  function obterGestorPorIdentificador(id) { const l = String(id || "").trim().toLowerCase(); return USUARIOS_AUTORIZADOS.find(u => u.usuario.toLowerCase() === l || u.emailAutorizado.toLowerCase() === l) || null; }
-  function base32ParaBytes(b) { const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", l = b.replace(/=+$/, "").toUpperCase().replace(/[^A-Z2-7]/g, ""); let bits = ""; for (const ch of l) bits += a.indexOf(ch).toString(2).padStart(5, "0"); const out = []; for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return new Uint8Array(out); }
-  async function gerarCodigoTOTP(s, off = 0) { const k = await crypto.subtle.importKey("raw", base32ParaBytes(s), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]); const c = Math.floor(Math.floor(Date.now() / 1000) / 30) + off, msg = new ArrayBuffer(8), v = new DataView(msg); v.setUint32(0, Math.floor(c / 0x100000000), false); v.setUint32(4, c >>> 0, false); const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, msg)), o = h[h.length - 1] & 0x0f; return String((((h[o] & 0x7f) << 24) | ((h[o + 1] & 0xff) << 16) | ((h[o + 2] & 0xff) << 8) | (h[o + 3] & 0xff)) % 1000000).padStart(6, "0"); }
-  async function validarCodigoAuthenticator(c, s) { const l = String(c || "").replace(/\D/g, ""); if (l.length !== 6 || !s) return false; for (const j of [-1, 0, 1]) if (l === await gerarCodigoTOTP(s, j)) return true; return false; }
-  function alternarQrAuthenticator() { const p = document.getElementById("qrAuthenticatorPanel"), l = document.getElementById("loginLayout"); if (!p.classList.contains("hidden")) { p.classList.add("hidden"); l.classList.add("single-col"); return; } const g = obterGestorPorIdentificador(document.getElementById("loginIdentificadorGestor").value); if (!g) { mostrarToast("Digite um usuario ou e-mail autorizado."); return; } p.classList.remove("hidden"); l.classList.remove("single-col"); document.getElementById("qrSecretLabel").textContent = g.totpSecret; const h = document.getElementById("qrcodeContainer"); if (h && typeof QRCode !== "undefined") { h.innerHTML = ""; new QRCode(h, { text: `otpauth://totp/${encodeURIComponent("Checklist testes:" + g.usuario)}?secret=${g.totpSecret}&issuer=Checklist%20testes`, width: 140, height: 140 }); } }
-
-  /* SINCRONIZACAO DEFINITIVA DO CATALOGO GLOBAL DE FAZENDAS */
-  function lerFazendasExcluidas() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(FAZENDAS_EXCLUIDAS_KEY) || "{}");
-      return raw && typeof raw === "object" ? raw : {};
-    } catch { return {}; }
+    const zipBlob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement("a");
+    const slugFazenda = String(visita.fazenda || "visita").replace(/[^a-zA-Z0-9_-]+/g, "_");
+    a.href = url;
+    a.download = `midias_${slugFazenda}_${String(visita.id_visita || Date.now())}.zip`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    mostrarToast("ZIP de midias baixado e PDF sem midias aberto!");
   }
-  function salvarFazendasExcluidas(mapa) {
-    try { localStorage.setItem(FAZENDAS_EXCLUIDAS_KEY, JSON.stringify(mapa || {})); } catch {}
-  }
-  function marcarFazendaExcluida(nome, ts = Date.now()) {
-    const k = String(nome || "").trim().toLowerCase();
-    if (!k) return;
-    const m = lerFazendasExcluidas();
-    m[k] = Number(ts);
-    salvarFazendasExcluidas(m);
-  }
-  function desmarcarFazendaExcluida(nome) {
-    const k = String(nome || "").trim().toLowerCase();
-    if (!k) return;
-    const m = lerFazendasExcluidas();
-    if (m[k] !== undefined) {
-      delete m[k];
-      salvarFazendasExcluidas(m);
+  function renderizarAbasModelos() {
+    atualizarPermissoesGestorUi();
+    const sel = document.getElementById("selectModeloCampo"), lista = obterTodosModelos();
+    if (!lista.some(m => m.id === modeloAtivoId)) modeloAtivoId = lista[0].id;
+    if (sel) {
+      sel.innerHTML = lista.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}${m.fazenda ? ` • ${escapeHtml(m.fazenda)}` : ""} (${(m.itens || []).length} itens)</option>`).join("");
+      sel.value = modeloAtivoId;
+    }
+    const ativo = obterModeloAtivo();
+    if (document.getElementById("tituloModeloCampo")) {
+      document.getElementById("tituloModeloCampo").textContent = ativo.fazenda ? `${ativo.nome} • ${ativo.fazenda}` : ativo.nome;
     }
   }
-  function lerBackupFazendas() {
-    try {
-      const b = JSON.parse(localStorage.getItem(FAZENDAS_BACKUP_KEY) || "null");
-      if (b && Array.isArray(b.lista)) return b.lista.map(x => String(x || "").trim()).filter(Boolean);
-    } catch {}
-    return [];
+  function selecionarModeloChecklist(id) {
+    if (!id || id === modeloAtivoId) return;
+    modeloAtivoId = id;
+    rascunhoAtivoId = "";
+    respostas = {};
+    planosAcao = {};
+    planosMeta = {};
+    notasPerguntas = {};
+    fotosPerguntas = {};
+    notaAbertaPorPergunta = {};
+    infoAbertaPorPergunta = {};
+    perguntaAtualIdx = 0;
+    etapaCampoAtual = 1;
+    renderizarAbasModelos();
+    const mod = obterModeloAtivo();
+    if (mod?.fazenda) {
+      const fInput = document.getElementById("fazenda");
+      if (fInput) fInput.value = mod.fazenda;
+      registrarFazenda(mod.fazenda, obterNomeTecnicoConectado(), false);
+      onAlterarDadosEtapa1();
+    }
+    atualizarContadorChecklist();
+    irParaEtapaCampo(1);
   }
-  function persistirBackupFazendas(lista, origem = "auto", atualizadoEmIso = new Date().toISOString()) {
-    const excluidas = lerFazendasExcluidas();
-    const mapaUnico = new Map();
-    (lista || []).forEach(item => {
-      const nome = String(item || "").trim();
-      const chave = nome.toLowerCase();
-      if (!nome || excluidas[chave]) return;
-      if (!mapaUnico.has(chave)) mapaUnico.set(chave, nome);
-    });
-    const limpa = Array.from(mapaUnico.values()).sort((a, b) => a.localeCompare(b, "pt-BR"));
-    try {
-      localStorage.setItem(FAZENDAS_KEY, JSON.stringify(limpa));
-      localStorage.setItem(FAZENDAS_BACKUP_KEY, JSON.stringify({
-        atualizadoEm: atualizadoEmIso,
-        origem,
-        total: limpa.length,
-        lista: limpa,
-        excluidas
-      }));
-      const m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}");
-      Object.keys(m).forEach(k => {
-        m[k] = (m[k] || []).filter(f => !excluidas[String(f || "").trim().toLowerCase()]);
-      });
-      localStorage.setItem(FAZENDAS_POR_TECNICO_KEY, JSON.stringify(m));
-    } catch {}
-    return limpa;
+  function limparConstrutorModelo() {
+    document.getElementById("novoModeloNome").value = "";
+    if (document.getElementById("novoModeloFazenda")) document.getElementById("novoModeloFazenda").value = "";
+    perguntasConstrutorTemp = [];
+    renderizarConstrutorModelo();
   }
-  function chavePerfilTecnico(n) { return String(n || obterNomeTecnicoConectado() || "__padrao__").trim().toLowerCase(); }
-  function lerFazendasSalvas(n = "") {
-    let m = {}, g = [];
-    try { m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}"); } catch {}
-    try { g = JSON.parse(localStorage.getItem(FAZENDAS_KEY) || "[]"); } catch {}
-    const backup = lerBackupFazendas();
-    const excluidas = lerFazendasExcluidas();
-    const mapa = new Map();
-    [...(Array.isArray(g) ? g : []), ...backup, ...(m[chavePerfilTecnico(n)] || [])].forEach(x => {
-      const nome = String(x || "").trim();
-      const chave = nome.toLowerCase();
-      if (!nome || excluidas[chave]) return;
-      if (!mapa.has(chave)) mapa.set(chave, nome);
-    });
-    let lista = Array.from(mapa.values());
-    if (perfilLogado === "tecnico") {
-      const cfg = obterConfigTecnicoAtual();
-      if (Array.isArray(cfg.fazendasPermitidas) && cfg.fazendasPermitidas.length > 0) {
-        const pl = cfg.fazendasPermitidas.map(f => f.toLowerCase());
-        lista = lista.filter(f => pl.some(p => f.toLowerCase().includes(p)));
-        cfg.fazendasPermitidas.forEach(p => {
-          if (!lista.some(f => f.toLowerCase() === p.toLowerCase())) lista.push(p);
-        });
-      }
+  function renderizarConstrutorModelo() {
+    const dl = document.getElementById("datalistFazendasModelo");
+    if (dl) dl.innerHTML = lerFazendasSalvas("").map(f => `<option value="${escapeHtml(f)}"></option>`).join("");
+    const el = document.getElementById("listaPerguntasConstrutor"), sb = document.getElementById("somaPesosCriadorBadge");
+    if (!el || !sb) return;
+    sb.textContent = `Soma: ${perguntasConstrutorTemp.reduce((a, p) => a + Number(p.peso || 0), 0)} pts (0-100)`;
+    el.innerHTML = perguntasConstrutorTemp.length ? perguntasConstrutorTemp.map((p, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${p.peso} pts</span><div class="file-chip-text"><div class="file-chip-name">${i + 1}. ${escapeHtml(p.texto)}</div><div class="file-chip-size">Plano: ${p.planoModo} • Foto: ${p.permiteFoto ? "Sim" : "Nao"}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerPerguntaConstrutor(${i})">Remover</button></div></div>`).join("") : `<div style="color:var(--muted);font-size:0.82rem;">Nenhuma pergunta adicionada ainda.</div>`;
+  }
+  function salvarNovoModeloPersonalizado() {
+    if (perfilLogado !== "gestor") return;
+    const nome = (document.getElementById("novoModeloNome").value || "").trim();
+    const fazendaModelo = (document.getElementById("novoModeloFazenda")?.value || "").trim();
+    if (!nome || !perguntasConstrutorTemp.length) { mostrarToast("Informe o nome e ao menos 1 pergunta."); return; }
+    let custom = [];
+    try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
+    const novo = {
+      id: "mod_custom_" + Date.now(),
+      nome,
+      fazenda: fazendaModelo,
+      padraoSistema: false,
+      itens: perguntasConstrutorTemp.map((p, i) => ({ ...p, texto: `${i + 1}. ${p.texto.replace(/^\d+\.\s*/, "")}` }))
+    };
+    custom.push(novo);
+    localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom));
+    if (fazendaModelo) registrarFazenda(fazendaModelo, "", true);
+    limparConstrutorModelo();
+    modeloAtivoId = novo.id;
+    renderizarAbasModelos();
+    renderizarListaModelosExistentes();
+    mostrarToast(`Aba "${nome}" criada!`);
+  }
+  function excluirModeloPersonalizado(id) { if (perfilLogado !== "gestor") return; let custom = []; try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {} localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom.filter(m => m.id !== id))); if (modeloAtivoId === id) modeloAtivoId = MODELOS_PADRAO[0].id; renderizarAbasModelos(); renderizarListaModelosExistentes(); }
+  function renderizarListaModelosExistentes() {
+    const el = document.getElementById("listaModelosExistentes");
+    if (!el) return;
+    el.innerHTML = obterTodosModelos().map(m => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(m.nome)}</div>${m.fazenda ? `<div class="file-chip-size">Fazenda / Produtor: ${escapeHtml(m.fazenda)}</div>` : ""}</div></div>${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${escapeAttrJs(m.id)}')">Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`).join("");
+  }
     }
     return lista.sort((a, b) => a.localeCompare(b, "pt-BR"));
   }
@@ -2292,7 +2224,8 @@
     const dots = document.getElementById("barraItensPergunta"), box = document.getElementById("containerPerguntaAtual"), it = obterItensAtivos(); if (!dots || !box || !it.length) return;
     const maxL = maiorPerguntaLiberada(); dots.innerHTML = it.map((_, i) => `<button type="button" class="q-dot-btn ${i === perguntaAtualIdx ? "atual" : ""} ${perguntaEstaCompleta(i) ? "respondido" : ""}" ${i > maxL ? "disabled" : ""} onclick="selecionarPergunta(${i})">${i + 1}</button>`).join("");
     const item = it[perguntaAtualIdx], val = String(respostas[perguntaAtualIdx] || ""), acao = String(planosAcao[perguntaAtualIdx] || ""), meta = planosMeta[perguntaAtualIdx] || {}, notaItem = String(notasPerguntas[perguntaAtualIdx] || "");
-    const podePlano = tecnicoPodePlanoAcao(), exNeg = podePlano && item.planoModo === "negativo" && (val === "Nao Conforme" || val === "Nao"), showPlano = podePlano && (exNeg || item.planoModo === "sempre");
+    const bloqueiaPlanoPergunta1Nao = perguntaAtualIdx === 0 && (val === "Nao" || val === "Nao Conforme");
+    const podePlano = tecnicoPodePlanoAcao() && !bloqueiaPlanoPergunta1Nao, exNeg = podePlano && item.planoModo === "negativo" && (val === "Nao Conforme" || val === "Nao"), showPlano = podePlano && (exNeg || item.planoModo === "sempre");
     const infoA = Boolean(infoAbertaPorPergunta[perguntaAtualIdx]), notaA = Boolean(notaAbertaPorPergunta[perguntaAtualIdx] || notaItem), temFotoPerg = Array.isArray(fotosPerguntas[perguntaAtualIdx]) && fotosPerguntas[perguntaAtualIdx].length > 0;
     const boxNR = document.getElementById("boxVisitaNaoRealizada"), cfgTec = obterConfigTecnicoAtual();
     if (boxNR) boxNR.classList.toggle("hidden", !(perguntaAtualIdx === 0 && val === "Nao" && (perfilLogado === "gestor" || cfgTec.podeEncerrarNaoRealizada !== false)));
@@ -2345,13 +2278,56 @@
     modalDetalhesVisitaId = String(v.id_visita || v.id || k);
     const g = perfilLogado === "gestor";
     document.getElementById("btnGerarPdfModal").classList.toggle("hidden", !g);
+    document.getElementById("btnGerarCsvModal")?.classList.toggle("hidden", !g);
+    document.getElementById("btnExtrairZipModal")?.classList.toggle("hidden", !g);
     document.getElementById("btnAbrirEditarDeDetalhes").classList.toggle("hidden", !g || Boolean(regExc));
     document.getElementById("modalTituloVisita").textContent = `${v.fazenda || "Detalhes"} • ${v.modelo_nome || "Checklist"}`;
-    const lr = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis, lp = Array.isArray(v.planos_acao) ? v.planos_acao : [], ass = obterAssinaturaVisita(v), imgs = extrairImagensVisita(v);
-    const thumbsHtml = imgs.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:8px;">${imgs.map(im => `<a href="${escapeHtml(im.original || im.src)}" target="_blank" style="display:block;border:1px solid var(--border);border-radius:7px;padding:4px;background:#fff;text-decoration:none;color:var(--text-soft);"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label)}" referrerpolicy="no-referrer" style="width:100%;height:84px;object-fit:cover;border-radius:5px;background:#f1f5f9;" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${escapeAttrJs(im.original)}';}" /><div style="font-size:0.72rem;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(im.label)}</div></a>`).join("")}</div>` : "";
-    const bannerExclusao = regExc ? `<div class="encerrar-box" style="margin-bottom:10px;"><strong>Visita Excluida em ${escapeHtml(regExc.dataHora || "-")} por ${escapeHtml(regExc.excluidoPor || "gestor")}:</strong><br><span style="font-size:0.84rem;">${escapeHtml(regExc.motivo || "-")}</span></div>` : "";
-    document.getElementById("modalCorpoVisita").innerHTML = `${bannerExclusao}<div style="margin-bottom:10px;font-size:0.84rem;color:var(--text-soft);"><strong>Tecnico:</strong> ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))} • <strong>Produtor:</strong> ${escapeHtml(v.entrevistado_nome || "-")} (${escapeHtml(v.entrevistado_cargo || "-")}) • <strong>Nota:</strong> ${obterNotaVisita(v)}/100 pts • <strong>Data:</strong> ${formatarDataHoraCurta(v.data_hora_visita)}</div>${v.motivo_correcao ? `<div class="corr-box"><strong>Motivo da correcao:</strong> ${escapeHtml(v.motivo_correcao)}</div>` : ""}<div style="margin-bottom:10px;">${renderizarPastaObservacoesHtml(v, "modal")}</div>${lr.map((r, i) => { const p = lp.find(x => x.item === r.pergunta); return `<div class="detalhe-item"><strong>${escapeHtml(r.pergunta || `Item ${i + 1}`)}</strong>: <span class="${(r.status === "Conforme" || r.status === "Sim") ? "pill-ok" : "pill-warn"}">${escapeHtml(r.status || "-")}</span>${r.nota ? `<div style="color:#0369a1;font-size:0.8rem;margin-top:4px;"><strong>Comentario:</strong> ${escapeHtml(r.nota)}</div>` : ""}${p?.acao ? `<div style="color:#b45309;font-size:0.82rem;margin-top:4px;"><strong>Plano:</strong> ${escapeHtml(p.acao)}${p.responsavel ? ` • Resp.: ${escapeHtml(p.responsavel)}` : ""}${p.prazo ? ` • Prazo: ${escapeHtml(p.prazo)}` : ""}</div>` : ""}</div>`; }).join("")}<div style="margin-top:10px;"><strong>Evidencias (${imgs.length}):</strong> ${montarLinksFotosHtml(v.fotos_links)}${thumbsHtml}</div><div style="margin-top:12px;"><strong>Assinatura do Produtor:</strong><br>${ass ? `<img src="${escapeHtml(ass)}" style="max-height:95px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding:4px;margin-top:4px;" />` : `<span style="color:var(--muted);font-size:0.82rem;">Nao disponivel</span>`}</div>`;
-    document.getElementById("modalVerVisita").classList.remove("hidden");
+  function renderizarPlanosGestor() {
+    const tb = document.getElementById("tabelaPlanosGestor");
+    if (!tb) return;
+    const l = [];
+    todasVisitas.forEach(v => {
+      const idV = String(v.id_visita || v.id || "");
+      if (!idV || ehRegistroSistemaId(idV) || visitaFoiExcluida(idV)) return;
+      const planosLista = Array.isArray(v.planos_acao) ? v.planos_acao : [];
+      planosLista.forEach(p => {
+        if (!p || !String(p.acao || "").trim()) return;
+        l.push({
+          idVisita: idV,
+          data: formatarDataHoraCurta(v.data_hora_visita),
+          fazenda: v.fazenda || "-",
+          produtor: v.entrevistado_nome || "-",
+          tecnico: resolverNomeTecnicoExibicao(v.tecnico_ou_produtor),
+          item: p.item || "-",
+          acao: String(p.acao || "").trim(),
+          responsavel: String(p.responsavel || "").trim(),
+          prazo: String(p.prazo || "").trim(),
+          prioridade: String(p.prioridade || "").trim(),
+          situacao: v.status || "Pendente"
+        });
+      });
+    });
+    tb.innerHTML = l.length
+      ? l.map(p => {
+          const extras = [
+            p.responsavel ? `Resp.: ${escapeHtml(p.responsavel)}` : "",
+            p.prazo ? `Prazo: ${escapeHtml(p.prazo)}` : "",
+            p.prioridade ? `Prioridade: ${escapeHtml(p.prioridade)}` : ""
+          ].filter(Boolean).join(" • ");
+          return `<tr>
+            <td class="data-hora-cell">${formatarDataHoraDuasLinhas(p.data)}</td>
+            <td><strong>${escapeHtml(p.fazenda)}</strong><br><small style="color:var(--muted);">Prod.: ${escapeHtml(p.produtor)} • Tec.: ${escapeHtml(p.tecnico)}</small></td>
+            <td>${escapeHtml(p.item)}</td>
+            <td><strong>${escapeHtml(p.acao)}</strong>${extras ? `<br><small style="color:var(--muted);">${extras}</small>` : ""}</td>
+            <td>
+              <div class="action-group">
+                <span class="situacao-badge ${p.situacao === "Concluido" ? "situacao-concluido" : p.situacao === "Em Correcao" ? "situacao-correcao" : "situacao-fila"}">${escapeHtml(p.situacao)}</span>
+                <button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(p.idVisita)}')">Ver Visita</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join("")
+      : `<tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao registrado.</td></tr>`;
   }
   function fecharModalVisita() { modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
   function abrirEdicaoGestorDoModal() { if (modalDetalhesVisitaId && perfilLogado === "gestor") { const id = modalDetalhesVisitaId; fecharModalVisita(); abrirModalEdicaoUnificado(id, "gestor"); } }

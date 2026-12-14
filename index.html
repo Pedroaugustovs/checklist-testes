@@ -66,7 +66,7 @@
     .btn-danger-outline:hover:not(:disabled) { background: #fee2e2; border-color: #fca5a5; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; min-height: 32px; cursor: pointer; transition: all 0.16s ease; }
 
-    /* Botoes interativos da fila do gestor (Concluir / Correcao / Detalhes / Apagar) */
+    /* Botoes interativos da fila do gestor (Concluir / Correcao / Detalhes / Apagar / Reverter) */
     .btn-acao-concluir { background: #1b8a4b; color: #ffffff; border: 1px solid #15703c; font-weight: 700; }
     .btn-acao-concluir:hover:not(:disabled) { background: #146c3a; border-color: #0f512b; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(22, 101, 52, 0.28); }
     .btn-acao-correcao { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; font-weight: 700; }
@@ -75,6 +75,8 @@
     .btn-acao-detalhes:hover:not(:disabled) { background: #e0f2fe; color: #0369a1; border-color: #38bdf8; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(2, 132, 199, 0.20); }
     .btn-acao-apagar { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 700; }
     .btn-acao-apagar:hover:not(:disabled) { background: #dc2626; color: #ffffff; border-color: #b91c1c; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(220, 38, 38, 0.24); }
+    .btn-acao-reverter { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; font-weight: 700; }
+    .btn-acao-reverter:hover:not(:disabled) { background: #2563eb; color: #ffffff; border-color: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24); }
 
     /* Caixa de filtro recolhivel / minimizada */
     .filter-collapse-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 8px; margin-bottom: 12px; }
@@ -164,6 +166,7 @@
     .situacao-fila { background: #e0f2fe; color: #0369a1; }
     .situacao-correcao { background: #fef3c7; color: #92400e; }
     .situacao-concluido { background: #dcfce7; color: #166534; }
+    .situacao-excluido { background: #fee2e2; color: #991b1b; }
     .action-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .corr-box { margin-top: 8px; padding: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; }
     .corr-box input { margin-bottom: 8px; font-size: 0.84rem; }
@@ -178,6 +181,8 @@
     .timeline-step.step-correcao::before { background: #d97706; }
     .timeline-step.step-reenvio::before { background: #7c3aed; }
     .timeline-step.step-concluido::before { background: #16a34a; }
+    .timeline-step.step-excluido::before { background: #dc2626; }
+    .timeline-step.step-revertido::before { background: #2563eb; }
     .timeline-title { font-weight: 700; font-size: 0.75rem; }
     .timeline-time { color: var(--muted); font-size: 0.7rem; }
     .timeline-detail { color: var(--text-soft); font-size: 0.73rem; }
@@ -605,6 +610,7 @@
           <button type="button" id="btnFiltroPendente" class="btn-primary btn-sm" onclick="definirFiltro('Pendente')">Pendentes (<span id="badgeQtdPendentesGestor">0</span>)</button>
           <button type="button" id="btnFiltroEnviadaCorrecao" class="btn-secondary btn-sm" onclick="definirFiltro('Em Correcao')">Enviadas p/ Correcao (<span id="badgeQtdCorrecaoGestor">0</span>)</button>
           <button type="button" id="btnFiltroConcluido" class="btn-secondary btn-sm" onclick="definirFiltro('Concluido')">Concluidas (<span id="badgeQtdConcluidasGestor">0</span>)</button>
+          <button type="button" id="btnFiltroExcluidas" class="btn-secondary btn-sm" onclick="definirFiltro('Excluidas')">Excluidas (<span id="badgeQtdExcluidasGestor">0</span>)</button>
         </div>
         <div id="barraFiltroMesConcluidas" class="action-group hidden" style="margin-bottom:12px; padding:10px; background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:8px;">
           <label for="selectMesAnoConcluidas" style="margin:0;">Mes das concluidas:</label>
@@ -756,7 +762,7 @@
     </div>
     <div class="action-group" style="justify-content:flex-end;">
       <button type="button" class="btn btn-secondary" onclick="fecharModalApagarVisitaGestor()">Cancelar</button>
-      <button id="btnConfirmarApagarVisita" type="button" class="btn btn-warn" style="background:#dc2626;" onclick="confirmarApagarVisitaGestor()">Apagar Definitivamente</button>
+      <button id="btnConfirmarApagarVisita" type="button" class="btn btn-warn" style="background:#dc2626;" onclick="confirmarApagarVisitaGestor()">Apagar Visita</button>
     </div>
   </div>
 </div>
@@ -767,6 +773,7 @@
   const FAZENDAS_BACKUP_KEY = "checklist_fazendas_backup_permanente_v5", FAZENDAS_POR_TECNICO_KEY = "checklist_fazendas_por_tecnico_v5";
   const FAZENDAS_EXCLUIDAS_KEY = "checklist_fazendas_excluidas_v5", VISITAS_EXCLUIDAS_KEY = "checklist_visitas_excluidas_v5";
   const CATALOGO_FAZENDAS_ID = "__CATALOGO_FAZENDAS_GLOBAIS__", CATALOGO_AGENDAMENTOS_ID = "__CATALOGO_AGENDAMENTOS_GLOBAIS__";
+  const CATALOGO_VISITAS_EXCLUIDAS_ID = "__CATALOGO_VISITAS_EXCLUIDAS__";
   const AGENDAMENTOS_EXCLUIDOS_KEY = "checklist_agendamentos_excluidos_v5", AGENDAMENTOS_VISTOS_KEY = "checklist_agendamentos_vistos_v5";
   const RASCUNHOS_KEY = "checklist_rascunhos_v5", RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v5", MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v5";
   const CONFIG_TECNICOS_KEY = "checklist_config_tecnicos_v5", SESSAO_KEY = "checklist_sessao_tecnico_v5", ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v5";
@@ -819,32 +826,102 @@
   function ehRascunhoId(id) { return String(id || "").trim().toUpperCase().startsWith("RASC-"); }
   function ehRegistroSistemaId(id) {
     const k = String(id || "").trim().toUpperCase();
-    return k.startsWith("RASC-") || k === CATALOGO_FAZENDAS_ID || k === CATALOGO_AGENDAMENTOS_ID || k.startsWith("__CATALOGO_");
+    return k.startsWith("RASC-") || k === CATALOGO_FAZENDAS_ID || k === CATALOGO_AGENDAMENTOS_ID || k === CATALOGO_VISITAS_EXCLUIDAS_ID || k.startsWith("__CATALOGO_");
   }
   function escapeAttrJs(val) { return String(val || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
   function escapeHtml(val) { return String(val || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
-  /* CONTROLE DE EXCLUSAO DE VISITAS PELO GESTOR */
-  function lerVisitasExcluidas() {
+  /* CONTROLE SINCRONIZADO DE VISITAS EXCLUIDAS (GESTOR <-> TECNICO + REVERSAO) */
+  function lerMapaVisitasExcluidas() {
     try {
       const raw = JSON.parse(localStorage.getItem(VISITAS_EXCLUIDAS_KEY) || "{}");
       return raw && typeof raw === "object" ? raw : {};
     } catch { return {}; }
   }
-  function registrarVisitaExcluidaLocal(id, motivo) {
-    const mapa = lerVisitasExcluidas();
-    mapa[String(id)] = { motivo: String(motivo || "").trim(), dataHora: formatarDataHoraCurta(new Date().toISOString()), ts: Date.now() };
-    try { localStorage.setItem(VISITAS_EXCLUIDAS_KEY, JSON.stringify(mapa)); } catch {}
+  function salvarMapaVisitasExcluidas(mapa) {
+    try { localStorage.setItem(VISITAS_EXCLUIDAS_KEY, JSON.stringify(mapa || {})); } catch {}
+  }
+  function obterRegistroExclusaoVisita(id) {
+    if (!id) return null;
+    const reg = lerMapaVisitasExcluidas()[String(id)];
+    if (!reg || typeof reg !== "object") return null;
+    if (reg.revertida) return null;
+    return reg;
   }
   function visitaFoiExcluida(id) {
-    if (!id) return false;
-    return Boolean(lerVisitasExcluidas()[String(id)]);
+    return Boolean(obterRegistroExclusaoVisita(id));
+  }
+  function extrairCatalogoVisitasExcluidasDeVisitaSistema(visita) {
+    let lista = [];
+    if (Array.isArray(visita?.respostas)) lista = visita.respostas;
+    else if (typeof visita?.respostas === "string" && visita.respostas.trim()) {
+      try { const p = JSON.parse(visita.respostas); if (Array.isArray(p)) lista = p; } catch {}
+    }
+    for (const item of lista) {
+      if (item && String(item.pergunta || "").trim() === "__catalogo_visitas_excluidas__") {
+        try {
+          const parsed = JSON.parse(String(item.status || "{}"));
+          if (parsed && typeof parsed.excluidas === "object") return parsed;
+        } catch {}
+      }
+    }
+    return null;
+  }
+  async function enviarCatalogoVisitasExcluidasParaNuvem(mapaExcluidas) {
+    if (!estaOnline()) return false;
+    const agoraIso = new Date().toISOString();
+    const dh = formatarDataHoraCurta(agoraIso);
+    const payload = {
+      acao: "criar",
+      id: CATALOGO_VISITAS_EXCLUIDAS_ID,
+      id_visita: CATALOGO_VISITAS_EXCLUIDAS_ID,
+      modelo_nome: "__CATALOGO_VISITAS_EXCLUIDAS__",
+      data_visita: agoraIso.slice(0, 10),
+      data_hora_visita: dh,
+      status: "Sistema",
+      tecnico_ou_produtor: gestorUsuarioAtivo || "gestor",
+      fazenda: "__CATALOGO_VISITAS_EXCLUIDAS__",
+      conformidade_pct: 100,
+      respostas: [{
+        pergunta: "__catalogo_visitas_excluidas__",
+        tipo: "sistema",
+        peso: 0,
+        status: JSON.stringify({ excluidas: mapaExcluidas, atualizadoEm: agoraIso })
+      }],
+      planos_acao: [],
+      observacoes: `Controle de visitas excluidas (${Object.values(mapaExcluidas).filter(x => x && !x.revertida).length} ativas)`
+    };
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    } catch { return false; }
+  }
+  function aplicarCatalogoVisitasExcluidasNuvem(dadosCat) {
+    if (!dadosCat || typeof dadosCat.excluidas !== "object") return;
+    const local = lerMapaVisitasExcluidas();
+    const nuvem = dadosCat.excluidas || {};
+    const mesclado = { ...local };
+    Object.keys(nuvem).forEach(id => {
+      const regN = nuvem[id];
+      const regL = mesclado[id];
+      if (!regN || typeof regN !== "object") return;
+      const tsN = Number(regN.ts || 0);
+      const tsL = Number(regL?.ts || 0);
+      if (!regL || tsN >= tsL) {
+        mesclado[id] = regN;
+      }
+    });
+    salvarMapaVisitasExcluidas(mesclado);
   }
   function abrirModalApagarVisitaGestor(id, fazenda, statusAtual) {
     if (perfilLogado !== "gestor") return;
     pendenciaExclusaoVisita = { id: String(id), fazenda: fazenda || "Propriedade", status: statusAtual || "Pendente" };
     const txt = document.getElementById("textoApagarVisitaGestor");
-    if (txt) txt.textContent = `Voce esta prestes a apagar a visita de "${pendenciaExclusaoVisita.fazenda}" (Status: ${pendenciaExclusaoVisita.status}). Informe a justificativa obrigatoria:`;
+    if (txt) txt.textContent = `Voce esta prestes a apagar a visita de "${pendenciaExclusaoVisita.fazenda}" (Status: ${pendenciaExclusaoVisita.status}). Ela sumira para os tecnicos e ficara na aba Excluidas com opcao de reverter.`;
     const inp = document.getElementById("justificativaApagarVisita");
     if (inp) inp.value = "";
     document.getElementById("modalApagarVisitaGestor")?.classList.remove("hidden");
@@ -864,18 +941,44 @@
       return;
     }
     const { id, fazenda, status } = pendenciaExclusaoVisita;
-    const agora = formatarDataHoraCurta(new Date().toISOString());
+    const agoraTs = Date.now();
+    const agora = formatarDataHoraCurta(new Date(agoraTs).toISOString());
     const btn = document.getElementById("btnConfirmarApagarVisita");
     if (btn) btn.disabled = true;
 
-    registrarVisitaExcluidaLocal(id, justificativa);
-    removerCacheStatusVisita(id);
+    const visitaAlvo = todasVisitas.find(v => String(v.id_visita || v.id) === id) || null;
+    const mapa = lerMapaVisitasExcluidas();
+    mapa[id] = {
+      id,
+      fazenda,
+      statusAnterior: status,
+      motivo: justificativa,
+      excluidoPor: gestorUsuarioAtivo || "gestor",
+      dataHora: agora,
+      ts: agoraTs,
+      revertida: false,
+      snapshot: visitaAlvo ? { ...visitaAlvo } : null
+    };
+    salvarMapaVisitasExcluidas(mapa);
     salvarFila(lerFila().filter(item => String(item.id_visita || item.id) !== id));
-    todasVisitas = todasVisitas.filter(v => String(v.id_visita || v.id) !== id);
+
+    if (visitaAlvo) {
+      const hist = mesclarHistoricosEtapas(construirHistoricoEtapas(visitaAlvo), [{
+        tipo: "excluido",
+        titulo: `Excluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`,
+        dataHora: agora,
+        detalhe: justificativa
+      }]);
+      atualizarVisitaLocal({ ...visitaAlvo, historico_etapas: hist }, true);
+    }
+
     fecharModalApagarVisitaGestor();
     renderizarTabela();
+    renderizarVisaoAcompanhamento();
+    renderizarPlanosGestor();
 
     try {
+      await enviarCatalogoVisitasExcluidasParaNuvem(mapa);
       if (estaOnline()) {
         await fetch(API_URL, {
           method: "POST",
@@ -892,12 +995,90 @@
           })
         });
       }
-      mostrarToast("Visita apagada e justificativa registrada!");
+      mostrarToast("Visita movida para Excluidas e sincronizada!");
     } catch {
-      mostrarToast("Visita removida da fila local.");
+      mostrarToast("Visita movida para Excluidas.");
     } finally {
       if (btn) btn.disabled = false;
     }
+  }
+  async function reverterExclusaoVisitaGestor(id) {
+    if (perfilLogado !== "gestor") return;
+    const chave = String(id || "");
+    const mapa = lerMapaVisitasExcluidas();
+    const reg = mapa[chave];
+    if (!reg) return;
+
+    const agoraTs = Date.now();
+    const agora = formatarDataHoraCurta(new Date(agoraTs).toISOString());
+    const statusRestaurado = reg.statusAnterior && reg.statusAnterior !== "Excluido" ? reg.statusAnterior : "Pendente";
+
+    mapa[chave] = {
+      ...reg,
+      revertida: true,
+      revertidoPor: gestorUsuarioAtivo || "gestor",
+      dataReversao: agora,
+      ts: agoraTs
+    };
+    salvarMapaVisitasExcluidas(mapa);
+
+    let visitaExistente = todasVisitas.find(v => String(v.id_visita || v.id) === chave) || reg.snapshot || null;
+    if (visitaExistente) {
+      const hist = mesclarHistoricosEtapas(construirHistoricoEtapas(visitaExistente), [{
+        tipo: "revertido",
+        titulo: `Exclusao revertida pelo gestor (${gestorUsuarioAtivo || "gestor"})`,
+        dataHora: agora,
+        detalhe: `Visita restaurada para ${statusRestaurado}.`
+      }]);
+      const restaurada = { ...visitaExistente, id: chave, id_visita: chave, status: statusRestaurado, historico_etapas: hist };
+      salvarCacheStatusVisita(chave, { status: statusRestaurado, historico_etapas: hist });
+      atualizarVisitaLocal(restaurada, true);
+    }
+
+    renderizarTabela();
+    renderizarVisaoAcompanhamento();
+    renderizarPlanosGestor();
+
+    try {
+      await enviarCatalogoVisitasExcluidasParaNuvem(mapa);
+      if (estaOnline()) {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            acao: "reverter_exclusao",
+            id: chave,
+            id_visita: chave,
+            status: statusRestaurado,
+            revertido_por: gestorUsuarioAtivo || "gestor",
+            data_reversao: agora
+          })
+        });
+      }
+      mostrarToast(`Visita restaurada para "${statusRestaurado}"!`);
+    } catch {
+      mostrarToast("Visita restaurada localmente.");
+    }
+  }
+  function obterVisitasExcluidasLista() {
+    const mapa = lerMapaVisitasExcluidas();
+    const ids = Object.keys(mapa).filter(id => mapa[id] && !mapa[id].revertida);
+    return ids.map(id => {
+      const reg = mapa[id];
+      const daLista = todasVisitas.find(v => String(v.id_visita || v.id) === id);
+      const base = daLista || reg.snapshot || {
+        id,
+        id_visita: id,
+        fazenda: reg.fazenda || "Propriedade",
+        data_hora_visita: reg.dataHora || "-",
+        tecnico_ou_produtor: "-",
+        entrevistado_nome: "-",
+        status: reg.statusAnterior || "Pendente",
+        conformidade_pct: 0,
+        observacoes: reg.motivo || ""
+      };
+      return { visita: base, exclusao: reg };
+    }).sort((a, b) => Number(b.exclusao.ts || 0) - Number(a.exclusao.ts || 0));
   }
 
   /* FILTROS MINIMIZADOS / RECOLHIVEIS */
@@ -1364,7 +1545,7 @@
   function extrairAssinaturaDeRespostas(respostasBrutas) {
     let lista = []; if (Array.isArray(respostasBrutas)) lista = respostasBrutas; else if (typeof respostasBrutas === "string" && respostasBrutas.trim()) { try { const p = JSON.parse(respostasBrutas); if (Array.isArray(p)) lista = p; } catch {} }
     let assinatura = ""; const respostasVisiveis = [];
-    lista.forEach(item => { if (!item || typeof item !== "object") return; const perg = String(item.pergunta || "").trim(), st = String(item.status || "").trim(); if (perg === "__legendas_fotos__" || perg === "__meta_agendamento__" || perg === "__catalogo_fazendas__" || perg === "__catalogo_agendamentos__") return; if (perg === "__assinatura_tecnico__" || st.startsWith("data:image/")) { const norm = normalizarDataUrlImagem(st); if (norm) assinatura = norm; } else respostasVisiveis.push(item); });
+    lista.forEach(item => { if (!item || typeof item !== "object") return; const perg = String(item.pergunta || "").trim(), st = String(item.status || "").trim(); if (perg === "__legendas_fotos__" || perg === "__meta_agendamento__" || perg === "__catalogo_fazendas__" || perg === "__catalogo_agendamentos__" || perg === "__catalogo_visitas_excluidas__") return; if (perg === "__assinatura_tecnico__" || st.startsWith("data:image/")) { const norm = normalizarDataUrlImagem(st); if (norm) assinatura = norm; } else respostasVisiveis.push(item); });
     return { assinatura, respostasVisiveis };
   }
   function embutirAssinaturaEmRespostas(listaRespostas, ass) { const base = Array.isArray(listaRespostas) ? listaRespostas.filter(r => r && String(r.pergunta || "").trim() !== "__assinatura_tecnico__") : []; const norm = normalizarDataUrlImagem(ass); return norm ? [...base, { pergunta: "__assinatura_tecnico__", tipo: "assinatura", peso: 0, status: norm }] : base; }
@@ -1381,6 +1562,8 @@
     document.getElementById("badgeQtdPendentesGestor").textContent = base.filter(v => { const s = (v.status || "Pendente").trim(); return s !== "Concluido" && s !== "Em Correcao"; }).length;
     document.getElementById("badgeQtdCorrecaoGestor").textContent = base.filter(v => (v.status || "Pendente").trim() === "Em Correcao").length;
     document.getElementById("badgeQtdConcluidasGestor").textContent = base.filter(v => (v.status || "Pendente").trim() === "Concluido").length;
+    const badgeExc = document.getElementById("badgeQtdExcluidasGestor");
+    if (badgeExc) badgeExc.textContent = obterVisitasExcluidasLista().length;
   }
   function atualizarSeletorMesAnoConcluidas() {
     const barra = document.getElementById("barraFiltroMesConcluidas"), sel = document.getElementById("selectMesAnoConcluidas"), btn = document.getElementById("btnVerTodosMesesConcluidas");
@@ -1450,7 +1633,7 @@
   function normalizarMinutoHistorico(t) { const c = formatarDataHoraCurta(t || ""), m = c.match(/^(\d{2}\/\d{2}\/\d{2})\s*-\s*(\d{2}:\d{2})/); return m ? `${m[1]} ${m[2]}` : c.toLowerCase(); }
   function chaveEventoHistorico(ev) { return `${String(ev?.tipo || "enviado").trim().toLowerCase()}|${normalizarMinutoHistorico(ev?.dataHora || "")}`; }
   function parseDataHoraOrdenacao(t) { const raw = String(t || "").trim(); if (!raw || raw === "-") return 0; const br = raw.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:\s*-\s*(\d{2}):(\d{2}))?$/); if (br) return new Date(br[3].length === 2 ? 2000 + Number(br[3]) : Number(br[3]), Number(br[2]) - 1, Number(br[1]), Number(br[4] || 0), Number(br[5] || 0)).getTime() || 0; return new Date(raw).getTime() || 0; }
-  function pesoEtapaHistorico(tipo) { const o = { enviado: 1, correcao: 2, reenvio: 3, edicao_gestor: 4, concluido: 5 }; return o[String(tipo || "").trim().toLowerCase()] || 9; }
+  function pesoEtapaHistorico(tipo) { const o = { enviado: 1, correcao: 2, reenvio: 3, edicao_gestor: 4, concluido: 5, excluido: 6, revertido: 7 }; return o[String(tipo || "").trim().toLowerCase()] || 9; }
   function mesclarHistoricosEtapas(a, b) { const m = new Map(); [a, b].forEach(arr => Array.isArray(arr) && arr.forEach(ev => { if (!ev || typeof ev !== "object") return; const t = String(ev.tipo || "enviado").trim().toLowerCase(); const n = { tipo: t === "edicao_gestor" ? "edicao_gestor" : t, titulo: String(ev.titulo || "Atualizacao").trim(), dataHora: formatarDataHoraCurta(ev.dataHora || ""), detalhe: String(ev.detalhe || "").trim() }; const k = chaveEventoHistorico(n); if (!k) return; const ant = m.get(k); if (!ant || n.titulo.length > ant.titulo.length || n.detalhe.length > ant.detalhe.length) m.set(k, n); })); return Array.from(m.values()).sort((x, y) => { const d = parseDataHoraOrdenacao(x.dataHora) - parseDataHoraOrdenacao(y.dataHora); return d !== 0 ? d : pesoEtapaHistorico(x.tipo) - pesoEtapaHistorico(y.tipo); }); }
   function construirHistoricoEtapas(v) {
     const d = [], dt = formatarDataHoraCurta(v?.data_hora_visita || v?.data_visita);
@@ -1871,7 +2054,22 @@
   function limparFormulario() { atualizarTravaCampoTecnico(); document.getElementById("fazenda").value = tecnicoFazendaFixa || ""; document.getElementById("entrevistadoNome").value = ""; document.getElementById("entrevistadoCargo").value = ""; document.getElementById("gps").value = ""; document.getElementById("observacoes").value = ""; if (document.getElementById("justificativaNaoRealizada")) document.getElementById("justificativaNaoRealizada").value = ""; if (document.getElementById("previewFotoNaoRealizada")) document.getElementById("previewFotoNaoRealizada").innerHTML = ""; fotosAnexadas = []; limparAssinaturaTecnico(); atualizarLegendaAssinaturaProdutor(); renderizarPreviewFotos(); onAlterarDadosEtapa1(); iniciarChecklist(); irParaEtapaCampo(1); }
   function montarLinksFotosHtml(s) { const imgs = extrairImagensVisita({ fotos_links: s }); if (!imgs.length) return `<span style="color:var(--muted);">Sem foto</span>`; return imgs.map((img, i) => `<a href="${escapeHtml(img.original || img.src)}" target="_blank" style="color:#0284c7;font-weight:700;">Ver Foto ${imgs.length > 1 ? i + 1 : ""}</a>`).join(" • "); }
 
-  function abrirModalVisita(id) { const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id)); if (!v) return; modalDetalhesVisitaId = String(v.id_visita || v.id); const g = perfilLogado === "gestor"; document.getElementById("btnGerarPdfModal").classList.toggle("hidden", !g); document.getElementById("btnAbrirEditarDeDetalhes").classList.toggle("hidden", !g); document.getElementById("modalTituloVisita").textContent = `${v.fazenda || "Detalhes"} • ${v.modelo_nome || "Checklist"}`; const lr = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis, lp = Array.isArray(v.planos_acao) ? v.planos_acao : [], ass = obterAssinaturaVisita(v), imgs = extrairImagensVisita(v); const thumbsHtml = imgs.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:8px;">${imgs.map(im => `<a href="${escapeHtml(im.original || im.src)}" target="_blank" style="display:block;border:1px solid var(--border);border-radius:7px;padding:4px;background:#fff;text-decoration:none;color:var(--text-soft);"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label)}" referrerpolicy="no-referrer" style="width:100%;height:84px;object-fit:cover;border-radius:5px;background:#f1f5f9;" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${escapeAttrJs(im.original)}';}" /><div style="font-size:0.72rem;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(im.label)}</div></a>`).join("")}</div>` : ""; document.getElementById("modalCorpoVisita").innerHTML = `<div style="margin-bottom:10px;font-size:0.84rem;color:var(--text-soft);"><strong>Tecnico:</strong> ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))} • <strong>Produtor:</strong> ${escapeHtml(v.entrevistado_nome || "-")} (${escapeHtml(v.entrevistado_cargo || "-")}) • <strong>Nota:</strong> ${obterNotaVisita(v)}/100 pts • <strong>Data:</strong> ${formatarDataHoraCurta(v.data_hora_visita)}</div>${v.motivo_correcao ? `<div class="corr-box"><strong>Motivo da correcao:</strong> ${escapeHtml(v.motivo_correcao)}</div>` : ""}<div style="margin-bottom:10px;">${renderizarPastaObservacoesHtml(v, "modal")}</div>${lr.map((r, i) => { const p = lp.find(x => x.item === r.pergunta); return `<div class="detalhe-item"><strong>${escapeHtml(r.pergunta || `Item ${i + 1}`)}</strong>: <span class="${(r.status === "Conforme" || r.status === "Sim") ? "pill-ok" : "pill-warn"}">${escapeHtml(r.status || "-")}</span>${r.nota ? `<div style="color:#0369a1;font-size:0.8rem;margin-top:4px;"><strong>Comentario:</strong> ${escapeHtml(r.nota)}</div>` : ""}${p?.acao ? `<div style="color:#b45309;font-size:0.82rem;margin-top:4px;"><strong>Plano:</strong> ${escapeHtml(p.acao)}${p.responsavel ? ` • Resp.: ${escapeHtml(p.responsavel)}` : ""}${p.prazo ? ` • Prazo: ${escapeHtml(p.prazo)}` : ""}</div>` : ""}</div>`; }).join("")}<div style="margin-top:10px;"><strong>Evidencias (${imgs.length}):</strong> ${montarLinksFotosHtml(v.fotos_links)}${thumbsHtml}</div><div style="margin-top:12px;"><strong>Assinatura do Produtor:</strong><br>${ass ? `<img src="${escapeHtml(ass)}" style="max-height:95px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding:4px;margin-top:4px;" />` : `<span style="color:var(--muted);font-size:0.82rem;">Nao disponivel</span>`}</div>`; document.getElementById("modalVerVisita").classList.remove("hidden"); }
+  function abrirModalVisita(id) {
+    const k = String(id);
+    const regExc = obterRegistroExclusaoVisita(k);
+    const v = todasVisitas.find(x => String(x.id_visita || x.id) === k) || regExc?.snapshot;
+    if (!v) return;
+    modalDetalhesVisitaId = String(v.id_visita || v.id || k);
+    const g = perfilLogado === "gestor";
+    document.getElementById("btnGerarPdfModal").classList.toggle("hidden", !g);
+    document.getElementById("btnAbrirEditarDeDetalhes").classList.toggle("hidden", !g || Boolean(regExc));
+    document.getElementById("modalTituloVisita").textContent = `${v.fazenda || "Detalhes"} • ${v.modelo_nome || "Checklist"}`;
+    const lr = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis, lp = Array.isArray(v.planos_acao) ? v.planos_acao : [], ass = obterAssinaturaVisita(v), imgs = extrairImagensVisita(v);
+    const thumbsHtml = imgs.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:8px;">${imgs.map(im => `<a href="${escapeHtml(im.original || im.src)}" target="_blank" style="display:block;border:1px solid var(--border);border-radius:7px;padding:4px;background:#fff;text-decoration:none;color:var(--text-soft);"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label)}" referrerpolicy="no-referrer" style="width:100%;height:84px;object-fit:cover;border-radius:5px;background:#f1f5f9;" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${escapeAttrJs(im.original)}';}" /><div style="font-size:0.72rem;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(im.label)}</div></a>`).join("")}</div>` : "";
+    const bannerExclusao = regExc ? `<div class="encerrar-box" style="margin-bottom:10px;"><strong>Visita Excluida em ${escapeHtml(regExc.dataHora || "-")} por ${escapeHtml(regExc.excluidoPor || "gestor")}:</strong><br><span style="font-size:0.84rem;">${escapeHtml(regExc.motivo || "-")}</span></div>` : "";
+    document.getElementById("modalCorpoVisita").innerHTML = `${bannerExclusao}<div style="margin-bottom:10px;font-size:0.84rem;color:var(--text-soft);"><strong>Tecnico:</strong> ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))} • <strong>Produtor:</strong> ${escapeHtml(v.entrevistado_nome || "-")} (${escapeHtml(v.entrevistado_cargo || "-")}) • <strong>Nota:</strong> ${obterNotaVisita(v)}/100 pts • <strong>Data:</strong> ${formatarDataHoraCurta(v.data_hora_visita)}</div>${v.motivo_correcao ? `<div class="corr-box"><strong>Motivo da correcao:</strong> ${escapeHtml(v.motivo_correcao)}</div>` : ""}<div style="margin-bottom:10px;">${renderizarPastaObservacoesHtml(v, "modal")}</div>${lr.map((r, i) => { const p = lp.find(x => x.item === r.pergunta); return `<div class="detalhe-item"><strong>${escapeHtml(r.pergunta || `Item ${i + 1}`)}</strong>: <span class="${(r.status === "Conforme" || r.status === "Sim") ? "pill-ok" : "pill-warn"}">${escapeHtml(r.status || "-")}</span>${r.nota ? `<div style="color:#0369a1;font-size:0.8rem;margin-top:4px;"><strong>Comentario:</strong> ${escapeHtml(r.nota)}</div>` : ""}${p?.acao ? `<div style="color:#b45309;font-size:0.82rem;margin-top:4px;"><strong>Plano:</strong> ${escapeHtml(p.acao)}${p.responsavel ? ` • Resp.: ${escapeHtml(p.responsavel)}` : ""}${p.prazo ? ` • Prazo: ${escapeHtml(p.prazo)}` : ""}</div>` : ""}</div>`; }).join("")}<div style="margin-top:10px;"><strong>Evidencias (${imgs.length}):</strong> ${montarLinksFotosHtml(v.fotos_links)}${thumbsHtml}</div><div style="margin-top:12px;"><strong>Assinatura do Produtor:</strong><br>${ass ? `<img src="${escapeHtml(ass)}" style="max-height:95px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding:4px;margin-top:4px;" />` : `<span style="color:var(--muted);font-size:0.82rem;">Nao disponivel</span>`}</div>`;
+    document.getElementById("modalVerVisita").classList.remove("hidden");
+  }
   function fecharModalVisita() { modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
   function abrirEdicaoGestorDoModal() { if (modalDetalhesVisitaId && perfilLogado === "gestor") { const id = modalDetalhesVisitaId; fecharModalVisita(); abrirModalEdicaoUnificado(id, "gestor"); } }
 
@@ -1949,7 +2147,15 @@
     return rest.length === 0;
   }
 
-  function atualizarVisitaLocal(n) { const id = String(n.id_visita || n.id || ""); if (!id || ehRegistroSistemaId(id) || visitaFoiExcluida(id)) return; const idx = todasVisitas.findIndex(v => String(v.id_visita || v.id) === id); todasVisitas[idx >= 0 ? idx : todasVisitas.length] = mesclarVisitaComCacheStatus(n, idx >= 0 ? todasVisitas[idx] : null); if (abaAtiva === "gestor") renderizarTabela(); if (abaAtiva === "acompanhamento") renderizarVisaoAcompanhamento(); }
+  function atualizarVisitaLocal(n, permitirExcluida = false) {
+    const id = String(n.id_visita || n.id || "");
+    if (!id || ehRegistroSistemaId(id)) return;
+    if (!permitirExcluida && visitaFoiExcluida(id)) return;
+    const idx = todasVisitas.findIndex(v => String(v.id_visita || v.id) === id);
+    todasVisitas[idx >= 0 ? idx : todasVisitas.length] = mesclarVisitaComCacheStatus(n, idx >= 0 ? todasVisitas[idx] : null);
+    if (abaAtiva === "gestor") renderizarTabela();
+    if (abaAtiva === "acompanhamento") renderizarVisaoAcompanhamento();
+  }
   function obterAbaAnteriorMobile() { return perfilLogado === "gestor" ? ["gestor", "agendamentos_gestor", "planos_gestor", "fazendas_globais", "modelos", "config_tecnicos"] : ["campo", "agendamentos_tecnico", "rascunhos", "acompanhamento"]; }
   function ciclarAbaMobile(d) { const l = obterAbaAnteriorMobile(), idx = Math.max(0, l.indexOf(abaAtiva)); mudarAba(l[(idx + d + l.length) % l.length]); }
   function mudarAba(aba) {
@@ -1990,7 +2196,15 @@
       if (etapaCampoAtual === 3) setTimeout(inicializarCanvasAssinatura, 40);
     }
   }
-  function definirFiltro(f) { filtroAtual = f; document.getElementById("btnFiltroPendente").className = f === "Pendente" ? "btn-primary btn-sm" : "btn-secondary btn-sm"; document.getElementById("btnFiltroEnviadaCorrecao").className = f === "Em Correcao" ? "btn-primary btn-sm" : "btn-secondary btn-sm"; document.getElementById("btnFiltroConcluido").className = f === "Concluido" ? "btn-primary btn-sm" : "btn-secondary btn-sm"; renderizarTabela(); }
+  function definirFiltro(f) {
+    filtroAtual = f;
+    document.getElementById("btnFiltroPendente").className = f === "Pendente" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+    document.getElementById("btnFiltroEnviadaCorrecao").className = f === "Em Correcao" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+    document.getElementById("btnFiltroConcluido").className = f === "Concluido" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+    const btnExc = document.getElementById("btnFiltroExcluidas");
+    if (btnExc) btnExc.className = f === "Excluidas" ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+    renderizarTabela();
+  }
   function abrirCorrecao(id) { correcaoAbertaId = correcaoAbertaId === id ? null : id; renderizarTabela(); }
   async function confirmarCorrecao(id) { if (perfilLogado !== "gestor") return; const m = document.getElementById(`motivo_${id}`).value.trim(); if (!m) { mostrarToast("Digite o motivo."); return; } const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id)), agora = formatarDataHoraCurta(new Date().toISOString()); correcaoAbertaId = null; const h = mesclarHistoricosEtapas(construirHistoricoEtapas(v), [{ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`, dataHora: agora, detalhe: m }]); salvarCacheStatusVisita(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h }); if (v) atualizarVisitaLocal({ ...v, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h }); try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "correcao", id, id_visita: id, motivo: m, motivo_correcao: m, data_correcao: agora, historico_etapas: h }) }); } catch {} }
   function solicitarConfirmacaoConclusao(id, f) { if (perfilLogado === "gestor") { pendenciaConclusao = { id, fazenda: f }; document.getElementById("textoConfirmarConclusao").textContent = `Deseja mesmo concluir "${f}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); } }
@@ -2034,14 +2248,21 @@
           }
         }
 
+        const registrosCatalogoExc = j.visitas.filter(v => String(v?.id_visita || v?.id || v?.fazenda || "").trim() === CATALOGO_VISITAS_EXCLUIDAS_ID);
+        if (registrosCatalogoExc.length > 0) {
+          const maisRecenteExc = registrosCatalogoExc.sort((a, b) => parseDataHoraOrdenacao(b.data_hora_visita || b.data_visita) - parseDataHoraOrdenacao(a.data_hora_visita || a.data_visita))[0];
+          const dadosExc = extrairCatalogoVisitasExcluidasDeVisitaSistema(maisRecenteExc);
+          if (dadosExc) aplicarCatalogoVisitasExcluidasNuvem(dadosExc);
+        }
+
         const m = new Map();
         todasVisitas.forEach(v => {
           const id = String(v.id_visita || v.id || "");
-          if (id && !ehRegistroSistemaId(id) && !visitaFoiExcluida(id)) m.set(id, v);
+          if (id && !ehRegistroSistemaId(id)) m.set(id, v);
         });
         j.visitas.forEach(v => {
           const id = String(v.id_visita || v.id || "");
-          if (id && !ehRegistroSistemaId(id) && !visitaFoiExcluida(id)) m.set(id, mesclarVisitaComCacheStatus(v, m.get(id) || null));
+          if (id && !ehRegistroSistemaId(id)) m.set(id, mesclarVisitaComCacheStatus(v, m.get(id) || null));
         });
         todasVisitas = Array.from(m.values());
         renderizarSelectFazendas();
@@ -2057,8 +2278,54 @@
   function renderizarPlanosGestor() { const tb = document.getElementById("tabelaPlanosGestor"); if (!tb) return; const l = []; todasVisitas.forEach(v => { if (!ehRegistroSistemaId(v.id_visita || v.id) && !visitaFoiExcluida(v.id_visita || v.id) && Array.isArray(v.planos_acao)) v.planos_acao.forEach(p => p?.acao && l.push({ data: formatarDataHoraCurta(v.data_hora_visita), fazenda: v.fazenda || "-", produtor: v.entrevistado_nome || "-", item: p.item || "-", acao: p.acao, situacao: v.status || "Pendente" })); }); tb.innerHTML = l.length ? l.map(p => `<tr><td class="data-hora-cell">${formatarDataHoraDuasLinhas(p.data)}</td><td><strong>${escapeHtml(p.fazenda)}</strong><br><small style="color:var(--muted);">${escapeHtml(p.produtor)}</small></td><td>${escapeHtml(p.item)}</td><td><strong>${escapeHtml(p.acao)}</strong></td><td><span class="situacao-badge ${p.situacao === "Concluido" ? "situacao-concluido" : "situacao-fila"}">${p.situacao}</span></td></tr>`).join("") : `<tr><td colspan="5" style="color:var(--muted);">Nenhum plano de acao registrado.</td></tr>`; }
   function renderizarTabela() {
     atualizarBadgeFiltroGestorAtivo();
-    atualizarContadoresAbasGestor(); atualizarSeletorMesAnoConcluidas(); const tb = document.getElementById("tabelaVisitas");
+    atualizarContadoresAbasGestor();
+    atualizarSeletorMesAnoConcluidas();
+    const tb = document.getElementById("tabelaVisitas");
     const fazendaFiltro = (document.getElementById("filtroGestorFazenda")?.value || "").trim().toLowerCase(), tecFiltro = (document.getElementById("filtroGestorTecnico")?.value || "").trim().toLowerCase(), regiaoFiltro = (document.getElementById("filtroGestorRegiao")?.value || "").trim().toLowerCase(), codigoFiltro = (document.getElementById("filtroGestorCodigo")?.value || "").trim().toLowerCase(), dataDe = (document.getElementById("filtroGestorDe")?.value || "").trim(), dataAte = (document.getElementById("filtroGestorAte")?.value || "").trim();
+
+    if (filtroAtual === "Excluidas") {
+      const listaExc = obterVisitasExcluidasLista().filter(({ visita: v, exclusao: ex }) => {
+        const id = String(v.id_visita || v.id || ex.id || "");
+        if (fazendaFiltro && String(v.fazenda || "").trim().toLowerCase() !== fazendaFiltro) return false;
+        if (tecFiltro && resolverNomeTecnicoExibicao(v.tecnico_ou_produtor).toLowerCase() !== tecFiltro) return false;
+        if (regiaoFiltro && !`${v.fazenda || ""} ${v.observacoes || ""} ${ex.motivo || ""}`.toLowerCase().includes(regiaoFiltro)) return false;
+        if (codigoFiltro && !`${id} ${v.fazenda || ""} ${v.entrevistado_nome || ""} ${ex.motivo || ""}`.toLowerCase().includes(codigoFiltro)) return false;
+        const iso = extrairIsoDataVisita(v);
+        if (dataDe && iso && iso < dataDe) return false;
+        if (dataAte && iso && iso > dataAte) return false;
+        return true;
+      });
+      if (!listaExc.length) {
+        tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita excluida encontrada.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = listaExc.map(({ visita: v, exclusao: ex }) => {
+        const id = String(v.id_visita || v.id || ex.id || "");
+        const n = obterNotaVisita(v);
+        const nt = resolverNomeTecnicoExibicao(v.tecnico_ou_produtor);
+        return `<tr>
+          <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita || ex.dataHora)}</td>
+          <td>
+            <strong>${escapeHtml(v.fazenda || ex.fazenda || "-")}</strong><br>
+            <small style="color:var(--muted);">${escapeHtml(nt)} • ${escapeHtml(v.entrevistado_nome || "-")}</small><br>
+            <small style="color:#b91c1c; font-weight:600;">Motivo: ${escapeHtml(ex.motivo || "-")}</small>
+          </td>
+          <td>
+            <span class="situacao-badge situacao-excluido">Excluida em ${escapeHtml(ex.dataHora || "-")}</span>
+            <div style="margin-top:4px;">${renderizarPastaObservacoesHtml(v, "gestor_exc")}</div>
+          </td>
+          <td><span class="${n >= 80 ? "pill-ok" : "pill-warn"}">${n}/100 pts</span><br>${montarLinksFotosHtml(v.fotos_links)}</td>
+          <td>
+            <div class="action-group">
+              <button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoVisitaGestor('${escapeAttrJs(id)}')">↩ Reverter</button>
+              <button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+      return;
+    }
+
     const l = todasVisitas.filter(v => {
       const id = String(v.id_visita || v.id || "");
       if (ehRegistroSistemaId(id) || visitaFoiExcluida(id)) return false;

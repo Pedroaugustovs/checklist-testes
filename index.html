@@ -733,6 +733,7 @@
   const FILA_KEY = "checklist_visitas_fila_v5", STATUS_CACHE_KEY = "checklist_status_cache_v5", FAZENDAS_KEY = "checklist_fazendas_cadastradas_v5";
   const FAZENDAS_BACKUP_KEY = "checklist_fazendas_backup_permanente_v5", FAZENDAS_POR_TECNICO_KEY = "checklist_fazendas_por_tecnico_v5";
   const FAZENDAS_EXCLUIDAS_KEY = "checklist_fazendas_excluidas_v5", VISITAS_EXCLUIDAS_KEY = "checklist_visitas_excluidas_v5";
+  const CATALOGO_FAZENDAS_ID = "__CATALOGO_FAZENDAS_GLOBAIS__";
   const RASCUNHOS_KEY = "checklist_rascunhos_v5", RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v5", MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v5";
   const CONFIG_TECNICOS_KEY = "checklist_config_tecnicos_v5", SESSAO_KEY = "checklist_sessao_tecnico_v5", ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v5";
   const AGENDAMENTOS_KEY = "checklist_agendamentos_gestor_v5", INTERVALO_AUTO_MS = 10000;
@@ -1184,6 +1185,76 @@
   function alternarQrAuthenticator() { const p = document.getElementById("qrAuthenticatorPanel"), l = document.getElementById("loginLayout"); if (!p.classList.contains("hidden")) { p.classList.add("hidden"); l.classList.add("single-col"); return; } const g = obterGestorPorIdentificador(document.getElementById("loginIdentificadorGestor").value); if (!g) { mostrarToast("Digite um usuario ou e-mail autorizado."); return; } p.classList.remove("hidden"); l.classList.remove("single-col"); document.getElementById("qrSecretLabel").textContent = g.totpSecret; const h = document.getElementById("qrcodeContainer"); if (h && typeof QRCode !== "undefined") { h.innerHTML = ""; new QRCode(h, { text: `otpauth://totp/${encodeURIComponent("Checklist testes:" + g.usuario)}?secret=${g.totpSecret}&issuer=Checklist%20testes`, width: 140, height: 140 }); } }
 
   /* FAZENDAS GLOBAIS COM TOMBSTONE DE EXCLUSAO E SINCRONIZACAO COMPLETA ENTRE GESTOR E TECNICOS */
+  function ehRegistroCatalogoFazendas(v) {
+    const id = String(v?.id_visita || v?.id || "").trim();
+    const modelo = String(v?.modelo_nome || "").trim();
+    return id === CATALOGO_FAZENDAS_ID || modelo === "__catalogo_fazendas__";
+  }
+  function extrairCatalogoFazendasDeVisitas(listaVisitas) {
+    if (!Array.isArray(listaVisitas)) return null;
+    let melhor = null;
+    listaVisitas.forEach(v => {
+      if (!ehRegistroCatalogoFazendas(v)) return;
+      let payload = null;
+      if (typeof v?.observacoes === "string" && v.observacoes.trim().startsWith("{")) {
+        try { payload = JSON.parse(v.observacoes); } catch {}
+      }
+      if (!payload && Array.isArray(v?.respostas)) {
+        const itemMeta = v.respostas.find(r => String(r?.pergunta || "").trim() === "__catalogo_fazendas__");
+        if (itemMeta?.status) { try { payload = JSON.parse(String(itemMeta.status)); } catch {} }
+      }
+      if (!payload && typeof v?.respostas === "string" && v.respostas.trim()) {
+        try {
+          const arr = JSON.parse(v.respostas);
+          const itemMeta = Array.isArray(arr) ? arr.find(r => String(r?.pergunta || "").trim() === "__catalogo_fazendas__") : null;
+          if (itemMeta?.status) payload = JSON.parse(String(itemMeta.status));
+        } catch {}
+      }
+      if (!payload || typeof payload !== "object") return;
+      const ts = Number(payload.timestamp || 0);
+      if (!melhor || ts >= melhor.timestamp) {
+        melhor = {
+          timestamp: ts,
+          fazendas: Array.isArray(payload.fazendas) ? payload.fazendas.map(x => String(x || "").trim()).filter(Boolean) : [],
+          excluidas: payload.excluidas && typeof payload.excluidas === "object" ? payload.excluidas : {}
+        };
+      }
+    });
+    return melhor;
+  }
+  function aplicarCatalogoRemotoFazendas(dadosRemotos, tsRemoto = 0) {
+    if (!dadosRemotos || typeof dadosRemotos !== "object") return false;
+    const excLocal = lerFazendasExcluidas();
+    const excRemoto = dadosRemotos.excluidas && typeof dadosRemotos.excluidas === "object" ? dadosRemotos.excluidas : {};
+    const excMesclado = { ...excLocal };
+    Object.entries(excRemoto).forEach(([k, v]) => {
+      const key = String(k || "").trim().toLowerCase();
+      if (key) excMesclado[key] = Math.max(Number(excMesclado[key] || 0), Number(v || 0));
+    });
+    salvarFazendasExcluidas(excMesclado);
+
+    const listaRemota = Array.isArray(dadosRemotos.fazendas) ? dadosRemotos.fazendas.map(x => String(x || "").trim()).filter(Boolean) : [];
+    let bkLocal = null;
+    try { bkLocal = JSON.parse(localStorage.getItem(FAZENDAS_BACKUP_KEY) || "null"); } catch {}
+    const tsLocal = Number(bkLocal?.timestamp || 0);
+    const tsFinal = Math.max(Number(tsRemoto || dadosRemotos.timestamp || 0), tsLocal);
+
+    // Se o catalogo remoto e mais recente ou autoritativo, prevalece exatamente (inclusive quando esta vazio = 0 fazendas)
+    const usarExatoRemoto = Number(tsRemoto || dadosRemotos.timestamp || 0) >= tsLocal;
+    const base = usarExatoRemoto ? listaRemota : [...lerFazendasSalvas(""), ...listaRemota];
+    const limpa = persistirBackupFazendas(base, "sync_catalogo", tsFinal || Date.now());
+
+    try {
+      const m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}");
+      Object.keys(m).forEach(k => {
+        m[k] = usarExatoRemoto
+          ? [...limpa]
+          : (m[k] || []).filter(f => !excMesclado[String(f || "").trim().toLowerCase()]);
+      });
+      localStorage.setItem(FAZENDAS_POR_TECNICO_KEY, JSON.stringify(m));
+    } catch {}
+    return true;
+  }
   function lerFazendasExcluidas() {
     try {
       const raw = JSON.parse(localStorage.getItem(FAZENDAS_EXCLUIDAS_KEY) || "{}");
@@ -1234,12 +1305,8 @@
     try { g = JSON.parse(localStorage.getItem(FAZENDAS_KEY) || "[]"); } catch {}
     const exc = lerFazendasExcluidas();
     const backup = lerBackupFazendas();
-    const dasVisitas = (todasVisitas || [])
-      .filter(v => !visitaFoiExcluida(v?.id_visita || v?.id))
-      .map(v => String(v?.fazenda || "").trim())
-      .filter(Boolean);
     const mapaUnico = new Map();
-    [...(m[chavePerfilTecnico(n)] || []), ...(Array.isArray(g) ? g : []), ...backup, ...dasVisitas].forEach(x => {
+    [...(Array.isArray(g) ? g : []), ...backup, ...(m[chavePerfilTecnico(n)] || [])].forEach(x => {
       const limpo = String(x || "").trim();
       if (!limpo) return;
       const k = limpo.toLowerCase();
@@ -1279,57 +1346,67 @@
     if (!estaOnline()) return false;
     try {
       const exc = lerFazendasExcluidas();
-      const r = await fetch(API_URL, {
+      const pacote = { fazendas: lista, excluidas: exc, timestamp: Number(ts), atualizadoEm: new Date(ts).toISOString() };
+      const serializado = JSON.stringify(pacote);
+      const dh = formatarDataHoraCurta(new Date(ts).toISOString());
+
+      // 1) Envia para endpoint dedicado (se existir no Apps Script)
+      const p1 = fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ acao: "salvar_fazendas_globais", ...pacote })
+      }).catch(() => null);
+
+      // 2) Espelha como registro oculto de catalogo na planilha principal para garantir sincronizacao imediata entre qualquer dispositivo
+      const p2 = fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          acao: "salvar_fazendas_globais",
-          fazendas: lista,
-          excluidas: exc,
-          timestamp: Number(ts),
-          atualizadoEm: new Date(ts).toISOString()
+          acao: "criar",
+          id: CATALOGO_FAZENDAS_ID,
+          id_visita: CATALOGO_FAZENDAS_ID,
+          modelo_nome: "__catalogo_fazendas__",
+          data_visita: new Date(ts).toISOString().slice(0, 10),
+          data_hora_visita: dh,
+          status: "Catalogo",
+          tecnico_ou_produtor: "sistema",
+          fazenda: "__CATALOGO__",
+          observacoes: serializado,
+          respostas: [{ pergunta: "__catalogo_fazendas__", tipo: "meta", peso: 0, status: serializado }]
         })
-      });
-      return r.ok;
+      }).catch(() => null);
+
+      const [r1, r2] = await Promise.all([p1, p2]);
+      return Boolean((r1 && r1.ok) || (r2 && r2.ok));
     } catch { return false; }
   }
   async function sincronizarFazendasGlobaisNuvem(sil = true) {
     if (!estaOnline() || sincronizandoFazendas) return;
     sincronizandoFazendas = true;
     try {
-      const resp = await fetch(`${API_URL}?acao=listar_fazendas_globais&v=${Date.now()}`, { cache: "no-store" });
-      const json = await resp.json().catch(() => null);
-      const excLocal = lerFazendasExcluidas();
-      const excNuvem = json?.excluidas && typeof json.excluidas === "object" ? json.excluidas : {};
-      const excMesclado = { ...excLocal };
-      Object.entries(excNuvem).forEach(([k, v]) => {
-        const key = String(k || "").trim().toLowerCase();
-        if (key) excMesclado[key] = Math.max(Number(excMesclado[key] || 0), Number(v || 0));
-      });
-      salvarFazendasExcluidas(excMesclado);
+      const [respCat, respVis] = await Promise.all([
+        fetch(`${API_URL}?acao=listar_fazendas_globais&v=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+        fetch(`${API_URL}?acao=listar&v=${Date.now()}`, { cache: "no-store" }).catch(() => null)
+      ]);
+      const jsonCat = respCat ? await respCat.json().catch(() => null) : null;
+      const jsonVis = respVis ? await respVis.json().catch(() => null) : null;
 
-      const nuvemLista = Array.isArray(json?.fazendas) ? json.fazendas : [];
-      const tsNuvem = Number(json?.timestamp || (json?.atualizadoEm ? new Date(json.atualizadoEm).getTime() : 0) || Date.now());
-      let bkLocal = null;
-      try { bkLocal = JSON.parse(localStorage.getItem(FAZENDAS_BACKUP_KEY) || "null"); } catch {}
-      const tsLocal = Number(bkLocal?.timestamp || 0);
+      const visList = Array.isArray(jsonVis?.visitas) ? jsonVis.visitas : [];
+      const catEmVisitas = extrairCatalogoFazendasDeVisitas(visList);
 
-      // Se a nuvem tem catalogo mais recente, aplica exato (refletindo exclusoes do gestor); senao mescla preservando adicoes recentes
-      const baseCombinada = (nuvemLista.length > 0 && tsNuvem >= tsLocal)
-        ? nuvemLista
-        : [...lerFazendasSalvas(""), ...nuvemLista];
+      const temCatDireto = jsonCat && (Array.isArray(jsonCat.fazendas) || (jsonCat.excluidas && typeof jsonCat.excluidas === "object"));
+      const tsDireto = temCatDireto ? Number(jsonCat.timestamp || (jsonCat.atualizadoEm ? new Date(jsonCat.atualizadoEm).getTime() : 0) || 0) : 0;
+      const tsVisitas = catEmVisitas ? Number(catEmVisitas.timestamp || 0) : 0;
 
-      const mesclada = persistirBackupFazendas(baseCombinada, "sync_nuvem", Math.max(tsNuvem, tsLocal, Date.now()));
-      try {
-        const m = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}");
-        Object.keys(m).forEach(k => {
-          m[k] = (m[k] || []).filter(f => !excMesclado[String(f || "").trim().toLowerCase()]);
-        });
-        localStorage.setItem(FAZENDAS_POR_TECNICO_KEY, JSON.stringify(m));
-      } catch {}
+      if (catEmVisitas && tsVisitas >= tsDireto) {
+        aplicarCatalogoRemotoFazendas(catEmVisitas, tsVisitas);
+      } else if (temCatDireto) {
+        aplicarCatalogoRemotoFazendas(jsonCat, tsDireto);
+      }
+
       renderizarSelectFazendas();
       renderizarListaFazendasGlobais();
-      if (!sil) mostrarToast(`Fazendas sincronizadas (${mesclada.length}).`);
+      if (!sil) mostrarToast(`Fazendas sincronizadas (${lerFazendasSalvas("").length}).`);
     } catch {} finally {
       sincronizandoFazendas = false;
     }
@@ -1500,29 +1577,26 @@
     if (!estaOnline() || atualizandoDados) { renderizarTabela(); return; } atualizandoDados = true;
     try {
       const resp = await fetch(`${API_URL}?acao=listar&v=${Date.now()}`, { cache: "no-store" }); const json = await resp.json().catch(() => null), lista = Array.isArray(json?.visitas) ? json.visitas : [];
+      const catRemoto = extrairCatalogoFazendasDeVisitas(lista);
+      if (catRemoto) aplicarCatalogoRemotoFazendas(catRemoto, catRemoto.timestamp);
       const antMap = new Map(todasVisitas.map(v => [String(v.id_visita || v.id), v])), mesclados = new Map();
       lista.forEach(v => {
         const id = String(v.id_visita || v.id || "").trim();
-        if (!id || ehRascunhoId(id) || visitaFoiExcluida(id)) return;
+        if (!id || ehRascunhoId(id) || ehRegistroCatalogoFazendas(v) || visitaFoiExcluida(id)) return;
         const stNuvem = String(v.status || "").trim();
-        if (stNuvem === "Excluida" || stNuvem === "Apagada") return;
+        if (stNuvem === "Excluida" || stNuvem === "Apagada" || stNuvem === "Catalogo") return;
         mesclados.set(id, mesclarVisitaComCacheStatus(v, antMap.get(id) || null));
       });
       todasVisitas.forEach(v => {
         const id = String(v.id_visita || v.id || "").trim();
-        if (id && !ehRascunhoId(id) && !visitaFoiExcluida(id) && !mesclados.has(id)) mesclados.set(id, mesclarVisitaComCacheStatus(v, null));
+        if (id && !ehRascunhoId(id) && !ehRegistroCatalogoFazendas(v) && !visitaFoiExcluida(id) && !mesclados.has(id)) mesclados.set(id, mesclarVisitaComCacheStatus(v, null));
       });
       lerFila().forEach(p => {
         const id = String(p.id_visita || p.id || "").trim();
-        if (!id || ehRascunhoId(id) || visitaFoiExcluida(id)) return;
+        if (!id || ehRascunhoId(id) || ehRegistroCatalogoFazendas(p) || visitaFoiExcluida(id)) return;
         mesclados.set(id, mesclarVisitaComCacheStatus({ ...p, id_visita: id, status: p.status || "Pendente" }, mesclados.get(id) || null));
       });
       todasVisitas = Array.from(mesclados.values());
-      const excFaz = lerFazendasExcluidas();
-      todasVisitas.forEach(v => {
-        const fz = String(v.fazenda || "").trim();
-        if (fz && !excFaz[fz.toLowerCase()]) registrarFazenda(fz, "", false);
-      });
       renderizarSelectFazendas(); renderizarTabela(); if (!sil) mostrarToast("Visitas atualizadas.");
     } catch { renderizarTabela(); } finally { atualizandoDados = false; }
   }

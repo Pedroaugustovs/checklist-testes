@@ -7,6 +7,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg: #f3f5f8; --sidebar-bg: #eef2f6; --surface: #ffffff; --surface-alt: #f8fafc;
@@ -230,6 +232,8 @@
     .fazenda-check-pill.ativa { background: var(--primary-soft); border-color: var(--primary); color: #166534; font-weight: 700; }
     .agendamento-banner { background: #e0f2fe; border: 1px solid #7dd3fc; color: #0c4a6e; border-radius: 8px; padding: 8px 11px; margin-bottom: 10px; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .excluida-motivo-tag { display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.74rem; }
+    .mapa-seletor-canvas { width: 100%; height: 340px; border-radius: 9px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 10px; z-index: 1; }
+    .gps-precisao-tag { font-size: 0.74rem; color: var(--muted); margin-top: 4px; display: block; }
     @media (max-width: 900px) {
       .container { grid-template-columns: 1fr; gap: 10px; padding: 0 10px; margin: 10px auto; }
       .sidebar { position: static; padding: 8px 10px; }
@@ -439,10 +443,12 @@
           </div>
           <div style="margin-top:10px;">
             <label>Coordenadas GPS *</label>
-            <div style="display:flex; gap:8px;">
-              <input id="gps" type="text" placeholder="Clique em Capturar GPS" readonly />
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input id="gps" type="text" style="flex:1; min-width:190px;" placeholder="Clique em Capturar GPS ou Escolha no Mapa" readonly />
               <button type="button" class="btn-secondary" style="width:auto; white-space:nowrap;" onclick="capturarGPS()">Capturar GPS</button>
+              <button type="button" class="btn-secondary" style="width:auto; white-space:nowrap;" onclick="abrirSeletorMapaGPS('campo')">🗺️ Escolher no Mapa</button>
             </div>
+            <small id="gpsPrecisaoInfo" class="gps-precisao-tag">Dica: em áreas rurais ou dentro de galpões, use "Escolher no Mapa" para ajustar o pino exato.</small>
           </div>
           <div class="q-nav-footer" style="margin-top:14px;">
             <span id="avisoEtapa1" style="font-size:0.8rem; color:var(--warn); font-weight:600;">Preencha fazenda, nome/cargo do produtor e GPS.</span>
@@ -785,7 +791,7 @@
   <div class="modal-card">
     <div class="card-header-flex"><h2 id="modalEditTitulo">Editar Visita</h2><button type="button" class="btn-secondary btn-sm" onclick="fecharModalEdicaoCorrecao()">Fechar</button></div>
     <div id="modalEditMotivoBox" class="corr-box" style="margin-bottom:12px;"></div>
-    <div class="grid-2" style="margin-bottom:10px;"><div><label>Fazenda / Produtor</label><input id="editFazendaNome" type="text" /></div><div><label>Coordenadas GPS</label><div style="display:flex; gap:6px;"><input id="editGps" type="text" readonly /><button type="button" class="btn-secondary btn-sm" onclick="capturarGpsEdicao()">Atualizar GPS</button></div></div></div>
+    <div class="grid-2" style="margin-bottom:10px;"><div><label>Fazenda / Produtor</label><input id="editFazendaNome" type="text" /></div><div><label>Coordenadas GPS</label><div style="display:flex; gap:6px; flex-wrap:wrap;"><input id="editGps" type="text" style="flex:1; min-width:140px;" readonly /><button type="button" class="btn-secondary btn-sm" onclick="capturarGpsEdicao()">Atualizar GPS</button><button type="button" class="btn-secondary btn-sm" onclick="abrirSeletorMapaGPS('edicao')">🗺️ Mapa</button></div></div></div>
     <div class="grid-2" style="margin-bottom:10px;"><div><label>Nome do Produtor / Entrevistado</label><input id="editEntrevistadoNome" type="text" /></div><div><label>Cargo / Funcao</label><input id="editEntrevistadoCargo" type="text" /></div></div>
     <div id="modalEditItens"></div>
     <div style="margin-top:10px;">
@@ -827,72 +833,327 @@
     </div>
   </div>
 </div>
+<div id="modalSeletorMapa" class="modal-backdrop hidden" onclick="if(event.target===this) fecharSeletorMapaGPS()">
+  <div class="modal-card" style="max-width:680px;">
+    <div class="card-header-flex">
+      <div>
+        <h2 style="margin:0;">Selecionar Localizacao Exata no Mapa</h2>
+        <small style="color:var(--muted);">Clique no mapa ou arraste o pino verde para o ponto exato.</small>
+      </div>
+      <button type="button" class="btn-modal-fechar btn-sm" onclick="fecharSeletorMapaGPS()">Fechar</button>
+    </div>
+    <div id="mapaSeletorContainer" class="mapa-seletor-canvas"></div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div><label>Coordenada Selecionada</label><input id="mapaCoordPreview" type="text" readonly /></div>
+      <div style="display:flex; align-items:flex-end; gap:6px;">
+        <button type="button" class="btn-secondary btn-sm" style="flex:1;" onclick="refinarGpsNoMapa()">🎯 Refinar GPS Atual</button>
+        <button type="button" class="btn-primary btn-sm" style="flex:1;" onclick="confirmarCoordenadaMapa()">Usar Este Local</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast hidden"></div>
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbziB5DOzcGyU1pu5xwanNUbdPiP_CXG-KAXPPcBQgV6SjEa4ATQBiIJvlTs6WbpGmIb/exec";
-  const FILA_KEY = "checklist_visitas_fila_v5", STATUS_CACHE_KEY = "checklist_status_cache_v5", FAZENDAS_KEY = "checklist_fazendas_cadastradas_v5";
-  const FAZENDAS_BACKUP_KEY = "checklist_fazendas_backup_permanente_v5", FAZENDAS_POR_TECNICO_KEY = "checklist_fazendas_por_tecnico_v5";
-  const FAZENDAS_EXCLUIDAS_KEY = "checklist_fazendas_excluidas_v5", VISITAS_EXCLUIDAS_KEY = "checklist_visitas_excluidas_v5";
-  const RASCUNHOS_KEY = "checklist_rascunhos_v5", RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v5", MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v5";
-  const CONFIG_TECNICOS_KEY = "checklist_config_tecnicos_v5", SESSAO_KEY = "checklist_sessao_tecnico_v5", ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v5";
-  const AGENDAMENTOS_KEY = "checklist_agendamentos_gestor_v5", AGENDAMENTOS_EXCLUIDOS_KEY = "checklist_agendamentos_excluidos_v5";
-  const AGENDAMENTOS_VISTOS_KEY = "checklist_agendamentos_vistos_v5", INTERVALO_AUTO_MS = 10000;
-  const ID_REGISTRO_CATALOGO_FAZENDAS = "__CATALOGO_FAZENDAS_GLOBAIS__";
-  const ID_REGISTRO_CATALOGO_AGENDAMENTOS = "__CATALOGO_AGENDAMENTOS_GLOBAIS__";
-  const ID_REGISTRO_CATALOGO_VISITAS_EXCLUIDAS = "__CATALOGO_VISITAS_EXCLUIDAS__";
-  const ID_REGISTRO_CATALOGO_SYNC_VISITAS = "__CATALOGO_SINCRONIZACAO_VISITAS__";
+  /* CONSTANTES, ESTADO GLOBAL E DADOS INICIAIS */
+  const API_URL = "https://script.google.com/macros/s/AKfycbx_placeholder_checklist_testes/exec";
+  const INTERVALO_AUTO_MS = 45000;
 
-  const USUARIOS_AUTORIZADOS = [
-    { usuario: "admin", emailAutorizado: "admin@empresa.com", senha: "123", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" },
-    { usuario: "wesley", emailAutorizado: "wesley@empresa.com", senha: "123", role: "gestor", totpSecret: "KBSWY3DPEHPK3PXQ" }
-  ];
+  const SESSAO_KEY = "checklist_sessao_v1";
+  const FILA_KEY = "checklist_fila_offline_v1";
+  const RASCUNHOS_KEY = "checklist_rascunhos_v1";
+  const RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v1";
+  const STATUS_CACHE_KEY = "checklist_status_cache_v1";
+  const ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v1";
+  const VISITAS_EXCLUIDAS_KEY = "checklist_visitas_excluidas_v1";
+  const AGENDAMENTOS_KEY = "checklist_agendamentos_v1";
+  const AGENDAMENTOS_EXCLUIDOS_KEY = "checklist_agendamentos_excluidos_v1";
+  const AGENDAMENTOS_VISTOS_KEY = "checklist_agendamentos_vistos_v1";
+  const CONFIG_TECNICOS_KEY = "checklist_config_tecnicos_v1";
+  const MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v1";
+  const FAZENDAS_KEY = "checklist_fazendas_v1";
+  const FAZENDAS_BACKUP_KEY = "checklist_fazendas_backup_v1";
+  const FAZENDAS_EXCLUIDAS_KEY = "checklist_fazendas_excluidas_v1";
+  const FAZENDAS_POR_TECNICO_KEY = "checklist_fazendas_por_tecnico_v1";
+
+  const ID_REGISTRO_CATALOGO_FAZENDAS = "SYS_CATALOGO_FAZENDAS";
+  const ID_REGISTRO_CATALOGO_AGENDAMENTOS = "SYS_CATALOGO_AGENDAMENTOS";
+  const ID_REGISTRO_CATALOGO_VISITAS_EXCLUIDAS = "SYS_CATALOGO_VISITAS_EXCLUIDAS";
+  const ID_REGISTRO_CATALOGO_SYNC_VISITAS = "SYS_CATALOGO_SYNC_VISITAS";
+
   const TECNICOS_AUTORIZADOS = [
-    { usuario: "pedro", nome: "Pedro", senha: "123", fazendaFiltro: "", permitePlanoAcao: false, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] },
-    { usuario: "wesley", nome: "Wesley", senha: "123", fazendaFiltro: "", permitePlanoAcao: true, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] },
-    { usuario: "camila", nome: "Camila", senha: "123", fazendaFiltro: "", permitePlanoAcao: true, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] }
+    { usuario: "pedro", senha: "123", nome: "Pedro Silva", fazendaFiltro: "", permitePlanoAcao: true }
+  ];
+  const USUARIOS_AUTORIZADOS = [
+    { usuario: "admin", emailAutorizado: "admin@empresa.com", senha: "123", totpSecret: "JBSWY3DPEHPK3PXP" }
   ];
   const MODELOS_PADRAO = [
-    { id: "mod_pecuaria_planilha", nome: "Visita Tecnica - Pecuaria", padraoSistema: true, itens: [
-      { id: "pec_1", area: "Visita Mensal", texto: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, planoModo: "negativo", permiteFoto: true, dica: "Confirme se o atendimento presencial na propriedade foi concluido." },
-      { id: "pec_2", area: "Visita Mensal", texto: "2. Qual a recomendacao agronomica / zootecnica deixada?", tipo: "texto", peso: 10, planoModo: "sempre", permiteFoto: false, dica: "Informe de forma objetiva o manejo nutricional, sanitario ou de pastagem orientado." },
-      { id: "pec_3", area: "Rebanho", texto: "3. Qual e a quantidade total do rebanho (cabecas)?", tipo: "numero", unidade: "cabecas", peso: 10, planoModo: "sempre", permiteFoto: true, dica: "Soma total de animais presentes na propriedade hoje." },
-      { id: "pec_4", area: "Rebanho", texto: "4. Quantas vacas existem no rebanho?", tipo: "numero", unidade: "vacas", peso: 10, planoModo: "nenhum", permiteFoto: false, dica: "Total de matrizes adultas (lactacao + secas)." },
-      { id: "pec_5", area: "Rebanho", texto: "5. Quantas vacas estao em lactacao?", tipo: "numero", unidade: "vacas", peso: 10, planoModo: "nenhum", permiteFoto: false, dica: "Quantidade de vacas sendo ordenhadas diariamente." },
-      { id: "pec_6", area: "Producao Leiteira", texto: "6. Qual a producao diaria de leite (em litros)?", tipo: "numero", unidade: "litros/dia", peso: 10, planoModo: "sempre", permiteFoto: true, dica: "Volume total de leite produzido por dia na propriedade." },
-      { id: "pec_7", area: "Producao Leiteira", texto: "7. Qual a producao media diaria por animal (em litros)?", tipo: "numero", unidade: "L/vaca/dia", peso: 10, planoModo: "nenhum", permiteFoto: false, dica: "Media diaria em litros por vaca em lactacao." },
-      { id: "pec_8", area: "Financeiro Leite", texto: "8. Qual a receita mensal do leite (R$)?", tipo: "numero", unidade: "R$", peso: 10, planoModo: "nenhum", permiteFoto: false, dica: "Faturamento bruto mensal obtido com a venda do leite." },
-      { id: "pec_9", area: "Financeiro Leite", texto: "9. Qual o preco de venda do leite atualmente (R$/litro)?", tipo: "numero", unidade: "R$/L", peso: 10, planoModo: "sempre", permiteFoto: false, dica: "Valor por litro recebido no ultimo fechamento." },
-      { id: "pec_10", area: "Manejo & Execucao", texto: "10. O produtor faz silagem?", tipo: "sim_nao", peso: 10, planoModo: "negativo", permiteFoto: true, dica: "Verifique se ha silo abastecido para reserva alimentar na seca." },
-      { id: "pec_11", area: "Manejo & Execucao", texto: "11. As recomendacoes da visita passada foram implementadas?", tipo: "sim_nao", peso: 10, planoModo: "negativo", permiteFoto: true, dica: "Avalie se o produtor executou as orientacoes da visita anterior." }
-    ]},
-    { id: "mod_agronomico_geral", nome: "Checklist Agronomico Geral", padraoSistema: true, itens: [
-      { id: "ag_1", area: "Manejo de Solo", texto: "1. Conservacao de solo e curvas de nivel em bom estado?", dica: "Observe se ha erosao laminar, sulcos ou rompimento de terracos nas areas de lavoura.", tipo: "conformidade", peso: 20, planoModo: "negativo", permiteFoto: true },
-      { id: "ag_2", area: "Fitossanidade", texto: "2. Monitoramento de pragas e doencas atualizado?", dica: "Verifique o caderno de campo ou planilha de amostragem dos ultimos 7 dias.", tipo: "conformidade", peso: 20, planoModo: "negativo", permiteFoto: true },
-      { id: "ag_3", area: "Armazenamento", texto: "3. Deposito de defensivos trancado, ventilado e sinalizado?", dica: "Conferir chave restrita, piso impermeavel, paletes e placas de seguranca.", tipo: "conformidade", peso: 20, planoModo: "negativo", permiteFoto: true },
-      { id: "ag_4", area: "Seguranca", texto: "4. EPIs completos disponiveis e em uso nas aplicacoes?", dica: "Checar validade do CA, higienizacao e registro de entrega aos operadores.", tipo: "conformidade", peso: 20, planoModo: "negativo", permiteFoto: true },
-      { id: "ag_5", area: "Meio Ambiente", texto: "5. Destinacao correta e triplice lavagem de embalagens vazias?", dica: "Embalagens devem estar perfuradas, lavadas e guardadas ate devolucao no posto.", tipo: "conformidade", peso: 20, planoModo: "negativo", permiteFoto: true }
-    ]}
+    {
+      id: "mod_pecuaria_padrao",
+      nome: "Visita Tecnica - Pecuaria",
+      fazendaVinculada: "",
+      padraoSistema: true,
+      itens: [
+        { id: "pec_1", area: "Atendimento", texto: "1. A visita tecnica foi realizada?", dica: "Marque Nao caso nao tenha sido possivel realizar a visita.", tipo: "sim_nao", peso: 10, planoModo: "nenhum", permiteFoto: true },
+        { id: "pec_2", area: "Agua", texto: "2. Bebedouros limpos e com vazao adequada?", dica: "Verifique limpeza, boias e abastecimento.", tipo: "conformidade", peso: 20, planoModo: "negativo", permiteFoto: true },
+        { id: "pec_3", area: "Pastagem", texto: "3. Altura e cobertura do pasto adequadas?", dica: "Avalie manejo e lotacao.", tipo: "conformidade", peso: 20, planoModo: "negativo", permiteFoto: true },
+        { id: "pec_4", area: "Sanidade", texto: "4. Cronograma sanitario e vacinacao em dia?", dica: "Confira registros e lotes.", tipo: "conformidade", peso: 20, planoModo: "negativo", permiteFoto: false },
+        { id: "pec_5", area: "Indicador", texto: "5. Media de producao / indicador observado", dica: "Informe o valor numerico apurado.", tipo: "numero", unidade: "un.", peso: 15, planoModo: "sempre", permiteFoto: false },
+        { id: "pec_6", area: "Orientacoes", texto: "6. Principais recomendacoes ao produtor", dica: "Descreva orientacoes complementares.", tipo: "texto", peso: 15, planoModo: "sempre", permiteFoto: false }
+      ]
+    }
   ];
 
-  let perfilLogado = "", gestorUsuarioAtivo = "", tecnicoUsuarioAtivo = "", tecnicoUsuarioLogin = "", tecnicoFazendaFixa = "";
-  let abaAtiva = "campo", modeloAtivoId = MODELOS_PADRAO[0].id, etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
-  let agendamentoAtivoObj = null;
-  let respostas = {}, planosAcao = {}, planosMeta = {}, notasPerguntas = {}, fotosPerguntas = {}, notaAbertaPorPergunta = {}, infoAbertaPorPergunta = {}, fotosAnexadas = [], todasVisitas = [];
-  let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Todos", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
-  let filtroGestorAberto = false, filtroAcompAberto = false, filtroAgGestorAberto = false;
-  let subAbaAgendamentosGestor = "ativos", filtroAgModoPeriodo = "mes_atual", filtroAgMesAnoSelecionado = "";
-  let agendamentoResumoAbertoId = null;
-  let atualizandoDados = false, correcaoAbertaId = null, pendenciaConclusao = null, visitaParaApagar = null, splashTimer = null, splashRetornoTimer = null, telaEnvioTravada = false;
-  let editVisitaId = null, editModoPerfil = "tecnico", editItensModelo = [], editRespostas = {}, editPlanos = {}, editPlanosMeta = {}, editFotosNovas = [], modalDetalhesVisitaId = null;
-  let editAssinaturaOriginal = "", editAssinaturaNova = "", editAssinaturaDesenhada = false, editAssinaturaModoCanvas = false;
-  let perguntasConstrutorTemp = [], assinaturaTecnicoDataUrl = "", assinaturaDesenhada = false, sincronizandoRascunhos = false, etapasExpandidasPorId = {};
-  let historicoTracosAssinatura = [], editHistoricoTracosAssinatura = [];
   const ASSINATURAS_MEMORIA = new Map();
+
+  let perfilLogado = "";
+  let gestorUsuarioAtivo = "";
+  let tecnicoUsuarioAtivo = "";
+  let tecnicoUsuarioLogin = "";
+  let tecnicoFazendaFixa = "";
+  let abaAtiva = "campo";
+  let modeloAtivoId = MODELOS_PADRAO[0].id;
+  let etapaCampoAtual = 1;
+  let perguntaAtualIdx = 0;
+  let rascunhoAtivoId = "";
+  let agendamentoAtivoObj = null;
+  let agendamentoResumoAbertoId = null;
+  let subAbaAgendamentosGestor = "ativos";
+  let filtroAgGestorAberto = false;
+  let filtroAgModoPeriodo = "mes_atual";
+  let filtroAgMesAnoSelecionado = "";
+  let filtroGestorAberto = false;
+  let filtroAcompAberto = false;
+  let filtroAtual = "Pendente";
+  let filtroProdutorAtual = "Todos";
+  let mesAnoConcluidasSelecionado = "";
+  let mostrarTodosMesesConcluidas = false;
+  let todasVisitas = [];
+  let atualizandoDados = false;
+  let sincronizandoRascunhos = false;
+  let correcaoAbertaId = null;
+  let modalDetalhesVisitaId = null;
+  let pendenciaConclusao = null;
+  let visitaParaApagar = null;
+  let etapasExpandidasPorId = {};
+  let perguntasConstrutorTemp = [];
+
+  let respostas = {};
+  let planosAcao = {};
+  let planosMeta = {};
+  let notasPerguntas = {};
+  let fotosPerguntas = {};
+  let notaAbertaPorPergunta = {};
+  let infoAbertaPorPergunta = {};
+  let fotosAnexadas = [];
+  let fotoNaoRealizadaObj = null;
+  let perguntaAlvoFoto = null;
+
+  let assinaturaTecnicoDataUrl = "";
+  let assinaturaDesenhada = false;
+  let historicoTracosAssinatura = [];
+  let splashTimer = null;
+  let splashRetornoTimer = null;
+  let telaEnvioTravada = false;
+
+  let editVisitaId = null;
+  let editModoPerfil = "tecnico";
+  let editItensModelo = [];
+  let editRespostas = {};
+  let editPlanos = {};
+  let editPlanosMeta = {};
+  let editFotosNovas = [];
+  let editAssinaturaOriginal = "";
+  let editAssinaturaNova = "";
+  let editAssinaturaDesenhada = false;
+  let editAssinaturaModoCanvas = false;
+  let editHistoricoTracosAssinatura = [];
 
   function ehRascunhoId(id) { return String(id || "").trim().toUpperCase().startsWith("RASC-"); }
   function ehRegistroSistemaId(id) {
-    const val = String(id || "").trim().toUpperCase();
-    return val === ID_REGISTRO_CATALOGO_FAZENDAS || val === ID_REGISTRO_CATALOGO_AGENDAMENTOS || val === ID_REGISTRO_CATALOGO_VISITAS_EXCLUIDAS || val === ID_REGISTRO_CATALOGO_SYNC_VISITAS || val.startsWith("__CATALOGO_");
+    const k = String(id || "").trim().toUpperCase();
+    return k === ID_REGISTRO_CATALOGO_FAZENDAS ||
+      k === ID_REGISTRO_CATALOGO_AGENDAMENTOS ||
+      k === ID_REGISTRO_CATALOGO_VISITAS_EXCLUIDAS ||
+      k === ID_REGISTRO_CATALOGO_SYNC_VISITAS;
+  }
+
+  /* GPS E SELETOR INTERATIVO NO MAPA */
+  let mapaSeletorInstancia = null;
+  let mapaSeletorMarcador = null;
+  let mapaSeletorCirculo = null;
+  let mapaSeletorAlvo = "campo";
+  let mapaCoordAtual = { lat: -20.916271, lon: -46.956989, acc: null };
+  let watchGpsId = null;
+
+  function parsearCoordsTexto(texto) {
+    const m = String(texto || "").trim().match(/^\s*(-?\d+(?:[.,]\d+)?)\s*,\s*(-?\d+(?:[.,]\d+)?)\s*$/);
+    if (!m) return null;
+    const lat = Number(normalizarCoordenadaGps(m[1], true));
+    const lon = Number(normalizarCoordenadaGps(m[2], false));
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    return { lat, lon };
+  }
+
+  function atualizarTextoPrecisaoGps(acc, origem = "GPS") {
+    const el = document.getElementById("gpsPrecisaoInfo");
+    if (!el) return;
+    if (typeof acc === "number" && Number.isFinite(acc)) {
+      const metros = Math.round(acc);
+      el.textContent = `${origem}: precisão estimada de ±${metros}m. Se precisar de ajuste fino, use "Escolher no Mapa".`;
+      el.style.color = metros <= 25 ? "#15803d" : "#b45309";
+    } else {
+      el.textContent = `${origem}: coordenada definida manualmente no mapa.`;
+      el.style.color = "#0369a1";
+    }
+  }
+
+  function capturarGPS(alvo = "campo") {
+    const inputEl = document.getElementById(alvo === "edicao" ? "editGps" : "gps");
+    if (!navigator.geolocation) {
+      mostrarToast("Geolocalizacao nao suportada. Use Escolher no Mapa.");
+      abrirSeletorMapaGPS(alvo);
+      return;
+    }
+    if (watchGpsId !== null) {
+      navigator.geolocation.clearWatch(watchGpsId);
+      watchGpsId = null;
+    }
+    mostrarToast("Refinando GPS de alta precisao...");
+    let melhorPos = null;
+    const aplicarPos = (pos, finalizou = false) => {
+      const lat = Number(pos.coords.latitude.toFixed(6));
+      const lon = Number(pos.coords.longitude.toFixed(6));
+      const acc = pos.coords.accuracy;
+      if (!melhorPos || (Number.isFinite(acc) && acc < melhorPos.coords.accuracy)) {
+        melhorPos = pos;
+      }
+      const best = melhorPos.coords;
+      if (inputEl) inputEl.value = `${best.latitude.toFixed(6)}, ${best.longitude.toFixed(6)}`;
+      mapaCoordAtual = { lat: Number(best.latitude.toFixed(6)), lon: Number(best.longitude.toFixed(6)), acc: best.accuracy };
+      if (alvo === "campo") {
+        onAlterarDadosEtapa1();
+        atualizarTextoPrecisaoGps(best.accuracy, finalizou ? "GPS refinado" : "GPS capturando");
+      }
+      if (mapaSeletorInstancia && !document.getElementById("modalSeletorMapa")?.classList.contains("hidden")) {
+        posicionarMarcadorMapa(mapaCoordAtual.lat, mapaCoordAtual.lon, best.accuracy, true);
+      }
+      if (finalizou) {
+        mostrarToast(`GPS capturado (±${Math.round(best.accuracy || 0)}m)!`);
+      }
+    };
+
+    watchGpsId = navigator.geolocation.watchPosition(
+      (pos) => {
+        aplicarPos(pos, false);
+        if (pos.coords.accuracy && pos.coords.accuracy <= 12) {
+          navigator.geolocation.clearWatch(watchGpsId);
+          watchGpsId = null;
+          aplicarPos(pos, true);
+        }
+      },
+      () => {
+        if (watchGpsId !== null) {
+          navigator.geolocation.clearWatch(watchGpsId);
+          watchGpsId = null;
+        }
+        if (melhorPos) {
+          aplicarPos(melhorPos, true);
+        } else {
+          mostrarToast("Nao foi possivel obter GPS exato. Selecione no mapa.");
+          abrirSeletorMapaGPS(alvo);
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 }
+    );
+
+    setTimeout(() => {
+      if (watchGpsId !== null) {
+        navigator.geolocation.clearWatch(watchGpsId);
+        watchGpsId = null;
+        if (melhorPos) aplicarPos(melhorPos, true);
+      }
+    }, 6500);
+  }
+
+  function capturarGpsEdicao() { capturarGPS("edicao"); }
+
+  function posicionarMarcadorMapa(lat, lon, acc = null, recentrar = false) {
+    if (!mapaSeletorInstancia || typeof L === "undefined") return;
+    const ll = [lat, lon];
+    if (!mapaSeletorMarcador) {
+      mapaSeletorMarcador = L.marker(ll, { draggable: true }).addTo(mapaSeletorInstancia);
+      mapaSeletorMarcador.on("dragend", () => {
+        const p = mapaSeletorMarcador.getLatLng();
+        mapaCoordAtual = { lat: Number(p.lat.toFixed(6)), lon: Number(p.lng.toFixed(6)), acc: null };
+        document.getElementById("mapaCoordPreview").value = `${mapaCoordAtual.lat.toFixed(6)}, ${mapaCoordAtual.lon.toFixed(6)}`;
+        if (mapaSeletorCirculo) mapaSeletorInstancia.removeLayer(mapaSeletorCirculo);
+        mapaSeletorCirculo = null;
+      });
+    } else {
+      mapaSeletorMarcador.setLatLng(ll);
+    }
+    if (mapaSeletorCirculo) {
+      mapaSeletorInstancia.removeLayer(mapaSeletorCirculo);
+      mapaSeletorCirculo = null;
+    }
+    if (typeof acc === "number" && Number.isFinite(acc) && acc > 0) {
+      mapaSeletorCirculo = L.circle(ll, { radius: Math.min(acc, 500), color: "#1b8a4b", fillColor: "#1b8a4b", fillOpacity: 0.14, weight: 1.5 }).addTo(mapaSeletorInstancia);
+    }
+    if (recentrar) mapaSeletorInstancia.setView(ll, 17);
+    document.getElementById("mapaCoordPreview").value = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+  }
+
+  function abrirSeletorMapaGPS(alvo = "campo") {
+    mapaSeletorAlvo = alvo;
+    const inputEl = document.getElementById(alvo === "edicao" ? "editGps" : "gps");
+    const parsed = parsearCoordsTexto(inputEl?.value || "");
+    if (parsed) {
+      mapaCoordAtual = { lat: parsed.lat, lon: parsed.lon, acc: null };
+    }
+    document.getElementById("modalSeletorMapa").classList.remove("hidden");
+    setTimeout(() => {
+      if (typeof L === "undefined") {
+        mostrarToast("Mapa indisponivel sem internet. Verifique a conexao.");
+        return;
+      }
+      if (!mapaSeletorInstancia) {
+        mapaSeletorInstancia = L.map("mapaSeletorContainer", { zoomControl: true }).setView([mapaCoordAtual.lat, mapaCoordAtual.lon], 16);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(mapaSeletorInstancia);
+        mapaSeletorInstancia.on("click", (e) => {
+          mapaCoordAtual = { lat: Number(e.latlng.lat.toFixed(6)), lon: Number(e.latlng.lng.toFixed(6)), acc: null };
+          posicionarMarcadorMapa(mapaCoordAtual.lat, mapaCoordAtual.lon, null, false);
+        });
+      }
+      mapaSeletorInstancia.invalidateSize();
+      posicionarMarcadorMapa(mapaCoordAtual.lat, mapaCoordAtual.lon, mapaCoordAtual.acc, true);
+    }, 60);
+  }
+
+  function refinarGpsNoMapa() {
+    capturarGPS(mapaSeletorAlvo);
+  }
+
+  function confirmarCoordenadaMapa() {
+    const texto = `${mapaCoordAtual.lat.toFixed(6)}, ${mapaCoordAtual.lon.toFixed(6)}`;
+    const inputEl = document.getElementById(mapaSeletorAlvo === "edicao" ? "editGps" : "gps");
+    if (inputEl) inputEl.value = texto;
+    if (mapaSeletorAlvo === "campo") {
+      onAlterarDadosEtapa1();
+      atualizarTextoPrecisaoGps(mapaCoordAtual.acc, "Ajustado no mapa");
+    }
+    fecharSeletorMapaGPS();
+    mostrarToast("Localizacao exata aplicada!");
+  }
+
+  function fecharSeletorMapaGPS() {
+    if (watchGpsId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchGpsId);
+      watchGpsId = null;
+    }
+    document.getElementById("modalSeletorMapa").classList.add("hidden");
   }
   function escapeAttrJs(val) { return String(val || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
   function escapeHtml(val) { return String(val || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }

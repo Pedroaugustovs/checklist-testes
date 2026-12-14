@@ -856,6 +856,7 @@
   let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Todos", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
   let filtroGestorAberto = false, filtroAcompAberto = false, filtroAgGestorAberto = false;
   let subAbaAgendamentosGestor = "ativos", filtroAgModoPeriodo = "mes_atual", filtroAgMesAnoSelecionado = "";
+  let agendamentoResumoAbertoId = null;
   let atualizandoDados = false, correcaoAbertaId = null, pendenciaConclusao = null, visitaParaApagar = null, splashTimer = null, splashRetornoTimer = null, telaEnvioTravada = false;
   let editVisitaId = null, editModoPerfil = "tecnico", editItensModelo = [], editRespostas = {}, editPlanos = {}, editPlanosMeta = {}, editFotosNovas = [], modalDetalhesVisitaId = null;
   let editAssinaturaOriginal = "", editAssinaturaNova = "", editAssinaturaDesenhada = false, editAssinaturaModoCanvas = false;
@@ -1648,11 +1649,47 @@
         : a.iniciado
           ? `<span class="file-chip-icon" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">INICIADO</span>`
           : `<span class="file-chip-icon" style="background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;">AGENDADO</span>`;
+      const aberto = String(agendamentoResumoAbertoId) === String(a.id);
       const botoesConcluido = a.concluido
-        ? `<button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirChecklistDeAgendamentoGestor('${escapeAttrJs(a.id)}')">Ver</button><button type="button" class="btn-secondary btn-sm" onclick="irParaFilaDoDiaDeAgendamento('${escapeAttrJs(a.id)}')">Fila do Dia</button>`
+        ? `<button type="button" class="btn-acao-detalhes btn-sm" onclick="alternarResumoChecklistAgendamento('${escapeAttrJs(a.id)}')">${aberto ? "Fechar" : "Ver"}</button>`
         : "";
-      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info">${badgeStatus}<div class="file-chip-text"><div class="file-chip-name">${escapeHtml(a.fazenda)} • ${escapeHtml(a.tecnico)}</div><div class="file-chip-size">${escapeHtml(formatarDataHoraCurta(a.inicio))}${a.fim ? ` → ${escapeHtml(formatarDataHoraCurta(a.fim))}` : ""} • ${escapeHtml(a.repeticao)}${a.obs ? ` • ${escapeHtml(a.obs)}` : ""}${a.iniciado && !a.concluido ? ` • Iniciado em ${escapeHtml(a.iniciadoEm || "")}` : ""}${a.concluidoEm ? ` • Concluido em ${escapeHtml(a.concluidoEm)}` : ""}</div></div></div><div class="action-group">${botoesConcluido}<button type="button" class="btn-danger-outline btn-sm" onclick="removerAgendamentoGestor('${escapeAttrJs(a.id)}')">Excluir</button></div></div></div>`;
+      const resumoMinizadoHtml = (a.concluido && aberto) ? renderizarResumoMinimizadoAgendamento(a) : "";
+      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info">${badgeStatus}<div class="file-chip-text"><div class="file-chip-name">${escapeHtml(a.fazenda)} • ${escapeHtml(a.tecnico)}</div><div class="file-chip-size">${escapeHtml(formatarDataHoraCurta(a.inicio))}${a.fim ? ` → ${escapeHtml(formatarDataHoraCurta(a.fim))}` : ""} • ${escapeHtml(a.repeticao)}${a.obs ? ` • ${escapeHtml(a.obs)}` : ""}${a.iniciado && !a.concluido ? ` • Iniciado em ${escapeHtml(a.iniciadoEm || "")}` : ""}${a.concluidoEm ? ` • Concluido em ${escapeHtml(a.concluidoEm)}` : ""}</div></div></div><div class="action-group">${botoesConcluido}<button type="button" class="btn-danger-outline btn-sm" onclick="removerAgendamentoGestor('${escapeAttrJs(a.id)}')">Excluir</button></div></div>${resumoMinizadoHtml}</div>`;
     }).join("") : `<div style="color:var(--muted);font-size:0.8rem;">Nenhum agendamento ${subAbaAgendamentosGestor === "concluidos" ? "concluido" : "ativo"} encontrado neste filtro.</div>`;
+  }
+  function alternarResumoChecklistAgendamento(agId) {
+    agendamentoResumoAbertoId = String(agendamentoResumoAbertoId) === String(agId) ? null : String(agId);
+    renderizarAgendamentosGestor();
+  }
+  function renderizarResumoMinimizadoAgendamento(ag) {
+    const v = localizarVisitaDoAgendamento(ag);
+    if (!v) {
+      return `<div class="subcard-box" style="margin-top:6px; font-size:0.8rem; color:var(--muted);">Checklist ainda nao sincronizado na nuvem.</div>`;
+    }
+    const idVisita = String(v.id_visita || v.id || "");
+    const nota = obterNotaVisita(v);
+    const imgs = extrairImagensVisita(v);
+    const st = String(v.status || "Pendente").trim();
+    const badgeSit = st === "Concluido"
+      ? `<span class="situacao-badge situacao-concluido">Concluido</span>`
+      : st === "Em Correcao"
+        ? `<span class="situacao-badge situacao-correcao">Em correcao</span>`
+        : `<span class="situacao-badge situacao-fila">Na fila</span>`;
+    return `
+      <div class="subcard-box" style="margin-top:6px; padding:10px; background:#ffffff;">
+        <div class="card-header-flex" style="margin-bottom:6px;">
+          <div style="font-size:0.82rem; line-height:1.35;">
+            <div><strong>${escapeHtml(v.fazenda || ag.fazenda || "-")}</strong> • <span class="${nota >= 70 ? "pill-ok" : "pill-warn"}">${nota}/100 pts</span> • <small style="color:var(--muted);">${imgs.length} foto(s)</small></div>
+            <div style="color:var(--muted); font-size:0.76rem;">Prod.: ${escapeHtml(v.entrevistado_nome || "-")}${v.entrevistado_cargo ? ` (${escapeHtml(v.entrevistado_cargo)})` : ""} • ${escapeHtml(formatarDataHoraCurta(v.data_hora_visita))}</div>
+          </div>
+          <div class="action-group">
+            ${badgeSit}
+            ${renderizarPastaObservacoesHtml(v, "ag_mini")}
+            <button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(idVisita)}')">Detalhes</button>
+          </div>
+        </div>
+      </div>
+    `;
   }
   function localizarVisitaDoAgendamento(ag) {
     if (!ag) return null;
@@ -1680,21 +1717,6 @@
       return;
     }
     abrirModalVisita(String(v.id_visita || v.id));
-  }
-  function irParaFilaDoDiaDeAgendamento(agId) {
-    const ag = lerAgendamentosGestor().find(a => String(a.id) === String(agId));
-    if (!ag) return;
-    const v = localizarVisitaDoAgendamento(ag);
-    mudarAba("gestor");
-    if (v) {
-      const st = String(v.status || "Pendente").trim();
-      definirFiltro(st === "Concluido" ? "Concluido" : st === "Em Correcao" ? "Em Correcao" : "Pendente");
-      const selFaz = document.getElementById("filtroGestorFazenda");
-      if (selFaz) selFaz.value = v.fazenda || "";
-      renderizarTabela();
-    } else {
-      definirFiltro("Concluido");
-    }
   }
   function atualizarBannerAgendamentoAtivo() {
     const box = document.getElementById("bannerAgendamentoAtivo");

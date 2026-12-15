@@ -287,6 +287,11 @@
     .splash-icon-node.done { border-color: var(--primary); background: var(--primary); color: #ffffff; }
     .splash-icon-line { width: 22px; height: 2px; background: var(--border); border-radius: 2px; transition: background 0.25s ease; }
     .splash-icon-line.done { background: var(--primary); }
+    .splash-card.modo-envio .splash-steps-icons { display: none; }
+    .splash-card.modo-envio #splashBotoesEnvio { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 18px; }
+    .splash-card.modo-envio #splashBotoesEnvio button { min-height: 46px; padding: 11px 14px; border-radius: 12px; font-size: 0.92rem; font-weight: 800; width: 100%; }
+    .splash-card.modo-envio #btnEnvioAcompanhamento { box-shadow: 0 6px 16px rgba(45, 106, 79, 0.22); }
+    .splash-card.modo-envio #btnEnvioNovaVisita { background: var(--surface-alt); border: 1.5px solid var(--primary); color: var(--primary); }
     .login-wrap { max-width: 860px; min-height: calc(100vh - 82px); margin: 0 auto; padding: 24px 16px; display: flex; align-items: center; justify-content: center; }
     .login-grid { width: 100%; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
     .login-grid.single-col { grid-template-columns: 1fr; max-width: 680px; margin: 0 auto; }
@@ -3746,6 +3751,7 @@
 
   function iniciarSplashBoasVindas() {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = false;
+    document.querySelector("#telaCarregamento .splash-card")?.classList.remove("modo-envio");
     document.getElementById("telaInicialLogin").classList.add("hidden");
     document.getElementById("appPrincipal").classList.add("hidden");
     document.getElementById("telaCarregamento").classList.remove("hidden");
@@ -3771,6 +3777,7 @@
   }
   function mostrarTelaEnvioVisita(f, q) {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = true;
+    document.querySelector("#telaCarregamento .splash-card")?.classList.add("modo-envio");
     document.getElementById("telaInicialLogin").classList.add("hidden");
     document.getElementById("appPrincipal").classList.add("hidden");
     document.getElementById("telaCarregamento").classList.remove("hidden");
@@ -3795,11 +3802,12 @@
     document.getElementById("btnEnvioAcompanhamento").disabled = false;
     document.getElementById("btnEnvioNovaVisita").disabled = false;
   }
-  function irParaAcompanhamentoAposEnvio() { telaEnvioTravada = false; document.getElementById("telaCarregamento").classList.add("hidden"); document.getElementById("appPrincipal").classList.remove("hidden"); mudarAba("acompanhamento"); }
-  function irParaNovaVisitaAposEnvio() { telaEnvioTravada = false; document.getElementById("telaCarregamento").classList.add("hidden"); document.getElementById("appPrincipal").classList.remove("hidden"); mudarAba("campo"); }
+  function irParaAcompanhamentoAposEnvio() { telaEnvioTravada = false; document.querySelector("#telaCarregamento .splash-card")?.classList.remove("modo-envio"); document.getElementById("telaCarregamento").classList.add("hidden"); document.getElementById("appPrincipal").classList.remove("hidden"); mudarAba("acompanhamento"); }
+  function irParaNovaVisitaAposEnvio() { telaEnvioTravada = false; document.querySelector("#telaCarregamento .splash-card")?.classList.remove("modo-envio"); document.getElementById("telaCarregamento").classList.add("hidden"); document.getElementById("appPrincipal").classList.remove("hidden"); mudarAba("campo"); }
   function concluirCarregamentoAgora() {
     if (telaEnvioTravada) return;
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer);
+    document.querySelector("#telaCarregamento .splash-card")?.classList.remove("modo-envio");
     document.getElementById("telaCarregamento").classList.add("hidden");
     if (!perfilLogado) { document.getElementById("telaInicialLogin").classList.remove("hidden"); return; }
     atualizarPermissoesGestorUi();

@@ -347,9 +347,16 @@
       .header-title svg { width: 26px; height: 26px; }
       .btn-sair-header { padding: 6px 9px; font-size: 0.74rem; }
       .login-wrap { min-height: auto; padding: 12px 10px; align-items: flex-start; }
-      .login-hero-card, .login-form-card { padding: 20px 16px; border-radius: 14px; }
-      .login-main-title { font-size: 1.22rem; }
-      .role-card-btn { padding: 16px 14px; }
+      .login-hero-card, .login-form-card { padding: 18px 14px; border-radius: 14px; }
+      .login-hero-header { display: none; }
+      .role-choice-grid { gap: 10px; margin-top: 0; }
+      .role-card-btn { padding: 15px 14px; border-radius: 12px; gap: 8px; }
+      .role-icon-box { width: 40px; height: 40px; border-radius: 10px; }
+      .role-card-title { font-size: 1.04rem; }
+      .role-card-desc { font-size: 0.81rem; }
+      .login-form-header { flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; }
+      .login-form-title { font-size: 1.12rem; }
+      .auth-footer-note { margin-top: 12px; padding-top: 10px; }
       .card-header-flex .action-group { width: 100%; }
       .card-header-flex .action-group > button { flex: 1 1 auto; }
       .gps-actions-row { flex-direction: column; align-items: stretch; }
@@ -519,7 +526,7 @@
 <section id="telaInicialLogin" class="login-wrap">
   <div id="loginLayout" class="login-grid single-col">
     <div id="cardEscolhaPerfil" class="card login-hero-card">
-      <div style="text-align:center;">
+      <div class="login-hero-header" style="text-align:center;">
         <h2 class="login-main-title">Bem-vindo ao Sistema</h2>
         <p class="login-main-sub">Selecione o seu perfil de acesso abaixo para iniciar suas atividades.</p>
       </div>

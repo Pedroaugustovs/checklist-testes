@@ -156,6 +156,26 @@
     .btn-modal-pdf:hover:not(:disabled) { background: #1b4332; transform: translateY(-1px); }
     .btn-modal-fechar { background: #5c5346; color: #ffffff; border: 1px solid #433c33; font-weight: 700; }
     .btn-modal-fechar:hover:not(:disabled) { background: #433c33; transform: translateY(-1px); }
+    .btn-fechar-x-redondo {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid #991b1b;
+      background: #dc2626;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.32);
+      transition: all 0.16s ease;
+    }
+    .btn-fechar-x-redondo:hover {
+      background: #b91c1c;
+      transform: scale(1.06);
+    }
     .modal-detalhes-header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
     .modal-detalhes-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .modal-detalhes-acoes { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
@@ -472,7 +492,7 @@
       .mapa-busca-row > button { flex: 1; }
       .modal-backdrop { padding: 8px; align-items: flex-end; }
       .modal-card { max-height: 92vh; border-radius: 14px 14px 0 0; padding: 13px; }
-      #modalVerVisita.modal-backdrop { align-items: center; justify-content: center; padding: 14px; }
+      #modalVerVisita.modal-backdrop { background: rgba(20, 15, 11, 0.74); align-items: center; justify-content: center; padding: 14px; }
       #modalVerVisita .modal-card {
         width: min(94vw, 460px);
         max-height: 82dvh;
@@ -1409,7 +1429,12 @@
     <div class="modal-detalhes-header">
       <div class="modal-detalhes-top">
         <h2 id="modalTituloVisita">Detalhes da Visita</h2>
-        <button type="button" class="btn-modal-fechar btn-sm" style="flex-shrink:0;" onclick="fecharModalVisita()">Fechar</button>
+        <button type="button" class="btn-fechar-x-redondo" aria-label="Fechar detalhes" title="Fechar" onclick="fecharModalVisita()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </div>
       <div id="modalDetalhesBarraAcoes" class="modal-detalhes-acoes hidden">
         <button id="btnAbrirEditarDeDetalhes" type="button" class="btn-modal-editar btn-sm hidden" onclick="abrirEdicaoGestorDoModal()">Editar Visita</button>

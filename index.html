@@ -22,17 +22,18 @@
       --shadow: 0 4px 18px rgba(36, 28, 21, 0.06);
     }
     html, body {
-      touch-action: pan-x pan-y;
+      touch-action: manipulation;
       -webkit-text-size-adjust: 100%;
-      overscroll-behavior-x: none;
+      overscroll-behavior: none;
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
     }
-    input, textarea, [contenteditable="true"] {
+    input, textarea, select, [contenteditable="true"] {
       -webkit-user-select: text !important;
       user-select: text !important;
       -webkit-touch-callout: default !important;
+      font-size: 16px !important;
     }
     #appPrincipal {
       --bg: #f6f4ef; --sidebar-bg: #ebe6dc; --surface: #ffffff; --surface-alt: #f8f6f1;
@@ -5227,14 +5228,23 @@
   });
 
   /* BLOQUEIO DE ZOOM POR PINCA E DUPLO-TOQUE NO CELULAR (EXCETO NO MAPA) */
-  document.addEventListener("gesturestart", (e) => {
-    if (!e.target.closest?.("#mapaSeletorCanvas")) e.preventDefault();
-  }, { passive: false });
-  document.addEventListener("gesturechange", (e) => {
-    if (!e.target.closest?.("#mapaSeletorCanvas")) e.preventDefault();
+  ["gesturestart", "gesturechange", "gestureend"].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      if (!e.target.closest?.("#mapaSeletorCanvas")) e.preventDefault();
+    }, { passive: false });
+  });
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches && e.touches.length > 1 && !e.target.closest?.("#mapaSeletorCanvas")) {
+      e.preventDefault();
+    }
   }, { passive: false });
   document.addEventListener("touchmove", (e) => {
     if (e.touches && e.touches.length > 1 && !e.target.closest?.("#mapaSeletorCanvas")) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+  document.addEventListener("wheel", (e) => {
+    if (e.ctrlKey && !e.target.closest?.("#mapaSeletorCanvas")) {
       e.preventDefault();
     }
   }, { passive: false });
@@ -5242,7 +5252,9 @@
   document.addEventListener("touchend", (e) => {
     if (e.target.closest?.("#mapaSeletorCanvas")) return;
     const agora = Date.now();
-    if (agora - _ultimoToqueZoomTs <= 300) e.preventDefault();
+    if (agora - _ultimoToqueZoomTs <= 320 && !e.target.closest?.("input, textarea, select, button, a, label")) {
+      e.preventDefault();
+    }
     _ultimoToqueZoomTs = agora;
   }, { passive: false });
 

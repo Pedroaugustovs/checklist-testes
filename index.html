@@ -43,6 +43,8 @@
     .status-pill.online::before { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); }
     .status-pill.offline { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
     .status-pill.offline::before { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18); }
+    .status-pill.dot-only { padding: 8px; gap: 0; border-radius: 999px; }
+    .status-pill.dot-only::before { width: 9px; height: 9px; }
     .btn-sair-header { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
     .btn-sair-header:hover { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; transform: translateY(-1px); }
     .container { max-width: 1240px; margin: 14px auto; padding: 0 12px; display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -391,7 +393,7 @@
     <span>Checklist <strong style="color:var(--primary);">Viaverde</strong></span>
   </div>
   <div class="header-actions">
-    <span id="netBadge" class="status-pill online">Online</span>
+    <span id="netBadge" class="status-pill online dot-only" role="status" aria-label="Online" title="Online"></span>
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
     <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
     <button id="btnTrocarConta" type="button" class="btn-sair-header hidden" onclick="sairGeral()" title="Encerrar sessao atual">
@@ -439,25 +441,6 @@
   <div id="loginLayout" class="login-grid single-col">
     <div id="cardEscolhaPerfil" class="card login-hero-card">
       <div style="text-align:center;">
-        <div style="display:inline-flex; justify-content:center; margin-bottom:12px;">
-          <div class="brand-logo-wordmark">
-            <svg width="46" height="46" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 6px 12px rgba(27, 138, 75, 0.22));">
-              <defs>
-                <linearGradient id="vvGradHero" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#22c55e"/>
-                  <stop offset="100%" stop-color="#15703c"/>
-                </linearGradient>
-              </defs>
-              <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#vvGradHero)"/>
-              <path d="M11 21.5C11 14.5 17 10 27.5 10.5C28 21 23.5 27 16.5 27C14 27 12.2 26.1 11 24.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M14.5 20.5L18.5 24.5L26.5 15.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="brand-logo-text">
-              <span class="brand-logo-sub">Checklist</span>
-              <span class="brand-logo-main">Via<em>verde</em></span>
-            </div>
-          </div>
-        </div>
         <h2 class="login-main-title">Bem-vindo ao Sistema</h2>
         <p class="login-main-sub">Selecione o seu perfil de acesso abaixo para iniciar suas atividades.</p>
       </div>
@@ -635,9 +618,9 @@
       <div id="barraAbasTecnico" class="tabs hidden">
         <button id="tabInicioTecnico" type="button" class="tab-btn active" onclick="mudarAba('inicio')"><span>Inicio &amp; Novidades</span></button>
         <button id="tabCampo" type="button" class="tab-btn" onclick="mudarAba('campo')"><span>Checklist em Campo</span></button>
-        <button id="tabAgendamentosTecnico" type="button" class="tab-btn" onclick="mudarAba('agendamentos_tecnico')"><span>Agendamentos</span><span class="badge online" id="badgeQtdAgendamentosTecnico">0</span></button>
+        <button id="tabAcompanhamento" type="button" class="tab-btn" onclick="mudarAba('acompanhamento')"><span>Acompanhamento</span><span class="badge sync" id="badgeQtdAcompanhamento">0</span></button>
         <button id="tabRascunhos" type="button" class="tab-btn" onclick="mudarAba('rascunhos')"><span>Rascunhos</span><span class="badge sync" id="badgeQtdRascunhos">0</span></button>
-        <button id="tabAcompanhamento" type="button" class="tab-btn" onclick="mudarAba('acompanhamento')"><span>Acompanhamento</span></button>
+        <button id="tabAgendamentosTecnico" type="button" class="tab-btn" onclick="mudarAba('agendamentos_tecnico')"><span>Agendamentos</span><span class="badge online" id="badgeQtdAgendamentosTecnico">0</span></button>
       </div>
       <div id="barraAbasGestor" class="tabs hidden">
         <button id="tabGestorFila" type="button" class="tab-btn active" onclick="mudarAba('gestor')"><span>Fila do Dia</span></button>
@@ -822,10 +805,16 @@
         </div>
         <div id="etapaCampo3" class="hidden">
           <div class="summary-grid">
-            <div class="summary-box"><div id="resumoNotaEtapa3" class="summary-num pill-ok">0 / 100 pts</div><div class="summary-lbl">Pontuacao</div></div>
-            <div class="summary-box"><div id="resumoPlanosEtapa3" style="font-size:0.82rem; font-weight:700;">0 plano(s)</div><div class="summary-lbl">Resumo</div></div>
-            <div class="summary-box"><div id="contadorFotosBadge" class="summary-num" style="font-size:1rem; color:#0369a1;">0 arq.</div><div class="summary-lbl">Fotos</div></div>
-          </div>
+          <div class="summary-box"><div id="qtdFilaGestor" class="summary-num pill-fila">0</div><div id="lblResumoEnviados" class="summary-lbl">Enviados</div></div>
+          <div class="summary-box"><div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div><div id="lblResumoDevolvidas" class="summary-lbl">Devolvidas</div></div>
+          <div class="summary-box"><div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div><div id="lblResumoConcluidas" class="summary-lbl">Concluídas</div></div>
+        </div>
+        <div class="action-group" style="margin-bottom:12px;">
+          <button type="button" id="btnProdTodos" class="btn-primary btn-sm" onclick="definirFiltroProdutor('Todos')">Todas</button>
+          <button type="button" id="btnProdFila" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Pendente')">Enviados</button>
+          <button type="button" id="btnProdCorrecao" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Em Correcao')">Devolvidas</button>
+          <button type="button" id="btnProdConcluido" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Concluido')">Concluídas</button>
+        </div>
           <div class="card-header-flex" style="margin-bottom:6px;">
             <label style="margin:0;">Fotos da Visita (legenda obrigatoria em cada foto)</label>
             <button id="btnLimparFotos" type="button" class="btn-danger-outline btn-sm" onclick="limparFotosAnexadas()" disabled>Limpar</button>
@@ -912,13 +901,13 @@
           </div>
         </div>
         <div class="summary-grid">
-          <div class="summary-box"><div id="qtdFilaGestor" class="summary-num pill-fila">0</div><div class="summary-lbl">Na Fila</div></div>
+          <div class="summary-box"><div id="qtdFilaGestor" class="summary-num pill-fila">0</div><div class="summary-lbl">Enviados</div></div>
           <div class="summary-box"><div id="qtdVoltouCorrecao" class="summary-num pill-warn">0</div><div class="summary-lbl">Devolvida</div></div>
           <div class="summary-box"><div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div><div class="summary-lbl">Concluidas</div></div>
         </div>
         <div class="action-group" style="margin-bottom:12px;">
           <button type="button" id="btnProdTodos" class="btn-primary btn-sm" onclick="definirFiltroProdutor('Todos')">Todas</button>
-          <button type="button" id="btnProdFila" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Pendente')">Na Fila</button>
+          <button type="button" id="btnProdFila" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Pendente')">Enviados</button>
           <button type="button" id="btnProdCorrecao" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Em Correcao')">Devolvida</button>
           <button type="button" id="btnProdConcluido" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Concluido')">Concluidas</button>
         </div>
@@ -2168,7 +2157,7 @@
       ? `<span class="situacao-badge situacao-concluido">Concluido</span>`
       : st === "Em Correcao"
         ? `<span class="situacao-badge situacao-correcao">Em correcao</span>`
-        : `<span class="situacao-badge situacao-fila">Na fila</span>`;
+        : `<span class="situacao-badge situacao-fila">Enviados</span>`;
     return `
       <div class="subcard-box" style="margin-top:6px; padding:10px; background:#ffffff;">
         <div class="card-header-flex" style="margin-bottom:6px;">
@@ -3133,6 +3122,17 @@
     const badge = document.getElementById("badgeQtdRascunhos");
     if (badge) badge.textContent = lerRascunhos().length;
   }
+  function atualizarBadgeAcompanhamento() {
+    const badge = document.getElementById("badgeQtdAcompanhamento");
+    if (!badge) return;
+    const qtdNaFila = todasVisitas.filter(v =>
+      !ehRascunhoId(v.id_visita || v.id) &&
+      !ehRegistroSistemaId(v.id_visita || v.id) &&
+      !visitaFoiExcluida(v.id_visita || v.id) &&
+      (v.status || "Pendente") === "Pendente"
+    ).length;
+    badge.textContent = qtdNaFila;
+  }
   function salvarListaRascunhos(l) { try { localStorage.setItem(RASCUNHOS_KEY, JSON.stringify(l || [])); } catch {} atualizarBadgeRascunhos(); }
   function lerRascunhosExcluidos() { try { return JSON.parse(localStorage.getItem(RASCUNHOS_EXCLUIDOS_KEY) || "{}"); } catch { return {}; } }
   function marcarRascunhoExcluido(id, ts = Date.now()) {
@@ -3946,7 +3946,7 @@
   function ciclarAbaMobile(dir) {
     const abas = perfilLogado === "gestor"
       ? ["gestor", "agendamentos_gestor", "planos_gestor", "fazendas_globais", "modelos", "config_tecnicos", "inicio"]
-      : ["inicio", "campo", "agendamentos_tecnico", "rascunhos", "acompanhamento"];
+      : ["inicio", "campo", "acompanhamento", "rascunhos", "agendamentos_tecnico"];
     const idx = abas.indexOf(abaAtiva);
     mudarAba(abas[(idx + dir + abas.length) % abas.length]);
   }
@@ -4371,7 +4371,13 @@
   function salvarFila(l) { try { localStorage.setItem(FILA_KEY, JSON.stringify(l || [])); } catch {} atualizarStatusRede(); }
   function atualizarStatusRede() {
     const on = estaOnline(), fila = lerFila(), nb = document.getElementById("netBadge"), sb = document.getElementById("syncBtn"), cb = document.getElementById("clearQueueBtn");
-    if (nb) { nb.textContent = on ? "Online" : "Offline"; nb.className = `status-pill ${on ? "online" : "offline"}`; }
+    if (nb) {
+      const estadoLabel = on ? "Online" : "Offline";
+      nb.textContent = "";
+      nb.setAttribute("aria-label", estadoLabel);
+      nb.setAttribute("title", estadoLabel);
+      nb.className = `status-pill dot-only ${on ? "online" : "offline"}`;
+    }
     if (sb) { sb.textContent = `Sincronizar (${fila.length})`; sb.classList.toggle("hidden", fila.length === 0); }
     if (cb) cb.classList.toggle("hidden", fila.length === 0);
   }
@@ -4698,27 +4704,47 @@
     sel.innerHTML = `<option value="">Todas as fazendas</option>` + faz.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
     if (faz.includes(at)) sel.value = at;
 
-    const regiaoBusca = (document.getElementById("filtroAcompRegiao")?.value || "").trim().toLowerCase();
-    const busca = (document.getElementById("filtroProdutorTexto")?.value || "").trim().toLowerCase();
-    const deAcomp = document.getElementById("filtroAcompDe")?.value || "";
-    const ateAcomp = document.getElementById("filtroAcompAte")?.value || "";
+    const fFaz = (sel.value || "").trim().toLowerCase();
+    const fReg = (document.getElementById("filtroAcompRegiao")?.value || "").trim().toLowerCase();
+    const fTxt = (document.getElementById("filtroProdutorTexto")?.value || "").trim().toLowerCase();
+    const fDe = document.getElementById("filtroAcompDe")?.value || "";
+    const fAte = document.getElementById("filtroAcompAte")?.value || "";
     atualizarBadgeFiltroAcompAtivo();
 
     const base = validas.filter(v => {
-      if (sel.value && String(v.fazenda || "").trim() !== sel.value) return false;
-      if (regiaoBusca && !`${v.fazenda || ""} ${v.observacoes || ""}`.toLowerCase().includes(regiaoBusca)) return false;
-      if (busca && !`${v.fazenda || ""} ${v.entrevistado_nome || ""}`.toLowerCase().includes(busca)) return false;
+      if (fFaz && String(v.fazenda || "").trim().toLowerCase() !== fFaz) return false;
+      if (fReg && !`${v.fazenda || ""} ${v.observacoes || ""}`.toLowerCase().includes(fReg)) return false;
+      if (fTxt && !`${v.fazenda || ""} ${v.entrevistado_nome || ""} ${v.tecnico_ou_produtor || ""}`.toLowerCase().includes(fTxt)) return false;
       const iso = extrairIsoDataVisita(v);
-      if (deAcomp && iso && iso < deAcomp) return false;
-      if (ateAcomp && iso && iso > ateAcomp) return false;
+      if (fDe && iso && iso < fDe) return false;
+      if (fAte && iso && iso > fAte) return false;
       return true;
     });
-    document.getElementById("qtdFilaGestor").textContent = base.filter(v => (v.status || "Pendente") === "Pendente").length;
-    document.getElementById("qtdVoltouCorrecao").textContent = base.filter(v => (v.status || "Pendente") === "Em Correcao").length;
-    document.getElementById("qtdConcluidasProdutor").textContent = base.filter(v => (v.status || "Pendente") === "Concluido").length;
+
+    const qtdEnviados = base.filter(v => (v.status || "Pendente") === "Pendente").length;
+    const qtdDevolvidas = base.filter(v => (v.status || "Pendente") === "Em Correcao").length;
+    const qtdConcluidas = base.filter(v => (v.status || "Pendente") === "Concluido").length;
+
+    const txtEnviados = qtdEnviados === 1 ? "Enviado" : "Enviados";
+    const txtDevolvidas = qtdDevolvidas === 1 ? "Devolvida" : "Devolvidas";
+    const txtConcluidas = qtdConcluidas === 1 ? "Concluída" : "Concluídas";
+
+    document.getElementById("qtdFilaGestor").textContent = qtdEnviados;
+    document.getElementById("qtdVoltouCorrecao").textContent = qtdDevolvidas;
+    document.getElementById("qtdConcluidasProdutor").textContent = qtdConcluidas;
+
+    if (document.getElementById("lblResumoEnviados")) document.getElementById("lblResumoEnviados").textContent = txtEnviados;
+    if (document.getElementById("lblResumoDevolvidas")) document.getElementById("lblResumoDevolvidas").textContent = txtDevolvidas;
+    if (document.getElementById("lblResumoConcluidas")) document.getElementById("lblResumoConcluidas").textContent = txtConcluidas;
+
+    if (document.getElementById("btnProdFila")) document.getElementById("btnProdFila").textContent = txtEnviados;
+    if (document.getElementById("btnProdCorrecao")) document.getElementById("btnProdCorrecao").textContent = txtDevolvidas;
+    if (document.getElementById("btnProdConcluido")) document.getElementById("btnProdConcluido").textContent = txtConcluidas;
+
+    atualizarBadgeAcompanhamento();
     const vis = base.filter(v => filtroProdutorAtual === "Todos" || (v.status || "Pendente") === filtroProdutorAtual);
     tbody.innerHTML = vis.length ? vis.map(v => {
-      const id = String(v.id_visita || v.id), st = v.status || "Pendente", b = st === "Concluido" ? `<span class="situacao-badge situacao-concluido">Concluido</span>` : st === "Em Correcao" ? `<span class="situacao-badge situacao-correcao">Em correcao</span>` : `<span class="situacao-badge situacao-fila">Na fila</span>`;
+      const id = String(v.id_visita || v.id), st = v.status || "Pendente", b = st === "Concluido" ? `<span class="situacao-badge situacao-concluido">Concluída</span>` : st === "Em Correcao" ? `<span class="situacao-badge situacao-correcao">Devolvida</span>` : `<span class="situacao-badge situacao-fila">Enviado</span>`;
       const btn = st === "Em Correcao" ? `<button type="button" class="btn-warn btn-sm acomp-acao-btn" onclick="abrirModalEdicaoCorrecao('${escapeAttrJs(id)}')">Corrigir</button>` : `<button type="button" class="btn-acao-detalhes btn-sm acomp-acao-btn" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button>`;
       return `<tr><td class="data-hora-cell acomp-col-data">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td><td class="acomp-col-fazenda"><strong>${escapeHtml(v.fazenda || "-")}</strong><br><small style="color:var(--muted);">Prod.: ${escapeHtml(v.entrevistado_nome || "-")}</small></td><td class="acomp-col-situacao">${b}</td><td class="acomp-col-registros">${renderizarPastaObservacoesHtml(v, "acomp")}<div style="margin-top:6px;">${btn}</div></td></tr>`;
     }).join("") : `<tr><td colspan="4" style="color:var(--muted);">Nenhuma visita encontrada.</td></tr>`;
@@ -4855,6 +4881,7 @@
   window.addEventListener("DOMContentLoaded", () => {
     renderizarAbasModelos();
     atualizarBadgeRascunhos();
+    atualizarBadgeAcompanhamento();
     atualizarBadgeAgendamentosGestor();
     atualizarBadgeAgendamentosTecnico();
     atualizarStatusRede();

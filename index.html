@@ -197,23 +197,47 @@
     .timeline-title { font-weight: 700; font-size: 0.75rem; }
     .timeline-time { color: var(--muted); font-size: 0.7rem; }
     .timeline-detail { color: var(--text-soft); font-size: 0.73rem; }
-    .splash-wrap { max-width: 500px; margin: 28px auto; padding: 0 12px; }
-    .splash-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 24px 20px; text-align: center; box-shadow: var(--shadow); }
-    .splash-pill { display: inline-flex; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #dcfce7; color: #166534; margin-bottom: 10px; }
+    .splash-wrap { max-width: 440px; margin: 42px auto; padding: 0 14px; }
+    .splash-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; padding: 28px 24px; text-align: center; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); position: relative; overflow: hidden; }
+    .splash-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), #34d399, var(--primary)); background-size: 200% 100%; animation: shimmerBar 2s linear infinite; }
+    @keyframes shimmerBar { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .splash-loader-ring { width: 52px; height: 52px; margin: 0 auto 14px auto; border-radius: 50%; border: 3px solid var(--primary-soft); border-top-color: var(--primary); display: flex; align-items: center; justify-content: center; animation: spinLoader 0.9s linear infinite; }
+    .splash-loader-ring.concluido { animation: none; border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 1.2rem; }
+    @keyframes spinLoader { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .splash-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--primary-soft); color: #166534; margin-bottom: 10px; }
     .splash-pill.concluido { background: var(--primary); color: #fff; }
-    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
-    .progress-fill { height: 100%; width: 12%; background: var(--primary); transition: width 0.3s ease; }
-    .splash-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .splash-chip { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 8px; padding: 8px 6px; font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-    .splash-chip.active, .splash-chip.done { border-color: var(--primary); color: #166534; background: var(--primary-soft); }
-    .login-wrap { max-width: 780px; margin: 24px auto; padding: 0 12px; }
-    .login-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
-    .login-grid.single-col { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
-    .role-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    .role-card-btn { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 16px 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
-    .role-card-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
-    .role-card-title { font-size: 1rem; font-weight: 700; color: var(--primary); }
-    .role-card-desc { font-size: 0.82rem; color: var(--muted); }
+    .splash-title { font-size: 1.15rem; margin: 0 0 4px 0; color: var(--text); }
+    .splash-sub { font-size: 0.84rem; color: var(--muted); margin: 0 0 16px 0; min-height: 20px; transition: opacity 0.2s ease; }
+    .progress-header-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 700; color: var(--text-soft); margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .progress-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #1b8a4b, #22c55e); border-radius: 999px; transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+    .splash-steps { display: flex; flex-direction: column; gap: 7px; margin: 14px 0 18px 0; text-align: left; }
+    .splash-chip { display: flex; align-items: center; justify-content: space-between; background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 9px 12px; font-size: 0.8rem; color: var(--muted); font-weight: 600; transition: all 0.25s ease; }
+    .splash-chip.active { border-color: #86efac; color: #166534; background: var(--primary-soft); transform: translateX(2px); }
+    .splash-chip.done { border-color: #cbd5e1; color: var(--text); background: #ffffff; }
+    .splash-chip-status { font-size: 0.72rem; font-weight: 700; }
+    .splash-chip.active .splash-chip-status { color: var(--primary); }
+    .splash-chip.done .splash-chip-status { color: #16a34a; }
+    .login-wrap { max-width: 860px; min-height: calc(100vh - 82px); margin: 0 auto; padding: 24px 16px; display: flex; align-items: center; justify-content: center; }
+    .login-grid { width: 100%; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+    .login-grid.single-col { grid-template-columns: 1fr; max-width: 680px; margin: 0 auto; }
+    .login-hero-card { padding: 34px 30px; border-radius: 16px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); border: 1px solid var(--border-soft); position: relative; overflow: hidden; }
+    .login-hero-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), #34d399); }
+    .login-brand-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--primary-soft); color: #166534; font-size: 0.74rem; font-weight: 700; margin-bottom: 10px; }
+    .login-main-title { font-size: 1.42rem; font-weight: 800; color: var(--text); margin: 0 0 6px 0; }
+    .login-main-sub { font-size: 0.92rem; color: var(--muted); margin: 0 0 22px 0; line-height: 1.45; }
+    .role-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+    .role-card-btn { background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 14px; padding: 24px 20px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: all 0.2s ease; position: relative; }
+    .role-card-btn:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-3px); box-shadow: 0 10px 22px rgba(27, 138, 75, 0.14); }
+    .role-icon-box { width: 46px; height: 46px; border-radius: 12px; background: #ffffff; border: 1px solid var(--border-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); transition: all 0.2s ease; }
+    .role-card-btn:hover .role-icon-box { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .role-card-header { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+    .role-card-arrow { font-size: 1.1rem; font-weight: 700; color: var(--muted); transition: transform 0.2s ease, color 0.2s ease; }
+    .role-card-btn:hover .role-card-arrow { color: var(--primary); transform: translateX(3px); }
+    .role-card-title { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .role-card-btn:hover .role-card-title { color: #166534; }
+    .role-card-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+    .login-form-card { padding: 26px 24px; border-radius: 14px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07); }
     .qr-box { background: #fff; padding: 12px; border-radius: 10px; display: inline-flex; margin: 10px 0; border: 1px solid var(--border-soft); }
     .secret-code { font-family: monospace; background: var(--surface-alt); padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; color: #0369a1; word-break: break-all; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; }
@@ -230,6 +254,33 @@
     .fazenda-check-pill.ativa { background: var(--primary-soft); border-color: var(--primary); color: #166534; font-weight: 700; }
     .agendamento-banner { background: #e0f2fe; border: 1px solid #7dd3fc; color: #0c4a6e; border-radius: 8px; padding: 8px 11px; margin-bottom: 10px; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .excluida-motivo-tag { display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.74rem; }
+    .home-hero-banner { background: linear-gradient(135deg, #1b8a4b 0%, #15703c 100%); color: #ffffff; border-radius: 12px; padding: 18px; margin-bottom: 14px; position: relative; overflow: hidden; }
+    .home-hero-banner::after { content: ""; position: absolute; right: -28px; top: -28px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
+    .home-hero-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.18); color: #ffffff; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; margin-bottom: 8px; }
+    .home-hero-title { font-size: 1.15rem; font-weight: 800; margin: 0 0 4px 0; color: #ffffff; }
+    .home-hero-sub { font-size: 0.84rem; color: rgba(255, 255, 255, 0.9); margin: 0 0 14px 0; line-height: 1.4; }
+    .home-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-hero-light { background: #ffffff; color: #15703c; border: none; font-weight: 800; }
+    .btn-hero-light:hover { background: #f0fdf4; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+    .btn-hero-ghost { background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); font-weight: 700; }
+    .btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.25); }
+    .update-feed-list { display: flex; flex-direction: column; gap: 10px; }
+    .update-item-card { background: var(--surface-alt); border: 1px solid var(--border-soft); border-left: 4px solid var(--primary); border-radius: 9px; padding: 12px; transition: transform 0.14s ease; }
+    .update-item-card.tipo-info { border-left-color: #0284c7; }
+    .update-item-card.tipo-alerta { border-left-color: #d97706; }
+    .update-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+    .update-tag { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.02em; }
+    .update-tag.novo { background: #dcfce7; color: #166534; }
+    .update-tag.melhoria { background: #e0f2fe; color: #0369a1; }
+    .update-tag.aviso { background: #fef3c7; color: #92400e; }
+    .update-date { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .update-title { font-size: 0.92rem; font-weight: 700; color: var(--text); margin: 0 0 4px 0; }
+    .update-desc { font-size: 0.82rem; color: var(--text-soft); margin: 0; line-height: 1.42; }
+    .home-quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .home-stat-card { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 11px 10px; cursor: pointer; transition: all 0.15s ease; text-align: left; }
+    .home-stat-card:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-1px); }
+    .home-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .home-stat-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
     @media (max-width: 900px) {
       .container { grid-template-columns: 1fr; gap: 10px; padding: 0 10px; margin: 10px auto; }
       .sidebar { position: static; padding: 8px 10px; }
@@ -283,7 +334,6 @@
 <header>
   <div class="header-title"><span class="dot-brand"></span><span>Checklist testes</span></div>
   <div class="header-actions">
-    <span id="syncRascunhoBadge" class="badge sync hidden">Rascunhos</span>
     <span id="netBadge" class="badge online">Online</span>
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
     <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
@@ -292,19 +342,31 @@
 </header>
 <section id="telaCarregamento" class="splash-wrap hidden">
   <div class="splash-card">
-    <div id="splashPill" class="splash-pill">● Iniciando Sistema</div>
+    <div id="splashLoaderRing" class="splash-loader-ring"></div>
+    <div id="splashPill" class="splash-pill">● Sincronizando Ambiente</div>
     <h2 id="splashBoasVindas" class="splash-title">Carregando...</h2>
-    <p id="splashStatusTexto" class="splash-sub">Sincronizando dados...</p>
-    <div class="progress-track"><div id="splashBarra" class="progress-fill"></div></div>
-    <div style="font-size:0.8rem; color:#15803d; font-weight:700; margin-bottom:8px;" id="splashPercentual">0%</div>
-    <div class="splash-steps">
-      <div id="chipEtapa1" class="splash-chip active">1. Perfil</div>
-      <div id="chipEtapa2" class="splash-chip">2. Checklist</div>
-      <div id="chipEtapa3" class="splash-chip">3. Painel</div>
+    <p id="splashStatusTexto" class="splash-sub">Preparando sua area de trabalho...</p>
+    <div class="progress-header-row">
+      <span id="splashEtapaAtualLabel">Iniciando...</span>
+      <span id="splashPercentual" style="color:var(--primary);">0%</span>
     </div>
-    <div id="splashBotoesPadrao" class="action-group" style="justify-content:center; margin-top:10px;">
-      <button type="button" class="btn-secondary btn-sm" onclick="reiniciarAnimacaoSplash()">Repetir Animacao</button>
-      <button type="button" class="btn-primary btn-sm" onclick="concluirCarregamentoAgora()">Entrar Agora</button>
+    <div class="progress-track"><div id="splashBarra" class="progress-fill"></div></div>
+    <div class="splash-steps">
+      <div id="chipEtapa1" class="splash-chip active">
+        <span>1. Validando credenciais e perfil</span>
+        <span class="splash-chip-status" id="statusChip1">Em andamento...</span>
+      </div>
+      <div id="chipEtapa2" class="splash-chip">
+        <span>2. Sincronizando fazendas e modelos</span>
+        <span class="splash-chip-status" id="statusChip2">Aguardando</span>
+      </div>
+      <div id="chipEtapa3" class="splash-chip">
+        <span>3. Preparando painel operacional</span>
+        <span class="splash-chip-status" id="statusChip3">Aguardando</span>
+      </div>
+    </div>
+    <div id="splashBotoesPadrao" class="action-group" style="justify-content:center; margin-top:6px;">
+      <button type="button" class="btn btn-primary btn-full" onclick="concluirCarregamentoAgora()">Entrar Agora →</button>
     </div>
     <div id="splashBotoesEnvio" class="action-group hidden" style="justify-content:center; margin-top:12px;">
       <button id="btnEnvioAcompanhamento" type="button" class="btn-primary" onclick="irParaAcompanhamentoAposEnvio()">Ir para Acompanhamento</button>
@@ -314,27 +376,52 @@
 </section>
 <section id="telaInicialLogin" class="login-wrap">
   <div id="loginLayout" class="login-grid single-col">
-    <div id="cardEscolhaPerfil" class="card">
-      <h2>Entrar no Sistema</h2>
-      <p style="font-size:0.84rem; color:var(--muted); margin:6px 0 12px 0;">Selecione seu perfil de acesso para continuar.</p>
+    <div id="cardEscolhaPerfil" class="card login-hero-card">
+      <div style="text-align:center;">
+        <span class="login-brand-pill">● Versao Testes • Checklist Campo &amp; Gestao</span>
+        <h2 class="login-main-title">Bem-vindo ao Sistema</h2>
+        <p class="login-main-sub">Selecione o seu perfil de acesso abaixo para iniciar suas atividades.</p>
+      </div>
       <div class="role-choice-grid">
         <button type="button" class="role-card-btn" onclick="selecionarTipoLogin('tecnico')">
+          <div class="role-card-header">
+            <div class="role-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                <path d="m9 14 2 2 4-4"/>
+              </svg>
+            </div>
+            <span class="role-card-arrow">→</span>
+          </div>
           <span class="role-card-title">Tecnico</span>
-          <span class="role-card-desc">Aplicar checklists em campo, ver agendamentos, salvar rascunhos e acompanhar devolucoes.</span>
+          <span class="role-card-desc">Aplicar checklists em campo, visualizar agendamentos, salvar rascunhos e acompanhar devolucoes.</span>
         </button>
         <button type="button" class="role-card-btn" onclick="selecionarTipoLogin('gestor')">
+          <div class="role-card-header">
+            <div class="role-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <span class="role-card-arrow">→</span>
+          </div>
           <span class="role-card-title">Gestor</span>
-          <span class="role-card-desc">Validar visitas, agendar para tecnicos, gerenciar fazendas globais e gerar PDF/CSV/ZIP.</span>
+          <span class="role-card-desc">Validar visitas, agendar para tecnicos, gerenciar fazendas e exportar PDF/CSV/ZIP.</span>
         </button>
       </div>
+      <div style="margin-top:22px; padding-top:14px; border-top:1px solid var(--border-soft); text-align:center; font-size:0.76rem; color:var(--muted);">
+        Sistema em desenvolvimento por <strong>Pedro Souza</strong>
+      </div>
     </div>
-    <div id="cardLoginTecnico" class="card hidden">
+    <div id="cardLoginTecnico" class="card login-form-card hidden">
       <div class="card-header-flex"><h2>Login do Tecnico</h2><button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button></div>
       <div style="margin-bottom:10px;"><label>Usuario do Tecnico</label><input id="loginTecnicoUsuario" type="text" placeholder="Ex.: pedro" autocomplete="username" /></div>
       <div style="margin-bottom:12px;"><label>Senha</label><input id="loginTecnicoSenha" type="password" placeholder="•••••" autocomplete="current-password" /></div>
       <button type="button" class="btn btn-primary btn-full" onclick="fazerLoginTecnico()">Entrar como Tecnico</button>
     </div>
-    <div id="cardLoginGestor" class="card hidden">
+    <div id="cardLoginGestor" class="card login-form-card hidden">
       <div class="card-header-flex"><h2>Login do Gestor</h2><button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button></div>
       <div style="margin-bottom:10px;"><label>Usuario ou E-mail Autorizado</label><input id="loginIdentificadorGestor" type="text" placeholder="admin ou admin@empresa.com" autocomplete="username" /></div>
       <div style="margin-bottom:10px;"><label>Senha</label><input id="loginSenha" type="password" placeholder="•••••" autocomplete="current-password" /></div>
@@ -344,7 +431,7 @@
         <button type="button" class="btn-secondary btn-sm" onclick="alternarQrAuthenticator()">QR Code 2FA</button>
       </div>
     </div>
-    <div id="qrAuthenticatorPanel" class="card hidden">
+    <div id="qrAuthenticatorPanel" class="card login-form-card hidden">
       <h2>Configurar Microsoft Authenticator</h2>
       <div class="qr-box"><div id="qrcodeContainer"></div></div>
       <div><label>Chave Manual:</label><div id="qrSecretLabel" class="secret-code">---</div></div>
@@ -369,7 +456,8 @@
     <div class="mobile-tab-switcher">
       <button type="button" class="mobile-tab-arrow" aria-label="Aba anterior" onclick="ciclarAbaMobile(-1)">‹</button>
       <div id="barraAbasTecnico" class="tabs hidden">
-        <button id="tabCampo" type="button" class="tab-btn active" onclick="mudarAba('campo')"><span>Checklist em Campo</span></button>
+        <button id="tabInicioTecnico" type="button" class="tab-btn active" onclick="mudarAba('inicio')"><span>Inicio &amp; Novidades</span><span class="badge online">Novo</span></button>
+        <button id="tabCampo" type="button" class="tab-btn" onclick="mudarAba('campo')"><span>Checklist em Campo</span></button>
         <button id="tabAgendamentosTecnico" type="button" class="tab-btn" onclick="mudarAba('agendamentos_tecnico')"><span>Agendamentos</span><span class="badge online" id="badgeQtdAgendamentosTecnico">0</span></button>
         <button id="tabRascunhos" type="button" class="tab-btn" onclick="mudarAba('rascunhos')"><span>Rascunhos</span><span class="badge sync" id="badgeQtdRascunhos">0</span></button>
         <button id="tabAcompanhamento" type="button" class="tab-btn" onclick="mudarAba('acompanhamento')"><span>Acompanhamento</span></button>
@@ -378,15 +466,84 @@
         <button id="tabGestorFila" type="button" class="tab-btn active" onclick="mudarAba('gestor')"><span>Fila do Dia</span></button>
         <button id="tabGestorAgendamentos" type="button" class="tab-btn" onclick="mudarAba('agendamentos_gestor')"><span>Agendamentos</span><span class="badge sync" id="badgeQtdAgendamentosGestor">0</span></button>
         <button id="tabGestorPlanos" type="button" class="tab-btn" onclick="mudarAba('planos_gestor')"><span>Planos de Acao</span><span class="badge sync" id="badgeQtdPlanosGestor">0</span></button>
-        <button id="tabGestorFazendas" type="button" class="tab-btn" onclick="mudarAba('fazendas_globais')"><span>Fazendas Globais</span><span class="badge online" id="badgeQtdFazendasGlobais">0</span></button>
+        <button id="tabGestorFazendas" type="button" class="tab-btn" onclick="mudarAba('fazendas_globais')"><span>Fazendas</span><span class="badge online" id="badgeQtdFazendasGlobais">0</span></button>
         <button id="tabGestorModelos" type="button" class="tab-btn" onclick="mudarAba('modelos')"><span>Abas / Modelos</span></button>
         <button id="tabGestorTecnicos" type="button" class="tab-btn" onclick="mudarAba('config_tecnicos')"><span>Config. Tecnicos</span></button>
+        <button id="tabInicioGestor" type="button" class="tab-btn" onclick="mudarAba('inicio')"><span>Novidades do App</span></button>
       </div>
       <button type="button" class="mobile-tab-arrow" aria-label="Proxima aba" onclick="ciclarAbaMobile(1)">›</button>
     </div>
   </aside>
   <main class="main-content">
-    <section id="secCampo">
+    <section id="secInicio" class="hidden">
+      <div class="home-hero-banner" style="margin-bottom:6px;">
+        <div class="home-hero-pill">● Versao Testes • Sistema Atualizado</div>
+        <h2 id="homeBoasVindasTitulo" class="home-hero-title">Bem-vindo ao Checklist testes</h2>
+        <p id="homeBoasVindasSub" class="home-hero-sub">Confira as ultimas atualizacoes do aplicativo, informativos da equipe e o resumo das suas atividades antes de ir a campo.</p>
+        <div class="home-hero-actions">
+          <button id="btnHomeIrPrincipal" type="button" class="btn btn-hero-light btn-sm" onclick="irParaAcaoPrincipalHome()">▶ Iniciar Checklist em Campo</button>
+          <button id="btnHomeSecundario" type="button" class="btn btn-hero-ghost btn-sm" onclick="irParaAcaoSecundariaHome()">Ver Agendamentos</button>
+        </div>
+      </div>
+      <div style="text-align:right; font-size:0.72rem; color:var(--muted); margin-bottom:12px; padding-right:4px;">
+        Em desenvolvimento por <strong>Pedro Souza</strong>
+      </div>
+
+      <div id="homeResumoCards" class="home-quick-grid">
+        <button type="button" class="home-stat-card" onclick="irParaCardHome(1)">
+          <div id="homeStat1Val" class="home-stat-val" style="color:var(--primary);">0</div>
+          <div id="homeStat1Lbl" class="home-stat-lbl">Agendamentos Pendentes</div>
+        </button>
+        <button type="button" class="home-stat-card" onclick="irParaCardHome(2)">
+          <div id="homeStat2Val" class="home-stat-val" style="color:#0369a1;">0</div>
+          <div id="homeStat2Lbl" class="home-stat-lbl">Rascunhos Salvos</div>
+        </button>
+        <button type="button" class="home-stat-card" onclick="irParaCardHome(3)">
+          <div id="homeStat3Val" class="home-stat-val" style="color:#b45309;">0</div>
+          <div id="homeStat3Lbl" class="home-stat-lbl">Devolvidas p/ Correcao</div>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h2>Novidades &amp; Atualizacoes do App</h2>
+            <small style="color:var(--muted);">Acompanhe melhorias recentes, novos recursos e avisos operacionais</small>
+          </div>
+          <span class="badge online">Atualizado</span>
+        </div>
+        <div id="listaNovidadesApp" class="update-feed-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h2>Guia Rapido &amp; Boas Praticas</h2>
+            <small style="color:var(--muted);">Informacoes importantes para garantir registros completos</small>
+          </div>
+        </div>
+        <div class="update-feed-list">
+          <div class="update-item-card tipo-info">
+            <div class="update-item-top">
+              <span class="update-tag melhoria">Dica de Campo</span>
+              <span class="update-date">Operacional</span>
+            </div>
+            <h3 class="update-title">Modo Offline &amp; Rascunhos Seguros</h3>
+            <p class="update-desc">Sem sinal de internet na fazenda? Voce pode preencher todo o checklist normalmente ou clicar em <strong>Salvar Rascunho</strong>. Assim que a conexao voltar, os dados sincronizam automaticamente.</p>
+          </div>
+          <div class="update-item-card tipo-alerta">
+            <div class="update-item-top">
+              <span class="update-tag aviso">Atencao</span>
+              <span class="update-date">Evidencias</span>
+            </div>
+            <h3 class="update-title">Legenda Obrigatoria nas Fotos e Assinatura</h3>
+            <p class="update-desc">Todas as fotos anexadas precisam de uma legenda descritiva clara e da assinatura do produtor/entrevistado na Etapa 3 para liberar o relatorio PDF e o pacote ZIP do gestor.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="secCampo" class="hidden">
       <div class="card">
         <div class="card-header-flex">
           <div><h2 id="tituloModeloCampo">Visita Tecnica - Pecuaria</h2><small id="resumoEtapaSub" style="color:var(--muted);">Etapa 1 de 3 • Propriedade, produtor e GPS</small></div>
@@ -712,7 +869,7 @@
     <section id="secFazendasGlobais" class="hidden">
       <div class="card">
         <div class="card-header-flex">
-          <div><h2>Fazendas Globais &amp; Backup (Gestor)</h2><small id="statusBackupFazendas" style="color:var(--muted);">Disponiveis em "Fazendas salvas" para todos os tecnicos.</small></div>
+          <div><h2>Fazendas &amp; Backup (Gestor)</h2><small id="statusBackupFazendas" style="color:var(--muted);">Disponiveis em "Fazendas salvas" para todos os tecnicos.</small></div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" onclick="sincronizarFazendasGlobaisNuvem(false)">Sincronizar Agora</button>
             <button type="button" class="btn-secondary btn-sm" onclick="exportarBackupFazendasJson()">Baixar Backup JSON</button>
@@ -875,8 +1032,43 @@
   ];
 
   let perfilLogado = "", gestorUsuarioAtivo = "", tecnicoUsuarioAtivo = "", tecnicoUsuarioLogin = "", tecnicoFazendaFixa = "";
-  let abaAtiva = "campo", modeloAtivoId = MODELOS_PADRAO[0].id, etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
+  let abaAtiva = "inicio", modeloAtivoId = MODELOS_PADRAO[0].id, etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
   let agendamentoAtivoObj = null;
+
+  const NOVIDADES_SISTEMA = [
+    {
+      tipo: "novo",
+      classeCard: "",
+      tag: "Novo Recurso",
+      data: "Versao Testes",
+      titulo: "Tela Inicial de Novidades e Resumo Diario",
+      descricao: "Agora ao entrar no aplicativo voce visualiza primeiro os avisos de atualizacao do sistema, informativos importantes e um painel rapido com seus agendamentos, rascunhos e devolucoes."
+    },
+    {
+      tipo: "melhoria",
+      classeCard: "tipo-info",
+      tag: "Melhoria",
+      data: "Sincronizacao",
+      titulo: "Agendamentos Integrados entre Gestor e Tecnico",
+      descricao: "Visitas agendadas pelo gestor aparecem com notificacao no perfil e preenchem automaticamente a fazenda e orientacoes ao clicar em Iniciar Visita."
+    },
+    {
+      tipo: "novo",
+      classeCard: "",
+      tag: "Relatorios",
+      data: "Exportacao",
+      titulo: "Geracao de PDF Completo, CSV e Pacote ZIP de Midias",
+      descricao: "O gestor agora pode baixar o relatorio tecnico em PDF com fotos e assinatura, exportar planilha CSV organizada ou extrair todas as imagens em PNG junto com o PDF leve."
+    },
+    {
+      tipo: "aviso",
+      classeCard: "tipo-alerta",
+      tag: "Informativo",
+      data: "GPS & Mapa",
+      titulo: "Localizacao GPS Clicavel no Google Maps",
+      descricao: "As coordenadas capturadas na Etapa 1 agora geram um link direto para abrir a localizacao exata da propriedade no Google Maps durante a revisao."
+    }
+  ];
   let respostas = {}, planosAcao = {}, planosMeta = {}, notasPerguntas = {}, fotosPerguntas = {}, notaAbertaPorPergunta = {}, infoAbertaPorPergunta = {}, fotosAnexadas = [], todasVisitas = [];
   let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Todos", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
   let filtroGestorAberto = false, filtroAcompAberto = false, filtroAgGestorAberto = false;
@@ -2728,12 +2920,32 @@
 
   /* RASCUNHOS */
   function lerRascunhos() { try { const r = JSON.parse(localStorage.getItem(RASCUNHOS_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } }
+  function atualizarBadgeRascunhos() {
+    const badge = document.getElementById("badgeQtdRascunhos");
+    if (badge) badge.textContent = lerRascunhos().length;
+  }
   function salvarListaRascunhos(l) { try { localStorage.setItem(RASCUNHOS_KEY, JSON.stringify(l || [])); } catch {} atualizarBadgeRascunhos(); }
   function lerRascunhosExcluidos() { try { return JSON.parse(localStorage.getItem(RASCUNHOS_EXCLUIDOS_KEY) || "{}"); } catch { return {}; } }
-  function marcarRascunhoExcluido(id, ts = Date.now()) { const m = lerRascunhosExcluidos(); m[String(id)] = Number(ts); try { localStorage.setItem(RASCUNHOS_EXCLUIDOS_KEY, JSON.stringify(m)); } catch {} }
-  function desmarcarRascunhoExcluido(id) { const m = lerRascunhosExcluidos(); if (m[String(id)]) { delete m[String(id)]; try { localStorage.setItem(RASCUNHOS_EXCLUIDOS_KEY, JSON.stringify(m)); } catch {} } }
-  function atualizarBadgeRascunhos() { const el = document.getElementById("badgeQtdRascunhos"); if (el) el.textContent = lerRascunhos().length; }
-  function atualizarIndicadorSyncRascunho(t) { const b = document.getElementById("syncRascunhoBadge"), s = document.getElementById("statusSyncRascunhoTexto"); if (b) { b.classList.toggle("hidden", perfilLogado !== "tecnico"); if (t) b.textContent = t; } if (s && t) s.textContent = `${t} • Salvo apenas quando o tecnico marca como rascunho.`; }
+  function marcarRascunhoExcluido(id, ts = Date.now()) {
+    const k = String(id || "").trim();
+    if (!k) return;
+    const m = lerRascunhosExcluidos();
+    m[k] = Number(ts);
+    try { localStorage.setItem(RASCUNHOS_EXCLUIDOS_KEY, JSON.stringify(m)); } catch {}
+  }
+  function desmarcarRascunhoExcluido(id) {
+    const k = String(id || "").trim();
+    if (!k) return;
+    const m = lerRascunhosExcluidos();
+    if (m[k]) {
+      delete m[k];
+      try { localStorage.setItem(RASCUNHOS_EXCLUIDOS_KEY, JSON.stringify(m)); } catch {}
+    }
+  }
+  function atualizarIndicadorSyncRascunho(t) {
+    const s = document.getElementById("statusSyncRascunhoTexto");
+    if (s && t) s.textContent = `${t} • Salvo apenas quando o tecnico marca como rascunho.`;
+  }
   async function enviarRascunhoParaNuvem(reg, acao = "salvar_rascunho") { if (!estaOnline() || !reg) return false; try { const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao, id_rascunho: reg.id, id: reg.id, tecnico: reg.tecnico || obterNomeTecnicoConectado(), timestamp: Number(reg.timestamp || Date.now()), rascunho: reg }) }); return r.ok; } catch { return false; } }
   async function sincronizarRascunhosNuvem(sil = true) {
     if (perfilLogado !== "tecnico" || !estaOnline() || sincronizandoRascunhos) return;
@@ -2902,77 +3114,140 @@
       if (!raw || raw.perfilLogado !== "tecnico") return false;
       const conta = TECNICOS_AUTORIZADOS.find(t => t.usuario.toLowerCase() === String(raw.tecnicoUsuarioLogin || "").toLowerCase());
       if (!conta) return false;
-      perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = raw.abaAtiva || "campo";
+      perfilLogado = "tecnico";
+      tecnicoUsuarioLogin = conta.usuario;
+      tecnicoUsuarioAtivo = conta.nome;
+      tecnicoFazendaFixa = conta.fazendaFiltro || "";
+      abaAtiva = raw.abaAtiva || "campo";
       atualizarTravaCampoTecnico();
-      atualizarSidebarPerfil();
       return true;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
-  function lerCacheStatusVisitas() { try { return JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || "{}"); } catch { return {}; } }
-  function salvarCacheStatusVisita(id, patch) { const c = lerCacheStatusVisitas(); c[String(id)] = { ...(c[String(id)] || {}), ...patch, atualizadoEm: Date.now() }; try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(c)); } catch {} }
-  function removerCacheStatusVisita(id) { const c = lerCacheStatusVisitas(); delete c[String(id)]; try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(c)); } catch {} }
-  function mesclarVisitaComCacheStatus(v, ant = null) {
-    const ext = extrairAssinaturaDeRespostas(v?.respostas), extA = extrairAssinaturaDeRespostas(ant?.respostas);
-    const ass = obterAssinaturaVisita({ ...v, assinatura_tecnico: ext.assinatura || v?.assinatura_tecnico || "" }) || obterAssinaturaVisita(ant) || "";
-    if (ass) salvarAssinaturaCache(v, ass);
-    const resp = ext.respostasVisiveis.length ? ext.respostasVisiveis : extA.respostasVisiveis;
-    const id = String(v?.id_visita || v?.id || ant?.id_visita || ant?.id || "").trim(), cache = id ? lerCacheStatusVisitas()[id] : null;
-    const syncGlobal = id ? lerMapaSyncVisitas()[id] : null;
-    const legendasMescladas = [];
-    const vistosLeg = new Set();
-    [extrairLegendasFotosVisita(ant), extrairLegendasFotosVisita(v), syncGlobal?.legendas_fotos].forEach(fonte => {
-      if (fonte instanceof Map) {
-        fonte.forEach((leg, k) => {
-          if (/^\d+$/.test(String(k)) && !vistosLeg.has(String(k))) {
-            vistosLeg.add(String(k));
-            legendasMescladas.push({ idx: Number(k), legenda: leg });
-          }
-        });
-      } else if (Array.isArray(fonte)) {
-        fonte.forEach((item, i) => {
-          const idxKey = String(item?.idx ?? i);
-          if (item?.legenda && !vistosLeg.has(idxKey)) {
-            vistosLeg.add(idxKey);
-            legendasMescladas.push({ idx: Number(idxKey), nome: item.nome || "", legenda: String(item.legenda).trim() });
-          }
-        });
-      }
-    });
-    const hist = mesclarHistoricosEtapas(mesclarHistoricosEtapas(mesclarHistoricosEtapas(ant?.historico_etapas, v?.historico_etapas), cache?.historico_etapas), syncGlobal?.historico_etapas);
-    let base = { ...(ant || {}), ...v, respostas: resp, legendas_fotos: legendasMescladas, tecnico_ou_produtor: resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor || ant?.tecnico_ou_produtor), assinatura_tecnico: ass || v?.assinatura_tecnico || "", conformidade_pct: obterNotaVisita({ ...v, respostas: resp }), historico_etapas: hist };
-
-    if (syncGlobal && Number(syncGlobal.atualizadoEmTs || 0) > 0) {
-      base = {
-        ...base,
-        status: syncGlobal.status || base.status,
-        motivo_correcao: syncGlobal.motivo_correcao !== undefined ? syncGlobal.motivo_correcao : base.motivo_correcao,
-        data_correcao: syncGlobal.data_correcao || base.data_correcao,
-        data_conclusao: syncGlobal.data_conclusao || base.data_conclusao,
-        data_hora_edicao: syncGlobal.data_hora_edicao || base.data_hora_edicao,
-        fazenda: syncGlobal.fazenda || base.fazenda,
-        entrevistado_nome: syncGlobal.entrevistado_nome || base.entrevistado_nome,
-        entrevistado_cargo: syncGlobal.entrevistado_cargo || base.entrevistado_cargo,
-        observacoes: syncGlobal.observacoes !== undefined ? syncGlobal.observacoes : base.observacoes,
-        respostas: Array.isArray(syncGlobal.respostas) && syncGlobal.respostas.length ? syncGlobal.respostas : base.respostas,
-        legendas_fotos: legendasMescladas,
-        planos_acao: Array.isArray(syncGlobal.planos_acao) ? syncGlobal.planos_acao : base.planos_acao,
-        conformidade_pct: syncGlobal.conformidade_pct !== undefined ? syncGlobal.conformidade_pct : base.conformidade_pct,
-        historico_etapas: hist
+  function atualizarTravaCampoTecnico() {
+    const inpTec = document.getElementById("tecnico");
+    if (inpTec) inpTec.value = obterNomeTecnicoConectado();
+    const inpFaz = document.getElementById("fazenda");
+    if (inpFaz && tecnicoFazendaFixa) {
+      inpFaz.value = tecnicoFazendaFixa;
+      inpFaz.readOnly = true;
+    }
+  }
+  function lerCacheStatusVisitas() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch { return {}; }
+  }
+  function salvarCacheStatusVisita(id, dados) {
+    const k = String(id || "").trim();
+    if (!k) return;
+    try {
+      const cache = lerCacheStatusVisitas();
+      const ant = cache[k] || {};
+      cache[k] = {
+        ...ant,
+        ...dados,
+        historico_etapas: mesclarHistoricosEtapas(ant.historico_etapas, dados?.historico_etapas),
+        atualizadoEmTs: Date.now()
       };
+      localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(cache));
+    } catch {}
+  }
+  function mesclarVisitaComCacheStatus(visita, fallbackLocal = null) {
+    if (!visita || typeof visita !== "object") return visita;
+    const k = String(visita.id_visita || visita.id || "").trim();
+    const cache = k ? lerCacheStatusVisitas()[k] : null;
+    const syncGlobal = k ? lerMapaSyncVisitas()[k] : null;
+    const excInfo = k ? lerMapaVisitasExcluidas()[k] : null;
+    const base = { ...(fallbackLocal || {}), ...visita };
+
+    const histMesclado = mesclarHistoricosEtapas(
+      mesclarHistoricosEtapas(fallbackLocal?.historico_etapas, visita.historico_etapas),
+      mesclarHistoricosEtapas(cache?.historico_etapas, syncGlobal?.historico_etapas)
+    );
+
+    const mesclado = {
+      ...base,
+      ...(syncGlobal || {}),
+      ...(cache || {}),
+      id: k || base.id,
+      id_visita: k || base.id_visita,
+      historico_etapas: histMesclado
+    };
+
+    if (excInfo && !excInfo.revertida) {
+      mesclado.status = "Excluida";
+      mesclado.motivo_exclusao = excInfo.motivo || mesclado.motivo_exclusao || "";
+      mesclado.data_exclusao = excInfo.excluidaEm || mesclado.data_exclusao || "";
+    }
+    return mesclado;
+  }
+  function atualizarVisualEtapasSplash(progresso, modoEnvio = false) {
+    const ring = document.getElementById("splashLoaderRing");
+    const pill = document.getElementById("splashPill");
+    const etapaLabel = document.getElementById("splashEtapaAtualLabel");
+    const subTexto = document.getElementById("splashStatusTexto");
+    const c1 = document.getElementById("chipEtapa1"), s1 = document.getElementById("statusChip1");
+    const c2 = document.getElementById("chipEtapa2"), s2 = document.getElementById("statusChip2");
+    const c3 = document.getElementById("chipEtapa3"), s3 = document.getElementById("statusChip3");
+
+    if (ring) {
+      if (progresso >= 100) {
+        ring.classList.add("concluido");
+        ring.textContent = "✓";
+      } else {
+        ring.classList.remove("concluido");
+        ring.textContent = "";
+      }
     }
 
-    if (id && visitaFoiExcluida(id)) {
-      const regExc = lerMapaVisitasExcluidas()[id] || {};
-      return { ...base, status: "Excluida", motivo_exclusao: regExc.motivo || base.motivo_exclusao || "", data_exclusao: regExc.excluidaEm || base.data_exclusao || "", status_anterior_exclusao: regExc.statusAnterior || "Pendente" };
+    if (modoEnvio) {
+      if (c1) { c1.querySelector("span:first-child").textContent = "1. Validando respostas e assinatura"; c1.className = `splash-chip ${progresso >= 40 ? "done" : "active"}`; }
+      if (s1) s1.textContent = progresso >= 40 ? "✓ Concluido" : "Processando...";
+      if (c2) { c2.querySelector("span:first-child").textContent = "2. Enviando evidencias fotograficas"; c2.className = `splash-chip ${progresso >= 80 ? "done" : (progresso >= 40 ? "active" : "")}`; }
+      if (s2) s2.textContent = progresso >= 80 ? "✓ Concluido" : (progresso >= 40 ? "Enviando..." : "Aguardando");
+      if (c3) { c3.querySelector("span:first-child").textContent = "3. Registrando visita no historico"; c3.className = `splash-chip ${progresso >= 100 ? "done" : (progresso >= 80 ? "active" : "")}`; }
+      if (s3) s3.textContent = progresso >= 100 ? "✓ Finalizado" : (progresso >= 80 ? "Gravando..." : "Aguardando");
+      if (etapaLabel) etapaLabel.textContent = progresso >= 100 ? "Registro concluido!" : "Transmitindo dados...";
+      return;
     }
-    if (!id || !cache) return base;
-    if (cache.status === "Excluida") return { ...base, status: "Excluida", motivo_exclusao: cache.motivo_exclusao || base.motivo_exclusao || "", data_exclusao: cache.data_exclusao || base.data_exclusao || "" };
-    if (cache.reenviadoEm && (base.status === "Pendente" || base.status === "Concluido")) { removerCacheStatusVisita(id); return base; }
-    if (cache.status === "Concluido") return { ...base, status: "Concluido", data_conclusao: cache.data_conclusao || base.data_conclusao || formatarDataHoraCurta(new Date().toISOString()) };
-    if (cache.status === "Em Correcao" && base.status !== "Concluido" && base.status !== "Pendente") return { ...base, status: "Em Correcao", motivo_correcao: cache.motivo_correcao || base.motivo_correcao || "" };
-    return base;
+
+    if (c1) c1.querySelector("span:first-child").textContent = "1. Validando credenciais e perfil";
+    if (c2) c2.querySelector("span:first-child").textContent = "2. Sincronizando fazendas e modelos";
+    if (c3) c3.querySelector("span:first-child").textContent = "3. Preparando painel operacional";
+
+    if (progresso < 40) {
+      if (pill) { pill.className = "splash-pill"; pill.textContent = "● Autenticando Acesso"; }
+      if (etapaLabel) etapaLabel.textContent = "Etapa 1 de 3";
+      if (subTexto) subTexto.textContent = "Verificando permissoes do usuario...";
+      if (c1) c1.className = "splash-chip active"; if (s1) s1.textContent = "Em andamento...";
+      if (c2) c2.className = "splash-chip"; if (s2) s2.textContent = "Aguardando";
+      if (c3) c3.className = "splash-chip"; if (s3) s3.textContent = "Aguardando";
+    } else if (progresso < 80) {
+      if (pill) { pill.className = "splash-pill"; pill.textContent = "● Sincronizando Dados"; }
+      if (etapaLabel) etapaLabel.textContent = "Etapa 2 de 3";
+      if (subTexto) subTexto.textContent = "Atualizando fazendas, agendamentos e checklists...";
+      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓ Concluido";
+      if (c2) c2.className = "splash-chip active"; if (s2) s2.textContent = "Sincronizando...";
+      if (c3) c3.className = "splash-chip"; if (s3) s3.textContent = "Aguardando";
+    } else if (progresso < 100) {
+      if (pill) { pill.className = "splash-pill"; pill.textContent = "● Quase Pronto"; }
+      if (etapaLabel) etapaLabel.textContent = "Etapa 3 de 3";
+      if (subTexto) subTexto.textContent = "Montando visualizacao do painel...";
+      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓ Concluido";
+      if (c2) c2.className = "splash-chip done"; if (s2) s2.textContent = "✓ Concluido";
+      if (c3) c3.className = "splash-chip active"; if (s3) s3.textContent = "Finalizando...";
+    } else {
+      if (pill) { pill.className = "splash-pill concluido"; pill.textContent = "✓ Ambiente Pronto"; }
+      if (etapaLabel) etapaLabel.textContent = "Concluido";
+      if (subTexto) subTexto.textContent = "Abrindo seu painel...";
+      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓ Concluido";
+      if (c2) c2.className = "splash-chip done"; if (s2) s2.textContent = "✓ Concluido";
+      if (c3) c3.className = "splash-chip done"; if (s3) s3.textContent = "✓ Concluido";
+    }
   }
-  function atualizarTravaCampoTecnico() { const el = document.getElementById("tecnico"); if (el) { el.value = obterNomeTecnicoConectado(); el.readOnly = true; } }
 
   function iniciarSplashBoasVindas() {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = false;
@@ -2981,19 +3256,23 @@
     document.getElementById("telaCarregamento").classList.remove("hidden");
     document.getElementById("splashBotoesPadrao").classList.remove("hidden");
     document.getElementById("splashBotoesEnvio").classList.add("hidden");
-    document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Bem-vindo, Tecnico ${obterNomeTecnicoConectado()}` : `Bem-vindo, Gestor ${gestorUsuarioAtivo}`;
+    document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Ola, ${obterNomeTecnicoConectado()}` : `Ola, Gestor ${gestorUsuarioAtivo}`;
     if (estaOnline()) {
       sincronizarFazendasGlobaisNuvem(true);
       sincronizarAgendamentosNuvem(true);
       if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
     }
-    let p = 15;
+    let p = 8;
+    document.getElementById("splashBarra").style.width = `${p}%`;
+    document.getElementById("splashPercentual").textContent = `${p}%`;
+    atualizarVisualEtapasSplash(p, false);
     splashTimer = setInterval(() => {
-      p = Math.min(100, p + 25);
+      p = Math.min(100, p + 8);
       document.getElementById("splashBarra").style.width = `${p}%`;
       document.getElementById("splashPercentual").textContent = `${p}%`;
-      if (p >= 100) { clearInterval(splashTimer); splashRetornoTimer = setTimeout(concluirCarregamentoAgora, 350); }
-    }, 280);
+      atualizarVisualEtapasSplash(p, false);
+      if (p >= 100) { clearInterval(splashTimer); splashRetornoTimer = setTimeout(concluirCarregamentoAgora, 850); }
+    }, 360);
   }
   function mostrarTelaEnvioVisita(f, q) {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = true;
@@ -3004,22 +3283,26 @@
     document.getElementById("splashBotoesEnvio").classList.remove("hidden");
     document.getElementById("btnEnvioAcompanhamento").disabled = true;
     document.getElementById("btnEnvioNovaVisita").disabled = true;
+    document.getElementById("splashPill").className = "splash-pill";
+    document.getElementById("splashPill").textContent = "● Enviando Checklist";
     document.getElementById("splashBoasVindas").textContent = `Enviando visita: ${f}`;
-    document.getElementById("splashStatusTexto").textContent = `Enviando ${q} foto(s) e assinatura...`;
-    document.getElementById("splashBarra").style.width = "45%";
-    document.getElementById("splashPercentual").textContent = "45%";
+    document.getElementById("splashStatusTexto").textContent = `Transmitindo ${q} foto(s) e assinatura...`;
+    document.getElementById("splashBarra").style.width = "55%";
+    document.getElementById("splashPercentual").textContent = "55%";
+    atualizarVisualEtapasSplash(55, true);
   }
   function concluirTelaEnvioVisita(ok) {
-    document.getElementById("splashPill").textContent = ok ? "✓ Visita Concluida" : "● Salvo na Fila Local";
+    document.getElementById("splashPill").textContent = ok ? "✓ Visita Enviada com Sucesso" : "● Salvo na Fila Offline";
     document.getElementById("splashPill").className = "splash-pill concluido";
+    document.getElementById("splashStatusTexto").textContent = ok ? "Os dados ja estao disponiveis para o gestor." : "Sera enviado automaticamente assim que houver internet.";
     document.getElementById("splashBarra").style.width = "100%";
     document.getElementById("splashPercentual").textContent = "100%";
+    atualizarVisualEtapasSplash(100, true);
     document.getElementById("btnEnvioAcompanhamento").disabled = false;
     document.getElementById("btnEnvioNovaVisita").disabled = false;
   }
   function irParaAcompanhamentoAposEnvio() { telaEnvioTravada = false; document.getElementById("telaCarregamento").classList.add("hidden"); document.getElementById("appPrincipal").classList.remove("hidden"); mudarAba("acompanhamento"); }
   function irParaNovaVisitaAposEnvio() { telaEnvioTravada = false; document.getElementById("telaCarregamento").classList.add("hidden"); document.getElementById("appPrincipal").classList.remove("hidden"); mudarAba("campo"); }
-  function reiniciarAnimacaoSplash() { iniciarSplashBoasVindas(); }
   function concluirCarregamentoAgora() {
     if (telaEnvioTravada) return;
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer);
@@ -3039,7 +3322,7 @@
       atualizarTravaCampoTecnico();
       document.getElementById("tecnicoSessaoInfo").textContent = `Tecnico: ${obterNomeTecnicoConectado()}`;
       atualizarBadgeAgendamentosTecnico();
-      mudarAba(abaAtiva || "campo");
+      mudarAba("inicio");
     }
   }
   function selecionarTipoLogin(t) {
@@ -3065,7 +3348,6 @@
     document.getElementById("telaInicialLogin").classList.toggle("hidden", log);
     document.getElementById("appPrincipal").classList.toggle("hidden", !log);
     document.getElementById("btnTrocarConta").classList.toggle("hidden", !log);
-    document.getElementById("syncRascunhoBadge").classList.toggle("hidden", perfilLogado !== "tecnico");
     atualizarPermissoesGestorUi();
     if (!log) { voltarEscolhaPerfil(); return; }
     iniciarSplashBoasVindas();
@@ -3074,7 +3356,7 @@
     const u = (document.getElementById("loginTecnicoUsuario").value || "").trim().toLowerCase(), s = (document.getElementById("loginTecnicoSenha").value || "").trim();
     const conta = TECNICOS_AUTORIZADOS.find(t => t.usuario.toLowerCase() === u && t.senha === s);
     if (!conta) { mostrarToast("Usuario ou senha invalidos."); return; }
-    perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = "campo";
+    perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = "inicio";
     salvarSessaoAtual(); atualizarTravaCampoTecnico(); aplicarEstadoSessao();
   }
   function obterGestorPorIdentificador(v) { const id = String(v || "").trim().toLowerCase(); return USUARIOS_AUTORIZADOS.find(u => u.usuario.toLowerCase() === id || u.emailAutorizado.toLowerCase() === id) || null; }
@@ -3313,11 +3595,88 @@
   function salvarFazendaAutomatica() { const v = (document.getElementById("fazenda")?.value || "").trim(); if (v.length >= 3) registrarFazenda(v, "", false); }
 
   /* NAVEGACAO E ABAS */
+  function renderizarTelaInicioNovidades() {
+    const ehGestor = perfilLogado === "gestor";
+    const nome = ehGestor ? (gestorUsuarioAtivo || "Gestor") : (obterNomeTecnicoConectado() || "Tecnico");
+    const tit = document.getElementById("homeBoasVindasTitulo");
+    const sub = document.getElementById("homeBoasVindasSub");
+    const btnP = document.getElementById("btnHomeIrPrincipal");
+    const btnS = document.getElementById("btnHomeSecundario");
+
+    if (tit) tit.textContent = `Ola, ${nome}! Bem-vindo ao Checklist testes`;
+    if (sub) {
+      sub.textContent = ehGestor
+        ? "Acompanhe as novidades do sistema, gerencie a fila diaria de visitas e programe agendamentos para a equipe."
+        : "Confira as novidades do aplicativo, avisos importantes e o resumo das suas atividades antes de iniciar o checklist em campo.";
+    }
+    if (btnP) btnP.textContent = ehGestor ? "▶ Ir para Fila do Dia" : "▶ Iniciar Checklist em Campo";
+    if (btnS) btnS.textContent = ehGestor ? "Agendar Visitas" : "Ver Agendamentos";
+
+    const validas = todasVisitas.filter(v => !ehRascunhoId(v.id_visita || v.id) && !ehRegistroSistemaId(v.id_visita || v.id) && !visitaFoiExcluida(v.id_visita || v.id));
+    if (ehGestor) {
+      const pend = validas.filter(v => (v.status || "Pendente") === "Pendente").length;
+      const agAtivos = lerAgendamentosGestor().filter(a => !a.concluido).length;
+      const fazTotal = lerFazendasSalvas("").length;
+      document.getElementById("homeStat1Val").textContent = pend;
+      document.getElementById("homeStat1Lbl").textContent = "Visitas na Fila";
+      document.getElementById("homeStat2Val").textContent = agAtivos;
+      document.getElementById("homeStat2Lbl").textContent = "Agendamentos Ativos";
+      document.getElementById("homeStat3Val").textContent = fazTotal;
+      document.getElementById("homeStat3Lbl").textContent = "Fazendas";
+    } else {
+      const agPendentes = obterAgendamentosDoTecnicoAtual().length;
+      const rascQtd = lerRascunhos().length;
+      const devolvidas = validas.filter(v => (v.status || "Pendente") === "Em Correcao").length;
+      document.getElementById("homeStat1Val").textContent = agPendentes;
+      document.getElementById("homeStat1Lbl").textContent = "Agendamentos Pendentes";
+      document.getElementById("homeStat2Val").textContent = rascQtd;
+      document.getElementById("homeStat2Lbl").textContent = "Rascunhos Salvos";
+      document.getElementById("homeStat3Val").textContent = devolvidas;
+      document.getElementById("homeStat3Lbl").textContent = "Devolvidas p/ Correcao";
+    }
+
+    const listaEl = document.getElementById("listaNovidadesApp");
+    if (listaEl) {
+      listaEl.innerHTML = NOVIDADES_SISTEMA.map(item => `
+        <div class="update-item-card ${item.classeCard}">
+          <div class="update-item-top">
+            <span class="update-tag ${item.tipo}">${escapeHtml(item.tag)}</span>
+            <span class="update-date">${escapeHtml(item.data)}</span>
+          </div>
+          <h3 class="update-title">${escapeHtml(item.titulo)}</h3>
+          <p class="update-desc">${escapeHtml(item.descricao)}</p>
+        </div>
+      `).join("");
+    }
+  }
+  function irParaAcaoPrincipalHome() {
+    if (perfilLogado === "gestor") mudarAba("gestor");
+    else mudarAba("campo");
+  }
+  function irParaAcaoSecundariaHome() {
+    if (perfilLogado === "gestor") mudarAba("agendamentos_gestor");
+    else mudarAba("agendamentos_tecnico");
+  }
+  function irParaCardHome(num) {
+    if (perfilLogado === "gestor") {
+      if (num === 1) mudarAba("gestor");
+      else if (num === 2) mudarAba("agendamentos_gestor");
+      else mudarAba("fazendas_globais");
+    } else {
+      if (num === 1) mudarAba("agendamentos_tecnico");
+      else if (num === 2) mudarAba("rascunhos");
+      else {
+        definirFiltroProdutor("Em Correcao");
+        mudarAba("acompanhamento");
+      }
+    }
+  }
   function mudarAba(aba) {
-    if (perfilLogado !== "gestor" && (aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais" || aba === "agendamentos_gestor")) aba = "campo";
+    if (perfilLogado !== "gestor" && (aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais" || aba === "agendamentos_gestor")) aba = "inicio";
     abaAtiva = aba;
     salvarSessaoAtual();
     const mapa = {
+      inicio: ["secInicio", perfilLogado === "gestor" ? "tabInicioGestor" : "tabInicioTecnico"],
       campo: ["secCampo", "tabCampo"],
       agendamentos_tecnico: ["secAgendamentosTecnico", "tabAgendamentosTecnico"],
       rascunhos: ["secRascunhos", "tabRascunhos"],
@@ -3333,9 +3692,14 @@
       document.getElementById(secId)?.classList.add("hidden");
       document.getElementById(tabId)?.classList.remove("active");
     });
+    document.getElementById("tabInicioTecnico")?.classList.remove("active");
+    document.getElementById("tabInicioGestor")?.classList.remove("active");
     if (mapa[aba]) {
       document.getElementById(mapa[aba][0])?.classList.remove("hidden");
       document.getElementById(mapa[aba][1])?.classList.add("active");
+    }
+    if (aba === "inicio") {
+      renderizarTelaInicioNovidades();
     }
     if (aba === "campo") {
       renderizarAbasModelos();
@@ -3363,8 +3727,8 @@
   }
   function ciclarAbaMobile(dir) {
     const abas = perfilLogado === "gestor"
-      ? ["gestor", "agendamentos_gestor", "planos_gestor", "fazendas_globais", "modelos", "config_tecnicos"]
-      : ["campo", "agendamentos_tecnico", "rascunhos", "acompanhamento"];
+      ? ["gestor", "agendamentos_gestor", "planos_gestor", "fazendas_globais", "modelos", "config_tecnicos", "inicio"]
+      : ["inicio", "campo", "agendamentos_tecnico", "rascunhos", "acompanhamento"];
     const idx = abas.indexOf(abaAtiva);
     mudarAba(abas[(idx + dir + abas.length) % abas.length]);
   }
@@ -3775,6 +4139,7 @@
         atualizarSelectFazendas();
         atualizarDatalistFazendasModelo();
         renderizarTabela();
+        if (abaAtiva === "inicio") renderizarTelaInicioNovidades();
         if (abaAtiva === "agendamentos_gestor") renderizarAgendamentosGestor();
         if (abaAtiva === "agendamentos_tecnico") renderizarAgendamentosTecnico();
         if (!sil) mostrarToast("Dados atualizados!");

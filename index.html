@@ -315,6 +315,10 @@
     .update-date { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
     .update-title { font-size: 0.92rem; font-weight: 700; color: var(--text); margin: 0 0 4px 0; }
     .update-desc { font-size: 0.82rem; color: var(--text-soft); margin: 0; line-height: 1.42; }
+    .update-collapse-btn { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text-soft); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.16s ease; }
+    .update-collapse-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: #166534; }
+    .update-chevron { display: inline-block; transition: transform 0.2s ease; font-size: 0.85rem; line-height: 1; }
+    .update-chevron.aberto { transform: rotate(180deg); }
     .home-quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
     .home-stat-card { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 11px 10px; cursor: pointer; transition: all 0.15s ease; text-align: left; }
     .home-stat-card:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-1px); }
@@ -459,6 +463,138 @@
       #tabelaProdutor .obs-folder-body { width: 100%; max-width: 100%; box-sizing: border-box; }
       #tabelaProdutor .acomp-acao-btn { min-width: 72px; flex-shrink: 0; align-self: flex-start; }
       #tabelaProdutor tr + tr { border-top: 1px solid var(--border); }
+      /* Blocos alinhados no celular: Acompanhamento, Rascunhos e Agendamentos */
+      #secAcompanhamento .card-header-flex,
+      #secRascunhos .card-header-flex,
+      #secAgendamentosTecnico .card-header-flex,
+      #secAgendamentosGestor .card-header-flex {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      #secAcompanhamento .card-header-flex .action-group > button,
+      #secRascunhos .card-header-flex .action-group > button,
+      #secAgendamentosTecnico .card-header-flex > button,
+      #secAgendamentosGestor .card-header-flex .action-group > button {
+        flex: 1 1 auto;
+        min-height: 36px;
+      }
+      #secAcompanhamento .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      #secAcompanhamento .summary-box {
+        padding: 9px 6px;
+        border-radius: 10px;
+      }
+      #secAcompanhamento > .card > .action-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      #secAcompanhamento > .card > .action-group > button {
+        width: 100%;
+        min-height: 36px;
+      }
+      #tabelaRascunhos {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #tabelaRascunhos tr {
+        background: var(--surface-alt);
+        border: 1px solid var(--border-soft);
+        border-radius: 12px;
+        padding: 11px 12px !important;
+        gap: 6px 8px !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      #tabelaRascunhos tr + tr {
+        border-top: 1px solid var(--border-soft);
+      }
+      #tabelaRascunhos td.rasc-col-acoes {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding-top: 8px !important;
+      }
+      #tabelaRascunhos .rasc-acao-btn {
+        width: 100%;
+        height: 34px !important;
+        min-height: 34px !important;
+        font-size: 0.78rem !important;
+      }
+      #tabelaProdutor {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #tabelaProdutor tr {
+        background: var(--surface-alt);
+        border: 1px solid var(--border-soft);
+        border-radius: 12px;
+        padding: 11px 12px !important;
+        gap: 6px 8px !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      #tabelaProdutor tr + tr {
+        border-top: 1px solid var(--border-soft);
+      }
+      #tabelaProdutor td.acomp-col-registros {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 8px;
+        padding-top: 8px !important;
+      }
+      #tabelaProdutor td.acomp-col-registros > div:last-child {
+        margin-top: 0 !important;
+      }
+      #tabelaProdutor .obs-folder-toggle,
+      #tabelaProdutor .acomp-acao-btn {
+        height: 34px !important;
+        min-height: 34px !important;
+        font-size: 0.76rem !important;
+      }
+      #listaAgendamentosTecnico .file-chip,
+      #listaAgendamentosGestor .file-chip {
+        background: var(--surface-alt);
+        border: 1px solid var(--border-soft);
+        border-radius: 12px;
+        padding: 11px 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      #listaAgendamentosTecnico .file-chip-top,
+      #listaAgendamentosGestor .file-chip-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      #listaAgendamentosTecnico .file-chip-info,
+      #listaAgendamentosGestor .file-chip-info {
+        align-items: flex-start;
+      }
+      #listaAgendamentosTecnico .file-chip-name,
+      #listaAgendamentosGestor .file-chip-name {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.3;
+      }
+      #listaAgendamentosTecnico .file-chip-top > button,
+      #listaAgendamentosGestor .file-chip-top .action-group {
+        width: 100%;
+      }
+      #listaAgendamentosGestor .file-chip-top .action-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+        gap: 6px;
+      }
+      #listaAgendamentosGestor .file-chip-top .action-group > button {
+        width: 100%;
+        min-height: 34px;
+      }
     }
   </style>
 </head>
@@ -764,9 +900,15 @@
             <h2>Novidades &amp; Atualizacoes do App</h2>
             <small style="color:var(--muted);">Acompanhe melhorias recentes, novos recursos e avisos operacionais</small>
           </div>
-          <span class="badge online">Atualizado</span>
+          <div class="action-group">
+            <span id="badgeQtdNovidadesApp" class="badge sync" title="Quantidade de novidades">0</span>
+            <button id="btnToggleNovidadesApp" type="button" class="update-collapse-btn" aria-expanded="false" aria-controls="listaNovidadesApp" onclick="alternarNovidadesApp()">
+              <span id="txtToggleNovidadesApp">Expandir</span>
+              <span id="setaNovidadesApp" class="update-chevron">⌄</span>
+            </button>
+          </div>
         </div>
-        <div id="listaNovidadesApp" class="update-feed-list"></div>
+        <div id="listaNovidadesApp" class="update-feed-list hidden"></div>
       </div>
 
       <div class="card">
@@ -775,8 +917,14 @@
             <h2>Guia Rapido &amp; Boas Praticas</h2>
             <small style="color:var(--muted);">Informacoes importantes para garantir registros completos</small>
           </div>
+          <div class="action-group">
+            <button id="btnToggleGuiaRapido" type="button" class="update-collapse-btn" aria-expanded="false" aria-controls="listaGuiaRapido" onclick="alternarGuiaRapido()">
+              <span id="txtToggleGuiaRapido">Expandir</span>
+              <span id="setaGuiaRapido" class="update-chevron">⌄</span>
+            </button>
+          </div>
         </div>
-        <div class="update-feed-list">
+        <div id="listaGuiaRapido" class="update-feed-list hidden">
           <div class="update-item-card tipo-info">
             <div class="update-item-top">
               <span class="update-tag melhoria">Dica de Campo</span>
@@ -1318,6 +1466,8 @@
   let perfilLogado = "", gestorUsuarioAtivo = "", tecnicoUsuarioAtivo = "", tecnicoUsuarioLogin = "", tecnicoFazendaFixa = "";
   let abaAtiva = "inicio", modeloAtivoId = MODELOS_PADRAO[0].id, etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
   let agendamentoAtivoObj = null;
+  let novidadesAppExpandido = false;
+  let guiaRapidoExpandido = false;
 
   const NOVIDADES_SISTEMA = [
     {
@@ -3900,6 +4050,28 @@
   function salvarFazendaAutomatica() { const v = (document.getElementById("fazenda")?.value || "").trim(); if (v.length >= 3) registrarFazenda(v, "", false); }
 
   /* NAVEGACAO E ABAS */
+  function alternarNovidadesApp() {
+    novidadesAppExpandido = !novidadesAppExpandido;
+    const listaEl = document.getElementById("listaNovidadesApp");
+    const btnEl = document.getElementById("btnToggleNovidadesApp");
+    const txtEl = document.getElementById("txtToggleNovidadesApp");
+    const setaEl = document.getElementById("setaNovidadesApp");
+    if (listaEl) listaEl.classList.toggle("hidden", !novidadesAppExpandido);
+    if (btnEl) btnEl.setAttribute("aria-expanded", String(novidadesAppExpandido));
+    if (txtEl) txtEl.textContent = novidadesAppExpandido ? "Minimizar" : "Expandir";
+    if (setaEl) setaEl.classList.toggle("aberto", novidadesAppExpandido);
+  }
+  function alternarGuiaRapido() {
+    guiaRapidoExpandido = !guiaRapidoExpandido;
+    const listaEl = document.getElementById("listaGuiaRapido");
+    const btnEl = document.getElementById("btnToggleGuiaRapido");
+    const txtEl = document.getElementById("txtToggleGuiaRapido");
+    const setaEl = document.getElementById("setaGuiaRapido");
+    if (listaEl) listaEl.classList.toggle("hidden", !guiaRapidoExpandido);
+    if (btnEl) btnEl.setAttribute("aria-expanded", String(guiaRapidoExpandido));
+    if (txtEl) txtEl.textContent = guiaRapidoExpandido ? "Minimizar" : "Expandir";
+    if (setaEl) setaEl.classList.toggle("aberto", guiaRapidoExpandido);
+  }
   function renderizarTelaInicioNovidades() {
     const ehGestor = perfilLogado === "gestor";
     const nome = ehGestor ? (gestorUsuarioAtivo || "Gestor") : (obterNomeTecnicoConectado() || "Tecnico");
@@ -3941,6 +4113,12 @@
     }
 
     const listaEl = document.getElementById("listaNovidadesApp");
+    const badgeQtdNovidades = document.getElementById("badgeQtdNovidadesApp");
+    if (badgeQtdNovidades) {
+      const qtd = NOVIDADES_SISTEMA.length;
+      badgeQtdNovidades.textContent = String(qtd);
+      badgeQtdNovidades.setAttribute("aria-label", `${qtd} novidade(s)`);
+    }
     if (listaEl) {
       listaEl.innerHTML = NOVIDADES_SISTEMA.map(item => `
         <div class="update-item-card ${item.classeCard}">
@@ -3953,6 +4131,23 @@
         </div>
       `).join("");
     }
+    const listaWrap = document.getElementById("listaNovidadesApp");
+    const btnToggle = document.getElementById("btnToggleNovidadesApp");
+    const txtToggle = document.getElementById("txtToggleNovidadesApp");
+    const setaToggle = document.getElementById("setaNovidadesApp");
+    if (listaWrap) listaWrap.classList.toggle("hidden", !novidadesAppExpandido);
+    if (btnToggle) btnToggle.setAttribute("aria-expanded", String(novidadesAppExpandido));
+    if (txtToggle) txtToggle.textContent = novidadesAppExpandido ? "Minimizar" : "Expandir";
+    if (setaToggle) setaToggle.classList.toggle("aberto", novidadesAppExpandido);
+
+    const listaGuiaWrap = document.getElementById("listaGuiaRapido");
+    const btnGuiaToggle = document.getElementById("btnToggleGuiaRapido");
+    const txtGuiaToggle = document.getElementById("txtToggleGuiaRapido");
+    const setaGuiaToggle = document.getElementById("setaGuiaRapido");
+    if (listaGuiaWrap) listaGuiaWrap.classList.toggle("hidden", !guiaRapidoExpandido);
+    if (btnGuiaToggle) btnGuiaToggle.setAttribute("aria-expanded", String(guiaRapidoExpandido));
+    if (txtGuiaToggle) txtGuiaToggle.textContent = guiaRapidoExpandido ? "Minimizar" : "Expandir";
+    if (setaGuiaToggle) setaGuiaToggle.classList.toggle("aberto", guiaRapidoExpandido);
   }
   function irParaAcaoPrincipalHome() {
     if (perfilLogado === "gestor") mudarAba("gestor");

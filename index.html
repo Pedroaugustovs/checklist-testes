@@ -267,9 +267,8 @@
     .timeline-title { font-weight: 700; font-size: 0.75rem; }
     .timeline-time { color: var(--muted); font-size: 0.7rem; }
     .timeline-detail { color: var(--text-soft); font-size: 0.73rem; }
-    .splash-wrap { max-width: 440px; margin: 42px auto; padding: 0 14px; }
-    .splash-wrap { max-width: 390px; margin: 48px auto; padding: 0 14px; }
-    .splash-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 30px 24px; text-align: center; box-shadow: 0 14px 36px rgba(36, 28, 21, 0.08); position: relative; overflow: hidden; }
+    .splash-wrap { max-width: 440px; min-height: calc(100vh - 82px); min-height: calc(100dvh - 82px); margin: 0 auto; padding: 24px 16px; display: flex; align-items: center; justify-content: center; }
+    .splash-card { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 30px 24px; text-align: center; box-shadow: 0 14px 36px rgba(36, 28, 21, 0.08); position: relative; overflow: hidden; }
     .splash-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #5c3d2e, #2d6a4f, #5c3d2e); background-size: 200% 100%; animation: shimmerBar 2s linear infinite; }
     @keyframes shimmerBar { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     .splash-loader-ring { width: 56px; height: 56px; margin: 0 auto 14px auto; border-radius: 50%; border: 3px solid var(--primary-soft); border-top-color: var(--primary); display: flex; align-items: center; justify-content: center; animation: spinLoader 0.9s linear infinite; }
@@ -397,10 +396,14 @@
     }
     @media (min-width: 901px) { .mobile-tab-arrow { display: none; } .mobile-tab-switcher { display: block; margin-top: 0; } }
     @media (max-width: 680px) {
-      header { padding: 8px 10px; gap: 6px; }
-      .header-title { font-size: 0.94rem; gap: 7px; }
-      .header-title svg { width: 26px; height: 26px; }
-      .btn-sair-header { padding: 6px 9px; font-size: 0.74rem; }
+      header { padding: 7px 10px; gap: 6px; justify-content: center; position: sticky; }
+      .header-title { font-size: 0.86rem; gap: 6px; margin: 0 auto; justify-content: center; }
+      .header-title > span:last-child { font-size: 0.96rem; }
+      .header-title svg { width: 22px; height: 22px; }
+      .header-actions { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); gap: 4px; }
+      .btn-sair-header { padding: 5px 8px; font-size: 0.7rem; gap: 4px; }
+      .btn-sair-header svg { width: 12px; height: 12px; }
+      .splash-wrap { min-height: calc(100dvh - 76px); padding: 16px 12px; align-items: center; }
       .login-wrap { min-height: calc(100dvh - 76px); padding: 16px 12px; align-items: center; }
       .login-hero-card, .login-form-card { padding: 20px 15px; border-radius: 14px; }
       .login-hero-header { display: block; text-align: center; margin-bottom: 12px; }

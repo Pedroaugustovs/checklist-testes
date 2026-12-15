@@ -723,7 +723,7 @@
           </svg>
           <span>Sistema Atualizado</span>
         </div>
-        <h2 id="homeBoasVindasTitulo" class="home-hero-title">Bem-vindo ao Checklist Viaverde</h2>
+        <h2 id="homeBoasVindasTitulo" class="home-hero-title">Checklist Viaverde</h2>
         <p id="homeBoasVindasSub" class="home-hero-sub">Confira as ultimas atualizacoes do aplicativo, informativos da equipe e o resumo das suas atividades antes de ir a campo.</p>
         <div class="home-hero-actions">
           <button id="btnHomeIrPrincipal" type="button" class="btn btn-hero-light btn-sm" onclick="irParaAcaoPrincipalHome()">▶ Iniciar Checklist em Campo</button>
@@ -3899,11 +3899,11 @@
     const btnP = document.getElementById("btnHomeIrPrincipal");
     const btnS = document.getElementById("btnHomeSecundario");
 
-    if (tit) tit.textContent = `Ola, ${nome}! Bem-vindo ao Checklist Viaverde`;
+    if (tit) tit.textContent = `Checklist Viaverde • ${nome}`;
     if (sub) {
       sub.textContent = ehGestor
-        ? "Acompanhe as novidades do sistema, gerencie a fila diaria de visitas e programe agendamentos para a equipe."
-        : "Confira as novidades do aplicativo, avisos importantes e o resumo das suas atividades antes de iniciar o checklist em campo.";
+        ? "Fila diaria, agendamentos e novidades do sistema em um so lugar."
+        : "Resumo rapido, avisos e atalhos para iniciar seu checklist em campo.";
     }
     if (btnP) btnP.textContent = ehGestor ? "▶ Ir para Fila do Dia" : "▶ Iniciar Checklist em Campo";
     if (btnS) btnS.textContent = ehGestor ? "Agendar Visitas" : "Ver Agendamentos";

@@ -82,6 +82,10 @@
     .status-pill.offline::before { background: #b9382c; box-shadow: 0 0 0 3px rgba(185, 56, 44, 0.16); }
     .status-pill.dot-only { padding: 8px; gap: 0; border-radius: 999px; }
     .status-pill.dot-only::before { width: 9px; height: 9px; }
+    .sidebar-name-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .sidebar-name-row #sidebarNomePerfil { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-name-row .status-pill.dot-only { padding: 4px; flex-shrink: 0; box-shadow: none; }
+    .sidebar-name-row .status-pill.dot-only::before { width: 8px; height: 8px; }
     .btn-sair-header { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-soft); font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease; }
     .btn-sair-header:hover { background: #fbeae8; border-color: #ebb7b1; color: #9c2b20; }
     .container { max-width: 1240px; margin: 16px auto; padding: 0 14px; display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -655,7 +659,6 @@
     <span>Checklist <strong style="color:#16a34a;">Viaverde</strong></span>
   </div>
   <div class="header-actions">
-    <span id="netBadge" class="status-pill online dot-only" role="status" aria-label="Online" title="Online"></span>
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
     <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
     <button id="btnTrocarConta" type="button" class="btn-sair-header hidden" onclick="sairGeral()" title="Encerrar sessao atual">
@@ -868,7 +871,10 @@
         <span id="profileNotifBadge" class="profile-notif-badge hidden" title="Novos agendamentos">0</span>
       </div>
       <div style="min-width:0; flex:1;">
-        <div id="sidebarNomePerfil" style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Usuario</div>
+        <div class="sidebar-name-row">
+          <div id="sidebarNomePerfil" style="font-weight:700; font-size:0.88rem;">Usuario</div>
+          <span id="netBadge" class="status-pill online dot-only" role="status" aria-label="Online" title="Online"></span>
+        </div>
         <div id="sidebarSubPerfil" style="font-size:0.74rem; color:var(--muted);">Perfil ativo</div>
       </div>
     </div>

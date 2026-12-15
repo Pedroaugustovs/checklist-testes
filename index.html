@@ -3890,6 +3890,17 @@
     document.getElementById("cardLoginGestor").classList.add("hidden");
     document.getElementById("qrAuthenticatorPanel").classList.add("hidden");
     document.getElementById("loginLayout").classList.add("single-col");
+    rolarParaTopoTela();
+  }
+  function rolarParaTopoTela() {
+    const reset = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    reset();
+    requestAnimationFrame(reset);
+    setTimeout(reset, 60);
   }
   function aplicarEstadoSessao() {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = false;
@@ -3899,6 +3910,7 @@
     document.getElementById("appPrincipal").classList.toggle("hidden", !log);
     document.getElementById("btnTrocarConta").classList.toggle("hidden", !log);
     atualizarPermissoesGestorUi();
+    rolarParaTopoTela();
     if (!log) { voltarEscolhaPerfil(); return; }
     iniciarSplashBoasVindas();
   }
@@ -4305,6 +4317,7 @@
     if (aba === "fazendas_globais") { sincronizarFazendasGlobaisNuvem(true); renderizarFazendasGlobaisGestor(); }
     if (aba === "modelos") { atualizarDatalistFazendasModelo(); renderizarConstrutorModelo(); renderizarListaModelosExistentes(); }
     if (aba === "config_tecnicos") { sincronizarFazendasGlobaisNuvem(true); renderizarConfigTecnicosGestor(); }
+    rolarParaTopoTela();
   }
   function ciclarAbaMobile(dir) {
     const abas = perfilLogado === "gestor"
@@ -5248,6 +5261,10 @@
 
   /* INICIALIZACAO */
   window.addEventListener("DOMContentLoaded", () => {
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+    rolarParaTopoTela();
     renderizarAbasModelos();
     atualizarBadgeRascunhos();
     atualizarBadgeAcompanhamento();

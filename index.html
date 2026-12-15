@@ -1393,9 +1393,10 @@
         <div class="grid-3" style="margin-bottom:10px;">
           <div><label>Nome da Aba / Checklist *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div>
           <div>
-            <label>Fazenda / Produtor do Checklist (opcional)</label>
-            <input id="novoModeloFazenda" type="text" list="datalistFazendasModelo" placeholder="Todas ou selecione/digite a fazenda" />
+            <label>Fazenda / Produtor do Checklist *</label>
+            <input id="novoModeloFazenda" type="text" list="datalistFazendasModelo" placeholder="Selecione ou digite a fazenda / produtor" required />
             <datalist id="datalistFazendasModelo"></datalist>
+            <small style="color:var(--muted); font-size:0.74rem; display:block; margin-top:4px;">Todo novo checklist fica vinculado a uma fazenda/produtor e ela e salva automaticamente.</small>
           </div>
           <div><label>Categoria / Area Padrao</label><input id="novoModeloArea" type="text" value="Visita Tecnica" /></div>
         </div>
@@ -1493,27 +1494,80 @@
   </div>
 </div>
 <div id="modalSeletorMapa" class="modal-backdrop hidden" onclick="if(event.target===this) fecharSeletorMapa()">
-  <div class="modal-card" style="max-width:640px;">
+      <div class="action-group" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="fecharSeletorMapa()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="confirmarLocalizacaoMapa()">✓ Confirmar Localizacao</button>
+      </div>
+    </div>
+  </div>
+<div id="modalChecklistsFazenda" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalChecklistsFazenda()">
+  <div class="modal-card" style="max-width:780px;">
     <div class="card-header-flex">
       <div>
-        <h2 style="margin:0;">Selecionar Localizacao no Mapa</h2>
-        <small style="color:var(--muted);">Clique no mapa ou arraste o marcador ate o ponto exato da propriedade</small>
+        <h2 id="tituloModalFazendaChecklists" style="margin:0;">Checklists da Fazenda</h2>
+        <small id="subtituloModalFazendaChecklists" style="color:var(--muted);">Visualize, vincule ou edite os checklists desta unidade.</small>
       </div>
-      <button type="button" class="btn-secondary btn-sm" onclick="fecharSeletorMapa()">Fechar</button>
+      <button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" title="Fechar" onclick="fecharModalChecklistsFazenda()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
     </div>
-    <div class="mapa-busca-row">
-      <input id="inputBuscaMapa" type="text" placeholder="Buscar cidade, bairro ou regiao (ex.: Sao Sebastiao do Paraiso MG)" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarEnderecoNoMapa();}" />
-      <button type="button" class="btn-secondary btn-sm" style="white-space:nowrap;" onclick="buscarEnderecoNoMapa()">Buscar</button>
-      <button type="button" class="btn-secondary btn-sm" style="white-space:nowrap;" onclick="centralizarMapaNoGpsAtual()">📍 Meu GPS</button>
+
+    <div class="subcard-box" style="margin-top:0; margin-bottom:12px;">
+      <label style="margin-bottom:6px;">Vincular modelo existente a esta fazenda</label>
+      <div class="fazenda-picker-row" style="margin-top:0;">
+        <select id="selectVincularModeloFazenda"></select>
+        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()">+ Vincular</button>
+      </div>
     </div>
-    <div id="mapaSeletorCanvas" class="mapa-seletor-container"></div>
-    <div class="mapa-coords-bar">
-      <div><strong>Coordenadas selecionadas:</strong> <span id="mapaCoordsPreview" style="font-family:monospace; color:var(--primary); font-weight:700;">-15.793889, -47.882778</span></div>
-      <span style="font-size:0.75rem; color:var(--muted);">Zoom e arraste disponiveis</span>
+
+    <div id="listaChecklistsFazendaModal" class="file-list"></div>
+
+    <div id="visualizadorModeloFazendaBox" class="subcard-box hidden" style="margin-top:14px; background:#fff; border-color:var(--border);">
+      <div class="card-header-flex" style="margin-bottom:8px;">
+        <div>
+          <h3 id="tituloVisualizadorModeloFazenda" style="margin:0; color:var(--text);">Visualizar Checklist</h3>
+          <small id="subtituloVisualizadorModeloFazenda" style="color:var(--muted);"></small>
+        </div>
+        <div class="action-group">
+          <button id="btnEditarDoVisualizadorFazenda" type="button" class="btn-modal-editar btn-sm" onclick="editarModeloVisualizadoFazenda()">Editar</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="fecharVisualizadorModeloFazenda()">Fechar</button>
+        </div>
+      </div>
+      <div id="listaPerguntasVisualizadorModelo" class="file-list"></div>
     </div>
-    <div class="action-group" style="justify-content:flex-end;">
-      <button type="button" class="btn btn-secondary" onclick="fecharSeletorMapa()">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="confirmarLocalizacaoMapa()">✓ Confirmar Localizacao</button>
+
+    <div id="editorModeloFazendaBox" class="subcard-box hidden" style="margin-top:14px; background:#fff; border-color:var(--primary);">
+      <div class="card-header-flex" style="margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--primary);">Editar Checklist</h3>
+        <button type="button" class="btn-secondary btn-sm" onclick="fecharEditorModeloFazenda()">Cancelar Edicao</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label>Nome do Checklist *</label><input id="editModeloNomeInput" type="text" /></div>
+        <div><label>Fazenda / Produtor Vinculado</label><input id="editModeloFazendaInput" type="text" list="datalistFazendasModelo" /></div>
+      </div>
+      <div id="listaPerguntasEdicaoModelo" class="file-list" style="margin-bottom:10px;"></div>
+      <div class="subcard-box" style="margin-top:0; margin-bottom:10px;">
+        <label style="margin-bottom:6px;">Adicionar nova pergunta neste checklist</label>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input id="editModeloNovaPerguntaTexto" type="text" placeholder="Texto da pergunta..." />
+          <input id="editModeloNovaPerguntaPeso" type="number" min="0" max="100" value="10" placeholder="Peso" />
+        </div>
+        <div class="grid-2">
+          <select id="editModeloNovaPerguntaTipo">
+            <option value="conformidade">Conforme / Nao Conforme / N/A</option>
+            <option value="sim_nao">Sim / Nao</option>
+            <option value="numero">Numero / Indicador</option>
+            <option value="texto">Texto Livre / Orientacao</option>
+          </select>
+          <button type="button" class="btn-secondary btn-sm" onclick="adicionarPerguntaNoEditorModelo()">+ Adicionar Pergunta</button>
+        </div>
+      </div>
+      <div class="action-group" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="salvarEdicaoModeloFazenda()">Salvar Alteracoes do Checklist</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1531,6 +1585,17 @@
   const ID_REGISTRO_CATALOGO_AGENDAMENTOS = "__CATALOGO_AGENDAMENTOS_GLOBAIS__";
   const ID_REGISTRO_CATALOGO_VISITAS_EXCLUIDAS = "__CATALOGO_VISITAS_EXCLUIDAS__";
   const ID_REGISTRO_CATALOGO_SYNC_VISITAS = "__CATALOGO_SINCRONIZACAO_VISITAS__";
+  const FAZENDAS_PADRAO_SISTEMA = [
+    "Carlos José de Alvarenga",
+    "José Reis da Silva",
+    "Junior Cesar Reis",
+    "Osmar Ramos",
+    "Otacílio Bueno",
+    "Paraiso Project",
+    "Paulo César Cintra",
+    "Pedro Roberto Alvarenga",
+    "Relatório Nestlé"
+  ];
 
   const USUARIOS_AUTORIZADOS = [
     { usuario: "admin", emailAutorizado: "admin@empresa.com", senha: "123", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" },
@@ -3615,6 +3680,8 @@
     const nome = (document.getElementById("novoModeloNome").value || "").trim();
     const fazendaVinculada = (document.getElementById("novoModeloFazenda")?.value || "").trim();
     if (!nome || !perguntasConstrutorTemp.length) { mostrarToast("Informe o nome e ao menos 1 pergunta."); return; }
+    if (!fazendaVinculada) { mostrarToast("Vincule o checklist a uma fazenda / produtor."); return; }
+    registrarFazenda(fazendaVinculada, "", true);
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
     const novo = {
@@ -3630,7 +3697,7 @@
     modeloAtivoId = novo.id;
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
-    mostrarToast(`Aba "${nome}" criada!`);
+    mostrarToast(`Aba "${nome}" vinculada a "${fazendaVinculada}"!`);
   }
   function excluirModeloPersonalizado(id) {
     if (perfilLogado !== "gestor") return;
@@ -3958,10 +4025,12 @@
   function lerMapaFazendasTecnicos() { try { const r = JSON.parse(localStorage.getItem(FAZENDAS_POR_TECNICO_KEY) || "{}"); return r && typeof r === "object" ? r : {}; } catch { return {}; } }
   function consolidarFazendasUnicas(fontes) {
     const exc = lerFazendasExcluidas(), m = new Map();
-    fontes.forEach(arr => Array.isArray(arr) && arr.forEach(item => {
+    [FAZENDAS_PADRAO_SISTEMA, ...fontes].forEach(arr => Array.isArray(arr) && arr.forEach(item => {
       const n = String(item || "").trim();
-      if (!n || n.length < 2 || n.startsWith("__") || exc[n.toLowerCase()]) return;
+      if (!n || n.length < 2 || n.startsWith("__")) return;
       const c = n.toLowerCase();
+      const ehPadrao = FAZENDAS_PADRAO_SISTEMA.some(p => p.toLowerCase() === c);
+      if (exc[c] && !ehPadrao) return;
       if (!m.has(c)) m.set(c, n);
     }));
     return Array.from(m.values()).sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -3974,6 +4043,28 @@
   function atualizarDatalistFazendasModelo() {
     const dl = document.getElementById("datalistFazendasModelo");
     if (dl) dl.innerHTML = lerFazendasSalvas("").map(f => `<option value="${escapeHtml(f)}"></option>`).join("");
+  }
+  function adicionarFazendaEmModelosGestor() {
+    if (perfilLogado !== "gestor") return;
+    const inp = document.getElementById("novaFazendaModeloInput");
+    const v = (inp?.value || "").trim();
+    if (!v) { mostrarToast("Digite o nome da fazenda."); return; }
+    registrarFazenda(v, "", true);
+    inp.value = "";
+    renderizarFazendasEmModelosGestor();
+    if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
+    mostrarToast(`Fazenda "${v}" adicionada!`);
+  }
+  function renderizarFazendasEmModelosGestor() {
+    const el = document.getElementById("listaFazendasEmModelos");
+    if (!el) return;
+    const f = lerFazendasSalvas("");
+    el.innerHTML = f.length
+      ? f.map((x, idx) => {
+          const qtd = obterModelosDaFazenda(x).length;
+          return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">#${idx + 1}</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(x)}</div><div class="file-chip-size">${qtd} checklist(s) vinculado(s)</div></div></div><div class="action-group"><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalChecklistsFazenda('${escapeAttrJs(x)}')">Ver</button><button type="button" class="btn-danger-outline btn-sm" onclick="removerFazendaGlobalGestor('${escapeAttrJs(x)}')">Remover</button></div></div></div>`;
+        }).join("")
+      : `<div style="color:var(--muted);">Nenhuma fazenda cadastrada.</div>`;
   }
   async function publicarCatalogoFazendasNaNuvem(lista) {
     if (!estaOnline()) return false;
@@ -4126,15 +4217,257 @@
     const el = document.getElementById("listaFazendasGlobais");
     if (!el) return;
     const f = lerFazendasSalvas("");
-    el.innerHTML = f.length ? f.map((x, idx) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">#${idx + 1}</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(x)}</div><div class="file-chip-size">Sincronizada globalmente para tecnicos</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFazendaGlobalGestor('${escapeAttrJs(x)}')">Excluir</button></div></div>`).join("") : `<div style="color:var(--muted);">Nenhuma fazenda global cadastrada.</div>`;
+    el.innerHTML = f.length ? f.map((x, idx) => {
+      const qtd = obterModelosDaFazenda(x).length;
+      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">#${idx + 1}</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(x)}</div><div class="file-chip-size">${qtd} checklist(s) vinculado(s) • Sincronizada globalmente</div></div></div><div class="action-group"><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalChecklistsFazenda('${escapeAttrJs(x)}')">Ver</button><button type="button" class="btn-danger-outline btn-sm" onclick="removerFazendaGlobalGestor('${escapeAttrJs(x)}')">Excluir</button></div></div></div>`;
+    }).join("") : `<div style="color:var(--muted);">Nenhuma fazenda global cadastrada.</div>`;
   }
-  function exportarBackupFazendasJson() {
-    const f = lerFazendasSalvas("");
-    const b = new Blob([JSON.stringify({ sistema: "Checklist Viaverde", fazendas: f, exportadoEm: new Date().toISOString() }, null, 2)], { type: "application/json" });
-    const u = URL.createObjectURL(b), a = document.createElement("a");
-    a.href = u; a.download = "backup_fazendas_globais.json"; a.click();
-    setTimeout(() => URL.revokeObjectURL(u), 1000);
-    mostrarToast("Backup JSON baixado!");
+  let fazendaModalAtual = "";
+  let modeloEditandoId = "";
+  let modeloVisualizandoId = "";
+  let perguntasEdicaoTemp = [];
+
+  function obterModelosDaFazenda(nomeFazenda) {
+    const alvo = String(nomeFazenda || "").trim().toLowerCase();
+    if (!alvo) return [];
+    return obterTodosModelos().filter(m => String(m.fazendaVinculada || "").trim().toLowerCase() === alvo);
+  }
+
+  function abrirModalChecklistsFazenda(nomeFazenda) {
+    if (perfilLogado !== "gestor") return;
+    fazendaModalAtual = String(nomeFazenda || "").trim();
+    fecharVisualizadorModeloFazenda();
+    fecharEditorModeloFazenda();
+    document.getElementById("tituloModalFazendaChecklists").textContent = `Checklists • ${fazendaModalAtual}`;
+    document.getElementById("subtituloModalFazendaChecklists").textContent = "Veja os checklists vinculados a esta fazenda, vincule outros ou clique em Ver / Editar.";
+    popularSelectVincularModeloFazenda();
+    renderizarListaChecklistsFazendaModal();
+    document.getElementById("modalChecklistsFazenda").classList.remove("hidden");
+  }
+
+  function fecharModalChecklistsFazenda() {
+    fazendaModalAtual = "";
+    fecharVisualizadorModeloFazenda();
+    fecharEditorModeloFazenda();
+    document.getElementById("modalChecklistsFazenda").classList.add("hidden");
+  }
+
+  function popularSelectVincularModeloFazenda() {
+    const sel = document.getElementById("selectVincularModeloFazenda");
+    if (!sel) return;
+    const alvo = fazendaModalAtual.toLowerCase();
+    const disponiveis = obterTodosModelos().filter(m => String(m.fazendaVinculada || "").trim().toLowerCase() !== alvo);
+    sel.innerHTML = disponiveis.length
+      ? disponiveis.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}${m.fazendaVinculada ? ` (atual: ${escapeHtml(m.fazendaVinculada)})` : " (geral)"}</option>`).join("")
+      : `<option value="">Todos os modelos ja estao vinculados</option>`;
+  }
+
+  function lerModelosCustomizados() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  }
+
+  function salvarModelosCustomizados(lista) {
+    try { localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(lista || [])); } catch {}
+  }
+
+  function vincularModeloExistenteFazenda() {
+    const sel = document.getElementById("selectVincularModeloFazenda");
+    const modeloId = (sel?.value || "").trim();
+    if (!modeloId || !fazendaModalAtual) return;
+    const padrao = MODELOS_PADRAO.find(m => m.id === modeloId);
+    const custom = lerModelosCustomizados();
+    const idx = custom.findIndex(m => m.id === modeloId);
+    if (idx >= 0) {
+      custom[idx] = { ...custom[idx], fazendaVinculada: fazendaModalAtual };
+    } else if (padrao) {
+      custom.push({
+        ...padrao,
+        id: `${padrao.id}_${fazendaModalAtual.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_${Date.now().toString().slice(-4)}`,
+        nome: `${padrao.nome} • ${fazendaModalAtual}`,
+        fazendaVinculada: fazendaModalAtual,
+        padraoSistema: false
+      });
+    }
+    salvarModelosCustomizados(custom);
+    popularSelectVincularModeloFazenda();
+    renderizarListaChecklistsFazendaModal();
+    renderizarAbasModelos();
+    renderizarListaModelosExistentes();
+    renderizarFazendasGlobaisGestor();
+    mostrarToast("Checklist vinculado a fazenda!");
+  }
+
+  function desvincularModeloFazenda(modeloId) {
+    const custom = lerModelosCustomizados();
+    const idx = custom.findIndex(m => m.id === modeloId);
+    if (idx < 0) {
+      mostrarToast("Modelos padrao do sistema nao podem ser removidos daqui.");
+      return;
+    }
+    custom[idx] = { ...custom[idx], fazendaVinculada: "" };
+    salvarModelosCustomizados(custom);
+    popularSelectVincularModeloFazenda();
+    renderizarListaChecklistsFazendaModal();
+    renderizarAbasModelos();
+    renderizarListaModelosExistentes();
+    renderizarFazendasGlobaisGestor();
+    mostrarToast("Vinculo removido.");
+  }
+
+  function renderizarListaChecklistsFazendaModal() {
+    const el = document.getElementById("listaChecklistsFazendaModal");
+    if (!el) return;
+    const modelos = obterModelosDaFazenda(fazendaModalAtual);
+    if (!modelos.length) {
+      el.innerHTML = `<div style="color:var(--muted); font-size:0.84rem;">Nenhum checklist vinculado especificamente a <strong>${escapeHtml(fazendaModalAtual)}</strong> ainda.</div>`;
+      return;
+    }
+    el.innerHTML = modelos.map(m => {
+      const podeDesvincular = !m.padraoSistema;
+      return `<div class="file-chip">
+        <div class="file-chip-top">
+          <div class="file-chip-info">
+            <span class="file-chip-icon">${(m.itens || []).length} itens</span>
+            <div class="file-chip-text">
+              <div class="file-chip-name">${escapeHtml(m.nome)}</div>
+              <div class="file-chip-size">${m.padraoSistema ? "Modelo padrao do sistema" : "Modelo personalizado"}</div>
+            </div>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirVisualizadorModeloFazenda('${escapeAttrJs(m.id)}')">Ver</button>
+            <button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloFazenda('${escapeAttrJs(m.id)}')">Editar</button>
+            ${podeDesvincular ? `<button type="button" class="btn-danger-outline btn-sm" onclick="desvincularModeloFazenda('${escapeAttrJs(m.id)}')">Desvincular</button>` : ""}
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function abrirVisualizadorModeloFazenda(modeloId) {
+    const modelo = obterTodosModelos().find(m => m.id === modeloId);
+    if (!modelo) return;
+    fecharEditorModeloFazenda();
+    modeloVisualizandoId = modelo.id;
+    document.getElementById("tituloVisualizadorModeloFazenda").textContent = modelo.nome || "Checklist";
+    document.getElementById("subtituloVisualizadorModeloFazenda").textContent = `${(modelo.itens || []).length} pergunta(s) • ${modelo.padraoSistema ? "Padrao do sistema" : "Personalizado"}`;
+    const lista = document.getElementById("listaPerguntasVisualizadorModelo");
+    const itens = Array.isArray(modelo.itens) ? modelo.itens : [];
+    lista.innerHTML = itens.length
+      ? itens.map((p, idx) => `<div class="detalhe-item" style="margin-bottom:6px;">
+          <strong>${idx + 1}. ${escapeHtml(p.texto || "")}</strong>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">
+            Tipo: ${escapeHtml(p.tipo || "conformidade")} • Peso: ${Number(p.peso || 0)} pts • Plano: ${escapeHtml(p.planoModo || "negativo")} • Foto: ${p.permiteFoto ? "Sim" : "Nao"}
+          </div>
+          ${p.dica ? `<div style="font-size:0.78rem; color:var(--text-soft); margin-top:3px;">Orientacao: ${escapeHtml(p.dica)}</div>` : ""}
+        </div>`).join("")
+      : `<div style="color:var(--muted); font-size:0.82rem;">Este checklist nao possui perguntas cadastradas.</div>`;
+    document.getElementById("visualizadorModeloFazendaBox").classList.remove("hidden");
+  }
+
+  function fecharVisualizadorModeloFazenda() {
+    modeloVisualizandoId = "";
+    document.getElementById("visualizadorModeloFazendaBox")?.classList.add("hidden");
+  }
+
+  function editarModeloVisualizadoFazenda() {
+    if (!modeloVisualizandoId) return;
+    const id = modeloVisualizandoId;
+    fecharVisualizadorModeloFazenda();
+    abrirEditorModeloFazenda(id);
+  }
+
+  function abrirEditorModeloFazenda(modeloId) {
+    const modelo = obterTodosModelos().find(m => m.id === modeloId);
+    if (!modelo) return;
+    fecharVisualizadorModeloFazenda();
+    modeloEditandoId = modelo.id;
+    perguntasEdicaoTemp = (modelo.itens || []).map(it => ({ ...it }));
+    document.getElementById("editModeloNomeInput").value = modelo.nome || "";
+    document.getElementById("editModeloFazendaInput").value = modelo.fazendaVinculada || fazendaModalAtual || "";
+    renderizarPerguntasEditorModelo();
+    document.getElementById("editorModeloFazendaBox").classList.remove("hidden");
+  }
+
+  function fecharEditorModeloFazenda() {
+    modeloEditandoId = "";
+    perguntasEdicaoTemp = [];
+    document.getElementById("editorModeloFazendaBox")?.classList.add("hidden");
+  }
+
+  function renderizarPerguntasEditorModelo() {
+    const el = document.getElementById("listaPerguntasEdicaoModelo");
+    if (!el) return;
+    el.innerHTML = perguntasEdicaoTemp.length
+      ? perguntasEdicaoTemp.map((p, i) => `<div class="file-chip">
+          <div class="file-chip-top" style="gap:8px;">
+            <input type="text" value="${escapeHtml(p.texto || "")}" style="flex:1;" oninput="perguntasEdicaoTemp[${i}].texto=this.value" />
+            <input type="number" min="0" max="100" value="${Number(p.peso || 0)}" style="width:76px;" oninput="perguntasEdicaoTemp[${i}].peso=Number(this.value||0)" />
+            <button type="button" class="btn-danger-outline btn-sm" onclick="perguntasEdicaoTemp.splice(${i},1);renderizarPerguntasEditorModelo();">✕</button>
+          </div>
+        </div>`).join("")
+      : `<div style="color:var(--muted); font-size:0.82rem;">Nenhuma pergunta neste checklist.</div>`;
+  }
+
+  function adicionarPerguntaNoEditorModelo() {
+    const inp = document.getElementById("editModeloNovaPerguntaTexto");
+    const texto = (inp?.value || "").trim();
+    if (!texto) { mostrarToast("Digite o texto da pergunta."); return; }
+    const peso = Math.max(0, Math.min(100, Number(document.getElementById("editModeloNovaPerguntaPeso")?.value || 10)));
+    const tipo = document.getElementById("editModeloNovaPerguntaTipo")?.value || "conformidade";
+    perguntasEdicaoTemp.push({
+      id: "perg_edit_" + Date.now(),
+      area: "Visita Tecnica",
+      texto,
+      dica: "Avalie este item.",
+      tipo,
+      peso,
+      planoModo: tipo === "texto" || tipo === "numero" ? "sempre" : "negativo",
+      permiteFoto: tipo !== "texto"
+    });
+    inp.value = "";
+    renderizarPerguntasEditorModelo();
+  }
+
+  function salvarEdicaoModeloFazenda() {
+    if (!modeloEditandoId) return;
+    const nome = (document.getElementById("editModeloNomeInput")?.value || "").trim();
+    const fazendaVinculada = (document.getElementById("editModeloFazendaInput")?.value || fazendaModalAtual || "").trim();
+    if (!nome) { mostrarToast("Informe o nome do checklist."); return; }
+    if (!perguntasEdicaoTemp.length) { mostrarToast("Mantenha ao menos 1 pergunta."); return; }
+    if (fazendaVinculada) registrarFazenda(fazendaVinculada, "", true);
+
+    const custom = lerModelosCustomizados();
+    const idx = custom.findIndex(m => m.id === modeloEditandoId);
+    const itensLimpos = perguntasEdicaoTemp.map((p, i) => ({
+      ...p,
+      texto: `${i + 1}. ${String(p.texto || "").replace(/^\d+\.\s*/, "")}`
+    }));
+
+    if (idx >= 0) {
+      custom[idx] = { ...custom[idx], nome, fazendaVinculada, itens: itensLimpos };
+    } else {
+      const novoId = "mod_custom_" + Date.now();
+      custom.push({
+        id: novoId,
+        nome,
+        fazendaVinculada,
+        padraoSistema: false,
+        itens: itensLimpos
+      });
+      modeloAtivoId = novoId;
+    }
+
+    salvarModelosCustomizados(custom);
+    fecharEditorModeloFazenda();
+    popularSelectVincularModeloFazenda();
+    renderizarListaChecklistsFazendaModal();
+    renderizarAbasModelos();
+    renderizarListaModelosExistentes();
+    renderizarFazendasGlobaisGestor();
+    mostrarToast("Checklist atualizado!");
   }
   function importarBackupFazendasJson(files) {
     if (!files || !files[0]) return;
@@ -5265,6 +5598,8 @@
       history.scrollRestoration = "manual";
     }
     rolarParaTopoTela();
+    FAZENDAS_PADRAO_SISTEMA.forEach(f => desmarcarFazendaExcluida(f));
+    salvarFazendasConsolidadasLocal([...lerListaStorageSeguro(FAZENDAS_KEY), ...FAZENDAS_PADRAO_SISTEMA]);
     renderizarAbasModelos();
     atualizarBadgeRascunhos();
     atualizarBadgeAcompanhamento();
@@ -5329,6 +5664,13 @@
       e.preventDefault();
     }
   });
+
+  /* GARANTIA DE CLIQUE/TOQUE EM BOTOES DE LOGIN E CONTROLES INTERATIVOS */
+  document.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest?.("button, [role='button'], a, label");
+    if (!btn) return;
+    btn.style.pointerEvents = "auto";
+  }, { passive: true });
 </script>
 </body>
 </html>

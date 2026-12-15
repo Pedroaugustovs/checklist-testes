@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Checklist testes • Campo &amp; Gestao</title>
+  <title>Checklist Viaverde • Campo &amp; Gestao</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -18,15 +23,28 @@
     *, *::before, *::after { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 32px; overflow-x: hidden; }
     header { background: var(--surface); padding: 10px 14px; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; gap: 8px; }
-    .header-title { font-weight: 700; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; }
-    .header-title span:last-child { overflow: hidden; text-overflow: ellipsis; }
-    .dot-brand { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); display: inline-block; flex-shrink: 0; }
+    .header-title { font-weight: 800; font-size: 1.04rem; display: flex; align-items: center; gap: 9px; white-space: nowrap; min-width: 0; color: var(--text); }
+    .header-title > span:last-child { overflow: hidden; text-overflow: ellipsis; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 800; letter-spacing: -0.025em; }
+    .brand-logo-svg { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .brand-logo-wordmark { display: inline-flex; align-items: center; gap: 11px; }
+    .brand-logo-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.04; }
+    .brand-logo-sub { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    .brand-logo-main { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 1.46rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+    .brand-logo-main em { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; font-style: normal; color: var(--primary); }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
     .header-actions button, .header-actions .badge { white-space: nowrap; }
     .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: 1px solid transparent; }
     .badge.online { background: #dcfce7; color: #166534; border-color: #86efac; }
     .badge.offline { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .badge.sync { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid transparent; letter-spacing: 0.01em; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .status-pill::before { content: ""; width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+    .status-pill.online { background: #eafaf0; color: #15703c; border-color: #86efac; }
+    .status-pill.online::before { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); }
+    .status-pill.offline { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    .status-pill.offline::before { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18); }
+    .btn-sair-header { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .btn-sair-header:hover { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; transform: translateY(-1px); }
     .container { max-width: 1240px; margin: 14px auto; padding: 0 12px; display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 14px; align-items: start; }
     .sidebar { background: var(--sidebar-bg); border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; position: sticky; top: 64px; }
     .sidebar-profile { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); position: relative; border-radius: 8px; transition: background 0.16s ease; }
@@ -237,7 +255,26 @@
     .role-card-title { font-size: 1.15rem; font-weight: 800; color: var(--text); }
     .role-card-btn:hover .role-card-title { color: #166534; }
     .role-card-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
-    .login-form-card { padding: 26px 24px; border-radius: 14px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07); }
+    .login-form-card { padding: 30px 26px; border-radius: 16px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); border: 1px solid var(--border-soft); position: relative; overflow: hidden; }
+    .login-form-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), #34d399); }
+    .login-form-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-soft); }
+    .login-form-identity { display: flex; align-items: center; gap: 12px; }
+    .login-form-badge-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .login-form-title { font-size: 1.24rem; font-weight: 800; color: var(--text); margin: 0 0 2px 0; }
+    .login-form-subtitle { font-size: 0.82rem; color: var(--muted); margin: 0; }
+    .auth-field-group { margin-bottom: 14px; }
+    .auth-field-group label { font-size: 0.8rem; font-weight: 700; color: var(--text-soft); margin-bottom: 6px; letter-spacing: 0.01em; }
+    .auth-input-wrapper { position: relative; display: flex; align-items: center; }
+    .auth-input-icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; display: flex; align-items: center; justify-content: center; transition: color 0.16s ease; }
+    .auth-input-wrapper input { padding: 11px 12px 11px 38px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.94rem; transition: all 0.16s ease; }
+    .auth-input-wrapper input:focus { background: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 3.5px rgba(27, 138, 75, 0.14); }
+    .auth-input-wrapper:focus-within .auth-input-icon { color: var(--primary); }
+    .auth-input-wrapper input.has-toggle { padding-right: 40px; }
+    .auth-toggle-pass { position: absolute; right: 8px; background: transparent; border: none; color: var(--muted); width: 32px; height: 32px; border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.14s ease; }
+    .auth-toggle-pass:hover { background: #e2e8f0; color: var(--text); }
+    .auth-totp-input { letter-spacing: 0.22em; font-weight: 700; font-family: monospace; font-size: 1.02rem !important; }
+    .auth-submit-btn { padding: 12px 16px; border-radius: 10px; font-size: 0.95rem; font-weight: 800; box-shadow: 0 6px 16px rgba(27, 138, 75, 0.22); }
+    .auth-footer-note { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border-soft); text-align: center; font-size: 0.76rem; color: var(--muted); }
     .qr-box { background: #fff; padding: 12px; border-radius: 10px; display: inline-flex; margin: 10px 0; border: 1px solid var(--border-soft); }
     .secret-code { font-family: monospace; background: var(--surface-alt); padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; color: #0369a1; word-break: break-all; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; }
@@ -281,6 +318,11 @@
     .home-stat-card:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-1px); }
     .home-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); line-height: 1.2; }
     .home-stat-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .gps-actions-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .gps-actions-row input { flex: 1 1 180px; }
+    .mapa-seletor-container { width: 100%; height: 320px; border-radius: 9px; border: 1px solid var(--border); overflow: hidden; margin: 10px 0; z-index: 1; background: #e2e8f0; }
+    .mapa-busca-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .mapa-coords-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 8px; padding: 8px 10px; font-size: 0.82rem; margin-bottom: 10px; }
     @media (max-width: 900px) {
       .container { grid-template-columns: 1fr; gap: 10px; padding: 0 10px; margin: 10px auto; }
       .sidebar { position: static; padding: 8px 10px; }
@@ -332,12 +374,34 @@
 </head>
 <body>
 <header>
-  <div class="header-title"><span class="dot-brand"></span><span>Checklist testes</span></div>
+  <div class="header-title">
+    <span class="brand-logo-svg" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="vvGradHeader" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22c55e"/>
+            <stop offset="100%" stop-color="#15703c"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#vvGradHeader)"/>
+        <path d="M11 21.5C11 14.5 17 10 27.5 10.5C28 21 23.5 27 16.5 27C14 27 12.2 26.1 11 24.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14.5 20.5L18.5 24.5L26.5 15.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span>Checklist <strong style="color:var(--primary);">Viaverde</strong></span>
+  </div>
   <div class="header-actions">
-    <span id="netBadge" class="badge online">Online</span>
+    <span id="netBadge" class="status-pill online">Online</span>
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
     <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
-    <button id="btnTrocarConta" type="button" class="btn-secondary btn-sm hidden" onclick="sairGeral()">Sair</button>
+    <button id="btnTrocarConta" type="button" class="btn-sair-header hidden" onclick="sairGeral()" title="Encerrar sessao atual">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      <span>Sair</span>
+    </button>
   </div>
 </header>
 <section id="telaCarregamento" class="splash-wrap hidden">
@@ -365,9 +429,6 @@
         <span class="splash-chip-status" id="statusChip3">Aguardando</span>
       </div>
     </div>
-    <div id="splashBotoesPadrao" class="action-group" style="justify-content:center; margin-top:6px;">
-      <button type="button" class="btn btn-primary btn-full" onclick="concluirCarregamentoAgora()">Entrar Agora →</button>
-    </div>
     <div id="splashBotoesEnvio" class="action-group hidden" style="justify-content:center; margin-top:12px;">
       <button id="btnEnvioAcompanhamento" type="button" class="btn-primary" onclick="irParaAcompanhamentoAposEnvio()">Ir para Acompanhamento</button>
       <button id="btnEnvioNovaVisita" type="button" class="btn-secondary" onclick="irParaNovaVisitaAposEnvio()">Nova Visita</button>
@@ -378,7 +439,25 @@
   <div id="loginLayout" class="login-grid single-col">
     <div id="cardEscolhaPerfil" class="card login-hero-card">
       <div style="text-align:center;">
-        <span class="login-brand-pill">● Versao Testes • Checklist Campo &amp; Gestao</span>
+        <div style="display:inline-flex; justify-content:center; margin-bottom:12px;">
+          <div class="brand-logo-wordmark">
+            <svg width="46" height="46" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 6px 12px rgba(27, 138, 75, 0.22));">
+              <defs>
+                <linearGradient id="vvGradHero" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22c55e"/>
+                  <stop offset="100%" stop-color="#15703c"/>
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#vvGradHero)"/>
+              <path d="M11 21.5C11 14.5 17 10 27.5 10.5C28 21 23.5 27 16.5 27C14 27 12.2 26.1 11 24.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14.5 20.5L18.5 24.5L26.5 15.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="brand-logo-text">
+              <span class="brand-logo-sub">Checklist</span>
+              <span class="brand-logo-main">Via<em>verde</em></span>
+            </div>
+          </div>
+        </div>
         <h2 class="login-main-title">Bem-vindo ao Sistema</h2>
         <p class="login-main-sub">Selecione o seu perfil de acesso abaixo para iniciar suas atividades.</p>
       </div>
@@ -416,20 +495,118 @@
       </div>
     </div>
     <div id="cardLoginTecnico" class="card login-form-card hidden">
-      <div class="card-header-flex"><h2>Login do Tecnico</h2><button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button></div>
-      <div style="margin-bottom:10px;"><label>Usuario do Tecnico</label><input id="loginTecnicoUsuario" type="text" placeholder="Ex.: pedro" autocomplete="username" /></div>
-      <div style="margin-bottom:12px;"><label>Senha</label><input id="loginTecnicoSenha" type="password" placeholder="•••••" autocomplete="current-password" /></div>
-      <button type="button" class="btn btn-primary btn-full" onclick="fazerLoginTecnico()">Entrar como Tecnico</button>
+      <div class="login-form-header">
+        <div class="login-form-identity">
+          <div class="login-form-badge-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+              <path d="m9 14 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="login-form-title">Acesso do Tecnico</h2>
+            <p class="login-form-subtitle">Entre com suas credenciais de campo</p>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">← Voltar</button>
+      </div>
+      <div class="auth-field-group">
+        <label for="loginTecnicoUsuario">Usuario do Tecnico</label>
+        <div class="auth-input-wrapper">
+          <span class="auth-input-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <input id="loginTecnicoUsuario" type="text" placeholder="Digite seu usuario" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('loginTecnicoSenha').focus();}" />
+        </div>
+      </div>
+      <div class="auth-field-group" style="margin-bottom:18px;">
+        <label for="loginTecnicoSenha">Senha de Acesso</label>
+        <div class="auth-input-wrapper">
+          <span class="auth-input-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input id="loginTecnicoSenha" class="has-toggle" type="password" placeholder="Digite sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();fazerLoginTecnico();}" />
+          <button type="button" class="auth-toggle-pass" title="Mostrar ou ocultar senha" onclick="alternarVisibilidadeSenha('loginTecnicoSenha', this)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-full auth-submit-btn" onclick="fazerLoginTecnico()">Entrar como Tecnico →</button>
+      <div class="auth-footer-note">Checklist Viaverde</div>
     </div>
     <div id="cardLoginGestor" class="card login-form-card hidden">
-      <div class="card-header-flex"><h2>Login do Gestor</h2><button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">Voltar</button></div>
-      <div style="margin-bottom:10px;"><label>Usuario ou E-mail Autorizado</label><input id="loginIdentificadorGestor" type="text" placeholder="admin ou admin@empresa.com" autocomplete="username" /></div>
-      <div style="margin-bottom:10px;"><label>Senha</label><input id="loginSenha" type="password" placeholder="•••••" autocomplete="current-password" /></div>
-      <div style="margin-bottom:12px;"><label>Codigo Authenticator (6 digitos)</label><input id="loginTotp" type="text" inputmode="numeric" maxlength="6" placeholder="000000" /></div>
-      <div class="action-group" style="margin-bottom:10px;">
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="fazerLoginGestor()">Entrar como Gestor</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="alternarQrAuthenticator()">QR Code 2FA</button>
+      <div class="login-form-header">
+        <div class="login-form-identity">
+          <div class="login-form-badge-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="login-form-title">Acesso do Gestor</h2>
+            <p class="login-form-subtitle">Painel administrativo e validacao</p>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" onclick="voltarEscolhaPerfil()">← Voltar</button>
       </div>
+      <div class="auth-field-group">
+        <label for="loginIdentificadorGestor">Usuario ou E-mail Autorizado</label>
+        <div class="auth-input-wrapper">
+          <span class="auth-input-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <input id="loginIdentificadorGestor" type="text" placeholder="Digite seu usuario ou e-mail" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('loginSenha').focus();}" />
+        </div>
+      </div>
+      <div class="auth-field-group">
+        <label for="loginSenha">Senha de Acesso</label>
+        <div class="auth-input-wrapper">
+          <span class="auth-input-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input id="loginSenha" class="has-toggle" type="password" placeholder="Digite sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('loginTotp').focus();}" />
+          <button type="button" class="auth-toggle-pass" title="Mostrar ou ocultar senha" onclick="alternarVisibilidadeSenha('loginSenha', this)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="auth-field-group" style="margin-bottom:18px;">
+        <label for="loginTotp">Codigo Authenticator (6 digitos)</label>
+        <div class="auth-input-wrapper">
+          <span class="auth-input-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+            </svg>
+          </span>
+          <input id="loginTotp" class="auth-totp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" onkeydown="if(event.key==='Enter'){event.preventDefault();fazerLoginGestor();}" />
+        </div>
+      </div>
+      <div class="action-group" style="margin-bottom:4px;">
+        <button type="button" class="btn btn-primary auth-submit-btn" style="flex:1;" onclick="fazerLoginGestor()">Entrar como Gestor →</button>
+        <button type="button" class="btn-secondary" style="padding:11px 12px; border-radius:10px; font-size:0.82rem;" onclick="alternarQrAuthenticator()">QR Code 2FA</button>
+      </div>
+      <div class="auth-footer-note">Autenticacao protegida em duas etapas (2FA)</div>
     </div>
     <div id="qrAuthenticatorPanel" class="card login-form-card hidden">
       <h2>Configurar Microsoft Authenticator</h2>
@@ -456,7 +633,7 @@
     <div class="mobile-tab-switcher">
       <button type="button" class="mobile-tab-arrow" aria-label="Aba anterior" onclick="ciclarAbaMobile(-1)">‹</button>
       <div id="barraAbasTecnico" class="tabs hidden">
-        <button id="tabInicioTecnico" type="button" class="tab-btn active" onclick="mudarAba('inicio')"><span>Inicio &amp; Novidades</span><span class="badge online">Novo</span></button>
+        <button id="tabInicioTecnico" type="button" class="tab-btn active" onclick="mudarAba('inicio')"><span>Inicio &amp; Novidades</span></button>
         <button id="tabCampo" type="button" class="tab-btn" onclick="mudarAba('campo')"><span>Checklist em Campo</span></button>
         <button id="tabAgendamentosTecnico" type="button" class="tab-btn" onclick="mudarAba('agendamentos_tecnico')"><span>Agendamentos</span><span class="badge online" id="badgeQtdAgendamentosTecnico">0</span></button>
         <button id="tabRascunhos" type="button" class="tab-btn" onclick="mudarAba('rascunhos')"><span>Rascunhos</span><span class="badge sync" id="badgeQtdRascunhos">0</span></button>
@@ -477,8 +654,14 @@
   <main class="main-content">
     <section id="secInicio" class="hidden">
       <div class="home-hero-banner" style="margin-bottom:6px;">
-        <div class="home-hero-pill">● Versao Testes • Sistema Atualizado</div>
-        <h2 id="homeBoasVindasTitulo" class="home-hero-title">Bem-vindo ao Checklist testes</h2>
+        <div class="home-hero-pill" style="gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="36" height="36" rx="10" fill="#ffffff" fill-opacity="0.22"/>
+            <path d="M14.5 20.5L18.5 24.5L26.5 15.5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Sistema Atualizado</span>
+        </div>
+        <h2 id="homeBoasVindasTitulo" class="home-hero-title">Bem-vindo ao Checklist Viaverde</h2>
         <p id="homeBoasVindasSub" class="home-hero-sub">Confira as ultimas atualizacoes do aplicativo, informativos da equipe e o resumo das suas atividades antes de ir a campo.</p>
         <div class="home-hero-actions">
           <button id="btnHomeIrPrincipal" type="button" class="btn btn-hero-light btn-sm" onclick="irParaAcaoPrincipalHome()">▶ Iniciar Checklist em Campo</button>
@@ -596,9 +779,10 @@
           </div>
           <div style="margin-top:10px;">
             <label>Coordenadas GPS *</label>
-            <div style="display:flex; gap:8px;">
-              <input id="gps" type="text" placeholder="Clique em Capturar GPS" readonly />
-              <button type="button" class="btn-secondary" style="width:auto; white-space:nowrap;" onclick="capturarGPS()">Capturar GPS</button>
+            <div class="gps-actions-row">
+              <input id="gps" type="text" placeholder="Clique em Capturar GPS ou Selecione no Mapa" oninput="onAlterarDadosEtapa1()" />
+              <button type="button" class="btn-secondary" style="width:auto; white-space:nowrap;" onclick="capturarGPS()">📍 Capturar GPS</button>
+              <button type="button" class="btn-primary" style="width:auto; white-space:nowrap;" onclick="abrirSeletorMapa('campo')">🗺️ Selecionar no Mapa</button>
             </div>
           </div>
           <div class="q-nav-footer" style="margin-top:14px;">
@@ -942,7 +1126,7 @@
   <div class="modal-card">
     <div class="card-header-flex"><h2 id="modalEditTitulo">Editar Visita</h2><button type="button" class="btn-secondary btn-sm" onclick="fecharModalEdicaoCorrecao()">Fechar</button></div>
     <div id="modalEditMotivoBox" class="corr-box" style="margin-bottom:12px;"></div>
-    <div class="grid-2" style="margin-bottom:10px;"><div><label>Fazenda / Produtor</label><input id="editFazendaNome" type="text" /></div><div><label>Coordenadas GPS</label><div style="display:flex; gap:6px;"><input id="editGps" type="text" readonly /><button type="button" class="btn-secondary btn-sm" onclick="capturarGpsEdicao()">Atualizar GPS</button></div></div></div>
+    <div class="grid-2" style="margin-bottom:10px;"><div><label>Fazenda / Produtor</label><input id="editFazendaNome" type="text" /></div><div><label>Coordenadas GPS</label><div style="display:flex; gap:6px; flex-wrap:wrap;"><input id="editGps" type="text" style="flex:1; min-width:140px;" /><button type="button" class="btn-secondary btn-sm" onclick="capturarGpsEdicao()">GPS</button><button type="button" class="btn-primary btn-sm" onclick="abrirSeletorMapa('edicao')">🗺️ Mapa</button></div></div></div>
     <div class="grid-2" style="margin-bottom:10px;"><div><label>Nome do Produtor / Entrevistado</label><input id="editEntrevistadoNome" type="text" /></div><div><label>Cargo / Funcao</label><input id="editEntrevistadoCargo" type="text" /></div></div>
     <div id="modalEditItens"></div>
     <div style="margin-top:10px;">
@@ -981,6 +1165,31 @@
     <div class="action-group" style="justify-content:flex-end;">
       <button type="button" class="btn btn-secondary" onclick="fecharModalApagarVisita()">Cancelar</button>
       <button type="button" class="btn btn-warn" style="background:#dc2626;" onclick="confirmarApagarVisitaGestor()">Apagar Visita</button>
+    </div>
+  </div>
+</div>
+<div id="modalSeletorMapa" class="modal-backdrop hidden" onclick="if(event.target===this) fecharSeletorMapa()">
+  <div class="modal-card" style="max-width:640px;">
+    <div class="card-header-flex">
+      <div>
+        <h2 style="margin:0;">Selecionar Localizacao no Mapa</h2>
+        <small style="color:var(--muted);">Clique no mapa ou arraste o marcador ate o ponto exato da propriedade</small>
+      </div>
+      <button type="button" class="btn-secondary btn-sm" onclick="fecharSeletorMapa()">Fechar</button>
+    </div>
+    <div class="mapa-busca-row">
+      <input id="inputBuscaMapa" type="text" placeholder="Buscar cidade, bairro ou regiao (ex.: Sao Sebastiao do Paraiso MG)" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarEnderecoNoMapa();}" />
+      <button type="button" class="btn-secondary btn-sm" style="white-space:nowrap;" onclick="buscarEnderecoNoMapa()">Buscar</button>
+      <button type="button" class="btn-secondary btn-sm" style="white-space:nowrap;" onclick="centralizarMapaNoGpsAtual()">📍 Meu GPS</button>
+    </div>
+    <div id="mapaSeletorCanvas" class="mapa-seletor-container"></div>
+    <div class="mapa-coords-bar">
+      <div><strong>Coordenadas selecionadas:</strong> <span id="mapaCoordsPreview" style="font-family:monospace; color:var(--primary); font-weight:700;">-15.793889, -47.882778</span></div>
+      <span style="font-size:0.75rem; color:var(--muted);">Zoom e arraste disponiveis</span>
+    </div>
+    <div class="action-group" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-secondary" onclick="fecharSeletorMapa()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="confirmarLocalizacaoMapa()">✓ Confirmar Localizacao</button>
     </div>
   </div>
 </div>
@@ -2691,7 +2900,7 @@
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.5);
       doc.setTextColor(100, 116, 139);
-      doc.text(`Checklist testes • Emitido em ${formatarDataHoraCurta(new Date().toISOString())}`, margin, pageH - 7);
+      doc.text(`Checklist Viaverde • Emitido em ${formatarDataHoraCurta(new Date().toISOString())}`, margin, pageH - 7);
       doc.text(`Pagina ${p} de ${totalPaginas}`, pageW - margin, pageH - 7, { align: "right" });
     }
 
@@ -3205,12 +3414,12 @@
 
     if (modoEnvio) {
       if (c1) { c1.querySelector("span:first-child").textContent = "1. Validando respostas e assinatura"; c1.className = `splash-chip ${progresso >= 40 ? "done" : "active"}`; }
-      if (s1) s1.textContent = progresso >= 40 ? "✓ Concluido" : "Processando...";
+      if (s1) s1.textContent = progresso >= 40 ? "✓" : "Processando...";
       if (c2) { c2.querySelector("span:first-child").textContent = "2. Enviando evidencias fotograficas"; c2.className = `splash-chip ${progresso >= 80 ? "done" : (progresso >= 40 ? "active" : "")}`; }
-      if (s2) s2.textContent = progresso >= 80 ? "✓ Concluido" : (progresso >= 40 ? "Enviando..." : "Aguardando");
+      if (s2) s2.textContent = progresso >= 80 ? "✓" : (progresso >= 40 ? "Enviando..." : "Aguardando");
       if (c3) { c3.querySelector("span:first-child").textContent = "3. Registrando visita no historico"; c3.className = `splash-chip ${progresso >= 100 ? "done" : (progresso >= 80 ? "active" : "")}`; }
-      if (s3) s3.textContent = progresso >= 100 ? "✓ Finalizado" : (progresso >= 80 ? "Gravando..." : "Aguardando");
-      if (etapaLabel) etapaLabel.textContent = progresso >= 100 ? "Registro concluido!" : "Transmitindo dados...";
+      if (s3) s3.textContent = progresso >= 100 ? "✓" : (progresso >= 80 ? "Gravando..." : "Aguardando");
+      if (etapaLabel) etapaLabel.textContent = progresso >= 100 ? "Registro pronto!" : "Transmitindo dados...";
       return;
     }
 
@@ -3229,23 +3438,23 @@
       if (pill) { pill.className = "splash-pill"; pill.textContent = "● Sincronizando Dados"; }
       if (etapaLabel) etapaLabel.textContent = "Etapa 2 de 3";
       if (subTexto) subTexto.textContent = "Atualizando fazendas, agendamentos e checklists...";
-      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓ Concluido";
+      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓";
       if (c2) c2.className = "splash-chip active"; if (s2) s2.textContent = "Sincronizando...";
       if (c3) c3.className = "splash-chip"; if (s3) s3.textContent = "Aguardando";
     } else if (progresso < 100) {
       if (pill) { pill.className = "splash-pill"; pill.textContent = "● Quase Pronto"; }
       if (etapaLabel) etapaLabel.textContent = "Etapa 3 de 3";
       if (subTexto) subTexto.textContent = "Montando visualizacao do painel...";
-      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓ Concluido";
-      if (c2) c2.className = "splash-chip done"; if (s2) s2.textContent = "✓ Concluido";
+      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓";
+      if (c2) c2.className = "splash-chip done"; if (s2) s2.textContent = "✓";
       if (c3) c3.className = "splash-chip active"; if (s3) s3.textContent = "Finalizando...";
     } else {
       if (pill) { pill.className = "splash-pill concluido"; pill.textContent = "✓ Ambiente Pronto"; }
-      if (etapaLabel) etapaLabel.textContent = "Concluido";
+      if (etapaLabel) etapaLabel.textContent = "Pronto";
       if (subTexto) subTexto.textContent = "Abrindo seu painel...";
-      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓ Concluido";
-      if (c2) c2.className = "splash-chip done"; if (s2) s2.textContent = "✓ Concluido";
-      if (c3) c3.className = "splash-chip done"; if (s3) s3.textContent = "✓ Concluido";
+      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓";
+      if (c2) c2.className = "splash-chip done"; if (s2) s2.textContent = "✓";
+      if (c3) c3.className = "splash-chip done"; if (s3) s3.textContent = "✓";
     }
   }
 
@@ -3254,7 +3463,6 @@
     document.getElementById("telaInicialLogin").classList.add("hidden");
     document.getElementById("appPrincipal").classList.add("hidden");
     document.getElementById("telaCarregamento").classList.remove("hidden");
-    document.getElementById("splashBotoesPadrao").classList.remove("hidden");
     document.getElementById("splashBotoesEnvio").classList.add("hidden");
     document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Ola, ${obterNomeTecnicoConectado()}` : `Ola, Gestor ${gestorUsuarioAtivo}`;
     if (estaOnline()) {
@@ -3279,7 +3487,6 @@
     document.getElementById("telaInicialLogin").classList.add("hidden");
     document.getElementById("appPrincipal").classList.add("hidden");
     document.getElementById("telaCarregamento").classList.remove("hidden");
-    document.getElementById("splashBotoesPadrao").classList.add("hidden");
     document.getElementById("splashBotoesEnvio").classList.remove("hidden");
     document.getElementById("btnEnvioAcompanhamento").disabled = true;
     document.getElementById("btnEnvioNovaVisita").disabled = true;
@@ -3333,6 +3540,17 @@
       if (t === "tecnico") document.getElementById("loginTecnicoUsuario")?.focus();
       if (t === "gestor") document.getElementById("loginIdentificadorGestor")?.focus();
     }, 30);
+  }
+  function alternarVisibilidadeSenha(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const mostrando = inp.type === "text";
+    inp.type = mostrando ? "password" : "text";
+    if (btn) {
+      btn.innerHTML = mostrando
+        ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+        : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+    }
   }
   function voltarEscolhaPerfil() {
     document.getElementById("cardEscolhaPerfil").classList.remove("hidden");
@@ -3568,7 +3786,7 @@
   }
   function exportarBackupFazendasJson() {
     const f = lerFazendasSalvas("");
-    const b = new Blob([JSON.stringify({ sistema: "Checklist testes", fazendas: f, exportadoEm: new Date().toISOString() }, null, 2)], { type: "application/json" });
+    const b = new Blob([JSON.stringify({ sistema: "Checklist Viaverde", fazendas: f, exportadoEm: new Date().toISOString() }, null, 2)], { type: "application/json" });
     const u = URL.createObjectURL(b), a = document.createElement("a");
     a.href = u; a.download = "backup_fazendas_globais.json"; a.click();
     setTimeout(() => URL.revokeObjectURL(u), 1000);
@@ -3603,7 +3821,7 @@
     const btnP = document.getElementById("btnHomeIrPrincipal");
     const btnS = document.getElementById("btnHomeSecundario");
 
-    if (tit) tit.textContent = `Ola, ${nome}! Bem-vindo ao Checklist testes`;
+    if (tit) tit.textContent = `Ola, ${nome}! Bem-vindo ao Checklist Viaverde`;
     if (sub) {
       sub.textContent = ehGestor
         ? "Acompanhe as novidades do sistema, gerencie a fila diaria de visitas e programe agendamentos para a equipe."
@@ -3989,13 +4207,171 @@
     navigator.geolocation.getCurrentPosition(p => { document.getElementById("editGps").value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`; mostrarToast("GPS atualizado!"); });
   }
 
+  /* SELETOR INTERATIVO DE LOCALIZACAO NO MAPA */
+  let mapaSeletorInstancia = null;
+  let mapaSeletorMarcador = null;
+  let mapaSeletorDestino = "campo";
+  let mapaCoordsSelecionadas = { lat: -20.9169, lon: -46.9836 };
+
+  function extrairLatLonDeTexto(texto) {
+    const partes = String(texto || "").split(",").map(s => s.trim());
+    if (partes.length >= 2) {
+      const lat = Number(normalizarCoordenadaGps(partes[0], true));
+      const lon = Number(normalizarCoordenadaGps(partes[1], false));
+      if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+        return { lat, lon };
+      }
+    }
+    return null;
+  }
+
+  function atualizarPreviewCoordenadasMapa(lat, lon) {
+    mapaCoordsSelecionadas = { lat: Number(lat.toFixed(6)), lon: Number(lon.toFixed(6)) };
+    const lbl = document.getElementById("mapaCoordsPreview");
+    if (lbl) lbl.textContent = `${mapaCoordsSelecionadas.lat.toFixed(6)}, ${mapaCoordsSelecionadas.lon.toFixed(6)}`;
+  }
+
+  function posicionarPinoNoMapa(lat, lon, ajustarZoom = false) {
+    atualizarPreviewCoordenadasMapa(lat, lon);
+    if (!mapaSeletorInstancia || !mapaSeletorMarcador) return;
+    mapaSeletorMarcador.setLatLng([lat, lon]);
+    if (ajustarZoom) {
+      mapaSeletorInstancia.setView([lat, lon], Math.max(mapaSeletorInstancia.getZoom(), 15));
+    } else {
+      mapaSeletorInstancia.panTo([lat, lon]);
+    }
+  }
+
+  function abrirSeletorMapa(destino = "campo") {
+    mapaSeletorDestino = destino;
+    const campoAlvo = destino === "edicao" ? document.getElementById("editGps") : document.getElementById("gps");
+    const coordsAtuais = extrairLatLonDeTexto(campoAlvo?.value || "");
+    const inicial = coordsAtuais || { lat: -20.9169, lon: -46.9836 };
+
+    document.getElementById("modalSeletorMapa").classList.remove("hidden");
+    atualizarPreviewCoordenadasMapa(inicial.lat, inicial.lon);
+
+    if (typeof L === "undefined") {
+      mostrarToast("Mapa indisponivel offline. Digite ou use Capturar GPS.");
+      return;
+    }
+
+    setTimeout(() => {
+      if (!mapaSeletorInstancia) {
+        mapaSeletorInstancia = L.map("mapaSeletorCanvas").setView([inicial.lat, inicial.lon], coordsAtuais ? 15 : 12);
+
+        const camadaMapa = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          subdomains: "abcd",
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap &copy; CARTO"
+        });
+
+        const camadaSatelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: "&copy; Esri"
+        });
+
+        const camadaClaras = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+          subdomains: "abcd",
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap &copy; CARTO"
+        });
+
+        camadaMapa.addTo(mapaSeletorInstancia);
+        L.control.layers({
+          "Mapa (Ruas)": camadaMapa,
+          "Satelite (Fazendas)": camadaSatelite,
+          "Mapa Claro": camadaClaras
+        }, null, { position: "topright" }).addTo(mapaSeletorInstancia);
+
+        mapaSeletorMarcador = L.marker([inicial.lat, inicial.lon], { draggable: true }).addTo(mapaSeletorInstancia);
+        mapaSeletorMarcador.on("dragend", () => {
+          const pos = mapaSeletorMarcador.getLatLng();
+          atualizarPreviewCoordenadasMapa(pos.lat, pos.lng);
+        });
+        mapaSeletorInstancia.on("click", (e) => {
+          posicionarPinoNoMapa(e.latlng.lat, e.latlng.lng, false);
+        });
+      } else {
+        mapaSeletorInstancia.invalidateSize();
+        posicionarPinoNoMapa(inicial.lat, inicial.lon, true);
+      }
+
+      if (!coordsAtuais && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (p) => posicionarPinoNoMapa(p.coords.latitude, p.coords.longitude, true),
+          () => {},
+          { enableHighAccuracy: true, timeout: 5000 }
+        );
+      }
+    }, 60);
+  }
+
+  function fecharSeletorMapa() {
+    document.getElementById("modalSeletorMapa").classList.add("hidden");
+  }
+
+  function centralizarMapaNoGpsAtual() {
+    if (!navigator.geolocation) {
+      mostrarToast("Geolocalizacao nao suportada neste navegador.");
+      return;
+    }
+    mostrarToast("Buscando sua posicao atual...");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        posicionarPinoNoMapa(p.coords.latitude, p.coords.longitude, true);
+        mostrarToast("Mapa centralizado no seu GPS!");
+      },
+      () => mostrarToast("Nao foi possivel obter o GPS do aparelho."),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
+  async function buscarEnderecoNoMapa() {
+    const termo = (document.getElementById("inputBuscaMapa")?.value || "").trim();
+    if (!termo) {
+      mostrarToast("Digite uma cidade, bairro ou referencia para buscar.");
+      return;
+    }
+    mostrarToast("Buscando localizacao...");
+    try {
+      const resp = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(termo)}`);
+      const dados = await resp.json();
+      const feat = dados && Array.isArray(dados.features) ? dados.features[0] : null;
+      if (feat && feat.geometry && Array.isArray(feat.geometry.coordinates)) {
+        const lon = Number(feat.geometry.coordinates[0]);
+        const lat = Number(feat.geometry.coordinates[1]);
+        posicionarPinoNoMapa(lat, lon, true);
+        mostrarToast("Local encontrado no mapa!");
+      } else {
+        mostrarToast("Local nao encontrado. Tente outro nome ou clique direto no mapa.");
+      }
+    } catch {
+      mostrarToast("Erro ao buscar endereco. Clique diretamente no mapa.");
+    }
+  }
+
+  function confirmarLocalizacaoMapa() {
+    const valorFormatado = `${mapaCoordsSelecionadas.lat.toFixed(6)}, ${mapaCoordsSelecionadas.lon.toFixed(6)}`;
+    if (mapaSeletorDestino === "edicao") {
+      const inpEdit = document.getElementById("editGps");
+      if (inpEdit) inpEdit.value = valorFormatado;
+    } else {
+      const inpCampo = document.getElementById("gps");
+      if (inpCampo) inpCampo.value = valorFormatado;
+      onAlterarDadosEtapa1();
+    }
+    fecharSeletorMapa();
+    mostrarToast("Localizacao selecionada pelo mapa!");
+  }
+
   /* ENVIO, FILA E NUVEM */
   function estaOnline() { return navigator.onLine !== false; }
   function lerFila() { try { const r = JSON.parse(localStorage.getItem(FILA_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } }
   function salvarFila(l) { try { localStorage.setItem(FILA_KEY, JSON.stringify(l || [])); } catch {} atualizarStatusRede(); }
   function atualizarStatusRede() {
     const on = estaOnline(), fila = lerFila(), nb = document.getElementById("netBadge"), sb = document.getElementById("syncBtn"), cb = document.getElementById("clearQueueBtn");
-    if (nb) { nb.textContent = on ? "Online" : "Offline"; nb.className = `badge ${on ? "online" : "offline"}`; }
+    if (nb) { nb.textContent = on ? "Online" : "Offline"; nb.className = `status-pill ${on ? "online" : "offline"}`; }
     if (sb) { sb.textContent = `Sincronizar (${fila.length})`; sb.classList.toggle("hidden", fila.length === 0); }
     if (cb) cb.classList.toggle("hidden", fila.length === 0);
   }

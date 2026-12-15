@@ -267,26 +267,26 @@
     .timeline-time { color: var(--muted); font-size: 0.7rem; }
     .timeline-detail { color: var(--text-soft); font-size: 0.73rem; }
     .splash-wrap { max-width: 440px; margin: 42px auto; padding: 0 14px; }
-    .splash-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px 24px; text-align: center; box-shadow: 0 14px 36px rgba(36, 28, 21, 0.08); position: relative; overflow: hidden; }
+    .splash-wrap { max-width: 390px; margin: 48px auto; padding: 0 14px; }
+    .splash-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 30px 24px; text-align: center; box-shadow: 0 14px 36px rgba(36, 28, 21, 0.08); position: relative; overflow: hidden; }
     .splash-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #5c3d2e, #2d6a4f, #5c3d2e); background-size: 200% 100%; animation: shimmerBar 2s linear infinite; }
     @keyframes shimmerBar { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .splash-loader-ring { width: 52px; height: 52px; margin: 0 auto 14px auto; border-radius: 50%; border: 3px solid var(--primary-soft); border-top-color: var(--primary); display: flex; align-items: center; justify-content: center; animation: spinLoader 0.9s linear infinite; }
-    .splash-loader-ring.concluido { animation: none; border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 1.2rem; }
+    .splash-loader-ring { width: 56px; height: 56px; margin: 0 auto 14px auto; border-radius: 50%; border: 3px solid var(--primary-soft); border-top-color: var(--primary); display: flex; align-items: center; justify-content: center; animation: spinLoader 0.9s linear infinite; }
+    .splash-loader-ring.concluido { animation: none; border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 1.3rem; }
     @keyframes spinLoader { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     .splash-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--primary-soft); color: var(--primary); margin-bottom: 10px; }
     .splash-pill.concluido { background: var(--primary); color: #fff; }
-    .splash-title { font-family: "Fraunces", Georgia, serif; font-size: 1.22rem; margin: 0 0 4px 0; color: var(--text); }
-    .splash-sub { font-size: 0.84rem; color: var(--muted); margin: 0 0 16px 0; min-height: 20px; transition: opacity 0.2s ease; }
-    .progress-header-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 700; color: var(--text-soft); margin-bottom: 6px; }
-    .progress-track { width: 100%; height: 8px; background: #e3dcd0; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
-    .progress-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #5c3d2e, #2d6a4f); border-radius: 999px; transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
-    .splash-steps { display: flex; flex-direction: column; gap: 7px; margin: 14px 0 18px 0; text-align: left; }
-    .splash-chip { display: flex; align-items: center; justify-content: space-between; background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 12px; font-size: 0.8rem; color: var(--muted); font-weight: 600; transition: all 0.25s ease; }
-    .splash-chip.active { border-color: #95c5ad; color: var(--primary); background: var(--primary-soft); transform: translateX(2px); }
-    .splash-chip.done { border-color: var(--border); color: var(--text); background: #ffffff; }
-    .splash-chip-status { font-size: 0.72rem; font-weight: 700; }
-    .splash-chip.active .splash-chip-status { color: var(--primary); }
-    .splash-chip.done .splash-chip-status { color: #2d6a4f; }
+    .splash-title { font-family: "Fraunces", Georgia, serif; font-size: 1.24rem; margin: 0 0 6px 0; color: var(--text); }
+    .splash-sub { font-size: 0.84rem; color: var(--muted); margin: 0 0 14px 0; }
+    .progress-header-row { display: flex; justify-content: flex-end; align-items: center; font-size: 0.76rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 8px; background: #e3dcd0; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #5c3d2e, #2d6a4f); border-radius: 999px; transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+    .splash-steps-icons { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 8px 0; }
+    .splash-icon-node { width: 44px; height: 44px; border-radius: 14px; background: var(--surface-alt); border: 1.5px solid var(--border-soft); color: var(--muted); display: flex; align-items: center; justify-content: center; transition: all 0.25s ease; }
+    .splash-icon-node.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); transform: scale(1.08); box-shadow: 0 4px 12px rgba(45, 106, 79, 0.16); }
+    .splash-icon-node.done { border-color: var(--primary); background: var(--primary); color: #ffffff; }
+    .splash-icon-line { width: 22px; height: 2px; background: var(--border); border-radius: 2px; transition: background 0.25s ease; }
+    .splash-icon-line.done { background: var(--primary); }
     .login-wrap { max-width: 860px; min-height: calc(100vh - 82px); margin: 0 auto; padding: 24px 16px; display: flex; align-items: center; justify-content: center; }
     .login-grid { width: 100%; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
     .login-grid.single-col { grid-template-columns: 1fr; max-width: 680px; margin: 0 auto; }
@@ -682,30 +682,28 @@
 <section id="telaCarregamento" class="splash-wrap hidden">
   <div class="splash-card">
     <div id="splashLoaderRing" class="splash-loader-ring"></div>
-    <div id="splashPill" class="splash-pill">● Sincronizando Ambiente</div>
+    <div id="splashPill" class="splash-pill">● Sincronizando</div>
     <h2 id="splashBoasVindas" class="splash-title">Carregando...</h2>
-    <p id="splashStatusTexto" class="splash-sub">Preparando sua area de trabalho...</p>
+    <p id="splashStatusTexto" class="splash-sub hidden"></p>
     <div class="progress-header-row">
-      <span id="splashEtapaAtualLabel">Iniciando...</span>
-      <span id="splashPercentual" style="color:var(--primary);">0%</span>
+      <span id="splashPercentual">0%</span>
     </div>
     <div class="progress-track"><div id="splashBarra" class="progress-fill"></div></div>
-    <div class="splash-steps">
-      <div id="chipEtapa1" class="splash-chip active">
-        <span>1. Validando credenciais e perfil</span>
-        <span class="splash-chip-status" id="statusChip1">Em andamento...</span>
+    <div class="splash-steps-icons" aria-hidden="true">
+      <div id="chipEtapa1" class="splash-icon-node active" title="Perfil">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </div>
-      <div id="chipEtapa2" class="splash-chip">
-        <span>2. Sincronizando fazendas e modelos</span>
-        <span class="splash-chip-status" id="statusChip2">Aguardando</span>
+      <div id="linhaEtapa12" class="splash-icon-line"></div>
+      <div id="chipEtapa2" class="splash-icon-node" title="Dados">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
       </div>
-      <div id="chipEtapa3" class="splash-chip">
-        <span>3. Preparando painel operacional</span>
-        <span class="splash-chip-status" id="statusChip3">Aguardando</span>
+      <div id="linhaEtapa23" class="splash-icon-line"></div>
+      <div id="chipEtapa3" class="splash-icon-node" title="Pronto">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
       </div>
     </div>
-    <div id="splashBotoesEnvio" class="action-group hidden" style="justify-content:center; margin-top:12px;">
-      <button id="btnEnvioAcompanhamento" type="button" class="btn-primary" onclick="irParaAcompanhamentoAposEnvio()">Ir para Acompanhamento</button>
+    <div id="splashBotoesEnvio" class="action-group hidden" style="justify-content:center; margin-top:16px;">
+      <button id="btnEnvioAcompanhamento" type="button" class="btn-primary" onclick="irParaAcompanhamentoAposEnvio()">Acompanhamento</button>
       <button id="btnEnvioNovaVisita" type="button" class="btn-secondary" onclick="irParaNovaVisitaAposEnvio()">Nova Visita</button>
     </div>
   </div>
@@ -3690,11 +3688,12 @@
   function atualizarVisualEtapasSplash(progresso, modoEnvio = false) {
     const ring = document.getElementById("splashLoaderRing");
     const pill = document.getElementById("splashPill");
-    const etapaLabel = document.getElementById("splashEtapaAtualLabel");
     const subTexto = document.getElementById("splashStatusTexto");
-    const c1 = document.getElementById("chipEtapa1"), s1 = document.getElementById("statusChip1");
-    const c2 = document.getElementById("chipEtapa2"), s2 = document.getElementById("statusChip2");
-    const c3 = document.getElementById("chipEtapa3"), s3 = document.getElementById("statusChip3");
+    const c1 = document.getElementById("chipEtapa1");
+    const c2 = document.getElementById("chipEtapa2");
+    const c3 = document.getElementById("chipEtapa3");
+    const l12 = document.getElementById("linhaEtapa12");
+    const l23 = document.getElementById("linhaEtapa23");
 
     if (ring) {
       if (progresso >= 100) {
@@ -3706,49 +3705,38 @@
       }
     }
 
-    if (modoEnvio) {
-      if (c1) { c1.querySelector("span:first-child").textContent = "1. Validando respostas e assinatura"; c1.className = `splash-chip ${progresso >= 40 ? "done" : "active"}`; }
-      if (s1) s1.textContent = progresso >= 40 ? "✓" : "Processando...";
-      if (c2) { c2.querySelector("span:first-child").textContent = "2. Enviando evidencias fotograficas"; c2.className = `splash-chip ${progresso >= 80 ? "done" : (progresso >= 40 ? "active" : "")}`; }
-      if (s2) s2.textContent = progresso >= 80 ? "✓" : (progresso >= 40 ? "Enviando..." : "Aguardando");
-      if (c3) { c3.querySelector("span:first-child").textContent = "3. Registrando visita no historico"; c3.className = `splash-chip ${progresso >= 100 ? "done" : (progresso >= 80 ? "active" : "")}`; }
-      if (s3) s3.textContent = progresso >= 100 ? "✓" : (progresso >= 80 ? "Gravando..." : "Aguardando");
-      if (etapaLabel) etapaLabel.textContent = progresso >= 100 ? "Registro pronto!" : "Transmitindo dados...";
-      return;
+    if (subTexto) {
+      subTexto.classList.toggle("hidden", !modoEnvio || !subTexto.textContent.trim());
     }
 
-    if (c1) c1.querySelector("span:first-child").textContent = "1. Validando credenciais e perfil";
-    if (c2) c2.querySelector("span:first-child").textContent = "2. Sincronizando fazendas e modelos";
-    if (c3) c3.querySelector("span:first-child").textContent = "3. Preparando painel operacional";
-
     if (progresso < 40) {
-      if (pill) { pill.className = "splash-pill"; pill.textContent = "● Autenticando Acesso"; }
-      if (etapaLabel) etapaLabel.textContent = "Etapa 1 de 3";
-      if (subTexto) subTexto.textContent = "Verificando permissoes do usuario...";
-      if (c1) c1.className = "splash-chip active"; if (s1) s1.textContent = "Em andamento...";
-      if (c2) c2.className = "splash-chip"; if (s2) s2.textContent = "Aguardando";
-      if (c3) c3.className = "splash-chip"; if (s3) s3.textContent = "Aguardando";
+      if (pill) { pill.className = "splash-pill"; pill.textContent = modoEnvio ? "● Enviando" : "● Entrando"; }
+      if (c1) c1.className = "splash-icon-node active";
+      if (c2) c2.className = "splash-icon-node";
+      if (c3) c3.className = "splash-icon-node";
+      if (l12) l12.className = "splash-icon-line";
+      if (l23) l23.className = "splash-icon-line";
     } else if (progresso < 80) {
-      if (pill) { pill.className = "splash-pill"; pill.textContent = "● Sincronizando Dados"; }
-      if (etapaLabel) etapaLabel.textContent = "Etapa 2 de 3";
-      if (subTexto) subTexto.textContent = "Atualizando fazendas, agendamentos e checklists...";
-      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓";
-      if (c2) c2.className = "splash-chip active"; if (s2) s2.textContent = "Sincronizando...";
-      if (c3) c3.className = "splash-chip"; if (s3) s3.textContent = "Aguardando";
+      if (pill) { pill.className = "splash-pill"; pill.textContent = modoEnvio ? "● Enviando" : "● Sincronizando"; }
+      if (c1) c1.className = "splash-icon-node done";
+      if (c2) c2.className = "splash-icon-node active";
+      if (c3) c3.className = "splash-icon-node";
+      if (l12) l12.className = "splash-icon-line done";
+      if (l23) l23.className = "splash-icon-line";
     } else if (progresso < 100) {
-      if (pill) { pill.className = "splash-pill"; pill.textContent = "● Quase Pronto"; }
-      if (etapaLabel) etapaLabel.textContent = "Etapa 3 de 3";
-      if (subTexto) subTexto.textContent = "Montando visualizacao do painel...";
-      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓";
-      if (c2) c2.className = "splash-chip done"; if (s2) s2.textContent = "✓";
-      if (c3) c3.className = "splash-chip active"; if (s3) s3.textContent = "Finalizando...";
+      if (pill) { pill.className = "splash-pill"; pill.textContent = modoEnvio ? "● Finalizando" : "● Preparando"; }
+      if (c1) c1.className = "splash-icon-node done";
+      if (c2) c2.className = "splash-icon-node done";
+      if (c3) c3.className = "splash-icon-node active";
+      if (l12) l12.className = "splash-icon-line done";
+      if (l23) l23.className = "splash-icon-line done";
     } else {
-      if (pill) { pill.className = "splash-pill concluido"; pill.textContent = "✓ Ambiente Pronto"; }
-      if (etapaLabel) etapaLabel.textContent = "Pronto";
-      if (subTexto) subTexto.textContent = "Abrindo seu painel...";
-      if (c1) c1.className = "splash-chip done"; if (s1) s1.textContent = "✓";
-      if (c2) c2.className = "splash-chip done"; if (s2) s2.textContent = "✓";
-      if (c3) c3.className = "splash-chip done"; if (s3) s3.textContent = "✓";
+      if (pill) { pill.className = "splash-pill concluido"; pill.textContent = modoEnvio ? "✓ Enviado" : "✓ Pronto"; }
+      if (c1) c1.className = "splash-icon-node done";
+      if (c2) c2.className = "splash-icon-node done";
+      if (c3) c3.className = "splash-icon-node done";
+      if (l12) l12.className = "splash-icon-line done";
+      if (l23) l23.className = "splash-icon-line done";
     }
   }
 
@@ -3758,23 +3746,24 @@
     document.getElementById("appPrincipal").classList.add("hidden");
     document.getElementById("telaCarregamento").classList.remove("hidden");
     document.getElementById("splashBotoesEnvio").classList.add("hidden");
-    document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Ola, ${obterNomeTecnicoConectado()}` : `Ola, Gestor ${gestorUsuarioAtivo}`;
+    document.getElementById("splashStatusTexto").textContent = "";
+    document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Ola, ${obterNomeTecnicoConectado()}` : `Ola, ${gestorUsuarioAtivo}`;
     if (estaOnline()) {
       sincronizarFazendasGlobaisNuvem(true);
       sincronizarAgendamentosNuvem(true);
       if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
     }
-    let p = 8;
+    let p = 10;
     document.getElementById("splashBarra").style.width = `${p}%`;
     document.getElementById("splashPercentual").textContent = `${p}%`;
     atualizarVisualEtapasSplash(p, false);
     splashTimer = setInterval(() => {
-      p = Math.min(100, p + 8);
+      p = Math.min(100, p + 9);
       document.getElementById("splashBarra").style.width = `${p}%`;
       document.getElementById("splashPercentual").textContent = `${p}%`;
       atualizarVisualEtapasSplash(p, false);
-      if (p >= 100) { clearInterval(splashTimer); splashRetornoTimer = setTimeout(concluirCarregamentoAgora, 850); }
-    }, 360);
+      if (p >= 100) { clearInterval(splashTimer); splashRetornoTimer = setTimeout(concluirCarregamentoAgora, 650); }
+    }, 340);
   }
   function mostrarTelaEnvioVisita(f, q) {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = true;
@@ -3785,17 +3774,17 @@
     document.getElementById("btnEnvioAcompanhamento").disabled = true;
     document.getElementById("btnEnvioNovaVisita").disabled = true;
     document.getElementById("splashPill").className = "splash-pill";
-    document.getElementById("splashPill").textContent = "● Enviando Checklist";
-    document.getElementById("splashBoasVindas").textContent = `Enviando visita: ${f}`;
-    document.getElementById("splashStatusTexto").textContent = `Transmitindo ${q} foto(s) e assinatura...`;
+    document.getElementById("splashPill").textContent = "● Enviando";
+    document.getElementById("splashBoasVindas").textContent = f;
+    document.getElementById("splashStatusTexto").textContent = q > 0 ? `${q} foto(s) e assinatura` : "";
     document.getElementById("splashBarra").style.width = "55%";
     document.getElementById("splashPercentual").textContent = "55%";
     atualizarVisualEtapasSplash(55, true);
   }
   function concluirTelaEnvioVisita(ok) {
-    document.getElementById("splashPill").textContent = ok ? "✓ Visita Enviada com Sucesso" : "● Salvo na Fila Offline";
+    document.getElementById("splashPill").textContent = ok ? "✓ Enviado" : "● Salvo Offline";
     document.getElementById("splashPill").className = "splash-pill concluido";
-    document.getElementById("splashStatusTexto").textContent = ok ? "Os dados ja estao disponiveis para o gestor." : "Sera enviado automaticamente assim que houver internet.";
+    document.getElementById("splashStatusTexto").textContent = ok ? "" : "Sincronizara quando houver internet.";
     document.getElementById("splashBarra").style.width = "100%";
     document.getElementById("splashPercentual").textContent = "100%";
     atualizarVisualEtapasSplash(100, true);

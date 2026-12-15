@@ -1090,7 +1090,6 @@
       <div class="card">
         <div class="card-header-flex">
           <div><h2>Meus Agendamentos</h2><small style="color:var(--muted);">Visitas programadas pelo gestor. Clique em "Iniciar Visita" para preencher o checklist.</small></div>
-          <button type="button" class="btn-primary btn-sm" onclick="sincronizarAgendamentosNuvem(false)">Atualizar</button>
         </div>
         <div id="listaAgendamentosTecnico" class="file-list"></div>
       </div>
@@ -1114,7 +1113,7 @@
     </section>
     <section id="secAcompanhamento" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><h2>Acompanhamento de Visitas</h2><button type="button" class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button></div>
+        <div class="card-header-flex"><h2>Acompanhamento de Visitas</h2></div>
         <div class="filter-collapse-bar">
           <button type="button" class="filter-collapse-btn" onclick="alternarFiltroAcompanhamento()">
             <span id="setaFiltroAcomp">▸</span>

@@ -361,7 +361,17 @@
     .encerrar-box { margin-top: 10px; padding: 12px; background: #fbeae8; border: 1px solid #ebb7b1; border-radius: 10px; }
     .foto-item-legenda { width: 100%; margin-top: 4px; font-size: 0.82rem; }
     .tec-config-card { border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; background: var(--surface-alt); margin-bottom: 10px; }
-    .fazenda-check-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .fazenda-check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 6px; margin-top: 8px; max-height: 280px; overflow-y: auto; padding: 4px; }
+    .fazenda-menu { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .fazenda-menu summary { display: flex; align-items: center; gap: 8px; padding: 12px; min-height: 44px; cursor: pointer; list-style: none; font-size: 0.85rem; font-weight: 700; color: var(--primary); }
+    .fazenda-menu summary::-webkit-details-marker { display: none; }
+    .fazenda-menu summary::after { content: "▾"; margin-left: auto; }
+    .fazenda-menu[open] summary::after { transform: rotate(180deg); }
+    .fazenda-menu[open] summary { border-bottom: 1px solid var(--border-soft); }
+    .fazenda-menu-body { padding: 8px; }
+    .fazenda-menu-count { color: var(--muted); font-size: 0.72rem; text-align: right; margin-left: auto; }
+    .fazenda-menu .fazenda-check-pill { width: 100%; min-height: 44px; text-align: left; border-radius: 9px; overflow-wrap: anywhere; }
+    @media (max-width: 680px) { .fazenda-check-grid { grid-template-columns: 1fr; max-height: 240px; } }
     .fazenda-check-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.8rem; font-weight: 600; color: var(--text-soft); cursor: pointer; user-select: none; transition: all 0.14s ease; }
     .fazenda-check-pill:hover { border-color: var(--primary); }
     .fazenda-check-pill.ativa { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 700; }
@@ -687,25 +697,125 @@
         min-height: 34px;
       }
     }
-  </style>
+
+    /* Padrao responsivo das janelas modais */
+    @media (max-width: 900px) {
+      .modal-backdrop, #modalVerVisita.modal-backdrop {
+        align-items: center; justify-content: center;
+        background: rgba(36, 28, 21, 0.32);
+        padding: 12px;
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
+      .modal-backdrop > .modal-card, #modalVerVisita .modal-card {
+        width: 100%; min-width: 0; margin: 0;
+        max-height: 84vh; max-height: 84dvh;
+        border-radius: 16px; padding: 14px;
+        overflow-y: auto; overscroll-behavior: contain;
+        box-shadow: 0 12px 36px rgba(36, 28, 21, 0.16);
+      }
+      .modal-card .btn-fechar-x-redondo {
+        width: 28px; height: 28px; min-width: 28px;
+        box-shadow: 0 2px 6px rgba(185, 28, 28, 0.18);
+      }
+      .modal-card .btn-fechar-x-redondo svg { width: 13px; height: 13px; }
+      #modalChecklistsFazenda .modal-card > .card-header-flex,
+      .modal-card > .card-header-flex:has(> .btn-fechar-x-redondo),
+      .modal-detalhes-top {
+        display: flex; flex-direction: row; flex-wrap: nowrap;
+        align-items: flex-start; justify-content: space-between; gap: 10px;
+      }
+      #modalChecklistsFazenda .modal-card > .card-header-flex > div:first-child,
+      .modal-detalhes-top > h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      #modalChecklistsFazenda .modal-card > .card-header-flex .item-area-tag { display: inline-block; }
+    }
+  
+    @media (max-width: 680px) {
+      #tabelaProdutor .obs-folder-box { min-width: 0; width: 100%; }
+      #tabelaProdutor .obs-folder-body { overflow-wrap: anywhere; }
+      #tabelaProdutor .obs-folder-toggle { min-width: 0; min-height: 40px; }
+      #tabelaProdutor td.acomp-col-registros { align-items: start; }
+    }
+
+    /* Registros e blocos expansiveis: respeitar o espaco disponivel. */
+    .obs-folder-box { display: block; width: 100%; min-width: 0; max-width: 290px; }
+    .obs-folder-toggle { max-width: 100%; min-width: 0; white-space: normal; justify-content: space-between; }
+    .obs-folder-body { position: static; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
+    .timeline-list, .timeline-step, .obs-text-block { min-width: 0; overflow-wrap: anywhere; }
+    .corr-box, .subcard-box, .filter-drawer-panel { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    .corr-box input { min-width: 0; max-width: 100%; }
+    .action-group > .obs-folder-box { flex: 0 1 290px; }
+    @media (min-width: 681px) {
+      #tabelaVisitasGrid, #tabelaAcompanhamento { table-layout: fixed; min-width: 650px; }
+      #tabelaVisitasGrid th:nth-child(1) { width: 11%; }
+      #tabelaVisitasGrid th:nth-child(2) { width: 22%; }
+      #tabelaVisitasGrid th:nth-child(3) { width: 25%; }
+      #tabelaVisitasGrid th:nth-child(4) { width: 12%; }
+      #tabelaVisitasGrid th:nth-child(5) { width: 30%; }
+      #tabelaVisitasGrid td, #tabelaAcompanhamento td { overflow-wrap: anywhere; }
+      #tabelaVisitasGrid .action-group > button { max-width: 100%; white-space: normal; }
+      .table-wrap-acomp { overflow-x: auto; }
+    }
+    @media (max-width: 680px) {
+      #tabelaVisitas .obs-folder-box { max-width: 100%; }
+      #tabelaProdutor .obs-folder-box { max-width: 100%; }
+      #tabelaProdutor td.acomp-col-registros { grid-template-columns: minmax(0, 1fr) auto; }
+      .action-group > .obs-folder-box { flex: 1 1 100%; max-width: 100%; }
+    }
+
+    /* Menu principal: dimensoes estaveis em todos os estados. */
+    .sidebar, .mobile-tab-switcher, .sidebar .tabs { min-width: 0; }
+    .sidebar .tabs { width: 100%; }
+    .sidebar .tab-btn, .sidebar .tab-btn.active {
+      box-sizing: border-box; width: 100%; min-width: 0;
+      height: 44px; min-height: 44px; max-height: 44px;
+      flex: 0 0 auto; padding: 0 10px; gap: 6px;
+      font-weight: 700; line-height: 1.2;
+      transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease;
+      transform: none;
+    }
+    .sidebar .tab-btn > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sidebar .tab-btn .badge { flex: 0 0 auto; min-width: 28px; max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: center; }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: minmax(0, 1fr); }
+      .mobile-tab-switcher { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 6px; }
+      .sidebar .tabs { width: 100%; min-width: 0; }
+      .sidebar .tab-btn, .sidebar .tab-btn.active { height: 44px; min-height: 44px; max-height: 44px; justify-content: center; }
+      .sidebar .mobile-tab-arrow { box-sizing: border-box; width: 38px; min-width: 38px; max-width: 38px; height: 44px; min-height: 44px; max-height: 44px; padding: 0; transform: none; }
+    }
+
+    .header-title.header-viaverde { gap: 9px; flex: 1 1 auto; min-width: 0; }
+    .header-checklist { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 1.15rem; flex-shrink: 0; }
+    .header-viaverde-logo { display: block; width: 155px; max-width: 100%; min-width: 0; height: auto; object-fit: contain; flex-shrink: 1; }
+    @media (max-width: 680px) {
+      header { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+      .header-title.header-viaverde { margin: 0; gap: 6px; justify-content: center; }
+      .header-checklist { font-size: clamp(.78rem, 3.7vw, 1rem); }
+      .header-viaverde-logo { width: clamp(90px, 34vw, 145px); }
+      .header-actions { position: static; transform: none; justify-self: end; }
+      .header-actions:has(> :not(.hidden)#syncBtn), .header-actions:has(> :not(.hidden)#clearQueueBtn) { grid-column: 1 / -1; flex-wrap: wrap; }
+    }
+
+    /* Compact Checklist brand */
+    .header-title.header-viaverde { justify-content: flex-start; gap: 9px; }
+    .header-title.header-viaverde .header-checklist { font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; }
+    .header-title.header-viaverde .header-viaverde-logo { width: 34px; height: 34px; flex: 0 0 34px; object-fit: contain; }
+    @media (max-width: 680px) {
+      .header-title.header-viaverde { gap: 7px; justify-content: flex-start; }
+      .header-title.header-viaverde .header-checklist { font-size: 0.96rem; }
+      .header-title.header-viaverde .header-viaverde-logo { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+
+    /* Simbolo institucional no banner inicial */
+    .home-hero-banner .home-hero-brand { position: absolute; top: 10px; right: 12px; width: 23px; height: 23px; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; z-index: 1; pointer-events: none; }
+    .home-hero-banner .home-hero-title { padding-right: 32px; overflow-wrap: anywhere; }
+    @media (max-width: 680px) { .home-hero-banner .home-hero-brand { width: 20px; height: 20px; top: 9px; right: 10px; } }
+</style>
 </head>
 <body>
 <header>
-  <div class="header-title">
-    <span class="brand-logo-svg" aria-hidden="true">
-      <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="vvGradHeader" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#4a3123"/>
-            <stop offset="100%" stop-color="#2d6a4f"/>
-          </linearGradient>
-        </defs>
-        <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#vvGradHeader)"/>
-        <path d="M11 21.5C11 14.5 17 10 27.5 10.5C28 21 23.5 27 16.5 27C14 27 12.2 26.1 11 24.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14.5 20.5L18.5 24.5L26.5 15.5" stroke="#95d5b2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </span>
-    <span>Checklist <strong style="color:#16a34a;">Viaverde</strong></span>
+  <div class="header-title header-viaverde">
+    <span class="header-checklist">Checklist</span>
+    <img class="header-viaverde-logo" alt="Viaverde" src="data:image/png;base64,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" />
   </div>
   <div class="header-actions">
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
@@ -753,7 +863,6 @@
   <div id="loginLayout" class="login-grid single-col">
     <div id="cardEscolhaPerfil" class="card login-hero-card">
       <div class="login-hero-header" style="text-align:center;">
-        <h2 class="login-main-title">Bem-vindo ao Sistema</h2>
         <p class="login-main-sub">Selecione o seu perfil de acesso abaixo para iniciar suas atividades.</p>
       </div>
       <div class="role-choice-grid">
@@ -952,6 +1061,7 @@
   <main class="main-content">
     <section id="secInicio" class="hidden">
       <div class="home-hero-banner" style="margin-bottom:6px;">
+        <img class="home-hero-brand" alt="" aria-hidden="true" src="data:image/png;base64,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" />
         <h2 id="homeBoasVindasTitulo" class="home-hero-title">Checklist Viaverde</h2>
         <p id="homeBoasVindasSub" class="home-hero-sub">Confira as ultimas atualizacoes do aplicativo, informativos da equipe e o resumo das suas atividades antes de ir a campo.</p>
         <div class="home-hero-actions">
@@ -1043,7 +1153,7 @@
           <div><strong>Visita Agendada:</strong> <span id="bannerAgendamentoTexto">-</span></div>
           <button type="button" class="btn-secondary btn-sm" onclick="desvincularAgendamentoAtivo()">Desvincular</button>
         </div>
-        <div class="campo-field-block" style="margin-bottom:12px;"><label>Aba / Modelo de Checklist</label><select id="selectModeloCampo" onchange="selecionarModeloChecklist(this.value)"></select></div>
+        <div class="campo-field-block" style="margin-bottom:12px;"><h3>Unidade e Checklists</h3><label for="selectUnidadeCampo">Unidade</label><select id="selectUnidadeCampo" onchange="selecionarUnidadeCampo(this.value)"></select><label for="selectModeloCampo" style="margin-top:10px;">Checklist</label><select id="selectModeloCampo" onchange="selecionarModeloChecklist(this.value)"></select><small id="avisoUnidadeChecklist" style="display:block;margin-top:6px;color:var(--muted);"></small></div>
         <div class="stepper-bar">
           <button type="button" id="btnEtapa1" class="step-btn active" onclick="irParaEtapaCampo(1)"><span class="step-num">Etapa 1</span><span>Dados</span></button>
           <button type="button" id="btnEtapa2" class="step-btn locked" onclick="irParaEtapaCampo(2)"><span class="step-num">Etapa 2</span><span>Perguntas</span></button>
@@ -1194,7 +1304,6 @@
     <section id="secRascunhos" class="hidden">
       <div class="card">
         <div class="card-header-flex">
-          <div><h2>Rascunhos / Iniciados</h2><small id="statusSyncRascunhoTexto" style="color:var(--muted);">Salvo apenas quando o tecnico marca como rascunho.</small></div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar Rascunhos</button>
             <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Novo Checklist</button>
@@ -1425,7 +1534,7 @@
     </section>
     <section id="secConfigTecnicos" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2>Configuracoes por Tecnico (Gestor)</h2><small style="color:var(--muted);">Clique nas fazendas abaixo de cada tecnico para permitir ou remover acesso.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">Salvar Configuracoes</button></div>
+        <div class="card-header-flex"><div><h2>Configuracoes por Tecnico (Gestor)</h2><small style="color:var(--muted);">Abra o menu de fazendas de cada técnico para configurar o acesso.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">Salvar Configuracoes</button></div>
         <div id="listaConfigTecnicos"></div>
       </div>
     </section>
@@ -1514,12 +1623,25 @@
   </div>
 </div>
 <div id="modalSeletorMapa" class="modal-backdrop hidden" onclick="if(event.target===this) fecharSeletorMapa()">
-      <div class="action-group" style="justify-content:flex-end;">
-        <button type="button" class="btn btn-secondary" onclick="fecharSeletorMapa()">Cancelar</button>
-        <button type="button" class="btn btn-primary" onclick="confirmarLocalizacaoMapa()">✓ Confirmar Localizacao</button>
-      </div>
+  <div class="modal-card" style="max-width:740px;">
+    <div class="card-header-flex" style="flex-wrap:nowrap;align-items:flex-start;">
+      <div><h2>Selecionar localização</h2><small style="color:var(--muted);">Toque no mapa ou arraste o pino.</small></div>
+      <button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" onclick="fecharSeletorMapa()">×</button>
+    </div>
+    <div class="mapa-busca-row">
+      <input id="inputBuscaMapa" type="search" placeholder="Buscar cidade ou endereço" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarEnderecoNoMapa();}" />
+      <button type="button" class="btn btn-secondary" onclick="buscarEnderecoNoMapa()">Buscar</button>
+      <button type="button" class="btn btn-secondary" onclick="centralizarMapaNoGpsAtual()">Meu GPS</button>
+    </div>
+    <div id="mapaSeletorCanvas" class="mapa-seletor-container" aria-label="Mapa interativo"></div>
+    <small id="mapaAviso" class="hidden" role="status" style="color:var(--warn);">Mapa indisponível. Verifique a conexão ou use o GPS.</small>
+    <div class="mapa-coords-bar"><span>Coordenadas</span><strong id="mapaCoordsPreview">—</strong></div>
+    <div class="action-group" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-secondary" onclick="fecharSeletorMapa()">Cancelar</button>
+      <button id="btnConfirmarMapa" type="button" class="btn btn-primary" disabled onclick="confirmarLocalizacaoMapa()">✓ Confirmar localização</button>
     </div>
   </div>
+</div>
 <div id="modalChecklistsFazenda" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalChecklistsFazenda()">
   <div class="modal-card" style="max-width:780px;">
     <div class="card-header-flex">
@@ -1606,7 +1728,7 @@
   const RASCUNHOS_KEY = "checklist_rascunhos_v5", RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v5", MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v5";
   const CONFIG_TECNICOS_KEY = "checklist_config_tecnicos_v5", SESSAO_KEY = "checklist_sessao_tecnico_v5", ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v5";
   const AGENDAMENTOS_KEY = "checklist_agendamentos_gestor_v5", AGENDAMENTOS_EXCLUIDOS_KEY = "checklist_agendamentos_excluidos_v5";
-  const AGENDAMENTOS_VISTOS_KEY = "checklist_agendamentos_vistos_v5", INTERVALO_AUTO_MS = 10000;
+  const AGENDAMENTOS_VISTOS_KEY = "checklist_agendamentos_vistos_v5", INTERVALO_AUTO_MS = 60000;
   const ID_REGISTRO_CATALOGO_FAZENDAS = "__CATALOGO_FAZENDAS_GLOBAIS__";
   const ID_REGISTRO_CATALOGO_AGENDAMENTOS = "__CATALOGO_AGENDAMENTOS_GLOBAIS__";
   const ID_REGISTRO_CATALOGO_VISITAS_EXCLUIDAS = "__CATALOGO_VISITAS_EXCLUIDAS__";
@@ -1656,7 +1778,7 @@
   ];
 
   let perfilLogado = "", gestorUsuarioAtivo = "", tecnicoUsuarioAtivo = "", tecnicoUsuarioLogin = "", tecnicoFazendaFixa = "";
-  let abaAtiva = "inicio", modeloAtivoId = MODELOS_PADRAO[0].id, etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
+  let abaAtiva = "inicio", modeloAtivoId = "", etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
   let agendamentoAtivoObj = null;
   let novidadesAppExpandido = false;
   let guiaRapidoExpandido = false;
@@ -1705,8 +1827,8 @@
 
     if (titulo) {
       titulo.textContent = ehGestor
-        ? `Ola, ${gestorUsuarioAtivo || "Gestor"} • Checklist Viaverde`
-        : `Ola, ${obterNomeTecnicoConectado() || "Tecnico"} • Checklist Viaverde`;
+        ? `Olá, ${gestorUsuarioAtivo || "Gestor"}`
+        : `Olá, ${obterNomeTecnicoConectado() || "Técnico"}`;
     }
     if (sub) {
       sub.textContent = ehGestor
@@ -1942,6 +2064,9 @@
         if (entry.nome) mapa.set(String(entry.nome).trim().toLowerCase(), leg);
       });
     }
+    if (typeof visita?.legendas_fotos === "string") {
+      try { const arr = JSON.parse(visita.legendas_fotos); if (Array.isArray(arr)) arr.forEach((e,i) => { const leg = typeof e === "string" ? e : e?.legenda; if (leg) { mapa.set(String(e?.idx ?? i), String(leg)); if(e?.nome) mapa.set(String(e.nome).toLowerCase(), String(leg)); } }); } catch {}
+    }
     if (visita?.fotos_legendas && typeof visita.fotos_legendas === "object") {
       Object.entries(visita.fotos_legendas).forEach(([k, v]) => {
         const leg = String(v || "").trim();
@@ -1971,11 +2096,22 @@
       const baseRotulo = nomeBase || `Evidencia ${idx + 1}`;
       out.push({ src: limpo, original: String(src || "").trim(), baseRotulo, label: legenda ? `${baseRotulo} — ${legenda}` : baseRotulo, legenda });
     };
-    if (visita?.fotos_links) String(visita.fotos_links).split(" | ").map(s => s.trim()).filter(Boolean).forEach((u, i) => add(u, `Evidencia ${i + 1}`, "", i));
-    if (Array.isArray(visita?.fotos)) visita.fotos.forEach((f, i) => {
-      const b = f && (f.base64 || (f.base64Puro ? `data:${f.tipo || "image/jpeg"};base64,${f.base64Puro}` : ""));
-      if (b) add(b, f.nome || `Foto ${i + 1}`, f.legenda || "", i);
-    });
+    function listaFotos(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (raw && typeof raw === "object") return Object.values(raw);
+      if (typeof raw !== "string" || !raw.trim()) return [];
+      try { const parsed = JSON.parse(raw); if (parsed !== raw) return listaFotos(parsed); } catch {}
+      return raw.split(/\s*\|\s*|\r?\n/).filter(Boolean);
+    }
+    const links = listaFotos(visita?.fotos_links || visita?.links_fotos || visita?.fotosLinks);
+    const arquivos = listaFotos(visita?.fotos || visita?.imagens || visita?.fotos_anexadas);
+    const total = Math.max(links.length, arquivos.length);
+    for (let i = 0; i < total; i++) {
+      const f = arquivos[i], l = links[i];
+      const fonte = x => typeof x === "string" ? normalizarDataUrlImagem(x) : normalizarDataUrlImagem(x?.base64 || (x?.base64Puro ? `data:${x.tipo || "image/jpeg"};base64,${x.base64Puro}` : "") || x?.url || x?.link || x?.src || x?.dataUrl);
+      const src = fonte(f) || fonte(l);
+      if (src) add(src, f?.nome || l?.nome || `Foto ${i + 1}`, f?.legenda || l?.legenda || "", i);
+    }
     return out;
   }
   function gerarDataUrlAssinaturaCompacta(canvasOrigem) {
@@ -2750,10 +2886,10 @@
 
     const travarFazenda = Boolean(agendamentoAtivoObj && agendamentoAtivoObj.fazenda);
     if (inpFazenda) {
-      inpFazenda.readOnly = travarFazenda;
+      inpFazenda.readOnly = travarFazenda || perfilLogado === "tecnico";
       if (travarFazenda) inpFazenda.value = agendamentoAtivoObj.fazenda;
     }
-    if (pickerRow) pickerRow.classList.toggle("hidden", travarFazenda);
+    if (pickerRow) pickerRow.classList.toggle("hidden", travarFazenda || perfilLogado === "tecnico");
     if (avisoTravada) avisoTravada.classList.toggle("hidden", !travarFazenda);
 
     if (!box || !txt) return;
@@ -2898,6 +3034,11 @@
     btn.classList.toggle("ativa");
     const check = btn.querySelector(".pill-check-mark");
     if (check) check.textContent = btn.classList.contains("ativa") ? "✓" : "+";
+    btn.setAttribute("aria-pressed", String(btn.classList.contains("ativa")));
+    const card = btn.closest(".tec-config-card");
+    const count = card?.querySelector(".fazenda-menu-count");
+    const total = card?.querySelectorAll(".fazenda-check-pill.ativa").length || 0;
+    if (count) count.textContent = total ? `${total} selecionada(s)` : "Todas liberadas";
   }
   function renderizarConfigTecnicosGestor() {
     const el = document.getElementById("listaConfigTecnicos");
@@ -2911,7 +3052,7 @@
       const pillsHtml = todasFazendas.length
         ? todasFazendas.map(f => {
             const marcada = permitidasLower.includes(f.toLowerCase());
-            return `<button type="button" class="fazenda-check-pill ${marcada ? "ativa" : ""}" data-fazenda="${escapeHtml(f)}" onclick="alternarFazendaTecnicoPill(this)"><span class="pill-check-mark">${marcada ? "✓" : "+"}</span><span>${escapeHtml(f)}</span></button>`;
+            return `<button type="button" class="fazenda-check-pill ${marcada ? "ativa" : ""}" data-fazenda="${escapeHtml(f)}" aria-pressed="${marcada}" onclick="alternarFazendaTecnicoPill(this)"><span class="pill-check-mark">${marcada ? "✓" : "+"}</span><span>${escapeHtml(f)}</span></button>`;
           }).join("")
         : `<small style="color:var(--muted);">Cadastre fazendas na aba "Fazendas Globais" para selecionar aqui.</small>`;
 
@@ -2922,8 +3063,14 @@
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita nao realizada</span></label>
         </div>
         <div>
-          <label>Fazendas vinculadas (clique para selecionar; nenhuma marcada = acesso a todas)</label>
-          <div class="fazenda-check-grid">${pillsHtml}</div>
+          <label>Fazendas vinculadas</label>
+          <details class="fazenda-menu">
+            <summary><span>Selecionar fazendas</span><span class="fazenda-menu-count">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length ? `${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length} selecionada(s)` : "Todas liberadas"}</span></summary>
+            <div class="fazenda-menu-body">
+              <small style="color:var(--muted);">Nenhuma marcada = acesso a todas.</small>
+              <div class="fazenda-check-grid">${pillsHtml}</div>
+            </div>
+          </details>
         </div>
       </div>`;
     }).join("");
@@ -3216,212 +3363,68 @@
     const imagens = extrairImagensVisita(visita);
     const assUrl = obterAssinaturaVisita(visita);
 
-    doc.setFillColor(27, 138, 75);
-    doc.rect(margin, y, contentW, 13, "F");
-    doc.setTextColor(255, 255, 255);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.text("RELATORIO DE VISITA TECNICA", margin + 4, y + 6);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.text(String(visita.modelo_nome || "Checklist de Campo"), margin + 4, y + 10.6);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.text(`Nota: ${nota} / 100 pts`, pageW - margin - 4, y + 8, { align: "right" });
-    y += 16;
-
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(203, 213, 225);
-    doc.roundedRect(margin, y, contentW, 23, 2, 2, "FD");
-    doc.setTextColor(15, 23, 42);
-    doc.setFontSize(8.5);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("Fazenda:", margin + 3.5, y + 6);
-    doc.setFont("helvetica", "normal");
-    doc.text(String(visita.fazenda || "-").slice(0, 42), margin + 22, y + 6);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("Data/Hora:", margin + 96, y + 6);
-    doc.setFont("helvetica", "normal");
-    doc.text(formatarDataHoraCurta(visita.data_hora_visita), margin + 115, y + 6);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("Tecnico:", margin + 3.5, y + 12.2);
-    doc.setFont("helvetica", "normal");
-    doc.text(nomeTec, margin + 22, y + 12.2);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("Produtor:", margin + 96, y + 12.2);
-    doc.setFont("helvetica", "normal");
-    const prodLines = doc.splitTextToSize(`${produtorNome} (${produtorCargo})`, 66);
-    doc.text(prodLines[0], margin + 113, y + 12.2);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("GPS:", margin + 3.5, y + 18.4);
-    doc.setFont("helvetica", "normal");
-    doc.text(gpsTexto, margin + 22, y + 18.4);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("Status:", margin + 96, y + 18.4);
-    doc.setFont("helvetica", "normal");
-    doc.text(String(visita.status || "Pendente"), margin + 110, y + 18.4);
-    y += 28.5;
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10.5);
-    doc.setTextColor(22, 101, 52);
-    doc.text("Itens Avaliados", margin, y);
-    y += 3;
-
-    const colW1 = 84, colW2 = 32, colW3 = contentW - colW1 - colW2;
-    doc.setFillColor(241, 245, 249);
-    doc.setDrawColor(203, 213, 225);
-    doc.rect(margin, y, contentW, 7.5, "FD");
-    doc.setTextColor(51, 65, 85);
-    doc.setFontSize(7.8);
-    doc.text("PERGUNTA", margin + 2.5, y + 5);
-    doc.text("RESPOSTA", margin + colW1 + 2.5, y + 5);
-    doc.text("PLANO / COMENTARIO", margin + colW1 + colW2 + 2.5, y + 5);
-    y += 7.5;
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.2);
-    listaResp.forEach((r, idx) => {
-      const pl = listaPlanos.find(p => p.item === r.pergunta);
-      const compTexto = [
-        pl?.acao ? `Plano: ${pl.acao}${pl.responsavel ? ` (${pl.responsavel})` : ""}` : "",
-        r.nota ? `Obs.: ${r.nota}` : ""
-      ].filter(Boolean).join(" | ") || "-";
-
-      const lPerg = doc.splitTextToSize(String(r.pergunta || `Item ${idx + 1}`), colW1 - 5);
-      const lResp = doc.splitTextToSize(String(r.status || "-"), colW2 - 5);
-      const lComp = doc.splitTextToSize(compTexto, colW3 - 5);
-      const maxLinhas = Math.max(lPerg.length, lResp.length, lComp.length);
-      const rowH = Math.max(7.2, maxLinhas * 4.2 + 3);
-
-      garantirEspaco(rowH);
-      if (idx % 2 === 1) {
-        doc.setFillColor(250, 252, 254);
-        doc.rect(margin, y, contentW, rowH, "F");
-      }
-      doc.setDrawColor(226, 232, 240);
-      doc.rect(margin, y, colW1, rowH);
-      doc.rect(margin + colW1, y, colW2, rowH);
-      doc.rect(margin + colW1 + colW2, y, colW3, rowH);
-
-      doc.setTextColor(15, 23, 42);
-      doc.text(lPerg, margin + 2.5, y + 4.7);
-      doc.setFont("helvetica", "bold");
-      const respStr = String(r.status || "");
-      if (respStr === "Nao" || respStr === "Nao Conforme") doc.setTextColor(180, 83, 9);
-      else if (respStr === "Sim" || respStr === "Conforme") doc.setTextColor(21, 128, 61);
-      else doc.setTextColor(15, 23, 42);
-      doc.text(lResp, margin + colW1 + 2.5, y + 4.7);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(71, 85, 105);
-      doc.text(lComp, margin + colW1 + colW2 + 2.5, y + 4.7);
-      y += rowH;
+    const verde = [38, 143, 94];
+    const secao = (titulo) => {
+      garantirEspaco(16); doc.setFont("helvetica", "normal"); doc.setFontSize(14);
+      doc.setTextColor(...verde); doc.text(titulo, margin, y + 5);
+      doc.setDrawColor(...verde); doc.line(margin, y + 8, pageW-margin, y + 8); y += 12;
+    };
+    const bloco = (titulo, valor) => {
+      doc.setFontSize(10); doc.setFont("helvetica", "bold");
+      const q = doc.splitTextToSize(String(titulo), contentW-6);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
+      const linhas = doc.splitTextToSize(String(valor || "-"), contentW-8);
+      let pos = 0;
+      do {
+        garantirEspaco(q.length*4.5+15);
+        doc.setDrawColor(220,220,220); doc.line(margin,y,pageW-margin,y);
+        doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(40,40,40);
+        doc.text(q,margin+2,y+5); y += q.length*4.5+3;
+        const n = Math.max(1,Math.floor((pageH-14-y-8)/4.5));
+        const parte = linhas.slice(pos,pos+n); const h = parte.length*4.5+6;
+        doc.setFillColor(239,239,239); doc.roundedRect(margin+1,y,contentW-2,h,1,1,"F");
+        doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.text(parte,margin+4,y+5);
+        y += h+3; pos += parte.length;
+      } while(pos<linhas.length);
+    };
+    doc.addImage("data:image/png;base64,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", "PNG", margin, y, contentW, contentW*60/740);
+    y += contentW*60/740+3;
+    doc.setDrawColor(...verde); doc.line(margin,y,pageW-margin,y); y+=5;
+    doc.setFont("helvetica","bold"); doc.setFontSize(15); doc.setTextColor(35,35,35);
+    const unidade = doc.splitTextToSize(String(visita.fazenda || "Unidade"),contentW);
+    doc.text(unidade,margin,y+5); y+=unidade.length*6+3;
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.text("#"+String(visita.id_visita || visita.id || "-"),margin,y); y+=7;
+    const campos = [["Autor",nomeTec],["Checklist",visita.modelo_nome || "Checklist de Campo"],["Unidade",visita.fazenda],["Data / hora",formatarDataHoraCurta(visita.data_hora_visita)],["Produtor",produtorNome],["Cargo / função",produtorCargo],["Status",visita.status || "Pendente"]];
+    for(let i=0;i<campos.length;i+=2){
+      let h=0; garantirEspaco(25);
+      campos.slice(i,i+2).forEach(([k,v],j)=>{const x=margin+j*contentW/2; doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(90,90,90);doc.text(k,x,y+3);doc.setFont("helvetica","normal");doc.setTextColor(35,35,35);const l=doc.splitTextToSize(String(v||"-"),contentW/2-5);doc.text(l,x,y+8);h=Math.max(h,l.length*4.5+10);}); y+=h;
+    }
+    secao("Localização da unidade"); doc.setFontSize(10);doc.setTextColor(40,110,170);
+    if(gpsInfo.valido) doc.textWithLink(gpsTexto,margin,y+4,{url:montarUrlGoogleMapsGps(gpsInfo.lat,gpsInfo.lon)}); else doc.text(gpsTexto,margin,y+4); y+=10;
+    secao("Resumo");
+    const respondidos=listaResp.filter(r=>String(r.status ?? "").trim()).length;
+    bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
+    secao("Itens");
+    listaResp.forEach((r,i)=>{
+      bloco(r.pergunta || `Item ${i+1}`,String(r.status ?? "-"));
+      if(r.nota) bloco("Observação",r.nota);
+      listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
     });
-
-    y += 6;
-
-    garantirEspaco(18);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10.5);
-    doc.setTextColor(22, 101, 52);
-    doc.text("Observacoes Gerais", margin, y);
-    y += 3;
-    const obsTexto = String(visita.observacoes || "Sem observacoes registradas.");
-    const obsLinhas = doc.splitTextToSize(obsTexto, contentW - 6);
-    const obsBoxH = Math.max(11, obsLinhas.length * 4.4 + 5);
-    garantirEspaco(obsBoxH);
-    doc.setFillColor(255, 251, 235);
-    doc.setDrawColor(253, 230, 138);
-    doc.roundedRect(margin, y, contentW, obsBoxH, 2, 2, "FD");
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.setTextColor(30, 41, 59);
-    doc.text(obsLinhas, margin + 3.5, y + 5.5);
-    y += obsBoxH + 6.5;
-
-    if (incluirMidias && imagens.length > 0) {
-      garantirEspaco(14);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10.5);
-      doc.setTextColor(22, 101, 52);
-      doc.text(`Evidencias Fotograficas (${imagens.length})`, margin, y);
-      y += 3.5;
-
-      for (let i = 0; i < imagens.length; i++) {
-        const im = imagens[i];
-        const png = await converterDataUrlParaPng(im.src);
-        const legTexto = `Foto ${i + 1} - Legenda: ${im.legenda || "Sem legenda informada"}`;
-        const legLinhas = doc.splitTextToSize(legTexto, contentW - 7);
-        const boxH = png ? 65 + legLinhas.length * 4 : 14 + legLinhas.length * 4;
-        garantirEspaco(boxH + 3.5);
-
-        doc.setFillColor(255, 255, 255);
-        doc.setDrawColor(203, 213, 225);
-        doc.roundedRect(margin, y, contentW, boxH, 2, 2, "FD");
-
-        if (png && png.dataUrl) {
-          const ratio = Math.min((contentW - 10) / png.width, 55 / png.height);
-          const drawW = png.width * ratio;
-          const drawH = png.height * ratio;
-          doc.addImage(png.dataUrl, "PNG", margin + (contentW - drawW) / 2, y + 3, drawW, drawH);
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(8.3);
-          doc.setTextColor(15, 23, 42);
-          doc.text(legLinhas, margin + 3.5, y + 62);
-        } else {
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(8);
-          doc.setTextColor(100, 116, 139);
-          doc.text(legLinhas, margin + 3.5, y + 6);
-        }
-        y += boxH + 3.5;
+    if(incluirMidias && imagens.length){
+      secao(`Fotos da visita (${imagens.length})`);
+      const w=(contentW-4)/2;
+      for(let i=0;i<imagens.length;i+=2){
+        const par=await Promise.all(imagens.slice(i,i+2).map(async (im,j)=>({png:await converterDataUrlParaPng(im.src),leg:`Foto ${i+j+1} - ${im.legenda || "Sem legenda informada"}`})));
+        garantirEspaco(68); const altura=52;
+        par.forEach(({png},j)=>{const x=margin+j*(w+4);doc.setFillColor(235,235,235);doc.roundedRect(x,y,w,altura,1,1,"F");if(png?.dataUrl){const r=Math.min(w/png.width,altura/png.height);doc.addImage(png.dataUrl,"PNG",x+(w-png.width*r)/2,y+(altura-png.height*r)/2,png.width*r,png.height*r);}else{doc.setFontSize(9);doc.setTextColor(80,80,80);doc.text("Imagem indisponível",x+3,y+10);}});y+=altura+2;
+        par.forEach(({leg})=>bloco("Legenda",leg));
       }
-    } else if (!incluirMidias) {
-      garantirEspaco(12);
-      doc.setFillColor(248, 250, 252);
-      doc.setDrawColor(203, 213, 225);
-      doc.roundedRect(margin, y, contentW, 10, 2, 2, "FD");
-      doc.setFont("helvetica", "italic");
-      doc.setFontSize(8.2);
-      doc.setTextColor(71, 85, 105);
-      doc.text("As evidencias fotograficas desta visita foram extraidas em PNG na pasta 'fotos_png' deste arquivo ZIP.", margin + 3, y + 6.2);
-      y += 14;
-    }
-
-    garantirEspaco(38);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10.5);
-    doc.setTextColor(22, 101, 52);
-    doc.text("Assinatura do Produtor / Entrevistado", margin, y);
-    y += 3.5;
-
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(203, 213, 225);
-    doc.roundedRect(margin, y, 95, 31, 2, 2, "FD");
-
-    if (assUrl) {
-      const assPng = await converterDataUrlParaPng(assUrl);
-      if (assPng && assPng.dataUrl) {
-        const rAss = Math.min(84 / assPng.width, 16 / assPng.height);
-        doc.addImage(assPng.dataUrl, "PNG", margin + 5.5, y + 2.5, assPng.width * rAss, assPng.height * rAss);
-      }
-    }
-    doc.setDrawColor(148, 163, 184);
-    doc.line(margin + 4.5, y + 20.5, margin + 90.5, y + 20.5);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.8);
-    doc.setTextColor(15, 23, 42);
-    doc.text(produtorNome, margin + 4.5, y + 25);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(71, 85, 105);
-    doc.text(`Cargo / Funcao: ${produtorCargo}`, margin + 4.5, y + 29);
+    } else if(!incluirMidias) bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
+    secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
+    garantirEspaco(55); secao("Geral");
+    if(assUrl){const png=await converterDataUrlParaPng(assUrl);if(png?.dataUrl){const r=Math.min(85/png.width,25/png.height);doc.addImage(png.dataUrl,"PNG",margin,y,png.width*r,png.height*r);}}
+    y+=29; doc.setDrawColor(180,180,180);doc.line(margin,y,margin+85,y);y+=2;
+    bloco("Assinatura do produtor / entrevistado",`${produtorNome} - ${produtorCargo}${assUrl ? "" : " (sem assinatura registrada)"}`);
 
     const totalPaginas = doc.getNumberOfPages();
     for (let p = 1; p <= totalPaginas; p++) {
@@ -3430,7 +3433,7 @@
       doc.setFontSize(7.5);
       doc.setTextColor(100, 116, 139);
       doc.text(`Checklist Viaverde • Emitido em ${formatarDataHoraCurta(new Date().toISOString())}`, margin, pageH - 7);
-      doc.text(`Pagina ${p} de ${totalPaginas}`, pageW - margin, pageH - 7, { align: "right" });
+      doc.text(`${p}/${totalPaginas}`, pageW - margin, pageH - 7, { align: "right" });
     }
 
     return doc;
@@ -3440,6 +3443,7 @@
     if (!modalDetalhesVisitaId) return;
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
     if (!visita) return;
+    if (perfilLogado !== "gestor" || visita.status !== "Concluido") return mostrarToast("Exportacao disponivel somente para visitas concluidas.");
     mostrarToast("Gerando arquivo PDF...");
     const doc = await construirDocumentoPdfVisita(visita, !ocultarMidias);
     if (!doc) {
@@ -3452,109 +3456,57 @@
   }
 
   function gerarCsvVisita() {
-    if (!modalDetalhesVisitaId) return;
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
-    if (!visita) return;
-
-    const nota = obterNotaVisita(visita);
-    const nomeTec = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
-    const produtorNome = `${visita.entrevistado_nome || "-"}${visita.entrevistado_cargo ? ` (${visita.entrevistado_cargo})` : ""}`;
-    const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
-
-    const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis
-      .filter(r => {
-        if (!r) return false;
-        const perg = String(r.pergunta || "").trim();
-        const st = String(r.status || "").trim();
-        if (!perg || perg.startsWith("__") || st.startsWith("data:image/")) return false;
-        return true;
-      });
-
-    const escCsv = (val) => `"${String(val ?? "").replace(/\r?\n/g, " ").replace(/"/g, '""').trim()}"`;
-    const linhas = [
-      ["Fazenda / Propriedade", visita.fazenda || "-"].map(escCsv).join(","),
-      ["Data / Hora", formatarDataHoraCurta(visita.data_hora_visita)].map(escCsv).join(","),
-      ["Tecnico Responsavel", nomeTec].map(escCsv).join(","),
-      ["Produtor / Entrevistado", produtorNome].map(escCsv).join(","),
-      ["Nota Final (0-100)", `${nota} pts`].map(escCsv).join(","),
-      ["Observacoes Gerais", visita.observacoes || "Sem observacoes"].map(escCsv).join(","),
-      "",
-      ["Item", "Pergunta", "Resposta", "Comentario", "Plano de Acao"].map(escCsv).join(",")
-    ];
-
-    listaResp.forEach((r, idx) => {
-      const pl = listaPlanos.find(p => p.item === r.pergunta);
-      const planoTexto = pl?.acao
-        ? `${pl.acao}${pl.responsavel ? ` (Resp.: ${pl.responsavel})` : ""}${pl.prazo ? ` - Prazo: ${pl.prazo}` : ""}`
-        : "-";
-      linhas.push([
-        idx + 1,
-        r.pergunta || `Item ${idx + 1}`,
-        r.status || "-",
-        r.nota || "-",
-        planoTexto
-      ].map(escCsv).join(","));
+    if (!modalDetalhesVisitaId || !visita) return;
+    if (perfilLogado !== "gestor" || visita.status !== "Concluido") return mostrarToast("Exportacao disponivel somente para visitas concluidas.");
+    const modelo = obterTodosModelos().find(m => String(m.id) === String(visita.modelo_id));
+    const planos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
+    const respostas = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis.filter(r => r && r.pergunta && !String(r.pergunta).startsWith("__"));
+    const fotos = extrairImagensVisita(visita);
+    const cab = ["ID da visita","Unidade","Checklist","Data e hora","Técnico","Produtor","Cargo","GPS","Status da visita","Pontuação","Observações gerais","Total de fotos","Nº","Área","Pergunta","Resposta","Observação da pergunta","Plano de ação","Responsável","Prazo"];
+    const dados = [visita.id_visita || visita.id, visita.fazenda, visita.modelo_nome || modelo?.nome, formatarDataHoraCurta(visita.data_hora_visita), resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor), visita.entrevistado_nome, visita.entrevistado_cargo, obterGpsFormatadoVisita(visita).texto, visita.status || "Pendente", obterNotaVisita(visita), visita.observacoes, fotos.length];
+    const esc = v => { let t = String(v ?? ""); if (/^\s*[=+@-]/.test(t) && !/^-?\d+(?:[.,]\d+)?$/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const linhas = [cab];
+    respostas.forEach((r,i) => {
+      const item = modelo?.itens?.find(it => it.texto === r.pergunta);
+      const ps = planos.filter(p => p.item === r.pergunta);
+      linhas.push([...dados,i+1,r.area || item?.area || "",r.pergunta,r.status ?? "",r.nota || "",ps.map(p=>p.acao || "").join(" | "),ps.map(p=>p.responsavel || "").join(" | "),ps.map(p=>p.prazo || "").join(" | ")]);
     });
-
-    const csvBlob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(csvBlob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `checklist_${String(visita.fazenda || "visita").replace(/[^a-zA-Z0-9_-]+/g, "_")}_${String(visita.id_visita || Date.now())}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    mostrarToast("Arquivo CSV organizado baixado!");
+    if (!respostas.length) linhas.push([...dados,...Array(8).fill("")]);
+    const blob = new Blob(["\uFEFF" + linhas.map(l=>l.map(esc).join(";")).join("\r\n")], {type:"text/csv;charset=utf-8;"});
+    baixarExportacaoVisita(blob, `checklist_${nomeSeguroExportacao(visita.fazenda)}_${nomeSeguroExportacao(visita.id_visita || visita.id)}.csv`);
+    mostrarToast("CSV exportado com sucesso!");
   }
-
+  function nomeSeguroExportacao(v) { return String(v || "visita").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g,"_"); }
+  function baixarExportacaoVisita(blob,nome) {
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
   async function extrairMidiaZipESemMidiaPdf() {
-    if (!modalDetalhesVisitaId) return;
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
-    if (!visita) return;
-    const imagens = extrairImagensVisita(visita);
-
-    if (typeof JSZip === "undefined") {
-      mostrarToast("Biblioteca ZIP indisponivel no momento.");
-      return;
-    }
-
-    mostrarToast("Gerando pacote ZIP (PNGs + PDF sem midias)...");
-    const zip = new JSZip();
-    const pastaFotos = zip.folder("fotos_png");
-    const manifesto = [];
-    const slugFazenda = String(visita.fazenda || "visita").replace(/[^a-zA-Z0-9_-]+/g, "_");
-    const idVisitaStr = String(visita.id_visita || Date.now());
-
-    for (let i = 0; i < imagens.length; i++) {
-      const im = imagens[i];
-      const legenda = im.legenda || `Foto ${i + 1}`;
-      const nomeSeg = `foto_${String(i + 1).padStart(2, "0")}_${String(legenda).slice(0, 32).replace(/[^a-zA-Z0-9_-]+/g, "_") || "evidencia"}.png`;
-      manifesto.push(`${i + 1}. ${nomeSeg} — Legenda: ${legenda}`);
-      const png = await converterDataUrlParaPng(im.src);
-      if (png && png.base64) {
-        pastaFotos.file(nomeSeg, png.base64, { base64: true });
+    if (!modalDetalhesVisitaId || !visita) return;
+    if (perfilLogado !== "gestor" || visita.status !== "Concluido") return mostrarToast("Exportacao disponivel somente para visitas concluidas.");
+    if (typeof JSZip === "undefined") return mostrarToast("Biblioteca ZIP indisponível.");
+    mostrarToast("Preparando PDF e fotos PNG...");
+    try {
+      const zip = new JSZip(), pasta = zip.folder("Fotos"), imagens = extrairImagensVisita(visita), manifesto = [];
+      let total = 0;
+      for (let i=0;i<imagens.length;i++) {
+        const im=imagens[i], nome=`Foto_${String(i+1).padStart(3,"0")}.png`;
+        const png=await converterDataUrlParaPng(im.src);
+        if (png?.dataUrl?.startsWith("data:image/png;base64,") && png.base64?.startsWith("iVBORw0KGgo")) {
+          pasta.file(nome,png.base64,{base64:true}); total++;
+          manifesto.push(`${nome} - ${im.legenda || "Sem legenda"}`);
+        } else manifesto.push(`${nome} - NÃO EXPORTADA (imagem indisponível) - ${im.legenda || ""}`);
       }
-    }
-
-    const pdfSemMidia = await construirDocumentoPdfVisita(visita, false);
-    if (pdfSemMidia) {
-      const pdfArrayBuffer = pdfSemMidia.output("arraybuffer");
-      zip.file(`relatorio_sem_midia_${slugFazenda}_${idVisitaStr}.pdf`, pdfArrayBuffer);
-    }
-
-    zip.file(
-      "LEGENDAS_FOTOS.txt",
-      `Visita: ${visita.fazenda || "-"}\r\nID: ${idVisitaStr}\r\nData: ${formatarDataHoraCurta(visita.data_hora_visita)}\r\nProdutor: ${visita.entrevistado_nome || "-"} (${visita.entrevistado_cargo || "-"})\r\nTotal de midias (PNG): ${imagens.length}\r\n\r\n` +
-      (manifesto.length ? manifesto.join("\r\n") : "Nenhuma foto anexada nesta visita.")
-    );
-
-    const zipBlob = await zip.generateAsync({ type: "blob" });
-    const url = URL.createObjectURL(zipBlob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `pacote_midias_${slugFazenda}_${idVisitaStr}.zip`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    mostrarToast("ZIP baixado (imagens PNG + PDF sem midias)!");
+      const pdf=await construirDocumentoPdfVisita(visita,false);
+      if (!pdf) throw new Error("PDF indisponível");
+      zip.file("Relatorio_Sem_Fotos.pdf",pdf.output("arraybuffer"));
+      zip.file("LEGENDAS_FOTOS.txt",`Fotos exportadas: ${total}/${imagens.length}\r\n`+manifesto.join("\r\n"));
+      baixarExportacaoVisita(await zip.generateAsync({type:"blob"}),`Visita_${nomeSeguroExportacao(visita.fazenda)}_${nomeSeguroExportacao(visita.id_visita || visita.id)}.zip`);
+      mostrarToast(total===imagens.length ? "ZIP exportado com sucesso!" : `ZIP exportado: ${total}/${imagens.length} fotos disponíveis.`);
+    } catch(e) { console.error(e); mostrarToast("Não foi possível gerar o ZIP. Tente novamente."); }
   }
 
   /* CARGOS, MODELOS E HISTORICO */
@@ -3569,35 +3521,61 @@
     } catch { return MODELOS_PADRAO; }
   }
   function obterModeloAtivo() { const l = obterTodosModelos(); return l.find(m => m.id === modeloAtivoId) || l[0]; }
-  function obterItensAtivos() { return Array.isArray(obterModeloAtivo().itens) ? obterModeloAtivo().itens : []; }
+  function obterItensAtivos() { if (perfilLogado === "tecnico" && !modeloAtivoId) return []; return Array.isArray(obterModeloAtivo().itens) ? obterModeloAtivo().itens : []; }
   function atualizarPermissoesGestorUi() {
     if (perfilLogado !== "gestor" && (abaAtiva === "modelos" || abaAtiva === "config_tecnicos" || abaAtiva === "fazendas_globais" || abaAtiva === "agendamentos_gestor")) {
       abaAtiva = "campo";
     }
   }
+  function unidadesCampo() {
+    const lista = lerFazendasSalvas(tecnicoUsuarioLogin || obterNomeTecnicoConectado());
+    return tecnicoFazendaFixa ? lista.filter(f => f.toLowerCase() === tecnicoFazendaFixa.toLowerCase()) : lista;
+  }
+  function checklistCampoValido() {
+    const faz = document.getElementById("fazenda").value.trim();
+    return Boolean(faz && modeloAtivoId && obterModelosDaFazenda(faz).some(m => m.id === modeloAtivoId) &&
+      (unidadesCampo().some(f => f.toLowerCase() === faz.toLowerCase()) || agendamentoAtivoObj?.fazenda === faz));
+  }
+  function selecionarUnidadeCampo(valor) {
+    const campo = document.getElementById("fazenda");
+    if (valor === campo.value) return;
+    if ((Object.keys(respostas).length || assinaturaDesenhada || fotosAnexadas.length || Object.keys(fotosPerguntas).length || rascunhoAtivoId) && !confirm("Trocar a unidade inicia um novo checklist. Continuar?")) { renderizarAbasModelos(); return; }
+    limparFormulario(); rascunhoAtivoId = "";
+    campo.value = valor; modeloAtivoId = "";
+    onAlterarDadosEtapa1(); atualizarContadorChecklist();
+  }
   function renderizarAbasModelos() {
     atualizarPermissoesGestorUi();
-    const sel = document.getElementById("selectModeloCampo");
+    const sel = document.getElementById("selectModeloCampo"), unidade = document.getElementById("selectUnidadeCampo");
+    const campo = document.getElementById("fazenda");
+    const tecnico = perfilLogado === "tecnico";
+    const faz = campo.value.trim();
     let lista = obterTodosModelos();
-    const fazAtual = (document.getElementById("fazenda")?.value || "").trim().toLowerCase();
-    if (perfilLogado === "tecnico" && fazAtual) {
-      const filtrados = lista.filter(m => !m.fazendaVinculada || String(m.fazendaVinculada).trim().toLowerCase() === fazAtual);
-      if (filtrados.length) lista = filtrados;
+    if (tecnico) {
+      let unidades = unidadesCampo();
+      if (agendamentoAtivoObj?.fazenda && !unidades.includes(agendamentoAtivoObj.fazenda)) unidades = [...unidades, agendamentoAtivoObj.fazenda];
+      unidade.innerHTML = '<option value="">Selecione a unidade...</option>' + unidades.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+      unidade.value = unidades.find(f => f.toLowerCase() === faz.toLowerCase()) || "";
+      unidade.disabled = Boolean(agendamentoAtivoObj || tecnicoFazendaFixa);
+      campo.readOnly = true;
+      document.getElementById("fazendaPickerRow").classList.add("hidden");
+      lista = unidade.value ? obterModelosDaFazenda(faz) : [];
+      document.getElementById("avisoUnidadeChecklist").textContent = !unidade.value ? "Selecione uma unidade primeiro." : !lista.length ? "Nenhum checklist vinculado a esta unidade. Consulte o gestor." : "Selecione o checklist da unidade.";
     }
-    if (!lista.some(m => m.id === modeloAtivoId)) modeloAtivoId = lista[0].id;
-    if (sel) {
-      sel.innerHTML = lista.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}${m.fazendaVinculada ? ` • ${escapeHtml(m.fazendaVinculada)}` : ""} (${(m.itens || []).length} itens)</option>`).join("");
-      sel.value = modeloAtivoId;
-    }
-    const ativo = obterModeloAtivo();
-    if (document.getElementById("tituloModeloCampo")) document.getElementById("tituloModeloCampo").textContent = ativo.nome;
-    if (ativo.fazendaVinculada && document.getElementById("fazenda") && !document.getElementById("fazenda").value.trim()) {
-      document.getElementById("fazenda").value = ativo.fazendaVinculada;
-      onAlterarDadosEtapa1();
-    }
+    sel.innerHTML = (tecnico ? '<option value="">Selecione o checklist...</option>' : '') + lista.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)} (${(m.itens || []).length} itens)</option>`).join("");
+    sel.value = modeloAtivoId;
+    sel.disabled = tecnico && !lista.length;
+    document.getElementById("tituloModeloCampo").textContent = lista.some(m => m.id === modeloAtivoId) ? obterModeloAtivo().nome : "Novo Checklist";
   }
+
   function selecionarModeloChecklist(id) {
-    if (!id || id === modeloAtivoId) return;
+    if (id === modeloAtivoId) return;
+    if (perfilLogado === "tecnico" && id && !obterModelosDaFazenda(document.getElementById("fazenda").value).some(m => m.id === id)) return;
+    if (perfilLogado === "tecnico" && (Object.keys(respostas).length || assinaturaDesenhada || fotosAnexadas.length || Object.keys(fotosPerguntas).length || rascunhoAtivoId)) {
+      if (!confirm("Trocar o checklist limpa as respostas e evidências atuais. Continuar?")) { renderizarAbasModelos(); return; }
+      respostas = {}; planosAcao = {}; planosMeta = {}; notasPerguntas = {}; fotosPerguntas = {}; fotosAnexadas = []; fotoNaoRealizadaObj = null; notaAbertaPorPergunta = {}; infoAbertaPorPergunta = {}; perguntaAtualIdx = 0; rascunhoAtivoId = "";
+      limparAssinaturaTecnico(); renderizarPreviewFotos(); irParaEtapaCampo(1);
+    }
     modeloAtivoId = id;
     const ativo = obterModeloAtivo();
     if (ativo.fazendaVinculada && document.getElementById("fazenda") && !document.getElementById("fazenda").value.trim()) {
@@ -3637,20 +3615,25 @@
     if (dt && dt !== "-") d.push({ tipo: "enviado", titulo: `Enviado pelo tecnico (${resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor)})`, dataHora: dt, detalhe: String(v?.observacoes || "").trim() || "Checklist aplicado em campo." });
     const st = String(v?.status || "Pendente").trim();
     if (v?.data_correcao || v?.motivo_correcao) d.push({ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_correcao || v.data_hora_edicao || ""), detalhe: v.motivo_correcao || "Ajuste solicitado pelo gestor." });
-    if (v?.data_hora_edicao) {
-      const r = st === "Pendente" && Boolean(v.motivo_correcao || v.data_correcao);
-      d.push({ tipo: r ? "reenvio" : "edicao_gestor", titulo: r ? "Corrigido e reenviado pelo tecnico" : `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_hora_edicao), detalhe: r ? "Correcao enviada para nova avaliacao." : "Ajustes realizados na revisao." });
-    }
+    // A data de edicao pode ser atualizada pela API em outras operacoes.
+    // Somente eventos explicitos comprovam uma edicao ou reenvio.
     if (st === "Concluido") d.push({ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_conclusao || v?.data_hora_edicao || ""), detalhe: "Visita aprovada e encerrada." });
     if (st === "Excluida" || v?.motivo_exclusao) d.push({ tipo: "excluida", titulo: `Apagada pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_exclusao || ""), detalhe: v?.motivo_exclusao ? `Motivo: ${v.motivo_exclusao}` : "Removida da fila." });
-    const mesclado = Array.isArray(v?.historico_etapas) && v.historico_etapas.length ? mesclarHistoricosEtapas(d, v.historico_etapas) : mesclarHistoricosEtapas([], d);
+    const eventos = Array.isArray(v?.historico_etapas) ? v.historico_etapas.filter(ev => !(ev?.tipo === "edicao_gestor" && ev?.detalhe === "Ajustes realizados na revisao.")) : [];
+    const mesclado = mesclarHistoricosEtapas(d, eventos);
     if (st === "Concluido" && mesclado.length > 1) {
       const i = mesclado.findIndex(ev => String(ev.tipo || "").toLowerCase() === "concluido");
       if (i >= 0 && i < mesclado.length - 1) { const [evC] = mesclado.splice(i, 1); mesclado.push(evC); }
     }
     return mesclado;
   }
-  function alternarEtapasPasta(k) { etapasExpandidasPorId[k] = !etapasExpandidasPorId[k]; renderizarTabela(); if (modalDetalhesVisitaId) abrirModalVisita(modalDetalhesVisitaId); }
+  function alternarEtapasPasta(k) {
+    etapasExpandidasPorId[k] = !etapasExpandidasPorId[k];
+    if (k.startsWith("acomp_")) { renderizarVisaoAcompanhamento(); return; }
+    if (k.startsWith("ag_mini_")) { renderizarAgendamentosGestor(); return; }
+    if (k.startsWith("modal_") && modalDetalhesVisitaId) { abrirModalVisita(modalDetalhesVisitaId); return; }
+    renderizarTabela();
+  }
   function renderizarPastaObservacoesHtml(v, ctx = "tabela") {
     const ch = `${ctx}_${String(v.id_visita || v.id || Math.random())}`, exp = Boolean(etapasExpandidasPorId[ch]), hist = construirHistoricoEtapas(v), obs = String(v.observacoes || "").trim();
     return `<div class="obs-folder-box"><button type="button" class="obs-folder-toggle" onclick="alternarEtapasPasta('${escapeAttrJs(ch)}')"><span>REGISTROS</span><span>${hist.length} ${exp ? "▾" : "▸"}</span></button>${exp ? `<div class="obs-folder-body">${obs ? `<div class="obs-text-block"><strong>Obs.:</strong> ${escapeHtml(obs)}</div>` : ""}<div class="timeline-list">${hist.map(ev => `<div class="timeline-step step-${ev.tipo || "enviado"}"><div class="timeline-title">${escapeHtml(ev.titulo)}</div>${ev.dataHora && ev.dataHora !== "-" ? `<div class="timeline-time">${ev.dataHora}</div>` : ""}${ev.detalhe ? `<div class="timeline-detail">${escapeHtml(ev.detalhe)}</div>` : ""}</div>`).join("")}</div></div>` : ""}</div>`;
@@ -3724,6 +3707,7 @@
   }
   function salvarRascunhoManual() {
     if (perfilLogado !== "tecnico" || telaEnvioTravada) return;
+    if (!checklistCampoValido()) { mostrarToast("Selecione uma unidade e um checklist antes de salvar."); return; }
     const fEl = document.getElementById("fazenda"); if (!fEl) return;
     const fazenda = (fEl.value || "").trim(), entrNome = (document.getElementById("entrevistadoNome").value || "").trim(), entrCargo = (document.getElementById("entrevistadoCargo").value || "").trim(), gps = (document.getElementById("gps").value || "").trim(), obs = (document.getElementById("observacoes").value || "").trim(), justNR = (document.getElementById("justificativaNaoRealizada")?.value || "").trim();
     const qtdResp = Object.keys(respostas).filter(k => String(respostas[k] || "").trim() !== "").length, assAtual = assinaturaTecnicoDataUrl || ASSINATURAS_MEMORIA.get("__rascunho_atual__") || "";
@@ -3752,6 +3736,7 @@
   function continuarRascunho(id) {
     const r = lerRascunhos().find(x => x.id === id);
     if (!r) return;
+    agendamentoAtivoObj = null; atualizarBannerAgendamentoAtivo();
     rascunhoAtivoId = r.id;
     modeloAtivoId = r.modeloId || MODELOS_PADRAO[0].id;
     renderizarAbasModelos();
@@ -3835,6 +3820,7 @@
     modeloAtivoId = novo.id;
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
+    publicarAlteracaoChecklists();
     mostrarToast(`Aba "${nome}" vinculada a "${fazendaVinculada}"!`);
   }
   function excluirModeloPersonalizado(id) {
@@ -3842,6 +3828,7 @@
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
     localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom.filter(m => m.id !== id)));
+    publicarAlteracaoChecklists();
     if (modeloAtivoId === id) modeloAtivoId = MODELOS_PADRAO[0].id;
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
@@ -3920,6 +3907,10 @@
     const syncGlobal = k ? lerMapaSyncVisitas()[k] : null;
     const excInfo = k ? lerMapaVisitasExcluidas()[k] : null;
     const base = { ...(fallbackLocal || {}), ...visita };
+    for (const campo of ["fotos", "fotos_links", "legendas_fotos"]) {
+      const valor = visita[campo];
+      if ((valor == null || valor === "" || valor === "[]" || (Array.isArray(valor) && !valor.length)) && fallbackLocal?.[campo]) base[campo] = fallbackLocal[campo];
+    }
 
     const histMesclado = mesclarHistoricosEtapas(
       mesclarHistoricosEtapas(fallbackLocal?.historico_etapas, visita.historico_etapas),
@@ -3928,8 +3919,7 @@
 
     const mesclado = {
       ...base,
-      ...(syncGlobal || {}),
-      ...(cache || {}),
+      ...(Number(cache?.atualizadoEmTs || 0) > Number(syncGlobal?.atualizadoEmTs || 0) ? { ...syncGlobal, ...cache } : { ...cache, ...syncGlobal }),
       id: k || base.id,
       id_visita: k || base.id_visita,
       historico_etapas: histMesclado
@@ -4129,7 +4119,7 @@
     const u = (document.getElementById("loginTecnicoUsuario").value || "").trim().toLowerCase(), s = (document.getElementById("loginTecnicoSenha").value || "").trim();
     const conta = TECNICOS_AUTORIZADOS.find(t => t.usuario.toLowerCase() === u && t.senha === s);
     if (!conta) { mostrarToast("Usuario ou senha invalidos."); return; }
-    perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = "inicio";
+    modeloAtivoId = ""; perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = "inicio";
     salvarSessaoAtual(); atualizarTravaCampoTecnico(); aplicarEstadoSessao();
   }
   function obterGestorPorIdentificador(v) { const id = String(v || "").trim().toLowerCase(); return USUARIOS_AUTORIZADOS.find(u => u.usuario.toLowerCase() === id || u.emailAutorizado.toLowerCase() === id) || null; }
@@ -4303,6 +4293,11 @@
       return raw && typeof raw === "object" ? raw : {};
     } catch { return {}; }
   }
+  function publicarAlteracaoChecklists() {
+    if (perfilLogado !== "gestor") return;
+    localStorage.setItem("vv_catalogo_checklists_ts", String(Date.now()));
+    publicarCatalogoFazendasNaNuvem(lerFazendasSalvas());
+  }
   function salvarVinculosFazendaModelos(mapa) {
     try { localStorage.setItem("checklist_vinculos_fazenda_modelos_v5", JSON.stringify(mapa || {})); } catch {}
   }
@@ -4378,6 +4373,7 @@
     popularSelectVincularModeloFazenda();
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
+    publicarAlteracaoChecklists();
     mostrarToast("Modelo vinculado a fazenda!");
   }
   function desvincularModeloFazenda(modeloId) {
@@ -4396,6 +4392,7 @@
     popularSelectVincularModeloFazenda();
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
+    publicarAlteracaoChecklists();
     mostrarToast("Checklist desvinculado da fazenda.");
   }
   function renderizarListaChecklistsFazendaModal() {
@@ -4550,6 +4547,7 @@
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
     fecharEditorModeloFazenda();
+    publicarAlteracaoChecklists();
     mostrarToast("Checklist atualizado!");
   }
 
@@ -4558,6 +4556,12 @@
     const u = consolidarFazendasUnicas([lista]), agora = new Date();
     const mapaExc = lerFazendasExcluidas();
     const dadosCatalogo = { atualizadoEmTs: Date.now(), fazendas: u, excluidas: mapaExc };
+    if (perfilLogado === "gestor") {
+      dadosCatalogo.catalogoChecklists = { ts: Number(localStorage.getItem("vv_catalogo_checklists_ts") || 0), modelos: obterTodosModelos().filter(m => !MODELOS_PADRAO.some(p => p.id === m.id)), vinculos: lerVinculosFazendaModelos() };
+    } else {
+      const cache = localStorage.getItem("vv_catalogo_checklists_cache");
+      if (cache) { try { dadosCatalogo.catalogoChecklists = JSON.parse(cache); } catch {} }
+    }
     const textoCatalogo = JSON.stringify(dadosCatalogo);
     let ok = false;
     try {
@@ -4601,6 +4605,13 @@
       const bruto = itemCat?.status || reg?.observacoes || "";
       if (bruto) { try { parsed = JSON.parse(String(bruto)); } catch {} }
       if (parsed && typeof parsed === "object") {
+        const cat = parsed.catalogoChecklists;
+        if (cat && Array.isArray(cat.modelos) && cat.vinculos && Number(cat.ts) > Number(localStorage.getItem("vv_catalogo_checklists_ts") || 0)) {
+          localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(cat.modelos));
+          localStorage.setItem("checklist_vinculos_fazenda_modelos_v5", JSON.stringify(cat.vinculos));
+          localStorage.setItem("vv_catalogo_checklists_ts", String(cat.ts));
+          localStorage.setItem("vv_catalogo_checklists_cache", JSON.stringify(cat));
+        }
         if (parsed.excluidas && typeof parsed.excluidas === "object") {
           Object.entries(parsed.excluidas).forEach(([k, val]) => {
             const chave = String(k || "").trim().toLowerCase();
@@ -4677,6 +4688,7 @@
     const b = document.getElementById("badgeQtdFazendasGlobais");
     if (b) b.textContent = lerFazendasSalvas("").length;
     sel.innerHTML = `<option value="">Fazendas salvas (${f.length})</option>` + f.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join("");
+    if (perfilLogado === "tecnico") onAlterarDadosEtapa1();
   }
   function selecionarFazendaSalva(v) { if (!v) return; document.getElementById("fazenda").value = v; onAlterarDadosEtapa1(); }
   function adicionarFazendaManual() {
@@ -4846,7 +4858,7 @@
   }
   function etapa1Completa() {
     const f = (document.getElementById("fazenda")?.value || "").trim(), n = (document.getElementById("entrevistadoNome")?.value || "").trim(), c = (document.getElementById("entrevistadoCargo")?.value || "").trim(), g = (document.getElementById("gps")?.value || "").trim();
-    return Boolean(f && n && c && g);
+    return Boolean(f && n && c && g && (perfilLogado !== "tecnico" || checklistCampoValido()));
   }
   function onAlterarDadosEtapa1() {
     const ok = etapa1Completa();
@@ -4855,7 +4867,7 @@
     if (st2) st2.classList.toggle("locked", !ok);
     if (st3) st3.classList.toggle("locked", !ok);
     if (av) {
-      av.textContent = ok ? "Dados completos! Pronto para iniciar." : "Preencha fazenda, nome/cargo do produtor e GPS.";
+      av.textContent = ok ? "Dados completos! Pronto para iniciar." : "Selecione unidade e checklist e preencha nome/cargo do produtor e GPS.";
       av.style.color = ok ? "#15803d" : "var(--warn)";
     }
     renderizarAbasModelos();
@@ -5103,6 +5115,8 @@
 
   /* SELETOR INTERATIVO DE LOCALIZACAO NO MAPA */
   let mapaSeletorInstancia = null;
+  let mapaSelecaoValida = false;
+  let mapaAbertura = 0;
   let mapaSeletorMarcador = null;
   let mapaSeletorDestino = "campo";
   let mapaCoordsSelecionadas = { lat: -20.9169, lon: -46.9836 };
@@ -5126,6 +5140,8 @@
   }
 
   function posicionarPinoNoMapa(lat, lon, ajustarZoom = false) {
+    mapaSelecaoValida = true;
+    document.getElementById("btnConfirmarMapa").disabled = false;
     atualizarPreviewCoordenadasMapa(lat, lon);
     if (!mapaSeletorInstancia || !mapaSeletorMarcador) return;
     mapaSeletorMarcador.setLatLng([lat, lon]);
@@ -5137,6 +5153,7 @@
   }
 
   function abrirSeletorMapa(destino = "campo") {
+    const abertura = ++mapaAbertura;
     mapaSeletorDestino = destino;
     const campoAlvo = destino === "edicao" ? document.getElementById("editGps") : document.getElementById("gps");
     const coordsAtuais = extrairLatLonDeTexto(campoAlvo?.value || "");
@@ -5144,13 +5161,18 @@
 
     document.getElementById("modalSeletorMapa").classList.remove("hidden");
     atualizarPreviewCoordenadasMapa(inicial.lat, inicial.lon);
+    mapaSelecaoValida = !!coordsAtuais;
+    document.getElementById("btnConfirmarMapa").disabled = !mapaSelecaoValida;
+    document.getElementById("mapaAviso").classList.add("hidden");
 
     if (typeof L === "undefined") {
+      document.getElementById("mapaAviso").classList.remove("hidden");
       mostrarToast("Mapa indisponivel offline. Digite ou use Capturar GPS.");
       return;
     }
 
     setTimeout(() => {
+      if (abertura !== mapaAbertura) return;
       if (!mapaSeletorInstancia) {
         mapaSeletorInstancia = L.map("mapaSeletorCanvas").setView([inicial.lat, inicial.lon], coordsAtuais ? 15 : 12);
 
@@ -5171,9 +5193,20 @@
           attribution: "&copy; OpenStreetMap &copy; CARTO"
         });
 
+        let errosMapa = 0;
+        const camadaReserva = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap contributors"});
+        camadaMapa.on("tileerror", () => {
+          if (++errosMapa >= 3 && mapaSeletorInstancia.hasLayer(camadaMapa)) {
+            mapaSeletorInstancia.removeLayer(camadaMapa);
+            camadaReserva.addTo(mapaSeletorInstancia);
+          }
+        });
+        camadaReserva.on("tileerror", () => document.getElementById("mapaAviso").classList.remove("hidden"));
+        camadaReserva.on("tileload", () => document.getElementById("mapaAviso").classList.add("hidden"));
         camadaMapa.addTo(mapaSeletorInstancia);
         L.control.layers({
           "Mapa (Ruas)": camadaMapa,
+          "OpenStreetMap": camadaReserva,
           "Satelite (Fazendas)": camadaSatelite,
           "Mapa Claro": camadaClaras
         }, null, { position: "topright" }).addTo(mapaSeletorInstancia);
@@ -5181,19 +5214,22 @@
         mapaSeletorMarcador = L.marker([inicial.lat, inicial.lon], { draggable: true }).addTo(mapaSeletorInstancia);
         mapaSeletorMarcador.on("dragend", () => {
           const pos = mapaSeletorMarcador.getLatLng();
-          atualizarPreviewCoordenadasMapa(pos.lat, pos.lng);
+          posicionarPinoNoMapa(pos.lat, pos.lng);
         });
         mapaSeletorInstancia.on("click", (e) => {
           posicionarPinoNoMapa(e.latlng.lat, e.latlng.lng, false);
         });
       } else {
         mapaSeletorInstancia.invalidateSize();
-        posicionarPinoNoMapa(inicial.lat, inicial.lon, true);
+        mapaSeletorMarcador.setLatLng([inicial.lat, inicial.lon]);
+        mapaSeletorInstancia.setView([inicial.lat, inicial.lon], coordsAtuais ? 15 : 12);
       }
 
+      requestAnimationFrame(() => { if (abertura === mapaAbertura) mapaSeletorInstancia.invalidateSize(); });
+      setTimeout(() => { if (abertura === mapaAbertura) mapaSeletorInstancia.invalidateSize(); }, 300);
       if (!coordsAtuais && navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-          (p) => posicionarPinoNoMapa(p.coords.latitude, p.coords.longitude, true),
+          (p) => { if (abertura === mapaAbertura && !mapaSelecaoValida) posicionarPinoNoMapa(p.coords.latitude, p.coords.longitude, true); },
           () => {},
           { enableHighAccuracy: true, timeout: 5000 }
         );
@@ -5202,6 +5238,7 @@
   }
 
   function fecharSeletorMapa() {
+    mapaAbertura++;
     document.getElementById("modalSeletorMapa").classList.add("hidden");
   }
 
@@ -5246,6 +5283,7 @@
   }
 
   function confirmarLocalizacaoMapa() {
+    if (!mapaSelecaoValida) return;
     const valorFormatado = `${mapaCoordsSelecionadas.lat.toFixed(6)}, ${mapaCoordsSelecionadas.lon.toFixed(6)}`;
     if (mapaSeletorDestino === "edicao") {
       const inpEdit = document.getElementById("editGps");
@@ -5275,7 +5313,7 @@
     if (sb) { sb.textContent = `Sincronizar (${fila.length})`; sb.classList.toggle("hidden", fila.length === 0); }
     if (cb) cb.classList.toggle("hidden", fila.length === 0);
   }
-  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarFila(true); });
+  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarVisitasAutomaticamente(); });
   window.addEventListener("offline", atualizarStatusRede);
 
   async function finalizarVisitaNaoRealizada() {
@@ -5328,7 +5366,8 @@
     concluirTelaEnvioVisita(ok);
   }
   function limparFormulario() {
-    if (document.getElementById("fazenda")) document.getElementById("fazenda").value = "";
+    if (perfilLogado === "tecnico") modeloAtivoId = "";
+    if (document.getElementById("fazenda")) document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
     if (document.getElementById("entrevistadoNome")) document.getElementById("entrevistadoNome").value = "";
     if (document.getElementById("entrevistadoCargo")) document.getElementById("entrevistadoCargo").value = "";
     if (document.getElementById("gps")) document.getElementById("gps").value = "";
@@ -5352,16 +5391,25 @@
       return r.ok && (!j || j.ok !== false);
     } catch { return false; }
   }
+  let filaEmSincronizacao = false;
+  async function enviarAlteracaoVisita(payload) {
+    const fila = lerFila(); fila.push(payload); salvarFila(fila);
+    await sincronizarFila(true);
+  }
   async function sincronizarFila(sil = true) {
-    const f = lerFila();
-    if (!f.length || !estaOnline()) return;
-    const rest = [];
-    for (const item of f) {
-      if (!await enviarParaNuvem(item)) rest.push(item);
-    }
-    salvarFila(rest);
-    if (!sil) mostrarToast(rest.length ? `${rest.length} item(ns) ainda pendentes.` : "Fila sincronizada!");
-    carregarVisitasNuvem(true);
+    if (filaEmSincronizacao || !estaOnline()) return;
+    filaEmSincronizacao = true;
+    try {
+      while (lerFila().length && estaOnline()) {
+        const item = lerFila()[0];
+        if (!await enviarParaNuvem(item)) break;
+        const atual = lerFila();
+        if (JSON.stringify(atual[0]) === JSON.stringify(item)) salvarFila(atual.slice(1));
+        else break;
+      }
+      if (!sil) mostrarToast(lerFila().length ? "Ainda existem itens pendentes." : "Fila sincronizada!");
+    } finally { filaEmSincronizacao = false; }
+    await carregarVisitasNuvem(true);
   }
   function limparFilaLocal() { salvarFila([]); mostrarToast("Fila local limpa."); }
   async function carregarVisitasNuvem(sil = true) {
@@ -5377,7 +5425,7 @@
         aplicarCatalogoSyncVisitasNuvem(json.visitas);
 
         const antMap = new Map(todasVisitas.map(v => [String(v.id_visita || v.id), v]));
-        const filaMap = new Map(lerFila().map(v => [String(v.id_visita || v.id), v]));
+        const filaMap = new Map(lerFila().filter(v => v.acao === "criar").map(v => [String(v.id_visita || v.id), v]));
         const nuvemMap = new Map();
 
         json.visitas
@@ -5394,7 +5442,7 @@
           });
 
         const nuvemIds = new Set(nuvemMap.keys());
-        const locaisPendentes = [...lerFila(), ...todasVisitas]
+        const locaisPendentes = [...lerFila().filter(v => v.acao === "criar"), ...todasVisitas]
           .filter(v => {
             const k = String(v.id_visita || v.id);
             return k && !ehRascunhoId(k) && !ehRegistroSistemaId(k) && !nuvemIds.has(k);
@@ -5414,7 +5462,14 @@
         salvarFazendasConsolidadasLocal([...lerListaStorageSeguro(FAZENDAS_KEY), ...todasVisitas.map(v => v.fazenda)]);
         atualizarSelectFazendas();
         atualizarDatalistFazendasModelo();
+        const campoMotivo = correcaoAbertaId ? document.getElementById(`motivoCorr_${correcaoAbertaId}`) : null;
+        const motivoDigitado = campoMotivo?.value;
+        const motivoFocado = campoMotivo && document.activeElement === campoMotivo;
         renderizarTabela();
+        if (motivoDigitado !== undefined) {
+          const campo = document.getElementById(`motivoCorr_${correcaoAbertaId}`);
+          if (campo) { campo.value = motivoDigitado; if (motivoFocado) campo.focus(); }
+        }
         if (abaAtiva === "inicio") renderizarTelaInicioNovidades();
         if (abaAtiva === "agendamentos_gestor") renderizarAgendamentosGestor();
         if (abaAtiva === "agendamentos_tecnico") renderizarAgendamentosTecnico();
@@ -5524,12 +5579,12 @@
       const id = String(v.id_visita || v.id), nota = obterNotaVisita(v), imgs = extrairImagensVisita(v), st = v.status || "Pendente";
       const mapaExc = lerMapaVisitasExcluidas();
       const motivoExc = v.motivo_exclusao || mapaExc[id]?.motivo || "";
-      const boxCorr = correcaoAbertaId === id ? `<div class="corr-box"><input id="motivoCorr_${escapeHtml(id)}" type="text" placeholder="Motivo da devolucao..." /><div class="action-group"><button type="button" class="btn-warn btn-sm" onclick="confirmarCorrecao('${escapeAttrJs(id)}')">Enviar Devolucao</button><button type="button" class="btn-secondary btn-sm" onclick="correcaoAbertaId=null;renderizarTabela();">Cancelar</button></div></div>` : "";
+      const boxCorr = st !== "Concluido" && correcaoAbertaId === id ? `<div class="corr-box"><input id="motivoCorr_${escapeHtml(id)}" type="text" placeholder="Motivo da devolucao..." /><div class="action-group"><button type="button" class="btn-warn btn-sm" onclick="confirmarCorrecao('${escapeAttrJs(id)}')">Enviar Devolucao</button><button type="button" class="btn-secondary btn-sm" onclick="correcaoAbertaId=null;renderizarTabela();">Cancelar</button></div></div>` : "";
       let acoesHtml = "";
       if (st === "Excluida") {
         acoesHtml = `<div class="action-group"><button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoVisitaGestor('${escapeAttrJs(id)}')">Reverter</button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button></div>`;
       } else {
-        acoesHtml = `<div class="action-group">${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Concluir</button>` : ""}<button type="button" class="btn-acao-correcao btn-sm" onclick="correcaoAbertaId='${escapeAttrJs(id)}';renderizarTabela();">Correcao</button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button><button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Apagar</button></div>${boxCorr}`;
+        acoesHtml = `<div class="action-group">${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Concluir</button>` : ""}${st !== "Concluido" ? `<button type="button" class="btn-acao-correcao btn-sm" onclick="correcaoAbertaId='${escapeAttrJs(id)}';renderizarTabela();">Correcao</button>` : ""}<button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button><button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Apagar</button></div>${boxCorr}`;
       }
       return `<tr>
         <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
@@ -5559,7 +5614,7 @@
     renderizarTabela();
     mostrarToast("Visita concluida!");
     publicarSyncVisitaGlobal(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
-    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "atualizar_status", id, id_visita: id, status: "Concluido", data_conclusao: agora, historico_etapas: h }) }).catch(() => {});
+    await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Concluido", data_conclusao: agora, historico_etapas: h });
   }
   async function confirmarCorrecao(id) {
     const m = (document.getElementById(`motivoCorr_${id}`)?.value || "").trim();
@@ -5572,7 +5627,7 @@
     renderizarTabela();
     mostrarToast("Devolvida para correcao!");
     publicarSyncVisitaGlobal(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
-    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "atualizar_status", id, id_visita: id, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h }) }).catch(() => {});
+    await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
   }
   function renderizarPlanosAcaoGestor() {
     const tb = document.getElementById("tabelaPlanosGestor"), bd = document.getElementById("badgeQtdPlanosGestor");
@@ -5656,11 +5711,12 @@
     if (!v) return;
     modalDetalhesVisitaId = String(id);
     const ehGestor = perfilLogado === "gestor";
+    const podeExportar = ehGestor && v.status === "Concluido";
     document.getElementById("modalDetalhesBarraAcoes")?.classList.toggle("hidden", !ehGestor);
     document.getElementById("btnAbrirEditarDeDetalhes").classList.toggle("hidden", !ehGestor);
-    document.getElementById("btnGerarCsvModal").classList.toggle("hidden", !ehGestor);
-    document.getElementById("btnExtrairZipModal").classList.toggle("hidden", !ehGestor);
-    document.getElementById("btnGerarPdfModal").classList.toggle("hidden", !ehGestor);
+    document.getElementById("btnGerarCsvModal").classList.toggle("hidden", !podeExportar);
+    document.getElementById("btnExtrairZipModal").classList.toggle("hidden", !podeExportar);
+    document.getElementById("btnGerarPdfModal").classList.toggle("hidden", !podeExportar);
 
     const imgs = extrairImagensVisita(v), nota = obterNotaVisita(v), ass = obterAssinaturaVisita(v);
     const resp = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis;
@@ -5683,7 +5739,7 @@
       }).join("")}
       <div class="detalhe-item"><strong>Observacoes:</strong> ${escapeHtml(v.observacoes || "Sem observacoes.")}</div>
       ${renderizarPastaObservacoesHtml(v, "modal")}
-      ${imgs.length ? `<div class="detalhe-item"><strong>Fotos (${imgs.length}):</strong><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:8px;">${imgs.map((im, idx) => `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;background:#fff;"><img src="${im.src}" alt="${escapeHtml(im.label)}" style="width:100%;height:125px;object-fit:cover;border-radius:6px;" /><div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:5px;">${escapeHtml(im.baseRotulo || `Evidencia ${idx + 1}`)}</div><div style="font-size:0.78rem;color:var(--text);margin-top:2px;line-height:1.3;"><strong>Legenda:</strong> ${escapeHtml(im.legenda || "Sem legenda informada")}</div></div>`).join("")}</div></div>` : ""}
+      ${imgs.length ? `<div class="detalhe-item"><strong>Fotos (${imgs.length}):</strong><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:8px;">${imgs.map((im, idx) => `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;background:#fff;"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label)}" style="width:100%;height:125px;object-fit:cover;border-radius:6px;" /><div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:5px;">${escapeHtml(im.baseRotulo || `Evidencia ${idx + 1}`)}</div><div style="font-size:0.78rem;color:var(--text);margin-top:2px;line-height:1.3;"><strong>Legenda:</strong> ${escapeHtml(im.legenda || "Sem legenda informada")}</div></div>`).join("")}</div></div>` : ""}
       ${ass ? `<div class="detalhe-item"><strong>Assinatura do Produtor:</strong><br><img src="${ass}" style="max-height:95px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px;margin-top:6px;" /><div class="sig-legenda" style="margin-top:6px;"><strong>Produtor:</strong> ${escapeHtml(v.entrevistado_nome || "Nao informado")} &nbsp;•&nbsp; <strong>Cargo:</strong> ${escapeHtml(v.entrevistado_cargo || "Nao informado")}</div></div>` : ""}
     `;
     document.getElementById("modalVerVisita").classList.remove("hidden");
@@ -5691,6 +5747,11 @@
   function fecharModalVisita() { modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
   function abrirEdicaoGestorDoModal() { if (!modalDetalhesVisitaId) return; const id = modalDetalhesVisitaId; fecharModalVisita(); abrirModalEdicaoUnificada(id, "gestor"); }
   function abrirModalEdicaoCorrecao(id) { abrirModalEdicaoUnificada(id, "tecnico"); }
+  let estadoInicialEdicao = null;
+  function capturarEstadoEdicao() {
+    const campos = ["editFazendaNome", "editGps", "editEntrevistadoNome", "editEntrevistadoCargo", "editObservacoes"];
+    return JSON.stringify({ campos: campos.map(id => String(document.getElementById(id).value || "").trim()), respostas: editItensModelo.map((_, i) => String(editRespostas[i] ?? "").trim()), planos: editItensModelo.map((_, i) => String(editPlanos[i] || "").trim()), meta: editPlanosMeta, fotos: editFotosNovas, assinatura: (editAssinaturaModoCanvas && editAssinaturaDesenhada && editAssinaturaNova) ? editAssinaturaNova : editAssinaturaOriginal });
+  }
   function abrirModalEdicaoUnificada(id, modo) {
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v) return;
@@ -5712,6 +5773,7 @@
     resp.forEach((r, i) => { editRespostas[i] = r.status; const p = pl.find(x => x.item === r.pergunta); if (p) { editPlanos[i] = p.acao || ""; editPlanosMeta[i] = { responsavel: p.responsavel || "", prazo: p.prazo || "", prioridade: p.prioridade || "Media" }; } });
     renderizarItensEdicao();
     renderizarFotosEdicao();
+    estadoInicialEdicao = capturarEstadoEdicao();
     document.getElementById("modalEditarCorrecao").classList.remove("hidden");
   }
   function fecharModalEdicaoCorrecao() { editVisitaId = null; document.getElementById("modalEditarCorrecao").classList.add("hidden"); }
@@ -5738,6 +5800,7 @@
   }
   async function salvarEdicaoUnificada() {
     if (!editVisitaId) return;
+    if (editModoPerfil === "gestor" && estadoInicialEdicao === capturarEstadoEdicao()) { fecharModalEdicaoCorrecao(); mostrarToast("Nenhuma alteração realizada."); return; }
     if (editFotosNovas.some(f => !String(f.legenda || "").trim())) { mostrarToast("Preencha a legenda de todas as novas fotos."); return; }
     const idx = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(editVisitaId));
     if (idx < 0) return;
@@ -5749,10 +5812,11 @@
     const listaPlanos = editItensModelo.map((it, i) => String(editPlanos[i] || "").trim() ? { item: it.texto, acao: editPlanos[i].trim(), ...(editPlanosMeta[i] || {}), situacao: "Aberto" } : null).filter(Boolean);
     const calc = calcularPontuacaoChecklist(editItensModelo, editRespostas), novoStatus = editModoPerfil === "tecnico" ? "Pendente" : (orig.status || "Pendente");
     const hist = mesclarHistoricosEtapas(construirHistoricoEtapas(orig), [{ tipo: editModoPerfil === "tecnico" ? "reenvio" : "edicao_gestor", titulo: editModoPerfil === "tecnico" ? "Corrigido e reenviado pelo tecnico" : `Editado pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: "Alteracoes registradas." }]);
-    const legendasAnteriores = Array.isArray(orig.legendas_fotos) ? orig.legendas_fotos : [];
+    const legendasAnteriores = extrairImagensVisita(orig).map((f, idx) => ({ idx, nome: f.baseRotulo, legenda: f.legenda }));
+    if (!legendasAnteriores.length && Array.isArray(orig.legendas_fotos)) legendasAnteriores.push(...orig.legendas_fotos);
     const legendasNovas = editFotosNovas.map((f, i) => ({ idx: legendasAnteriores.length + i, nome: String(f?.nome || `Foto ${legendasAnteriores.length + i + 1}`).trim(), legenda: String(f?.legenda || "").trim() }));
     const legendasCombinadas = [...legendasAnteriores, ...legendasNovas];
-    const atualizado = { ...orig, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), editFotosNovas), legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
+    const atualizado = { ...orig, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), legendasCombinadas), legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
     todasVisitas[idx] = atualizado;
     salvarCacheStatusVisita(editVisitaId, { status: novoStatus, reenviadoEm: editModoPerfil === "tecnico" ? Date.now() : undefined, historico_etapas: hist });
     const vid = editVisitaId;
@@ -5772,10 +5836,21 @@
       planos_acao: listaPlanos,
       historico_etapas: hist
     });
-    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "editar_visita", id: vid, id_visita: vid, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist }) }).catch(() => {});
+    await enviarAlteracaoVisita({ acao: "editar_visita", id: vid, id_visita: vid, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist });
   }
 
   function mostrarToast(m) { const t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.classList.remove("hidden"); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add("hidden"), 2800); }
+
+  let cicloSyncVisitasAtivo = false;
+  async function sincronizarVisitasAutomaticamente() {
+    if (!perfilLogado || !estaOnline() || cicloSyncVisitasAtivo) return;
+    cicloSyncVisitasAtivo = true;
+    try {
+      await sincronizarFila(true);
+      await sincronizarAgendamentosNuvem(true);
+      if (perfilLogado === "tecnico") await sincronizarRascunhosNuvem(true);
+    } finally { cicloSyncVisitasAtivo = false; }
+  }
 
   /* INICIALIZACAO */
   window.addEventListener("DOMContentLoaded", () => {
@@ -5802,14 +5877,8 @@
       sincronizarAgendamentosNuvem(true);
       carregarVisitasNuvem(true);
     }
-    setInterval(() => {
-      if (estaOnline()) {
-        sincronizarFila(true);
-        sincronizarAgendamentosNuvem(true);
-        if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
-        if (perfilLogado) carregarVisitasNuvem(true);
-      }
-    }, INTERVALO_AUTO_MS);
+    setInterval(sincronizarVisitasAutomaticamente, INTERVALO_AUTO_MS);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarVisitasAutomaticamente(); });
   });
 
   /* BLOQUEIO DE ZOOM POR PINCA E DUPLO-TOQUE NO CELULAR (EXCETO NO MAPA) */

@@ -1164,13 +1164,13 @@
         </div>
         <div id="etapaCampo1">
           <div class="campo-section-grid">
-            <div class="campo-field-block"><label>Tecnico Responsavel</label><input id="tecnico" type="text" readonly /><small id="tecnicoSessaoInfo" style="color:var(--muted); font-size:0.75rem; display:block; margin-top:4px;"></small></div>
+            <div class="campo-field-block"><label>Tecnico Responsavel</label><input id="tecnico" type="text" readonly /><small id="tecnicoSessaoInfo" hidden style="display:none !important;"></small></div>
             <div class="campo-field-block">
               <label id="labelFazendaCampo">Unidade / Fazenda / Produtor *</label>
               <input id="fazenda" type="text" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
               <div id="fazendaPickerRow" class="fazenda-picker-row">
                 <select id="selectFazendaCampo" onfocus="sincronizarFazendasGlobaisNuvem(true)" onchange="selecionarFazendaSalva(this.value)"><option value="">Fazendas salvas</option></select>
-                <button type="button" class="btn-secondary btn-sm" title="Sincronizar fazendas do gestor" onclick="sincronizarFazendasGlobaisNuvem(false)">↻</button>
+                
                 <button type="button" class="btn-secondary btn-sm" onclick="adicionarFazendaManual()">Salvar</button>
               </div>
               <small id="avisoFazendaTravadaAgendamento" class="hidden" style="color:#0369a1; font-size:0.74rem; font-weight:600; display:block; margin-top:4px;">🔒 Fazenda travada conforme agendamento selecionado.</small>
@@ -1308,7 +1308,7 @@
       <div class="card">
         <div class="card-header-flex">
           <div class="action-group">
-            <button type="button" class="btn-secondary btn-sm" onclick="sincronizarRascunhosNuvem(false)">Sincronizar Rascunhos</button>
+            
             <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Novo Checklist</button>
           </div>
         </div>
@@ -1332,10 +1332,10 @@
           <button type="button" class="btn-secondary btn-sm" onclick="limparFiltrosAcompanhamento()">Limpar</button>
         </div>
         <div id="painelFiltroAcompanhamento" class="filter-drawer-panel hidden">
-          <div id="filtroAcompanhamentoArea" class="grid-3" style="margin-bottom:10px;">
-            <div><label>Filtrar por Fazenda</label><select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)"><option value="">Todas as fazendas</option></select></div>
-            <div><label>Regiao / Grupo</label><input id="filtroAcompRegiao" type="text" placeholder="Ex.: Grupo I" oninput="renderizarVisaoAcompanhamento()" /></div>
-            <div><label>Buscar Fazenda ou Produtor</label><input id="filtroProdutorTexto" type="text" placeholder="Digite para filtrar..." oninput="renderizarVisaoAcompanhamento()" /></div>
+          <div style="font-weight:700; margin-bottom:8px;">Unidades / Checklists</div>
+          <div id="filtroAcompanhamentoArea" class="grid-2" style="margin-bottom:10px;">
+            <div><label for="selectProdutor">Filtrar por unidade</label><select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)"><option value="">Todas as unidades</option></select></div>
+            <div><label for="filtroAcompChecklist">Filtrar por checklist</label><select id="filtroAcompChecklist" disabled onchange="renderizarVisaoAcompanhamento()"><option value="">Todos os checklists</option></select></div>
           </div>
           <div class="grid-2">
             <div><label>De (Data inicial)</label><input id="filtroAcompDe" type="date" onchange="renderizarVisaoAcompanhamento()" /></div>
@@ -1348,12 +1348,13 @@
           <div class="summary-box"><div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div><div id="lblResumoConcluidas" class="summary-lbl">Concluída(s)</div></div>
         </div>
         <div class="action-group" style="margin-bottom:12px;">
-          <button type="button" id="btnProdTodos" class="btn-primary btn-sm" onclick="definirFiltroProdutor('Todos')">Todas</button>
-          <button type="button" id="btnProdFila" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Pendente')">Enviado(s)</button>
+          <button type="button" id="btnProdTodos" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Todos')">Todas</button>
+          <button type="button" id="btnProdFila" class="btn-primary btn-sm" onclick="definirFiltroProdutor('Pendente')">Enviado(s)</button>
           <button type="button" id="btnProdCorrecao" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Em Correcao')">Devolvida(s)</button>
           <button type="button" id="btnProdConcluido" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Concluido')">Concluída(s)</button>
         </div>
-        <div class="table-wrap-acomp">
+        <button id="btnVerTodasVisitas" type="button" class="btn btn-secondary btn-full hidden" style="margin-bottom:10px;justify-content:space-between;" aria-expanded="false" aria-controls="tabelaAcompanhamento" onclick="alternarTodasVisitasAcomp()">Ver todos</button>
+        <div class="table-wrap-acomp" id="painelListaVisitasAcomp">
           <table id="tabelaAcompanhamento">
             <thead><tr><th>Data/Hora</th><th>Fazenda &amp; Produtor</th><th>Situacao</th><th>Registros</th></tr></thead>
             <tbody id="tabelaProdutor"><tr><td colspan="4" style="color:var(--muted);">Carregando visitas...</td></tr></tbody>
@@ -1367,7 +1368,7 @@
           <div><h2>Controles Visitas</h2><small id="gestorSessaoInfo" style="color:var(--muted);"></small></div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" onclick="mudarAba('agendamentos_gestor')">Agendamentos</button>
-            <button type="button" class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button>
+            
             <button type="button" class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
           </div>
         </div>
@@ -1415,7 +1416,7 @@
         <div class="card-header-flex">
           <div><h2>Agendar Visita para Tecnico (Gestor)</h2><small style="color:var(--muted);">Defina tecnico, fazenda, janela de horario e repeticao. Sincronizado com o tecnico.</small></div>
           <div class="action-group">
-            <button type="button" class="btn-secondary btn-sm" onclick="sincronizarAgendamentosNuvem(false)">Sincronizar</button>
+            
             <button type="button" class="btn-secondary btn-sm" onclick="mudarAba('gestor')">← Voltar para Controles Visitas</button>
             <button type="button" class="btn-primary btn-sm" onclick="criarAgendamentoGestor()">+ Agendar Visita</button>
           </div>
@@ -1477,7 +1478,7 @@
     </section>
     <section id="secPlanosGestor" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2>Planos de Acao Registrados</h2><small style="color:var(--muted);">Acoes corretivas registradas nas visitas pelos tecnicos</small></div><button type="button" class="btn-primary btn-sm" onclick="carregarVisitasNuvem(false)">Atualizar</button></div>
+        <div class="card-header-flex"><div><h2>Planos de Acao Registrados</h2><small style="color:var(--muted);">Acoes corretivas registradas nas visitas pelos tecnicos</small></div></div>
         <div style="overflow-x:auto;"><table><thead><tr><th>Data</th><th>Fazenda &amp; Produtor</th><th>Item Avaliado</th><th>Plano / Responsavel / Prazo</th><th>Situacao</th><th>Acao</th></tr></thead><tbody id="tabelaPlanosGestor"><tr><td colspan="6" style="color:var(--muted);">Nenhum plano de acao encontrado.</td></tr></tbody></table></div>
       </div>
     </section>
@@ -1486,7 +1487,7 @@
         <div class="card-header-flex">
           <div><h2>Fazendas &amp; Backup (Gestor)</h2><small id="statusBackupFazendas" style="color:var(--muted);">Disponiveis em "Fazendas salvas" para todos os tecnicos.</small></div>
           <div class="action-group">
-            <button type="button" class="btn-secondary btn-sm" onclick="sincronizarFazendasGlobaisNuvem(false)">Sincronizar Agora</button>
+            
             <button type="button" class="btn-secondary btn-sm" onclick="exportarBackupFazendasJson()">Baixar Backup JSON</button>
             <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('inputImportarBackupFazendas').click()">Restaurar JSON</button>
             <button type="button" id="btnTabFazendasExcluidas" class="btn-secondary btn-sm" onclick="alternarSubAbaFazendasGlobais('excluidas')">Excluidos (<span id="badgeQtdFazendasExcluidas">0</span>)</button>
@@ -1894,7 +1895,7 @@
     } else {
       if (idx === 1) mudarAba("agendamentos_tecnico");
       else if (idx === 2) mudarAba("rascunhos");
-      else { definirFiltroProdutor("Em Correcao"); mudarAba("acompanhamento"); }
+      else { mudarAba("acompanhamento"); definirFiltroProdutor("Em Correcao"); }
     }
   }
 
@@ -1933,7 +1934,7 @@
     }
   ];
   let respostas = {}, planosAcao = {}, planosMeta = {}, notasPerguntas = {}, fotosPerguntas = {}, notaAbertaPorPergunta = {}, infoAbertaPorPergunta = {}, fotosAnexadas = [], todasVisitas = [];
-  let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Todos", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
+  let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Pendente", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
   let filtroGestorAberto = false, filtroAcompAberto = false, filtroAgGestorAberto = false;
   let subAbaAgendamentosGestor = "ativos", filtroAgModoPeriodo = "mes_atual", filtroAgMesAnoSelecionado = "";
   let agendamentoResumoAbertoId = null;
@@ -2010,7 +2011,7 @@
     if (seta) seta.textContent = filtroAcompAberto ? "▾" : "▸";
   }
   function atualizarBadgeFiltroAcompAtivo() {
-    const ativos = ["selectProdutor", "filtroAcompRegiao", "filtroProdutorTexto", "filtroAcompDe", "filtroAcompAte"]
+    const ativos = ["selectProdutor", "filtroAcompChecklist", "filtroAcompDe", "filtroAcompAte"]
       .filter(id => Boolean((document.getElementById(id)?.value || "").trim())).length;
     const pill = document.getElementById("badgeFiltroAcompAtivo");
     if (pill) {
@@ -2019,7 +2020,7 @@
     }
   }
   function limparFiltrosAcompanhamento() {
-    ["selectProdutor", "filtroAcompRegiao", "filtroProdutorTexto", "filtroAcompDe", "filtroAcompAte"].forEach(id => {
+    ["selectProdutor", "filtroAcompChecklist", "filtroAcompDe", "filtroAcompAte"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = "";
     });
@@ -3682,7 +3683,13 @@
     const s = document.getElementById("statusSyncRascunhoTexto");
     if (s && t) s.textContent = `${t} • Salvo apenas quando o tecnico marca como rascunho.`;
   }
-  async function enviarRascunhoParaNuvem(reg, acao = "salvar_rascunho") { if (!estaOnline() || !reg) return false; try { const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao, id_rascunho: reg.id, id: reg.id, tecnico: reg.tecnico || obterNomeTecnicoConectado(), timestamp: Number(reg.timestamp || Date.now()), rascunho: reg }) }); return r.ok; } catch { return false; } }
+  async function enviarRascunhoParaNuvem(reg, acao = "salvar_rascunho") {
+    if (!reg) return false;
+    const payload = { acao, id_rascunho: reg.id, id: reg.id, tecnico: reg.tecnico || obterNomeTecnicoConectado(), timestamp: Number(reg.timestamp || Date.now()), rascunho: reg };
+    const fila = lerFila(); fila.push(payload); salvarFila(fila);
+    await sincronizarFila(true);
+    return !lerFila().some(p => p.acao === acao && p.id_rascunho === reg.id && p.timestamp === payload.timestamp);
+  }
   async function sincronizarRascunhosNuvem(sil = true) {
     if (perfilLogado !== "tecnico" || !estaOnline() || sincronizandoRascunhos) return;
     sincronizandoRascunhos = true;
@@ -4637,7 +4644,7 @@
     atualizarSelectFazendas();
     atualizarDatalistFazendasModelo();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
-    if (abaAtiva === "config_tecnicos") renderizarConfigTecnicosGestor();
+    if (abaAtiva === "config_tecnicos" && !document.querySelector("#listaConfigTecnicos .tec-config-card")) renderizarConfigTecnicosGestor();
     return consolidadas.length > 0;
   }
   let sincronizandoFazendas = false;
@@ -4654,7 +4661,7 @@
         atualizarSelectFazendas();
         atualizarDatalistFazendasModelo();
         if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
-        if (abaAtiva === "config_tecnicos") renderizarConfigTecnicosGestor();
+        if (abaAtiva === "config_tecnicos" && !document.querySelector("#listaConfigTecnicos .tec-config-card")) renderizarConfigTecnicosGestor();
       }
       if (!sil) mostrarToast("Fazendas globais sincronizadas!");
     } catch {} finally { sincronizandoFazendas = false; }
@@ -4839,7 +4846,7 @@
       renderizarAgendamentosTecnico();
     }
     if (aba === "rascunhos") renderizarTabelaRascunhos();
-    if (aba === "acompanhamento") { renderizarVisaoAcompanhamento(); carregarVisitasNuvem(true); }
+    if (aba === "acompanhamento") { if (filtroAcompAberto) alternarFiltroAcompanhamento(); definirFiltroProdutor("Pendente"); carregarVisitasNuvem(true); }
     if (aba === "gestor") { renderizarTabela(); carregarVisitasNuvem(true); }
     if (aba === "agendamentos_gestor") {
       sincronizarFazendasGlobaisNuvem(true);
@@ -5313,7 +5320,7 @@
       nb.setAttribute("title", estadoLabel);
       nb.className = `status-pill dot-only ${on ? "online" : "offline"}`;
     }
-    if (sb) { sb.textContent = `Sincronizar (${fila.length})`; sb.classList.toggle("hidden", fila.length === 0); }
+    if (sb) sb.classList.add("hidden");
     if (cb) cb.classList.toggle("hidden", fila.length === 0);
   }
   window.addEventListener("online", () => { atualizarStatusRede(); sincronizarVisitasAutomaticamente(); });
@@ -5642,33 +5649,63 @@
     if (bd) bd.textContent = rows.length;
     tb.innerHTML = rows.length ? rows.map(r => `<tr><td class="data-hora-cell">${formatarDataHoraDuasLinhas(r.data)}</td><td><strong>${escapeHtml(r.fazenda || "-")}</strong><br><small style="color:var(--muted);">${escapeHtml(r.prod || "-")}</small></td><td>${escapeHtml(r.item || "-")}</td><td><strong>${escapeHtml(r.acao)}</strong><br><small style="color:var(--muted);">Resp.: ${escapeHtml(r.resp || "-")} • Prazo: ${escapeHtml(r.prazo || "-")}</small></td><td><span class="situacao-badge situacao-fila">${escapeHtml(r.sit)}</span></td><td><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(r.id)}')">Detalhes</button></td></tr>`).join("") : `<tr><td colspan="6" style="color:var(--muted);">Nenhum plano de acao encontrado.</td></tr>`;
   }
+  let todasVisitasAcompExpandido = false;
+  function alternarTodasVisitasAcomp() {
+    todasVisitasAcompExpandido = !todasVisitasAcompExpandido;
+    renderizarVisaoAcompanhamento();
+  }
   function definirFiltroProdutor(st) {
+    todasVisitasAcompExpandido = false;
     filtroProdutorAtual = st;
+    if ((st === "Todos" || st === "Concluido") && filtroAcompAberto) alternarFiltroAcompanhamento();
     ["btnProdTodos", "btnProdFila", "btnProdCorrecao", "btnProdConcluido"].forEach(id => document.getElementById(id).className = "btn-secondary btn-sm");
     const m = { Todos: "btnProdTodos", Pendente: "btnProdFila", "Em Correcao": "btnProdCorrecao", Concluido: "btnProdConcluido" };
     if (m[st]) document.getElementById(m[st]).className = "btn-primary btn-sm";
     renderizarVisaoAcompanhamento();
   }
-  function sincronizarFiltroProdutor(v) { document.getElementById("selectProdutor").value = v; renderizarVisaoAcompanhamento(); }
+  function sincronizarFiltroProdutor(v) { document.getElementById("selectProdutor").value = v; document.getElementById("filtroAcompChecklist").value = ""; renderizarVisaoAcompanhamento(); }
   function renderizarVisaoAcompanhamento() {
     const tbody = document.getElementById("tabelaProdutor"), sel = document.getElementById("selectProdutor");
     if (!tbody || !sel) return;
     const validas = todasVisitas.filter(v => !ehRascunhoId(v.id_visita || v.id) && !ehRegistroSistemaId(v.id_visita || v.id) && !visitaFoiExcluida(v.id_visita || v.id) && (v.status || "Pendente") !== "Excluida");
-    const at = sel.value, faz = Array.from(new Set(validas.map(v => String(v.fazenda || "").trim()).filter(Boolean))).sort();
-    sel.innerHTML = `<option value="">Todas as fazendas</option>` + faz.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
-    if (faz.includes(at)) sel.value = at;
-
-    const fFaz = (sel.value || "").trim().toLowerCase();
-    const fReg = (document.getElementById("filtroAcompRegiao")?.value || "").trim().toLowerCase();
-    const fTxt = (document.getElementById("filtroProdutorTexto")?.value || "").trim().toLowerCase();
+    const chaveFiltro = valor => String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+    const at = chaveFiltro(sel.value);
+    const unidades = new Map();
+    [...lerFazendasSalvas(obterNomeTecnicoConectado()), ...validas.map(v => v.fazenda)].forEach(f => {
+      const nome = String(f || "").trim(), chave = chaveFiltro(nome);
+      if (chave && !unidades.has(chave)) unidades.set(chave, nome);
+    });
+    const faz = [...unidades.values()].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+    sel.innerHTML = `<option value="">Todas as unidades</option>` + faz.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+    if (unidades.has(at)) sel.value = unidades.get(at);
+    const fFaz = chaveFiltro(sel.value);
+    const checklist = document.getElementById("filtroAcompChecklist");
+    const anterior = checklist.value;
+    const modelos = new Map(), nomesPorId = new Map();
+    const adicionarModelo = (id, nome) => {
+      const rotulo = String(nome || id || "").trim(), chave = chaveFiltro(rotulo);
+      if (!chave) return;
+      if (!modelos.has(chave)) modelos.set(chave, rotulo);
+      if (id) nomesPorId.set(String(id), chave);
+    };
+    if (fFaz) {
+      obterModelosDaFazenda(sel.value).forEach(m => adicionarModelo(m.id, m.nome));
+      validas.filter(v => chaveFiltro(v.fazenda) === fFaz).forEach(v => {
+        if (v.modelo_nome) adicionarModelo(v.modelo_id, v.modelo_nome);
+        else if (!nomesPorId.has(String(v.modelo_id || ""))) adicionarModelo(v.modelo_id, v.modelo_id);
+      });
+    }
+    checklist.innerHTML = `<option value="">Todos os checklists</option>` + [...modelos].sort((a,b)=>a[1].localeCompare(b[1],"pt-BR")).map(([id,nome])=>`<option value="${escapeHtml(id)}">${escapeHtml(nome)}</option>`).join("");
+    checklist.disabled = !fFaz;
+    if (modelos.has(anterior)) checklist.value = anterior;
+    const fChecklist = checklist.value;
     const fDe = document.getElementById("filtroAcompDe")?.value || "";
     const fAte = document.getElementById("filtroAcompAte")?.value || "";
     atualizarBadgeFiltroAcompAtivo();
 
     const base = validas.filter(v => {
-      if (fFaz && String(v.fazenda || "").trim().toLowerCase() !== fFaz) return false;
-      if (fReg && !`${v.fazenda || ""} ${v.observacoes || ""}`.toLowerCase().includes(fReg)) return false;
-      if (fTxt && !`${v.fazenda || ""} ${v.entrevistado_nome || ""} ${v.tecnico_ou_produtor || ""}`.toLowerCase().includes(fTxt)) return false;
+      if (fFaz && chaveFiltro(v.fazenda) !== fFaz) return false;
+      if (fChecklist && (chaveFiltro(v.modelo_nome) || nomesPorId.get(String(v.modelo_id || "")) || chaveFiltro(v.modelo_id)) !== fChecklist) return false;
       const iso = extrairIsoDataVisita(v);
       if (fDe && iso && iso < fDe) return false;
       if (fAte && iso && iso > fAte) return false;
@@ -5701,6 +5738,15 @@
 
     atualizarBadgeAcompanhamento();
     const vis = base.filter(v => filtroProdutorAtual === "Todos" || (v.status || "Pendente") === filtroProdutorAtual);
+    const modoTodos = filtroProdutorAtual === "Todos" || filtroProdutorAtual === "Concluido";
+    const btnTodos = document.getElementById("btnVerTodasVisitas");
+    const painelLista = document.getElementById("painelListaVisitasAcomp");
+    btnTodos.classList.toggle("hidden", !modoTodos || !vis.length);
+    btnTodos.setAttribute("aria-expanded", String(modoTodos && todasVisitasAcompExpandido));
+    btnTodos.textContent = `${todasVisitasAcompExpandido ? "Ocultar visitas" : "Ver todos"} (${vis.length}) ${todasVisitasAcompExpandido ? "▴" : "▾"}`;
+    const recolhido = modoTodos && vis.length > 0 && !todasVisitasAcompExpandido;
+    painelLista.classList.toggle("hidden", recolhido);
+    if (recolhido) { tbody.innerHTML = ""; return; }
     tbody.innerHTML = vis.length ? vis.map(v => {
       const id = String(v.id_visita || v.id), st = v.status || "Pendente", b = st === "Concluido" ? `<span class="situacao-badge situacao-concluido">Concluída(s)</span>` : st === "Em Correcao" ? `<span class="situacao-badge situacao-correcao">Devolvida(s)</span>` : `<span class="situacao-badge situacao-fila">Enviado(s)</span>`;
       const btn = st === "Em Correcao" ? `<button type="button" class="btn-warn btn-sm acomp-acao-btn" onclick="abrirModalEdicaoCorrecao('${escapeAttrJs(id)}')">Corrigir</button>` : `<button type="button" class="btn-acao-detalhes btn-sm acomp-acao-btn" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button>`;

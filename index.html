@@ -1107,6 +1107,7 @@
         <button id="tabGestorPlanos" type="button" class="tab-btn" onclick="mudarAba('planos_gestor')"><span>Planos de Acao</span><span class="badge sync" id="badgeQtdPlanosGestor">0</span></button>
         <button id="tabGestorFazendas" type="button" class="tab-btn" onclick="mudarAba('fazendas_globais')"><span>Fazendas</span><span class="badge online" id="badgeQtdFazendasGlobais">0</span></button>
         <button id="tabGestorModelos" type="button" class="tab-btn" onclick="mudarAba('modelos')"><span>Abas / Modelos</span></button>
+        <button id="tabMonitoria" type="button" class="tab-btn" onclick="mudarAba('monitoria')">Monitoria</button>
         <button id="tabGestorTecnicos" type="button" class="tab-btn" onclick="mudarAba('config_tecnicos')"><span>Config. Tecnicos</span></button>
       </div>
       <button type="button" class="mobile-tab-arrow" aria-label="Proxima aba" onclick="ciclarAbaMobile(1)">›</button>
@@ -1254,13 +1255,7 @@
                     <circle cx="12" cy="12" r="7"/>
                   </svg>
                 </button>
-                <button type="button" class="btn-primary gps-icon-btn" title="Selecionar no Mapa" aria-label="Selecionar no Mapa" onclick="abrirSeletorMapa('campo')">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
-                    <line x1="9" y1="3" x2="9" y2="18"/>
-                    <line x1="15" y1="6" x2="15" y2="21"/>
-                  </svg>
-                </button>
+                
               </div>
             </div>
           </div>
@@ -1593,6 +1588,7 @@
       </div>
       <div class="card"><h2>Abas / Modelos Disponiveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
     </section>
+    <section id="secMonitoria" class="hidden"><div class="card"><h2>Monitoria de checklists</h2><p>Envio técnico: 24h • Entrega: 72h</p><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Pendente</option><option>Em atraso</option><option>Em validação</option><option>Em correção</option><option>Urgente</option><option>Finalizado</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"><div id="monLista"></div><h3>Códigos das unidades</h3><div id="monCodigos"></div></div></section>
     <section id="secConfigTecnicos" class="hidden">
       <div class="card">
         <div class="card-header-flex"><div><h2>Configuracoes por Tecnico (Gestor)</h2><small style="color:var(--muted);">Abra o menu de fazendas de cada técnico para configurar o acesso.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">Salvar Configuracoes</button></div>
@@ -3547,7 +3543,7 @@
     const unidade = doc.splitTextToSize(String(visita.fazenda || "Unidade"),contentW);
     doc.text(unidade,margin,y+5); y+=unidade.length*6+3;
     doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.text("#"+String(visita.id_visita || visita.id || "-"),margin,y); y+=7;
-    const campos = [["Autor",nomeTec],["Checklist",visita.modelo_nome || "Checklist de Campo"],["Unidade",visita.fazenda],["Data / hora",formatarDataHoraCurta(visita.data_hora_visita)],["Produtor",produtorNome],["Cargo / função",produtorCargo],["Status",visita.status || "Pendente"]];
+    const campos = [["Autor",nomeTec],["Checklist",visita.modelo_nome || "Checklist de Campo"],["Unidade",visita.fazenda],["Código da unidade",codigoUnidade(visita.fazenda)],["Data / hora",formatarDataHoraCurta(visita.data_hora_visita)],["Produtor",produtorNome],["Cargo / função",produtorCargo],["Status",visita.status || "Pendente"]];
     for(let i=0;i<campos.length;i+=2){
       let h=0; garantirEspaco(25);
       campos.slice(i,i+2).forEach(([k,v],j)=>{const x=margin+j*contentW/2; doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(90,90,90);doc.text(k,x,y+3);doc.setFont("helvetica","normal");doc.setTextColor(35,35,35);const l=doc.splitTextToSize(String(v||"-"),contentW/2-5);doc.text(l,x,y+8);h=Math.max(h,l.length*4.5+10);}); y+=h;
@@ -3584,10 +3580,14 @@
       bloco(r.pergunta || `Item ${i+1}`,String(r.status ?? "-"));
       if(r.nota) bloco("Observação",r.nota);
       listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
-      if(incluirMidias) for(const im of imagens) if(!usadas.has(im) && (im.perguntaIdx === i || (im.pergunta && im.pergunta===r.pergunta))) { usadas.add(im); await fotoPdf(im); }
+
+    }
+    if(incluirMidias && imagens.some(im=>im.pergunta || im.perguntaIdx != null)) {
+      secao("Evidências das perguntas");
+      for(const im of imagens.filter(im=>im.pergunta || im.perguntaIdx != null)){ usadas.add(im); garantirEspaco(125); bloco("Pergunta",im.pergunta || listaResp[im.perguntaIdx]?.pergunta || "Pergunta vinculada"); await fotoPdf(im); }
     }
     if(incluirMidias && imagens.some(im=>!usadas.has(im))) {
-      secao("Fotos da visita");
+      secao("Outras fotos da visita");
       for(const im of imagens) if(!usadas.has(im)) { if(im.pergunta) bloco("Pergunta",im.pergunta); await fotoPdf(im); }
     } else if(!incluirMidias) bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
     secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
@@ -3633,8 +3633,8 @@
     const planos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
     const respostas = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis.filter(r => r && r.pergunta && !String(r.pergunta).startsWith("__"));
     const fotos = extrairImagensVisita(visita);
-    const cab = ["ID da visita","Unidade","Checklist","Data e hora","Técnico","Produtor","Cargo","GPS","Status da visita","Pontuação","Observações gerais","Total de fotos","Nº","Área","Pergunta","Resposta","Observação da pergunta","Plano de ação","Responsável","Prazo"];
-    const dados = [visita.id_visita || visita.id, visita.fazenda, visita.modelo_nome || modelo?.nome, formatarDataHoraCurta(visita.data_hora_visita), resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor), visita.entrevistado_nome, visita.entrevistado_cargo, obterGpsFormatadoVisita(visita).texto, visita.status || "Pendente", obterNotaVisita(visita), visita.observacoes, fotos.length];
+    const cab = ["ID da visita","Código da unidade","Unidade","Checklist","Data e hora","Técnico","Produtor","Cargo","GPS","Status da visita","Pontuação","Observações gerais","Total de fotos","Nº","Área","Pergunta","Resposta","Observação da pergunta","Plano de ação","Responsável","Prazo"];
+    const dados = [visita.id_visita || visita.id, codigoUnidade(visita.fazenda), visita.fazenda, visita.modelo_nome || modelo?.nome, formatarDataHoraCurta(visita.data_hora_visita), resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor), visita.entrevistado_nome, visita.entrevistado_cargo, obterGpsFormatadoVisita(visita).texto, visita.status || "Pendente", obterNotaVisita(visita), visita.observacoes, fotos.length];
     const esc = v => { let t = String(v ?? ""); if (/^\s*[=+@-]/.test(t) && !/^-?\d+(?:[.,]\d+)?$/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
     const linhas = [cab];
     respostas.forEach((r,i) => {
@@ -3663,17 +3663,16 @@
       const zip = new JSZip(), pasta = zip.folder("Fotos"), imagens = extrairImagensVisita(visita), manifesto = [];
       let total = 0;
       for (let i=0;i<imagens.length;i++) {
-        const im=imagens[i], nome=`Foto_${String(i+1).padStart(3,"0")}.png`;
+        const im=imagens[i], nome=`${nomeSeguroExportacao(im.legenda || "Foto")}_${nomeSeguroExportacao(visita.fazenda)}_${i+1}.png`;
         const png=await converterDataUrlParaPng(im.src);
         if (png?.dataUrl?.startsWith("data:image/png;base64,") && png.base64?.startsWith("iVBORw0KGgo")) {
           pasta.file(nome,png.base64,{base64:true}); total++;
           manifesto.push(`${nome} - ${im.legenda || "Sem legenda"}`);
         } else manifesto.push(`${nome} - NÃO EXPORTADA (imagem indisponível) - ${im.legenda || ""}`);
       }
-      const pdf=await construirDocumentoPdfVisita(visita,false);
+      const pdf=await construirDocumentoPdfVisita(visita,true);
       if (!pdf) throw new Error("PDF indisponível");
-      zip.file("Relatorio_Sem_Fotos.pdf",pdf.output("arraybuffer"));
-      zip.file("LEGENDAS_FOTOS.txt",`Fotos exportadas: ${total}/${imagens.length}\r\n`+manifesto.join("\r\n"));
+      zip.file("Relatorio_Completo.pdf",pdf.output("arraybuffer"));
       baixarExportacaoVisita(await zip.generateAsync({type:"blob"}),`Visita_${nomeSeguroExportacao(visita.fazenda)}_${nomeSeguroExportacao(visita.id_visita || visita.id)}.zip`);
       mostrarToast(total===imagens.length ? "ZIP exportado com sucesso!" : `ZIP exportado: ${total}/${imagens.length} fotos disponíveis.`);
     } catch(e) { console.error(e); mostrarToast("Não foi possível gerar o ZIP. Tente novamente."); }
@@ -3895,7 +3894,7 @@
     if (!rascunhoAtivoId) rascunhoAtivoId = "RASC-" + Date.now();
     desmarcarRascunhoExcluido(rascunhoAtivoId);
     const modelo = obterModeloAtivo(), itens = obterItensAtivos(), calc = calcularPontuacaoChecklist(itens, respostas), agoraTs = Date.now();
-    const reg = { id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, justificativaNaoRealizada: justNR, respostas: { ...respostas }, planosAcao: { ...planosAcao }, planosMeta: { ...planosMeta }, notasPerguntas: { ...notasPerguntas }, assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
+    const reg = { monitoriaId, monitoriaInicio, id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, justificativaNaoRealizada: justNR, respostas: { ...respostas }, planosAcao: { ...planosAcao }, planosMeta: { ...planosMeta }, notasPerguntas: { ...notasPerguntas }, assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
     const lista = lerRascunhos(), idx = lista.findIndex(r => r.id === rascunhoAtivoId);
     if (idx >= 0) lista[idx] = reg; else lista.unshift(reg);
     salvarListaRascunhos(lista);
@@ -3932,7 +3931,7 @@
     const r = lerRascunhos().find(x => x.id === id);
     if (!r) return;
     agendamentoAtivoObj = null; atualizarBannerAgendamentoAtivo();
-    rascunhoAtivoId = r.id;
+    rascunhoAtivoId = r.id; monitoriaId = r.monitoriaId || ""; monitoriaInicio = r.monitoriaInicio || 0;
     modeloAtivoId = r.modeloId || MODELOS_PADRAO[0].id;
     renderizarAbasModelos();
     document.getElementById("fazenda").value = r.fazenda === "Propriedade sem nome" ? "" : (r.fazenda || "");
@@ -5037,6 +5036,7 @@
       planos_gestor: ["secPlanosGestor", "tabGestorPlanos"],
       fazendas_globais: ["secFazendasGlobais", "tabGestorFazendas"],
       modelos: ["secModelos", "tabGestorModelos"],
+      monitoria: ["secMonitoria", "tabMonitoria"],
       config_tecnicos: ["secConfigTecnicos", "tabGestorTecnicos"]
     };
     Object.values(mapa).forEach(([secId, tabId]) => {
@@ -5049,6 +5049,7 @@
       document.getElementById(mapa[aba][0])?.classList.remove("hidden");
       document.getElementById(mapa[aba][1])?.classList.add("active");
     }
+    if (aba === "monitoria") carregarMonitoria();
     if (aba === "inicio") {
       renderizarTelaInicioNovidades();
     }
@@ -5080,7 +5081,7 @@
   }
   function ciclarAbaMobile(dir) {
     const abas = perfilLogado === "gestor"
-      ? ["inicio", "gestor", "agendamentos_gestor", "planos_gestor", "fazendas_globais", "modelos", "config_tecnicos"]
+      ? ["inicio", "gestor", "monitoria", "agendamentos_gestor", "planos_gestor", "fazendas_globais", "modelos", "config_tecnicos"]
       : ["inicio", "campo", "acompanhamento", "rascunhos", "agendamentos_tecnico"];
     const idx = abas.indexOf(abaAtiva);
     mudarAba(abas[(idx + dir + abas.length) % abas.length]);
@@ -5113,6 +5114,7 @@
   }
   function irParaEtapaCampo(etapa) {
     if (etapa > 1 && !etapa1Completa()) { mostrarToast("Complete fazenda, produtor e GPS antes."); return; }
+    if(etapa === 2 && perfilLogado === "tecnico") registrarInicioMonitoria();
     etapaCampoAtual = etapa;
     renderizarAbasModelos();
     [1, 2, 3].forEach(n => {
@@ -5568,10 +5570,10 @@
     const just = (document.getElementById("justificativaNaoRealizada")?.value || "").trim();
     if (!just) { mostrarToast("Informe a justificativa obrigatoria."); return; }
     const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), [lat, lon] = gps.split(",").map(s => s.trim()), fotos = fotoNaoRealizadaObj ? [fotoNaoRealizadaObj] : [];
-    const idVis = "VIS-" + Date.now();
+    const idVis = monitoriaId || "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
     const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
-    const payload = { acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: false, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: 0, respostas: embutirLegendasFotosEmRespostas([{ pergunta: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, status: "Nao", nota: just }], fotos), legendas_fotos: legendasFotosLista, planos_acao: [], observacoes: `VISITA NAO REALIZADA: ${just}`, fotos };
+    const payload = { inicio_monitoria: monitoriaInicio || Date.now(), acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: false, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: 0, respostas: embutirLegendasFotosEmRespostas([{ pergunta: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, status: "Nao", nota: just }], fotos), legendas_fotos: legendasFotosLista, planos_acao: [], observacoes: `VISITA NAO REALIZADA: ${just}`, fotos };
     registrarFazenda(fazenda, "", true);
     if (agVinculado?.id) concluirAgendamentoPorId(agVinculado.id, idVis);
     mostrarTelaEnvioVisita(fazenda, fotos.length);
@@ -5595,10 +5597,10 @@
     const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), [lat, lon] = gps.split(",").map(s => s.trim()), obs = document.getElementById("observacoes").value.trim(), calc = calcularPontuacaoChecklist(itens, respostas);
     const listaResp = itens.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: it.peso, status: respostas[i], nota: notasPerguntas[i] || "" }));
     const listaPlanos = itens.map((it, i) => String(planosAcao[i] || "").trim() ? { item: it.texto, acao: planosAcao[i].trim(), ...(planosMeta[i] || {}), situacao: "Aberto" } : null).filter(Boolean);
-    const idVis = "VIS-" + Date.now();
+    const idVis = monitoriaId || "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
     const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
-    const payload = { acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: true, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: calc.nota100, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assinaturaTecnicoDataUrl), fotos), legendas_fotos: legendasFotosLista, planos_acao: listaPlanos, observacoes: obs, assinatura_tecnico: assinaturaTecnicoDataUrl, fotos };
+    const payload = { inicio_monitoria: monitoriaInicio || Date.now(), acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: true, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: calc.nota100, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assinaturaTecnicoDataUrl), fotos), legendas_fotos: legendasFotosLista, planos_acao: listaPlanos, observacoes: obs, assinatura_tecnico: assinaturaTecnicoDataUrl, fotos };
     salvarAssinaturaCache(idVis, assinaturaTecnicoDataUrl);
     registrarFazenda(fazenda, "", true);
     if (agVinculado?.id) concluirAgendamentoPorId(agVinculado.id, idVis);
@@ -5613,6 +5615,7 @@
     concluirTelaEnvioVisita(ok, payload.conformidade_pct);
   }
   function limparFormulario() {
+    monitoriaId = ""; monitoriaInicio = 0;
     if (perfilLogado === "tecnico") modeloAtivoId = "";
     if (document.getElementById("fazenda")) document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
     if (document.getElementById("entrevistadoNome")) document.getElementById("entrevistadoNome").value = "";
@@ -6230,6 +6233,14 @@
     if (!btn) return;
     btn.style.pointerEvents = "auto";
   }, { passive: true });
+
+var monitoriaId = "", monitoriaInicio = 0, monitoriaDados = [], codigosUnidades = {};
+function codigoUnidade(n){return codigosUnidades[n] || "UN-"+Array.from(String(n||"")).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,0).toString(36).toUpperCase();}
+async function registrarInicioMonitoria(){if(monitoriaId)return; monitoriaInicio=Date.now(); monitoriaId="VIS-"+monitoriaInicio+"-"+Math.random().toString(36).slice(2,8); await enviarAlteracaoVisita({acao:"inicio_monitoria",id:monitoriaId,inicio:monitoriaInicio,unidade:document.getElementById("fazenda").value,tecnico:obterNomeTecnicoConectado(),modelo:obterModeloAtivo().nome});}
+async function carregarMonitoria(){try{const r=await fetch(API_URL+"?acao=monitoria&v="+Date.now());const j=await r.json();if(j.status!=="ok")throw Error();monitoriaDados=j.monitoria||[];codigosUnidades=j.codigos||{};if(perfilLogado==="gestor"&&abaAtiva==="monitoria"){renderMonitoria();document.getElementById("monCodigos").innerHTML=lerFazendasSalvas().map(n=>`<div class="subcard-box"><label>${escapeHtml(n)}</label><input value="${escapeHtml(codigoUnidade(n))}" data-unidade="${escapeHtml(n)}"><button class="btn-sm btn-primary" onclick="salvarCodigoUnidade(this)">Salvar código</button></div>`).join("");}}catch(e){if(abaAtiva==="monitoria")document.getElementById("monLista").textContent="Monitoria indisponível. Confira a conexão e a implantação.";}}
+async function salvarCodigoUnidade(btn){const i=btn.previousElementSibling;if(!i.value.trim())return; if(await enviarParaNuvem({acao:"codigo_unidade",unidade:i.dataset.unidade,codigo:i.value.trim()})){await carregarMonitoria();mostrarToast("Código salvo");}else mostrarToast("Não foi possível salvar o código.");}
+function renderMonitoria(){const f=document.getElementById("monFiltro").value,q=document.getElementById("monBusca").value.toLowerCase();const lista=monitoriaDados.map(r=>{const h=Math.max(0,(Date.now()-Number(r.inicio))/3600000);const st=r.entregue?"Finalizado":h>=72?"Urgente":r.status==="Em Correcao"?"Em correção":r.status?"Em validação":h>=24?"Em atraso":"Pendente";return {...r,h,st};}).sort((a,b)=>(b.st==="Urgente")-(a.st==="Urgente")||b.h-a.h);document.getElementById("monLista").innerHTML='<div class="summary-grid">'+["Pendente","Em atraso","Urgente","Em validação","Em correção","Finalizado"].map(t=>`<button class="summary-box" onclick="document.getElementById('monFiltro').value=this.dataset.f;renderMonitoria()" data-f="${t}"><strong>${lista.filter(r=>r.st===t).length}</strong>${t}</button>`).join("")+'</div>'+lista.filter(r=>(f==="Todas"||r.st===f)&&String(r.unidade+" "+r.tecnico).toLowerCase().includes(q)).map(r=>`<div class="subcard-box" style="border-left:5px solid ${r.st==="Finalizado"?"#387659":r.st==="Urgente"||r.st==="Em atraso"?"#b9382c":"#b88619"}"><strong>${escapeHtml(r.st==="Urgente"?"PRIORIDADE URGENTE":r.st)}</strong><h3>${escapeHtml(r.unidade||"")}</h3>${escapeHtml(r.tecnico||"")} • ${Math.floor(r.h)}h</div>`).join("");}
+setInterval(()=>{if(perfilLogado==="gestor"&&abaAtiva==="monitoria")carregarMonitoria();},60000);
 </script>
 <div id="modalExcluirRascunho" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloExcluirRascunho">
 <div class="modal-card" style="max-width:420px"><div class="modal-detalhes-top"><h2 id="tituloExcluirRascunho">Excluir rascunho?</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Cancelar" onclick="cancelarExclusaoRascunho()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p>Tem certeza de que deseja excluir este rascunho? Esta ação não poderá ser desfeita.</p><div class="grid-2"><button type="button" class="btn btn-secondary" onclick="cancelarExclusaoRascunho()">Cancelar</button><button type="button" class="btn btn-danger-outline" onclick="confirmarExclusaoRascunho()">Excluir rascunho</button></div></div></div>

@@ -919,7 +919,18 @@
   #secMonitoria .mon-visit:hover, #secMonitoria .mon-grid .summary-box:hover { transform:none; }
 }
 </style>
-</head>
+<style id="monitoria-tv-fit">
+html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!important;overscroll-behavior:none}
+#secMonitoria.mon-tv{box-sizing:border-box;width:100%;height:100%;max-height:100dvh;overflow:hidden!important;padding:12px}
+#secMonitoria.mon-tv>.card{height:100%;min-height:0;margin:0;display:flex;flex-direction:column;overflow:hidden}
+#secMonitoria.mon-tv .mon-head{flex:none;position:relative}
+#secMonitoria.mon-tv .mon-tv-controls{position:absolute;top:10px;right:10px;bottom:auto;padding:0;z-index:5}
+#secMonitoria.mon-tv #monLista{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#secMonitoria.mon-tv .mon-grid{flex:none}
+#secMonitoria.mon-tv .mon-cards{flex:1;min-height:0;align-content:start;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+#secMonitoria.mon-tv .mon-cards::-webkit-scrollbar{display:none}
+@media(max-width:680px){#secMonitoria.mon-tv{padding:8px}#secMonitoria.mon-tv .mon-tv-controls{top:8px;right:8px}}
+</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">

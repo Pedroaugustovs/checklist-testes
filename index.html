@@ -842,6 +842,23 @@
 .assinatura-expand-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.assinatura-expand-header label{margin:0}.assinatura-expand-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;flex-shrink:0}
 #modalAssinaturaAmpliada{z-index:90;align-items:center;justify-content:center}#modalAssinaturaAmpliada .modal-card{width:min(96vw,850px);max-width:850px;max-height:90vh;max-height:90dvh;overflow:auto}#canvasAssinaturaAmpliada{width:100%;height:auto;aspect-ratio:260/88;min-height:0;background:white;touch-action:none}#modalAssinaturaAmpliada .sig-footer{display:flex;justify-content:flex-end;gap:8px}#modalAssinaturaAmpliada .sig-footer button{min-height:44px}#modalAssinaturaAmpliada .modal-detalhes-top{align-items:center}#modalAssinaturaAmpliada .btn-fechar-x-redondo svg{width:22px;height:22px}@media(max-width:680px){#modalAssinaturaAmpliada .sig-footer{display:grid;grid-template-columns:1fr 2fr}#modalAssinaturaAmpliada .modal-card{padding:12px}}
 </style>
+
+<style>
+#modalAssinaturaAmpliada { background: rgba(12, 16, 13, .78); }
+#modalAssinaturaAmpliada .modal-card { display:flex; flex-direction:column; gap:8px; overflow:hidden; max-height:calc(100dvh - 24px); }
+#modalAssinaturaAmpliada .modal-card > p { margin:0; flex:none; }
+#modalAssinaturaAmpliada .modal-detalhes-top { flex:none; }
+#modalAssinaturaAmpliada .sig-footer { display:grid; grid-template-columns:1fr 1fr 2fr; flex:none; margin:0; }
+#modalAssinaturaAmpliada .sig-footer button { min-width:0; padding:8px; font-size:.82rem; }
+#canvasAssinaturaAmpliada { flex:0 1 auto; max-height:calc(100dvh - 210px); object-fit:contain; }
+@media (orientation:landscape) and (max-height:600px) {
+ #modalAssinaturaAmpliada { padding:8px; }
+ #modalAssinaturaAmpliada .modal-card { width:min(96vw,850px); max-height:calc(100dvh - 16px); padding:10px; gap:6px; }
+ #modalAssinaturaAmpliada .modal-card > p { display:none; }
+ #canvasAssinaturaAmpliada { width: min(100%, calc((100dvh - 120px) * 2.9545)); max-height:calc(100dvh - 120px); align-self:center; }
+ #modalAssinaturaAmpliada .sig-footer button { min-height:40px; }
+}
+</style>
 </head>
 <body>
 <header>
@@ -3882,6 +3899,21 @@
     if (abaAtiva === "rascunhos") renderizarTabelaRascunhos();
     mostrarToast("Salvo como rascunho!");
   }
+  let rascunhoPendenteExclusao = null;
+  function pedirExclusaoRascunho(id) {
+    if (!lerRascunhos().some(r => r.id === id)) return;
+    rascunhoPendenteExclusao = id;
+    document.getElementById("modalExcluirRascunho").classList.remove("hidden");
+  }
+  function cancelarExclusaoRascunho() {
+    rascunhoPendenteExclusao = null;
+    document.getElementById("modalExcluirRascunho").classList.add("hidden");
+  }
+  async function confirmarExclusaoRascunho() {
+    const id = rascunhoPendenteExclusao;
+    cancelarExclusaoRascunho();
+    if (id && lerRascunhos().some(r => r.id === id)) await removerRascunhoPorId(id);
+  }
   async function removerRascunhoPorId(id) {
     if (!id) return;
     const ts = Date.now();
@@ -3921,7 +3953,7 @@
     const tb = document.getElementById("tabelaRascunhos");
     if (!tb) return;
     const l = lerRascunhos();
-    tb.innerHTML = l.length ? l.map(r => `<tr><td class="data-hora-cell rasc-col-data">${formatarDataHoraDuasLinhas(r.atualizadoEm)}</td><td class="rasc-col-prog"><span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span></td><td class="rasc-col-fazenda"><strong>${escapeHtml(r.fazenda)}</strong><br><small style="color:var(--muted);">${escapeHtml(r.modeloNome || "Checklist")} • ${escapeHtml(r.entrevistadoNome || "Produtor nao informado")}</small></td><td class="rasc-col-acoes"><button type="button" class="btn-primary btn-sm rasc-acao-btn" onclick="continuarRascunho('${escapeAttrJs(r.id)}')">Continuar</button><button type="button" class="btn-danger-outline btn-sm rasc-acao-btn" onclick="removerRascunhoPorId('${escapeAttrJs(r.id)}')">Excluir</button></td></tr>`).join("") : `<tr><td colspan="4" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>`;
+    tb.innerHTML = l.length ? l.map(r => `<tr><td class="data-hora-cell rasc-col-data">${formatarDataHoraDuasLinhas(r.atualizadoEm)}</td><td class="rasc-col-prog"><span class="pill-fila">${r.qtdRespondidas}/${r.totalItens} itens</span></td><td class="rasc-col-fazenda"><strong>${escapeHtml(r.fazenda)}</strong><br><small style="color:var(--muted);">${escapeHtml(r.modeloNome || "Checklist")} • ${escapeHtml(r.entrevistadoNome || "Produtor nao informado")}</small></td><td class="rasc-col-acoes"><button type="button" class="btn-primary btn-sm rasc-acao-btn" onclick="continuarRascunho('${escapeAttrJs(r.id)}')">Continuar</button><button type="button" class="btn-danger-outline btn-sm rasc-acao-btn" onclick="pedirExclusaoRascunho('${escapeAttrJs(r.id)}')">Excluir</button></td></tr>`).join("") : `<tr><td colspan="4" style="color:var(--muted);">Nenhum rascunho salvo.</td></tr>`;
   }
 
   /* CONSTRUTOR DE MODELOS */
@@ -6170,8 +6202,10 @@
     btn.style.pointerEvents = "auto";
   }, { passive: true });
 </script>
+<div id="modalExcluirRascunho" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloExcluirRascunho">
+<div class="modal-card" style="max-width:420px"><div class="modal-detalhes-top"><h2 id="tituloExcluirRascunho">Excluir rascunho?</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Cancelar" onclick="cancelarExclusaoRascunho()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p>Tem certeza de que deseja excluir este rascunho? Esta ação não poderá ser desfeita.</p><div class="grid-2"><button type="button" class="btn btn-secondary" onclick="cancelarExclusaoRascunho()">Cancelar</button><button type="button" class="btn btn-danger-outline" onclick="confirmarExclusaoRascunho()">Excluir rascunho</button></div></div></div>
 <div id="modalAssinaturaAmpliada" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloAssinaturaAmpliada">
-<div class="modal-card"><div class="modal-detalhes-top"><h2 id="tituloAssinaturaAmpliada">Assinatura ampliada</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Cancelar assinatura ampliada" onclick="fecharAssinaturaAmpliada()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p style="font-size:.82rem;color:var(--muted)">Assine abaixo. Se preferir, gire o celular na horizontal.</p><canvas id="canvasAssinaturaAmpliada" class="sig-canvas" width="1040" height="352" aria-label="Quadro de assinatura ampliado"></canvas><div class="sig-footer"><button type="button" class="btn btn-secondary" onclick="limparAssinaturaAmpliada()">Limpar</button><button id="btnConfirmarAssinaturaAmpliada" type="button" class="btn btn-primary" disabled onclick="confirmarAssinaturaAmpliada()">Confirmar assinatura</button></div></div></div>
+<div class="modal-card"><div class="modal-detalhes-top"><h2 id="tituloAssinaturaAmpliada">Assinatura ampliada</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Cancelar assinatura ampliada" onclick="fecharAssinaturaAmpliada()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p style="font-size:.82rem;color:var(--muted)">Assine abaixo. Se preferir, gire o celular na horizontal.</p><canvas id="canvasAssinaturaAmpliada" class="sig-canvas" width="1040" height="352" aria-label="Quadro de assinatura ampliado"></canvas><div class="sig-footer"><button type="button" class="btn btn-secondary" onclick="fecharAssinaturaAmpliada()">Cancelar</button><button type="button" class="btn btn-secondary" onclick="limparAssinaturaAmpliada()">Limpar</button><button id="btnConfirmarAssinaturaAmpliada" type="button" class="btn btn-primary" disabled onclick="confirmarAssinaturaAmpliada()">Confirmar assinatura</button></div></div></div>
 <script>
 let assinaturaAmpliadaTemTraco=false, assinaturaAmpliadaPointer=null, assinaturaAmpliadaVersao=0, assinaturaAmpliadaOverflow="";
 function limparAssinaturaAmpliada(){ assinaturaAmpliadaVersao++; const c=document.getElementById("canvasAssinaturaAmpliada"), ctx=c.getContext("2d"); ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);assinaturaAmpliadaTemTraco=false;assinaturaAmpliadaPointer=null;document.getElementById("btnConfirmarAssinaturaAmpliada").disabled=true; }
@@ -6182,6 +6216,50 @@ if(assinaturaDesenhada&&assinaturaTecnicoDataUrl){const img=new Image(),v=assina
 function fecharAssinaturaAmpliada(){const m=document.getElementById("modalAssinaturaAmpliada");if(m.classList.contains("hidden"))return;assinaturaAmpliadaVersao++;assinaturaAmpliadaPointer=null;m.classList.add("hidden");document.body.style.overflow=assinaturaAmpliadaOverflow;document.querySelector(".assinatura-expand-btn")?.focus();}
 function confirmarAssinaturaAmpliada(){if(!assinaturaAmpliadaTemTraco)return;const url=gerarDataUrlAssinaturaCompacta(document.getElementById("canvasAssinaturaAmpliada"));if(!url)return;historicoTracosAssinatura.push(assinaturaDesenhada?assinaturaTecnicoDataUrl:"");if(historicoTracosAssinatura.length>25)historicoTracosAssinatura.shift();assinaturaTecnicoDataUrl=url;assinaturaDesenhada=true;ASSINATURAS_MEMORIA.set("__rascunho_atual__",url);fecharAssinaturaAmpliada();inicializarCanvasAssinatura();}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("modalAssinaturaAmpliada").classList.contains("hidden")){e.preventDefault();fecharAssinaturaAmpliada();}});
+</script>
+<style>
+#avisoOrientacaoCelular { display:none; position:fixed; inset:0; z-index:2147483647; background:#f6f4ef; color:#241c15; align-items:center; justify-content:center; padding:20px; text-align:center; }
+#avisoOrientacaoCelular .orientacao-card { max-width:420px; padding:20px; border:1px solid #d8cfc0; border-radius:16px; background:white; }
+#avisoOrientacaoCelular svg { color:#387659; margin-bottom:8px; }
+html.orientacao-bloqueada #avisoOrientacaoCelular { display:flex; }
+html.orientacao-bloqueada, html.orientacao-bloqueada body { overflow:hidden; }
+</style>
+<div id="avisoOrientacaoCelular" role="alert" aria-hidden="true">
+ <div class="orientacao-card">
+  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+  <h2>Vire o celular para a vertical</h2>
+  <p style="margin-bottom:0">A orientação horizontal está disponível apenas durante a assinatura ampliada.</p>
+ </div>
+</div>
+<script>
+(function () {
+ const modal = document.getElementById('modalAssinaturaAmpliada');
+ const aviso = document.getElementById('avisoOrientacaoCelular');
+ const mobile = /Android.*Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent) || navigator.userAgentData?.mobile === true;
+ const paisagem = window.matchMedia('(orientation: landscape)');
+ const bloqueados = new Set();
+ function atualizarOrientacao() {
+   const bloquear = mobile && paisagem.matches && modal.classList.contains('hidden');
+   document.documentElement.classList.toggle('orientacao-bloqueada', bloquear);
+   aviso.setAttribute('aria-hidden', String(!bloquear));
+   if (bloquear) {
+     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+     for (const el of document.body.children) {
+       if (el === aviso || el.matches('script,style') || el.inert) continue;
+       el.inert = true; bloqueados.add(el);
+     }
+   } else {
+     for (const el of bloqueados) el.inert = false;
+     bloqueados.clear();
+   }
+ }
+ if (paisagem.addEventListener) paisagem.addEventListener('change', atualizarOrientacao);
+ else paisagem.addListener(atualizarOrientacao);
+ window.addEventListener('orientationchange', atualizarOrientacao);
+ window.addEventListener('pageshow', atualizarOrientacao);
+ new MutationObserver(atualizarOrientacao).observe(modal, {attributes:true, attributeFilter:['class']});
+ atualizarOrientacao();
+})();
 </script>
 </body>
 </html>

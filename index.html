@@ -735,6 +735,32 @@
       #tabelaProdutor .obs-folder-toggle { min-width: 0; min-height: 40px; }
       #tabelaProdutor td.acomp-col-registros { align-items: start; }
     }
+
+    /* Registros e blocos expansiveis: respeitar o espaco disponivel. */
+    .obs-folder-box { display: block; width: 100%; min-width: 0; max-width: 290px; }
+    .obs-folder-toggle { max-width: 100%; min-width: 0; white-space: normal; justify-content: space-between; }
+    .obs-folder-body { position: static; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
+    .timeline-list, .timeline-step, .obs-text-block { min-width: 0; overflow-wrap: anywhere; }
+    .corr-box, .subcard-box, .filter-drawer-panel { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    .corr-box input { min-width: 0; max-width: 100%; }
+    .action-group > .obs-folder-box { flex: 0 1 290px; }
+    @media (min-width: 681px) {
+      #tabelaVisitasGrid, #tabelaAcompanhamento { table-layout: fixed; min-width: 650px; }
+      #tabelaVisitasGrid th:nth-child(1) { width: 11%; }
+      #tabelaVisitasGrid th:nth-child(2) { width: 22%; }
+      #tabelaVisitasGrid th:nth-child(3) { width: 25%; }
+      #tabelaVisitasGrid th:nth-child(4) { width: 12%; }
+      #tabelaVisitasGrid th:nth-child(5) { width: 30%; }
+      #tabelaVisitasGrid td, #tabelaAcompanhamento td { overflow-wrap: anywhere; }
+      #tabelaVisitasGrid .action-group > button { max-width: 100%; white-space: normal; }
+      .table-wrap-acomp { overflow-x: auto; }
+    }
+    @media (max-width: 680px) {
+      #tabelaVisitas .obs-folder-box { max-width: 100%; }
+      #tabelaProdutor .obs-folder-box { max-width: 100%; }
+      #tabelaProdutor td.acomp-col-registros { grid-template-columns: minmax(0, 1fr) auto; }
+      .action-group > .obs-folder-box { flex: 1 1 100%; max-width: 100%; }
+    }
 </style>
 </head>
 <body>
@@ -3734,13 +3760,12 @@
     if (dt && dt !== "-") d.push({ tipo: "enviado", titulo: `Enviado pelo tecnico (${resolverNomeTecnicoExibicao(v?.tecnico_ou_produtor)})`, dataHora: dt, detalhe: String(v?.observacoes || "").trim() || "Checklist aplicado em campo." });
     const st = String(v?.status || "Pendente").trim();
     if (v?.data_correcao || v?.motivo_correcao) d.push({ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_correcao || v.data_hora_edicao || ""), detalhe: v.motivo_correcao || "Ajuste solicitado pelo gestor." });
-    if (v?.data_hora_edicao) {
-      const r = st === "Pendente" && Boolean(v.motivo_correcao || v.data_correcao);
-      d.push({ tipo: r ? "reenvio" : "edicao_gestor", titulo: r ? "Corrigido e reenviado pelo tecnico" : `Editado pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v.data_hora_edicao), detalhe: r ? "Correcao enviada para nova avaliacao." : "Ajustes realizados na revisao." });
-    }
+    // A data de edicao pode ser atualizada pela API em outras operacoes.
+    // Somente eventos explicitos comprovam uma edicao ou reenvio.
     if (st === "Concluido") d.push({ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_conclusao || v?.data_hora_edicao || ""), detalhe: "Visita aprovada e encerrada." });
     if (st === "Excluida" || v?.motivo_exclusao) d.push({ tipo: "excluida", titulo: `Apagada pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_exclusao || ""), detalhe: v?.motivo_exclusao ? `Motivo: ${v.motivo_exclusao}` : "Removida da fila." });
-    const mesclado = Array.isArray(v?.historico_etapas) && v.historico_etapas.length ? mesclarHistoricosEtapas(d, v.historico_etapas) : mesclarHistoricosEtapas([], d);
+    const eventos = Array.isArray(v?.historico_etapas) ? v.historico_etapas.filter(ev => !(ev?.tipo === "edicao_gestor" && ev?.detalhe === "Ajustes realizados na revisao.")) : [];
+    const mesclado = mesclarHistoricosEtapas(d, eventos);
     if (st === "Concluido" && mesclado.length > 1) {
       const i = mesclado.findIndex(ev => String(ev.tipo || "").toLowerCase() === "concluido");
       if (i >= 0 && i < mesclado.length - 1) { const [evC] = mesclado.splice(i, 1); mesclado.push(evC); }
@@ -5862,6 +5887,11 @@
   function fecharModalVisita() { modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
   function abrirEdicaoGestorDoModal() { if (!modalDetalhesVisitaId) return; const id = modalDetalhesVisitaId; fecharModalVisita(); abrirModalEdicaoUnificada(id, "gestor"); }
   function abrirModalEdicaoCorrecao(id) { abrirModalEdicaoUnificada(id, "tecnico"); }
+  let estadoInicialEdicao = null;
+  function capturarEstadoEdicao() {
+    const campos = ["editFazendaNome", "editGps", "editEntrevistadoNome", "editEntrevistadoCargo", "editObservacoes"];
+    return JSON.stringify({ campos: campos.map(id => String(document.getElementById(id).value || "").trim()), respostas: editItensModelo.map((_, i) => String(editRespostas[i] ?? "").trim()), planos: editItensModelo.map((_, i) => String(editPlanos[i] || "").trim()), meta: editPlanosMeta, fotos: editFotosNovas, assinatura: (editAssinaturaModoCanvas && editAssinaturaDesenhada && editAssinaturaNova) ? editAssinaturaNova : editAssinaturaOriginal });
+  }
   function abrirModalEdicaoUnificada(id, modo) {
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v) return;
@@ -5883,6 +5913,7 @@
     resp.forEach((r, i) => { editRespostas[i] = r.status; const p = pl.find(x => x.item === r.pergunta); if (p) { editPlanos[i] = p.acao || ""; editPlanosMeta[i] = { responsavel: p.responsavel || "", prazo: p.prazo || "", prioridade: p.prioridade || "Media" }; } });
     renderizarItensEdicao();
     renderizarFotosEdicao();
+    estadoInicialEdicao = capturarEstadoEdicao();
     document.getElementById("modalEditarCorrecao").classList.remove("hidden");
   }
   function fecharModalEdicaoCorrecao() { editVisitaId = null; document.getElementById("modalEditarCorrecao").classList.add("hidden"); }
@@ -5909,6 +5940,7 @@
   }
   async function salvarEdicaoUnificada() {
     if (!editVisitaId) return;
+    if (editModoPerfil === "gestor" && estadoInicialEdicao === capturarEstadoEdicao()) { fecharModalEdicaoCorrecao(); mostrarToast("Nenhuma alteração realizada."); return; }
     if (editFotosNovas.some(f => !String(f.legenda || "").trim())) { mostrarToast("Preencha a legenda de todas as novas fotos."); return; }
     const idx = todasVisitas.findIndex(x => String(x.id_visita || x.id) === String(editVisitaId));
     if (idx < 0) return;

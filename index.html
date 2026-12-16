@@ -3074,6 +3074,51 @@
   }
 
   /* CONFIGURACOES POR TECNICO (FAZENDAS CLICAVEIS) */
+  const CONFIG_TEC_SYNC_KEY = "vv_config_tecnicos_sync_v1";
+  const CONFIG_TEC_PREFIX = "__CATALOGO_CONFIG_TECNICOS__";
+  let publicandoConfigTecnicos = false;
+  function lerEstadoConfigTecnicos() {
+    try { return JSON.parse(localStorage.getItem(CONFIG_TEC_SYNC_KEY) || "null"); } catch { return null; }
+  }
+  async function publicarConfigTecnicosPendente() {
+    const estado = lerEstadoConfigTecnicos();
+    if (!estado?.pendente || perfilLogado !== "gestor" || !estaOnline() || publicandoConfigTecnicos) return false;
+    publicandoConfigTecnicos = true;
+    try {
+      const texto = JSON.stringify({ ts: estado.ts, config: estado.config });
+      const id = CONFIG_TEC_PREFIX + estado.ts;
+      const ok = await enviarParaNuvem({ acao: "criar", id, id_visita: id,
+        modelo_nome: CONFIG_TEC_PREFIX, data_visita: new Date(estado.ts).toISOString().slice(0,10),
+        status: "Sistema", tecnico_ou_produtor: "Sistema", fazenda: CONFIG_TEC_PREFIX,
+        conformidade_pct: 0, respostas: [{ pergunta: "__config_tecnicos__", tipo: "sistema", peso: 0, status: texto }],
+        observacoes: texto, planos_acao: [], fotos: [] });
+      if (ok && lerEstadoConfigTecnicos()?.ts === estado.ts) localStorage.setItem(CONFIG_TEC_SYNC_KEY, JSON.stringify({...estado, pendente:false}));
+      return ok;
+    } finally { publicandoConfigTecnicos = false; }
+  }
+  function aplicarConfigTecnicosNuvem(visitas) {
+    let recente = null;
+    for (const v of visitas || []) {
+      if (!String(v.id_visita || v.id || "").toUpperCase().startsWith(CONFIG_TEC_PREFIX)) continue;
+      try {
+        const r = Array.isArray(v.respostas) ? v.respostas : JSON.parse(v.respostas || "[]");
+        const bruto = r.find(x => x.pergunta === "__config_tecnicos__")?.status || v.observacoes;
+        const d = typeof bruto === "string" ? JSON.parse(bruto) : bruto;
+        if (Number.isFinite(d?.ts) && d.config && typeof d.config === "object" && !Array.isArray(d.config) && (!recente || d.ts > recente.ts)) recente = d;
+      } catch {}
+    }
+    const local = lerEstadoConfigTecnicos();
+    if (!recente || recente.ts <= (local?.ts || 0) || local?.pendente) return;
+    localStorage.setItem(CONFIG_TECNICOS_KEY, JSON.stringify(recente.config));
+    localStorage.setItem(CONFIG_TEC_SYNC_KEY, JSON.stringify({...recente, pendente:false}));
+    if (perfilLogado === "tecnico") {
+      atualizarSelectFazendas();
+      if (abaAtiva === "campo" && etapaCampoAtual > 1 && !checklistCampoValido()) {
+        irParaEtapaCampo(1); mostrarToast("Permissões atualizadas. Consulte o gestor sobre esta unidade.");
+      }
+      if (abaAtiva === "campo" && etapaCampoAtual === 2) renderizarPerguntaUnica();
+    }
+  }
   function lerConfigTecnicos() {
     let salvo = {};
     try { salvo = JSON.parse(localStorage.getItem(CONFIG_TECNICOS_KEY) || "{}"); } catch {}
@@ -3156,10 +3201,10 @@
       };
     });
     localStorage.setItem(CONFIG_TECNICOS_KEY, JSON.stringify(atual));
-    mostrarToast("Configuracoes dos tecnicos salvas!");
-    if (estaOnline()) {
-      try { await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "salvar_config_tecnicos", config: atual }) }); } catch {}
-    }
+    const ts = Math.max(Date.now(), (lerEstadoConfigTecnicos()?.ts || 0) + 1);
+    localStorage.setItem(CONFIG_TEC_SYNC_KEY, JSON.stringify({ts, config: atual, pendente:true}));
+    const ok = await publicarConfigTecnicosPendente();
+    mostrarToast(ok ? "Configurações sincronizadas!" : "Configurações salvas. Sincronização pendente.");
   }
 
   function atualizarLegendaAssinaturaProdutor() {
@@ -3598,10 +3643,11 @@
   function checklistCampoValido() {
     const faz = document.getElementById("fazenda").value.trim();
     return Boolean(faz && modeloAtivoId && obterModelosDaFazenda(faz).some(m => m.id === modeloAtivoId) &&
-      (unidadesCampo().some(f => f.toLowerCase() === faz.toLowerCase()) || agendamentoAtivoObj?.fazenda === faz));
+      (unidadesCampo().some(f => f.toLowerCase() === faz.toLowerCase())));
   }
   function selecionarUnidadeCampo(valor) {
     const campo = document.getElementById("fazenda");
+    if (valor && !unidadesCampo().some(f => f.toLowerCase() === valor.toLowerCase())) { mostrarToast("Unidade não autorizada."); renderizarAbasModelos(); return; }
     if (valor === campo.value) return;
     if ((Object.keys(respostas).length || assinaturaDesenhada || fotosAnexadas.length || Object.keys(fotosPerguntas).length || rascunhoAtivoId) && !confirm("Trocar a unidade inicia um novo checklist. Continuar?")) { renderizarAbasModelos(); return; }
     limparFormulario(); rascunhoAtivoId = "";
@@ -3617,7 +3663,7 @@
     let lista = obterTodosModelos();
     if (tecnico) {
       let unidades = unidadesCampo();
-      if (agendamentoAtivoObj?.fazenda && !unidades.includes(agendamentoAtivoObj.fazenda)) unidades = [...unidades, agendamentoAtivoObj.fazenda];
+
       unidade.innerHTML = '<option value="">Selecione a unidade...</option>' + unidades.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
       unidade.value = unidades.find(f => f.toLowerCase() === faz.toLowerCase()) || "";
       unidade.disabled = Boolean(agendamentoAtivoObj || tecnicoFazendaFixa);
@@ -4670,6 +4716,7 @@
     return ok;
   }
   function aplicarCatalogoFazendasNuvem(listaBrutaVisitas) {
+    aplicarConfigTecnicosNuvem(listaBrutaVisitas);
     const registros = (Array.isArray(listaBrutaVisitas) ? listaBrutaVisitas : []).filter(v => String(v?.id_visita || v?.id || "").trim().toUpperCase() === ID_REGISTRO_CATALOGO_FAZENDAS);
     if (!registros.length) return false;
     const exc = lerFazendasExcluidas();
@@ -5961,7 +6008,9 @@
     if (!perfilLogado || !estaOnline() || cicloSyncVisitasAtivo) return;
     cicloSyncVisitasAtivo = true;
     try {
+      await publicarConfigTecnicosPendente();
       await sincronizarFila(true);
+      await sincronizarFazendasGlobaisNuvem(true);
       await sincronizarAgendamentosNuvem(true);
       if (perfilLogado === "tecnico") await sincronizarRascunhosNuvem(true);
     } finally { cicloSyncVisitasAtivo = false; }

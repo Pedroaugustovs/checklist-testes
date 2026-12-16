@@ -5621,7 +5621,7 @@
     try {
       const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) });
       const j = await r.json().catch(() => null);
-      return r.ok && (!j || j.ok !== false);
+      return r.ok && !!j && j.status === "ok" && j.ok !== false;
     } catch { return false; }
   }
   let filaEmSincronizacao = false;

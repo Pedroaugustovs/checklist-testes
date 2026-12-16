@@ -1408,11 +1408,10 @@
           <button type="button" class="btn-secondary btn-sm" onclick="limparFiltrosGestor()">Limpar Filtros</button>
         </div>
         <div id="painelFiltroGestor" class="filter-drawer-panel hidden">
-          <div class="grid-4" style="margin-bottom:10px;">
-            <div><label for="filtroGestorFazenda">Unidade / Fazenda</label><select id="filtroGestorFazenda" onchange="renderizarTabela()"><option value="">Todas as fazendas</option></select></div>
-            <div><label for="filtroGestorTecnico">Usuario / Tecnico</label><select id="filtroGestorTecnico" onchange="renderizarTabela()"><option value="">Todos os tecnicos</option></select></div>
-            <div><label for="filtroGestorRegiao">Regiao / Grupo</label><input id="filtroGestorRegiao" type="text" placeholder="Ex.: Grupo I" oninput="renderizarTabela()" /></div>
-            <div><label for="filtroGestorCodigo">Codigo / Busca</label><input id="filtroGestorCodigo" type="text" placeholder="VIS-... ou fazenda" oninput="renderizarTabela()" /></div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div><label for="filtroGestorFazenda">Unidade</label><select id="filtroGestorFazenda" onchange="document.getElementById('filtroGestorChecklist').value='';renderizarTabela()"><option value="">Todas as unidades</option></select></div>
+            <div><label for="filtroGestorChecklist">Checklist</label><select id="filtroGestorChecklist" disabled onchange="renderizarTabela()"><option value="">Todos os checklists</option></select></div>
+            <div><label for="filtroGestorTecnico">Técnico</label><select id="filtroGestorTecnico" onchange="renderizarTabela()"><option value="">Todos os técnicos</option></select></div>
           </div>
           <div class="grid-2">
             <div><label for="filtroGestorDe">De (Data inicial)</label><input id="filtroGestorDe" type="date" onchange="renderizarTabela()" /></div>
@@ -2025,7 +2024,7 @@
     if (seta) seta.textContent = filtroGestorAberto ? "▾" : "▸";
   }
   function atualizarBadgeFiltroGestorAtivo() {
-    const ativos = ["filtroGestorFazenda", "filtroGestorTecnico", "filtroGestorRegiao", "filtroGestorCodigo", "filtroGestorDe", "filtroGestorAte"]
+    const ativos = ["filtroGestorFazenda", "filtroGestorTecnico", "filtroGestorChecklist", "filtroGestorDe", "filtroGestorAte"]
       .filter(id => Boolean((document.getElementById(id)?.value || "").trim())).length;
     const pill = document.getElementById("badgeFiltroGestorAtivo");
     if (pill) {
@@ -2068,7 +2067,7 @@
   }
   function embutirLegendasFotosEmRespostas(listaRespostas, fotosLista) {
     const base = Array.isArray(listaRespostas) ? listaRespostas.filter(r => r && String(r.pergunta || "").trim() !== "__legendas_fotos__" && String(r.pergunta || "").trim() !== "__meta_agendamento__") : [];
-    const legendas = (Array.isArray(fotosLista) ? fotosLista : []).map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim() })).filter(x => x.legenda);
+    const legendas = (Array.isArray(fotosLista) ? fotosLista : []).map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null })).filter(x => x.legenda);
     return legendas.length ? [...base, { pergunta: "__legendas_fotos__", tipo: "meta_fotos", peso: 0, status: JSON.stringify(legendas) }] : base;
   }
   function extrairLegendasFotosVisita(visita) {
@@ -2114,7 +2113,9 @@
     const syncReg = idVisita ? lerMapaSyncVisitas()[idVisita] : null;
     const legendasSync = syncReg && Array.isArray(syncReg.legendas_fotos) ? syncReg.legendas_fotos : [];
 
-    const add = (src, nomeBase, legendaExplicit, idx) => {
+    const metaFotos = [];
+    try { const rr = typeof visita.respostas === "string" ? JSON.parse(visita.respostas) : visita.respostas; const m = (rr || []).find(r => r.pergunta === "__legendas_fotos__"); if(m) metaFotos.push(...JSON.parse(m.status)); } catch {}
+    const add = (src, nomeBase, legendaExplicit, idx, foto) => {
       const limpo = converterLinkImagemParaExibicao(src);
       if (!limpo || vistos.has(limpo)) return;
       vistos.add(limpo);
@@ -2127,7 +2128,8 @@
         ""
       ).trim();
       const baseRotulo = nomeBase || `Evidencia ${idx + 1}`;
-      out.push({ src: limpo, original: String(src || "").trim(), baseRotulo, label: legenda ? `${baseRotulo} — ${legenda}` : baseRotulo, legenda });
+      const meta = metaFotos.find(x => Number(x.idx) === idx) || legSyncItem || {};
+      out.push({ pergunta: foto?.pergunta || meta.pergunta || "", perguntaIdx: foto?.perguntaIdx ?? meta.perguntaIdx ?? null, src: limpo, original: String(src || "").trim(), baseRotulo, label: legenda ? `${baseRotulo} — ${legenda}` : baseRotulo, legenda });
     };
     function listaFotos(raw) {
       if (Array.isArray(raw)) return raw;
@@ -2143,7 +2145,7 @@
       const f = arquivos[i], l = links[i];
       const fonte = x => typeof x === "string" ? normalizarDataUrlImagem(x) : normalizarDataUrlImagem(x?.base64 || (x?.base64Puro ? `data:${x.tipo || "image/jpeg"};base64,${x.base64Puro}` : "") || x?.url || x?.link || x?.src || x?.dataUrl);
       const src = fonte(f) || fonte(l);
-      if (src) add(src, f?.nome || l?.nome || `Foto ${i + 1}`, f?.legenda || l?.legenda || "", i);
+      if (src) add(src, f?.nome || l?.nome || `Foto ${i + 1}`, f?.legenda || l?.legenda || "", i, f || l);
     }
     return out;
   }
@@ -3514,20 +3516,37 @@
     const respondidos=listaResp.filter(r=>String(r.status ?? "").trim()).length;
     bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
     secao("Itens");
-    listaResp.forEach((r,i)=>{
+    const usadas = new Set();
+    async function fotoPdf(im) {
+      const png = await converterDataUrlParaPng(im.src);
+      doc.setFont("helvetica","normal"); doc.setFontSize(9);
+      const leg = doc.splitTextToSize(String(im.legenda || "Sem legenda informada"), contentW-12);
+      const h = Math.max(65, Math.min(110, leg.length*4+12));
+      garantirEspaco(h+5);
+      if (png?.dataUrl) {
+        const r = Math.min(contentW/png.width,h/png.height), w=png.width*r, alt=png.height*r;
+        const x=margin+(contentW-w)/2, top=y;
+        doc.addImage(png.dataUrl,"PNG",x,top,w,alt);
+        doc.setFontSize(8);
+        const linhas=doc.splitTextToSize(String(im.legenda || "Sem legenda informada"),Math.max(10,w-6));
+        const cabem=Math.max(1,Math.floor((alt-4)/3.5));
+        const parte=linhas.slice(0,cabem); const lh=parte.length*3.5+3;
+        doc.setFillColor(35,35,35); doc.rect(x,top+alt-lh,w,lh,"F");
+        doc.setTextColor(255,255,255); doc.text(parte,x+w-3,top+alt-lh+3.5,{align:"right"});
+        y+=alt+4;
+        if(linhas.length>cabem) bloco("Continuação da legenda",linhas.slice(cabem).join(" "));
+      } else { bloco("Imagem indisponível",im.legenda || "-"); }
+    }
+    for (let i=0;i<listaResp.length;i++) {
+      const r=listaResp[i];
       bloco(r.pergunta || `Item ${i+1}`,String(r.status ?? "-"));
       if(r.nota) bloco("Observação",r.nota);
       listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
-    });
-    if(incluirMidias && imagens.length){
-      secao(`Fotos da visita (${imagens.length})`);
-      const w=(contentW-4)/2;
-      for(let i=0;i<imagens.length;i+=2){
-        const par=await Promise.all(imagens.slice(i,i+2).map(async (im,j)=>({png:await converterDataUrlParaPng(im.src),leg:`Foto ${i+j+1} - ${im.legenda || "Sem legenda informada"}`})));
-        garantirEspaco(68); const altura=52;
-        par.forEach(({png},j)=>{const x=margin+j*(w+4);doc.setFillColor(235,235,235);doc.roundedRect(x,y,w,altura,1,1,"F");if(png?.dataUrl){const r=Math.min(w/png.width,altura/png.height);doc.addImage(png.dataUrl,"PNG",x+(w-png.width*r)/2,y+(altura-png.height*r)/2,png.width*r,png.height*r);}else{doc.setFontSize(9);doc.setTextColor(80,80,80);doc.text("Imagem indisponível",x+3,y+10);}});y+=altura+2;
-        par.forEach(({leg})=>bloco("Legenda",leg));
-      }
+      if(incluirMidias) for(const im of imagens) if(!usadas.has(im) && (im.perguntaIdx === i || (im.pergunta && im.pergunta===r.pergunta))) { usadas.add(im); await fotoPdf(im); }
+    }
+    if(incluirMidias && imagens.some(im=>!usadas.has(im))) {
+      secao("Fotos da visita");
+      for(const im of imagens) if(!usadas.has(im)) { if(im.pergunta) bloco("Pergunta",im.pergunta); await fotoPdf(im); }
     } else if(!incluirMidias) bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
     secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
     garantirEspaco(55); secao("Geral");
@@ -5020,6 +5039,7 @@
     if (!it) return false;
     const v = String(respostas[idx] || "").trim();
     if (!v) return false;
+    if (fotosPerguntas[idx] && !String(fotosPerguntas[idx].legenda || "").trim()) return false;
     const cfg = obterConfigTecnicoAtual();
     const precisaPlano = cfg.permitePlanoAcao && ((it.planoModo === "negativo" && (v === "Nao Conforme" || v === "Nao")) || it.planoModo === "obrigatorio");
     if (precisaPlano && !String(planosAcao[idx] || "").trim()) return false;
@@ -5092,7 +5112,7 @@
     const meta = planosMeta[perguntaAtualIdx] || {};
     const htmlPlano = exibePlano ? `<div class="nc-box ${obrPlano ? "obrigatorio" : ""}"><label>${obrPlano ? "Plano de Acao Obrigatorio *" : "Plano de Acao (opcional)"}</label><input type="text" value="${escapeHtml(planosAcao[perguntaAtualIdx] || "")}" placeholder="Acao corretiva..." oninput="planosAcao[${perguntaAtualIdx}]=this.value;atualizarProgressoQuestionarioAoVivo();" /><div class="plano-campos-grid"><input type="text" value="${escapeHtml(meta.responsavel || "")}" placeholder="Responsavel" oninput="atualizarMetaPlano(${perguntaAtualIdx},'responsavel',this.value)" /><input type="date" value="${escapeHtml(meta.prazo || "")}" oninput="atualizarMetaPlano(${perguntaAtualIdx},'prazo',this.value)" /><select onchange="atualizarMetaPlano(${perguntaAtualIdx},'prioridade',this.value)"><option value="Media" ${meta.prioridade === "Media" ? "selected" : ""}>Prioridade Media</option><option value="Alta" ${meta.prioridade === "Alta" ? "selected" : ""}>Prioridade Alta</option><option value="Baixa" ${meta.prioridade === "Baixa" ? "selected" : ""}>Prioridade Baixa</option></select></div></div>` : "";
     const htmlNota = notaAb ? `<div class="nota-item-box"><label>Comentario / Observacao deste item</label><textarea rows="2" placeholder="Anotacao especifica desta pergunta..." oninput="notasPerguntas[${perguntaAtualIdx}]=this.value">${escapeHtml(notasPerguntas[perguntaAtualIdx] || "")}</textarea></div>` : "";
-    const htmlFotoPreview = fotoItem ? `<div class="file-chip" style="margin-top:8px;"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">FOTO</span><span class="file-chip-name">${escapeHtml(fotoItem.nome)}</span></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoPergunta(${perguntaAtualIdx})">Remover</button></div><input type="text" class="foto-item-legenda" value="${escapeHtml(fotoItem.legenda || "")}" placeholder="Legenda da foto..." oninput="atualizarLegendaFotoPergunta(${perguntaAtualIdx},this.value)" /></div>` : "";
+    const htmlFotoPreview = fotoItem ? `<div class="file-chip" style="margin-top:8px;"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">FOTO</span><span class="file-chip-name">${escapeHtml(fotoItem.nome)}</span></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoPergunta(${perguntaAtualIdx})">Remover</button></div><input type="text" class="foto-item-legenda" value="${escapeHtml(fotoItem.legenda || "")}" required placeholder="Legenda obrigatória da foto *" oninput="atualizarLegendaFotoPergunta(${perguntaAtualIdx},this.value)" /></div>` : "";
     cont.innerHTML = `<div class="item-check"><div class="item-top-meta"><span class="item-area-tag">${escapeHtml(it.area || "Item")} • Peso ${it.peso}</span><div class="item-tools">${it.permiteFoto ? `<button type="button" class="comment-icon-btn ${fotoItem ? "foto-ativo" : ""}" onclick="abrirFotoParaPergunta(${perguntaAtualIdx})">📷 Foto</button>` : ""}<button type="button" class="comment-icon-btn ${notaAb ? "ativo" : ""}" onclick="alternarNotaPergunta(${perguntaAtualIdx})">💬 Obs.</button><button type="button" class="info-i-btn ${infoAb ? "aberto" : ""}" onclick="alternarInfoPergunta(${perguntaAtualIdx})">i</button></div></div>${infoAb ? `<div class="info-drawer"><div class="info-drawer-title">Orientacao de Avaliacao</div>${escapeHtml(it.dica || "Verifique as condicoes em campo.")}</div>` : ""}<div class="item-header">${escapeHtml(it.texto)}</div>${campoResp}${htmlPlano}${htmlNota}${htmlFotoPreview}</div>`;
     const bAnt = document.getElementById("btnPerguntaAnterior"), bProx = document.getElementById("btnPerguntaProxima");
     if (bAnt) bAnt.disabled = perguntaAtualIdx === 0;
@@ -5112,6 +5132,7 @@
   function irParaPergunta(i) { if (verificarVisitaNaoRealizada()) return; if (i > maiorIndiceLiberado()) { mostrarToast("Responda a pergunta atual primeiro."); return; } perguntaAtualIdx = i; renderizarPerguntaUnica(); }
   function navegarPergunta(d) {
     if (verificarVisitaNaoRealizada()) return;
+    if (d > 0 && fotosPerguntas[perguntaAtualIdx] && !String(fotosPerguntas[perguntaAtualIdx].legenda || "").trim()) { mostrarToast("Informe a legenda da foto para avançar."); return; }
     if (d > 0 && !perguntaEstaRespondida(perguntaAtualIdx)) { mostrarToast("Responda esta pergunta (e plano obrigatorio) para avancar."); return; }
     const itens = obterItensAtivos();
     if (d > 0 && perguntaAtualIdx === itens.length - 1) { irParaEtapaCampo(3); return; }
@@ -5177,14 +5198,16 @@
     if (!files || !files[0] || perguntaAlvoFoto === null) return;
     const it = obterItensAtivos()[perguntaAlvoFoto];
     const obj = await comprimirImagemArquivo(files[0]);
-    obj.legenda = it ? it.texto : "";
+    obj.legenda = "";
+    obj.pergunta = it ? it.texto : "";
+    obj.perguntaIdx = perguntaAlvoFoto;
     fotosPerguntas[perguntaAlvoFoto] = obj;
     perguntaAlvoFoto = null;
     renderizarPerguntaUnica();
     mostrarToast("Foto anexada na pergunta!");
   }
   function removerFotoPergunta(i) { delete fotosPerguntas[i]; renderizarPerguntaUnica(); }
-  function atualizarLegendaFotoPergunta(i, v) { if (fotosPerguntas[i]) fotosPerguntas[i].legenda = v; }
+  function atualizarLegendaFotoPergunta(i, v) { if (fotosPerguntas[i]) fotosPerguntas[i].legenda = v; atualizarProgressoQuestionarioAoVivo(); }
   async function adicionarFotoNaoRealizada(files) {
     if (!files || !files[0]) return;
     fotoNaoRealizadaObj = await comprimirImagemArquivo(files[0]);
@@ -5446,7 +5469,7 @@
     const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), [lat, lon] = gps.split(",").map(s => s.trim()), fotos = fotoNaoRealizadaObj ? [fotoNaoRealizadaObj] : [];
     const idVis = "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
-    const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim() }));
+    const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
     const payload = { acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: false, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: 0, respostas: embutirLegendasFotosEmRespostas([{ pergunta: "1. A visita tecnica foi realizada?", tipo: "sim_nao", peso: 10, status: "Nao", nota: just }], fotos), legendas_fotos: legendasFotosLista, planos_acao: [], observacoes: `VISITA NAO REALIZADA: ${just}`, fotos };
     registrarFazenda(fazenda, "", true);
     if (agVinculado?.id) concluirAgendamentoPorId(agVinculado.id, idVis);
@@ -5473,7 +5496,7 @@
     const listaPlanos = itens.map((it, i) => String(planosAcao[i] || "").trim() ? { item: it.texto, acao: planosAcao[i].trim(), ...(planosMeta[i] || {}), situacao: "Aberto" } : null).filter(Boolean);
     const idVis = "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
-    const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim() }));
+    const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
     const payload = { acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: true, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: lat || "", longitude: lon || "", conformidade_pct: calc.nota100, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assinaturaTecnicoDataUrl), fotos), legendas_fotos: legendasFotosLista, planos_acao: listaPlanos, observacoes: obs, assinatura_tecnico: assinaturaTecnicoDataUrl, fotos };
     salvarAssinaturaCache(idVis, assinaturaTecnicoDataUrl);
     registrarFazenda(fazenda, "", true);
@@ -5620,44 +5643,55 @@
   function selecionarMesAnoConcluidas(v) { mesAnoConcluidasSelecionado = v; mostrarTodosMesesConcluidas = false; renderizarTabela(); }
   function alternarTodosMesesConcluidas() { mostrarTodosMesesConcluidas = !mostrarTodosMesesConcluidas; renderizarTabela(); }
   function limparFiltrosGestor() {
-    ["filtroGestorFazenda", "filtroGestorTecnico", "filtroGestorRegiao", "filtroGestorCodigo", "filtroGestorDe", "filtroGestorAte"].forEach(id => {
+    ["filtroGestorFazenda", "filtroGestorTecnico", "filtroGestorChecklist", "filtroGestorDe", "filtroGestorAte"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = "";
     });
     renderizarTabela();
   }
+  function chaveFiltroGestor(valor) {
+    return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+  }
   function atualizarOpcoesFiltrosGestor() {
-    const selF = document.getElementById("filtroGestorFazenda"), selT = document.getElementById("filtroGestorTecnico");
-    if (selF) {
-      const at = selF.value, faz = Array.from(new Set(todasVisitas.filter(v => !ehRegistroSistemaId(v?.id_visita || v?.id)).map(v => String(v.fazenda || "").trim()).filter(Boolean))).sort();
-      selF.innerHTML = `<option value="">Todas as fazendas</option>` + faz.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
-      if (faz.includes(at)) selF.value = at;
-    }
-    if (selT) {
-      const at = selT.value, tec = Array.from(new Set(todasVisitas.filter(v => !ehRegistroSistemaId(v?.id_visita || v?.id)).map(v => resolverNomeTecnicoExibicao(v.tecnico_ou_produtor)).filter(Boolean))).sort();
-      selT.innerHTML = `<option value="">Todos os tecnicos</option>` + tec.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
-      if (tec.includes(at)) selT.value = at;
-    }
+    const selF = document.getElementById("filtroGestorFazenda"), selT = document.getElementById("filtroGestorTecnico"), selC = document.getElementById("filtroGestorChecklist");
+    const preencher = (sel, nomes, titulo) => {
+      if (!sel) return;
+      const anterior = chaveFiltroGestor(sel.value), mapa = new Map();
+      nomes.forEach(n => { const k = chaveFiltroGestor(n); if (k && !mapa.has(k)) mapa.set(k, String(n).trim()); });
+      const html = `<option value="">${titulo}</option>` + [...mapa].sort((a,b)=>a[1].localeCompare(b[1],"pt-BR")).map(([k,n])=>`<option value="${escapeHtml(k)}">${escapeHtml(n)}</option>`).join("");
+      if (sel._opcoesGestor !== html) { sel.innerHTML = html; sel._opcoesGestor = html; }
+      sel.value = mapa.has(anterior) ? anterior : "";
+    };
+    const unidades = lerFazendasSalvas("");
+    preencher(selF, unidades, "Todas as unidades");
+    preencher(selT, TECNICOS_AUTORIZADOS.map(t=>t.nome || t.usuario), "Todos os técnicos");
+    const unidade = selF?.value || "";
+    const nomesPorId = new Map(obterTodosModelos().map(m=>[String(m.id), m.nome]));
+    const nomeChecklist = v => v.modelo_nome || nomesPorId.get(String(v.modelo_id || "")) || v.modelo_id || "";
+    const nomes = unidade ? [...unidades.filter(f=>chaveFiltroGestor(f)===unidade).flatMap(f=>obterModelosDaFazenda(f).map(m=>m.nome)), ...todasVisitas.filter(v=>!ehRegistroSistemaId(v.id_visita || v.id) && !ehRascunhoId(v.id_visita || v.id) && chaveFiltroGestor(v.fazenda)===unidade).map(nomeChecklist)] : [];
+    preencher(selC, nomes, "Todos os checklists");
+    if (selC) selC.disabled = !unidade;
     atualizarBadgeFiltroGestorAtivo();
+    return nomeChecklist;
   }
   function renderizarTabela() {
-    atualizarOpcoesFiltrosGestor();
+    const nomeChecklist = atualizarOpcoesFiltrosGestor();
     const tbody = document.getElementById("tabelaVisitas");
     if (!tbody) return;
     const validas = todasVisitas.filter(v => !ehRascunhoId(v.id_visita || v.id) && !ehRegistroSistemaId(v.id_visita || v.id));
 
-    const fFaz = (document.getElementById("filtroGestorFazenda")?.value || "").trim().toLowerCase();
-    const fTec = (document.getElementById("filtroGestorTecnico")?.value || "").trim().toLowerCase();
-    const fReg = (document.getElementById("filtroGestorRegiao")?.value || "").trim().toLowerCase();
-    const fCod = (document.getElementById("filtroGestorCodigo")?.value || "").trim().toLowerCase();
+    const fFaz = document.getElementById("filtroGestorFazenda")?.value || "";
+    const fTec = document.getElementById("filtroGestorTecnico")?.value || "";
+    const fChecklist = document.getElementById("filtroGestorChecklist")?.value || "";
     const fDe = document.getElementById("filtroGestorDe")?.value || "";
     const fAte = document.getElementById("filtroGestorAte")?.value || "";
 
     const baseFiltrada = validas.filter(v => {
-      if (fFaz && String(v.fazenda || "").trim().toLowerCase() !== fFaz) return false;
-      if (fTec && resolverNomeTecnicoExibicao(v.tecnico_ou_produtor).trim().toLowerCase() !== fTec) return false;
-      if (fReg && !`${v.fazenda || ""} ${v.observacoes || ""}`.toLowerCase().includes(fReg)) return false;
-      if (fCod && !`${v.id_visita || v.id || ""} ${v.fazenda || ""}`.toLowerCase().includes(fCod)) return false;
+      if (fFaz && chaveFiltroGestor(v.fazenda) !== fFaz) return false;
+      const tecnico = chaveFiltroGestor(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor));
+      const cadastro = TECNICOS_AUTORIZADOS.find(t=>[t.nome,t.usuario].some(n=>chaveFiltroGestor(n)===tecnico));
+      if (fTec && chaveFiltroGestor(cadastro?.nome || tecnico) !== fTec) return false;
+      if (fChecklist && chaveFiltroGestor(nomeChecklist(v)) !== fChecklist) return false;
       const iso = extrairIsoDataVisita(v);
       if (fDe && iso && iso < fDe) return false;
       if (fAte && iso && iso > fAte) return false;
@@ -5974,9 +6008,9 @@
     const listaPlanos = editItensModelo.map((it, i) => String(editPlanos[i] || "").trim() ? { item: it.texto, acao: editPlanos[i].trim(), ...(editPlanosMeta[i] || {}), situacao: "Aberto" } : null).filter(Boolean);
     const calc = calcularPontuacaoChecklist(editItensModelo, editRespostas), novoStatus = editModoPerfil === "tecnico" ? "Pendente" : (orig.status || "Pendente");
     const hist = mesclarHistoricosEtapas(construirHistoricoEtapas(orig), [{ tipo: editModoPerfil === "tecnico" ? "reenvio" : "edicao_gestor", titulo: editModoPerfil === "tecnico" ? "Corrigido e reenviado pelo tecnico" : `Editado pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: "Alteracoes registradas." }]);
-    const legendasAnteriores = extrairImagensVisita(orig).map((f, idx) => ({ idx, nome: f.baseRotulo, legenda: f.legenda }));
+    const legendasAnteriores = extrairImagensVisita(orig).map((f, idx) => ({ idx, nome: f.baseRotulo, legenda: f.legenda, pergunta: f.pergunta, perguntaIdx: f.perguntaIdx }));
     if (!legendasAnteriores.length && Array.isArray(orig.legendas_fotos)) legendasAnteriores.push(...orig.legendas_fotos);
-    const legendasNovas = editFotosNovas.map((f, i) => ({ idx: legendasAnteriores.length + i, nome: String(f?.nome || `Foto ${legendasAnteriores.length + i + 1}`).trim(), legenda: String(f?.legenda || "").trim() }));
+    const legendasNovas = editFotosNovas.map((f, i) => ({ idx: legendasAnteriores.length + i, nome: String(f?.nome || `Foto ${legendasAnteriores.length + i + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
     const legendasCombinadas = [...legendasAnteriores, ...legendasNovas];
     const atualizado = { ...orig, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), legendasCombinadas), legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
     todasVisitas[idx] = atualizado;
@@ -6012,6 +6046,7 @@
       await sincronizarFila(true);
       await sincronizarFazendasGlobaisNuvem(true);
       await sincronizarAgendamentosNuvem(true);
+      if (perfilLogado === "gestor" && abaAtiva === "gestor") atualizarOpcoesFiltrosGestor();
       if (perfilLogado === "tecnico") await sincronizarRascunhosNuvem(true);
     } finally { cicloSyncVisitasAtivo = false; }
   }

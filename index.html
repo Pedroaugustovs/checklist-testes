@@ -761,6 +761,27 @@
       #tabelaProdutor td.acomp-col-registros { grid-template-columns: minmax(0, 1fr) auto; }
       .action-group > .obs-folder-box { flex: 1 1 100%; max-width: 100%; }
     }
+
+    /* Menu principal: dimensoes estaveis em todos os estados. */
+    .sidebar, .mobile-tab-switcher, .sidebar .tabs { min-width: 0; }
+    .sidebar .tabs { width: 100%; }
+    .sidebar .tab-btn, .sidebar .tab-btn.active {
+      box-sizing: border-box; width: 100%; min-width: 0;
+      height: 44px; min-height: 44px; max-height: 44px;
+      flex: 0 0 auto; padding: 0 10px; gap: 6px;
+      font-weight: 700; line-height: 1.2;
+      transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease;
+      transform: none;
+    }
+    .sidebar .tab-btn > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sidebar .tab-btn .badge { flex: 0 0 auto; min-width: 28px; max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: center; }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: minmax(0, 1fr); }
+      .mobile-tab-switcher { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 6px; }
+      .sidebar .tabs { width: 100%; min-width: 0; }
+      .sidebar .tab-btn, .sidebar .tab-btn.active { height: 44px; min-height: 44px; max-height: 44px; justify-content: center; }
+      .sidebar .mobile-tab-arrow { box-sizing: border-box; width: 38px; min-width: 38px; max-width: 38px; height: 44px; min-height: 44px; max-height: 44px; padding: 0; transform: none; }
+    }
 </style>
 </head>
 <body>

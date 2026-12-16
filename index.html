@@ -867,7 +867,23 @@
 #secMonitoria .mon-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#secMonitoria h2{font-size:clamp(1.35rem,2.5vw,2.2rem)}.mon-head p{color:var(--muted);margin:6px 0}.mon-filtros{padding:12px;background:var(--surface-alt);border-radius:10px;margin:12px 0}.mon-filtros summary{cursor:pointer;font-weight:700}.mon-filtros select{margin-top:10px}#monAtualizacao{font-size:.8rem;color:var(--muted)}#secMonitoria .mon-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}#secMonitoria .mon-grid button{cursor:pointer;min-height:90px;font-weight:700;font-size:.85rem;border-width:2px}#secMonitoria .mon-grid button strong{font-size:2rem!important}.mon-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.mon-visit{margin:0;padding:16px;overflow-wrap:anywhere}.mon-visit h3{font-size:1.12rem}.mon-visit small{font-size:.85rem}.mon-etapas{position:relative}.mon-etapas span{width:19px;height:19px;box-shadow:0 0 0 3px white}.mon-etapas>div{font-size:.8rem;font-weight:700}.mon-tv{position:fixed;inset:0;z-index:100;background:#f6f4ef;overflow:auto;padding:20px}.mon-tv>.card{min-height:100%;max-width:none}.mon-tv .mon-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.mon-tv .mon-visit h3{font-size:1.4rem}.mon-tv .mon-grid button{min-height:110px}.mon-code{display:flex;gap:8px;align-items:center}.mon-code input{flex:1;min-width:0}.mon-code [hidden]{display:none!important}.modo-editor-lista #codigoModalUnidade{display:none}@media(max-width:680px){#secMonitoria .mon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mon-tv{padding:8px}}
 </style><style>@media(min-width:681px){#cardEscolhaPerfil .role-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}#cardLoginCliente .login-form-header{flex-wrap:nowrap}#cardLoginCliente .login-form-header>button{flex-shrink:0;white-space:nowrap}#cardLoginCliente .login-form-identity{min-width:0}</style><style>
 #secMonitoria .mon-head{padding:12px 14px;background:linear-gradient(115deg,#f1eee6,#e6f2ec);border-radius:12px;margin-bottom:8px;position:relative}.mon-brand{display:flex;align-items:center;gap:12px;min-width:0}.mon-brand img{width:40px;height:40px;object-fit:contain}.mon-live{font-size:.76rem;color:#387659;display:flex;align-items:center;gap:7px;margin-top:4px}.mon-live i{width:8px;height:8px;background:#387659;border-radius:50%;animation:monPulse 2s infinite}#secMonitoria .mon-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}#secMonitoria .mon-grid button{min-height:68px;font-size:.72rem;padding:6px;overflow-wrap:anywhere}#secMonitoria .mon-grid button strong{font-size:1.65rem!important}#secMonitoria .mon-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}#secMonitoria .mon-visit{padding:10px 12px;min-width:0}#secMonitoria .mon-visit h3{font-size:.98rem;margin:0 0 4px}#secMonitoria .mon-visit small{font-size:.75rem}#secMonitoria .mon-visit p{margin:7px 0;font-size:.82rem}#secMonitoria .mon-etapas{margin:8px 0;gap:2px}#secMonitoria .mon-etapas>div{font-size:.65rem}#secMonitoria .mon-etapas span{width:12px;height:12px}#secMonitoria .mon-etapas .mon-current{animation:monPulse 2s infinite}#secMonitoria .mon-visit:not(.mon-done) .q-progress-fill{background-image:linear-gradient(110deg,transparent 20%,#ffffff70 50%,transparent 80%)!important;background-size:70px 100%!important;animation:monFlow 1.6s linear infinite;min-width:5px}#secMonitoria .q-progress-track{height:5px}#secMonitoria.mon-tv{padding:12px}#secMonitoria.mon-tv>.card{padding:14px}#secMonitoria.mon-tv .mon-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#secMonitoria.mon-tv .mon-tv-controls{position:fixed;right:20px;top:20px;z-index:5;padding:12px;opacity:0;transition:opacity .2s}#secMonitoria.mon-tv .mon-tv-controls:hover,#secMonitoria.mon-tv .mon-tv-controls:focus-within,#secMonitoria.mon-tv.mon-mouse .mon-tv-controls{opacity:1} @keyframes monFlow{to{background-position:70px 0}}@keyframes monPulse{0%,100%{box-shadow:0 0 0 0 #38765944}50%{box-shadow:0 0 0 5px #38765922}}@media(max-width:900px){#secMonitoria .mon-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:480px){#secMonitoria .mon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(hover:none){#secMonitoria.mon-tv .mon-tv-controls{opacity:1}}@media(prefers-reduced-motion:reduce){#secMonitoria *{animation:none!important;transition:none!important}}
-</style></head>
+</style><style>
+@property --mon-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+#secMonitoria .mon-head { border: 2px solid transparent; background: linear-gradient(115deg,#f1eee6,#e6f2ec) padding-box, conic-gradient(from var(--mon-angle),#d5e5d9 0deg,#d5e5d9 230deg,#387659 285deg,#a8dfbb 315deg,#d5e5d9 360deg) border-box; animation: monOrbit 6s linear infinite; }
+@keyframes monOrbit { to { --mon-angle: 360deg; } }
+#secMonitoria .mon-cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:12px; }
+#secMonitoria.mon-tv .mon-cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); }
+#secMonitoria .mon-visit { padding:15px 16px; min-height:178px; }
+#secMonitoria .mon-visit h3 { font-size:1.12rem; margin-bottom:6px; }
+#secMonitoria .mon-visit small { font-size:.85rem; }
+#secMonitoria .mon-visit p { font-size:.94rem; margin:9px 0; }
+#secMonitoria .mon-etapas { margin:12px 0; }
+#secMonitoria .mon-etapas>div { font-size:.75rem; gap:7px; }
+#secMonitoria .mon-etapas span { width:15px;height:15px; }
+#secMonitoria .q-progress-track { height:7px; }
+@media(max-width:480px){#secMonitoria .mon-visit{padding:12px;min-height:0}#secMonitoria .mon-etapas>div{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){#secMonitoria .mon-head{animation:none}}
+</style><style>.settings-sub{color:var(--muted);font-size:.86rem}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-card{position:relative;text-align:left;display:grid;gap:8px;padding:16px 34px 16px 14px;min-height:100px;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text);cursor:pointer}.settings-card:hover{border-color:var(--primary);background:var(--primary-soft)}.settings-card small{color:var(--muted)}.settings-card>span{position:absolute;right:12px;top:16px;color:var(--primary)}#tabMonitoria.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}@media(max-width:680px){.settings-grid{grid-template-columns:1fr}.settings-card{min-height:78px}#tabMonitoria{padding:5px 8px;font-size:.7rem}}</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -877,6 +893,7 @@
   <div class="header-actions">
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
     <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
+    <button id="tabMonitoria" type="button" class="btn-sair-header hidden" onclick="mudarAba('monitoria')" title="Monitoria de visitas"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M6 12l4-4 3 3 5-5"/></svg><span>Monitoria</span></button>
     <button id="btnTrocarConta" type="button" class="btn-sair-header hidden" onclick="sairGeral()" title="Encerrar sessao atual">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -1109,15 +1126,16 @@
         <button id="tabGestorFila" type="button" class="tab-btn" onclick="mudarAba('gestor')"><span>Controles Visitas</span><span class="badge sync" id="badgeQtdFilaGestorMenu">0</span></button>
         <button id="tabGestorAgendamentos" type="button" class="tab-btn" onclick="mudarAba('agendamentos_gestor')"><span>Agendamentos</span><span class="badge sync" id="badgeQtdAgendamentosGestor">0</span></button>
         <button id="tabGestorPlanos" type="button" class="tab-btn" onclick="mudarAba('planos_gestor')"><span>Planos de Acao</span><span class="badge sync" id="badgeQtdPlanosGestor">0</span></button>
-        <button id="tabGestorFazendas" type="button" class="tab-btn" onclick="mudarAba('fazendas_globais')"><span>Fazendas</span><span class="badge online" id="badgeQtdFazendasGlobais">0</span></button>
-        <button id="tabGestorModelos" type="button" class="tab-btn" onclick="mudarAba('modelos')"><span>Abas / Modelos</span></button>
-        <button id="tabMonitoria" type="button" class="tab-btn" onclick="mudarAba('monitoria')">Monitoria</button>
-        <button id="tabClientes" type="button" class="tab-btn" onclick="mudarAba('clientes')">Clientes</button><button id="tabGestorTecnicos" type="button" class="tab-btn" onclick="mudarAba('config_tecnicos')"><span>Config. Tecnicos</span></button>
-      </div>
+        
+        
+        
+        
+      <button id="tabConfiguracoes" type="button" class="tab-btn" onclick="mudarAba('configuracoes')"><span>Configurações</span></button>
+</div>
       <button type="button" class="mobile-tab-arrow" aria-label="Proxima aba" onclick="ciclarAbaMobile(1)">›</button>
     </div>
   </aside>
-  <main class="main-content">
+  <main class="main-content"><section id="secConfiguracoes" class="hidden"><div class="card"><h2>Configurações</h2><p class="settings-sub">Gerencie os cadastros e permissões do sistema.</p><div class="settings-grid"><button type="button" class="settings-card" onclick="mudarAba('fazendas_globais')"><strong>Fazendas e unidades <span class="badge online" id="badgeQtdFazendasGlobais">0</span></strong><small>Cadastros, códigos, vínculos e backup.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('modelos')"><strong>Abas / Modelos </strong><small>Crie e edite perguntas e pontuações.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('clientes')"><strong>Clientes </strong><small>Cadastre clientes e gerencie acessos.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('config_tecnicos')"><strong>Config. Técnicos </strong><small>Permissões e unidades autorizadas.</small><span aria-hidden="true">→</span></button></div></div></section><div id="settingsBack" class="hidden" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" onclick="mudarAba('configuracoes')">← Configurações</button></div>
     <section id="secInicio" class="hidden">
       <div class="home-hero-banner" style="margin-bottom:6px;">
         <img class="home-hero-brand" alt="" aria-hidden="true" src="data:image/png;base64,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" />
@@ -4319,6 +4337,7 @@
     document.getElementById("telaInicialLogin").classList.toggle("hidden", log);
     document.getElementById("appPrincipal").classList.toggle("hidden", !log);
     document.getElementById("btnTrocarConta").classList.toggle("hidden", !log);
+    document.getElementById("tabMonitoria").classList.toggle("hidden", perfilLogado !== "gestor");
     atualizarPermissoesGestorUi();
     rolarParaTopoTela();
     if (!log) { voltarEscolhaPerfil(); return; }
@@ -5033,10 +5052,11 @@
     }
   }
   function mudarAba(aba) {
-    if (perfilLogado !== "gestor" && (aba === "clientes" || aba === "monitoria" || aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais" || aba === "agendamentos_gestor")) aba = "inicio";
+    if (perfilLogado !== "gestor" && (aba === "configuracoes" || aba === "clientes" || aba === "monitoria" || aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais" || aba === "agendamentos_gestor")) aba = "inicio";
     abaAtiva = aba;
     salvarSessaoAtual();
     const mapa = {
+      configuracoes: ["secConfiguracoes", "tabConfiguracoes"],
       inicio: ["secInicio", perfilLogado === "gestor" ? "tabInicioGestor" : "tabInicioTecnico"],
       campo: ["secCampo", "tabCampo"],
       agendamentos_tecnico: ["secAgendamentosTecnico", "tabAgendamentosTecnico"],
@@ -5045,11 +5065,11 @@
       gestor: ["secGestor", "tabGestorFila"],
       agendamentos_gestor: ["secAgendamentosGestor", "tabGestorAgendamentos"],
       planos_gestor: ["secPlanosGestor", "tabGestorPlanos"],
-      fazendas_globais: ["secFazendasGlobais", "tabGestorFazendas"],
-      modelos: ["secModelos", "tabGestorModelos"],
+      fazendas_globais: ["secFazendasGlobais", "tabConfiguracoes"],
+      modelos: ["secModelos", "tabConfiguracoes"],
       monitoria: ["secMonitoria", "tabMonitoria"],
-      clientes: ["secClientes", "tabClientes"],
-      config_tecnicos: ["secConfigTecnicos", "tabGestorTecnicos"]
+      clientes: ["secClientes", "tabConfiguracoes"],
+      config_tecnicos: ["secConfigTecnicos", "tabConfiguracoes"]
     };
     Object.values(mapa).forEach(([secId, tabId]) => {
       document.getElementById(secId)?.classList.add("hidden");
@@ -5061,7 +5081,8 @@
       document.getElementById(mapa[aba][0])?.classList.remove("hidden");
       document.getElementById(mapa[aba][1])?.classList.add("active");
     }
-    if (aba === "monitoria") carregarMonitoria();
+    document.getElementById("settingsBack").classList.toggle("hidden", !["fazendas_globais","modelos","clientes","config_tecnicos"].includes(aba));
+    if (aba === "monitoria") { document.getElementById("tabGestorFila").classList.add("active"); carregarMonitoria(); }
     if (aba === "inicio") {
       renderizarTelaInicioNovidades();
     }
@@ -5093,9 +5114,9 @@
   }
   function ciclarAbaMobile(dir) {
     const abas = perfilLogado === "gestor"
-      ? ["inicio", "gestor", "monitoria", "agendamentos_gestor", "planos_gestor", "fazendas_globais", "modelos", "config_tecnicos"]
+      ? ["inicio", "gestor", "agendamentos_gestor", "planos_gestor", "configuracoes"]
       : ["inicio", "campo", "acompanhamento", "rascunhos", "agendamentos_tecnico"];
-    const idx = abas.indexOf(abaAtiva);
+    const idx = abas.indexOf(["fazendas_globais","modelos","clientes","config_tecnicos"].includes(abaAtiva) ? "configuracoes" : abaAtiva);
     mudarAba(abas[(idx + dir + abas.length) % abas.length]);
   }
   function etapa1Completa() {
@@ -6260,7 +6281,7 @@ function renderMonitoria(){
  const cores={'Pendente':'#a87916','Em atraso':'#b9382c','Em validação':'#286aa3','Em correção':'#b86a19','Aprovado':'#258c86','Finalizado':'#387659','Urgente':'#a51625'};
  const lista=monitoriaDados.filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=Math.max(0,((r.entregue?Number(r.entregue)||Date.now():Date.now())-Number(r.inicio))/3600000)||0;const fase=r.entregue?'Finalizado':r.status==='Concluido'?'Aprovado':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':h>=24?'Em atraso':'Pendente';return {...r,h,fase,urg:!r.entregue&&h>=72};}).sort((a,b)=>Number(b.urg)-Number(a.urg)||b.h-a.h);
  const match=(r,t)=>t==='Todas'||(t==='Urgente'?r.urg:r.fase===t);
- document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(r=>match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q)).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':''}" style="border-left:5px solid ${cores[r.urg?'Urgente':r.fase]}">${r.urg?'<strong style="color:#a51625;font-size:1.15rem">PRIORIDADE URGENTE — prazo de 72h ultrapassado</strong>':''}<h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/72*100)}%;background:${cores[r.urg?'Urgente':r.fase]}"></div></div><small>${r.entregue?'Entregue':r.h>=72?'Prazo excedido':Math.ceil(72-r.h)+'h restantes para entrega'}</small></div>`}).join('')+'</div>'; if(!lista.some(r=>match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q)))document.querySelector('.mon-cards').textContent='Nenhuma visita neste filtro.';
+ document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(r=>match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q)).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':''}" style="border-left:5px solid ${cores[r.urg?'Urgente':r.fase]}">${r.urg?'<strong style="color:#a51625;font-size:1.15rem">PRIORIDADE URGENTE — prazo de 72h ultrapassado</strong>':''}<h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/72*100)}%;background:${cores[r.urg?'Urgente':r.fase]}"></div></div></div>`}).join('')+'</div>'; if(!lista.some(r=>match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q)))document.querySelector('.mon-cards').textContent='Nenhuma visita neste filtro.';
 }
 setInterval(()=>{if(perfilLogado==="gestor"&&abaAtiva==="monitoria")carregarMonitoria();},60000);
 </script>

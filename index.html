@@ -883,7 +883,26 @@
 #secMonitoria .q-progress-track { height:7px; }
 @media(max-width:480px){#secMonitoria .mon-visit{padding:12px;min-height:0}#secMonitoria .mon-etapas>div{font-size:.7rem}}
 @media(prefers-reduced-motion:reduce){#secMonitoria .mon-head{animation:none}}
-</style><style>.settings-sub{color:var(--muted);font-size:.86rem}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-card{position:relative;text-align:left;display:grid;gap:8px;padding:16px 34px 16px 14px;min-height:100px;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text);cursor:pointer}.settings-card:hover{border-color:var(--primary);background:var(--primary-soft)}.settings-card small{color:var(--muted)}.settings-card>span{position:absolute;right:12px;top:16px;color:var(--primary)}#tabMonitoria.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}@media(max-width:680px){.settings-grid{grid-template-columns:1fr}.settings-card{min-height:78px}#tabMonitoria{padding:5px 8px;font-size:.7rem}}</style></head>
+</style><style>.settings-sub{color:var(--muted);font-size:.86rem}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-card{position:relative;text-align:left;display:grid;gap:8px;padding:16px 34px 16px 14px;min-height:100px;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text);cursor:pointer}.settings-card:hover{border-color:var(--primary);background:var(--primary-soft)}.settings-card small{color:var(--muted)}.settings-card>span{position:absolute;right:12px;top:16px;color:var(--primary)}#tabMonitoria.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}@media(max-width:680px){.settings-grid{grid-template-columns:1fr}.settings-card{min-height:78px}#tabMonitoria{padding:5px 8px;font-size:.7rem}}</style><style>
+#secMonitoria .mon-head{justify-content:center;padding:18px 100px;min-height:105px}
+#secMonitoria .mon-brand{justify-content:center;text-align:center;gap:14px}
+#secMonitoria h2{font-size:clamp(1.65rem,3.2vw,3rem);line-height:1.12}
+#secMonitoria .mon-brand img{width:48px;height:48px}
+#secMonitoria .mon-live{justify-content:center;font-size:.86rem}
+#secMonitoria .mon-tv-controls{position:absolute;right:10px;top:10px}
+#secMonitoria.mon-tv .mon-tv-controls{position:fixed;right:16px;top:16px;padding:0;transition:opacity .12s;opacity:0}
+@media(hover:hover) and (pointer:fine){#secMonitoria.mon-tv:not(.mon-mouse) .mon-tv-controls{opacity:0;pointer-events:none}#secMonitoria.mon-tv.mon-mouse .mon-tv-controls,#secMonitoria.mon-tv .mon-tv-controls:focus-within{opacity:1;pointer-events:auto}}
+.mon-update-row{display:flex;align-items:center;gap:5px;margin:4px 0 10px}
+#monFilterToggle{display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid var(--border-soft);border-radius:6px;background:var(--surface-alt);color:var(--muted);cursor:pointer}
+#monFilterToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#monFilterPanel[hidden]{display:none!important}#monFilterPanel{margin:0 0 10px}
+#secMonitoria .mon-cards,#secMonitoria.mon-tv .mon-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:14px}
+#secMonitoria .mon-visit{padding:20px;min-height:220px}
+#secMonitoria .mon-visit h3{font-size:1.32rem}#secMonitoria .mon-visit small{font-size:.95rem}#secMonitoria .mon-visit p{font-size:1.05rem;margin:12px 0}
+#secMonitoria .mon-etapas>div{font-size:.85rem}#secMonitoria .mon-etapas span{width:18px;height:18px}#secMonitoria .q-progress-track{height:9px;margin-top:14px}
+@media(max-width:680px){#secMonitoria .mon-head{padding:16px 8px 54px}#secMonitoria .mon-brand img{width:34px;height:34px}#secMonitoria .mon-tv-controls{top:auto;bottom:8px;right:8px}#secMonitoria .mon-visit{padding:15px;min-height:190px}#secMonitoria .mon-visit h3{font-size:1.15rem}}
+@media(hover:none),(pointer:coarse){#secMonitoria.mon-tv .mon-tv-controls{opacity:1;pointer-events:auto}}
+</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1610,7 +1629,7 @@
       </div>
       <div class="card"><h2>Abas / Modelos Disponiveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
     </section>
-    <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2><div class="mon-live"><i></i> Acompanhamento operacional</div></div></div><div class="mon-tv-controls"><button id="monTVBtn" class="btn btn-secondary" onclick="alternarTV()">⛶ Tela cheia / sair</button></div></div><div id="monAtualizacao" aria-live="polite"></div><details class="mon-filtros"><summary>Filtros de busca</summary><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Pendente</option><option>Em atraso</option><option>Em validação</option><option>Em correção</option><option>Urgente</option><option>Aprovado</option><option>Finalizado</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></details><div id="monLista"></div></div></section>
+    <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2><div class="mon-live"><i></i> Acompanhamento operacional</div></div></div><div class="mon-tv-controls"><button id="monTVBtn" class="btn btn-secondary" onclick="alternarTV()">⛶ Tela cheia / sair</button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Pendente</option><option>Em atraso</option><option>Em validação</option><option>Em correção</option><option>Urgente</option><option>Aprovado</option><option>Finalizado</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
     <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
       <div class="card">
         <div class="card-header-flex"><div><h2>Configuracoes por Tecnico (Gestor)</h2><small style="color:var(--muted);">Abra o menu de fazendas de cada técnico para configurar o acesso.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">Salvar Configuracoes</button></div>
@@ -6334,6 +6353,6 @@ gerarCsvVisita=function(){abrirExportacaoCsv(modalDetalhesVisitaId)};
 
 </script>
 <script>
-(()=>{const el=document.getElementById('secMonitoria');document.getElementById('monLogo').src=document.querySelector('.header-viaverde-logo').src;let timer;el.addEventListener('mousemove',()=>{if(!el.classList.contains('mon-tv'))return;el.classList.add('mon-mouse');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('mon-mouse'),1800);});})();
+(()=>{const el=document.getElementById('secMonitoria');document.getElementById('monLogo').src=document.querySelector('.header-viaverde-logo').src;let timer;el.addEventListener('pointermove',e=>{if(!el.classList.contains('mon-tv')||e.pointerType==='touch')return;el.classList.add('mon-mouse');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('mon-mouse'),850);});document.addEventListener('fullscreenchange',()=>{clearTimeout(timer);el.classList.remove('mon-mouse');document.getElementById('monTVBtn').blur();});document.getElementById('monTVBtn').addEventListener('click',e=>e.currentTarget.blur());})();
 </script></body>
 </html>

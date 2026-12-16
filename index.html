@@ -1312,14 +1312,21 @@
         <div class="card-header-flex">
           <div><h2>Meus Agendamentos</h2><small style="color:var(--muted);">Visitas programadas pelo gestor. Clique em "Iniciar Visita" para preencher o checklist.</small></div>
         </div>
-        <details id="filtrosAgTec" class="filter-drawer-panel" style="margin-bottom:10px;">
-          <summary style="cursor:pointer;font-weight:700;">Filtros de Busca</summary>
-          <div class="grid-2" style="margin-top:10px;">
-            <div><label for="agTecUnidade">Unidade</label><select id="agTecUnidade" onchange="document.getElementById('agTecChecklist').value='';renderizarAgendamentosTecnico()"></select></div>
-            <div><label for="agTecChecklist">Checklist</label><select id="agTecChecklist" onchange="renderizarAgendamentosTecnico()"></select></div>
+        <div class="filter-collapse-bar">
+          <button id="btnFiltroAgTec" type="button" class="filter-collapse-btn" aria-expanded="false" aria-controls="filtrosAgTec" onclick="alternarFiltroAgTec()">
+            <span id="setaFiltroAgTec">▸</span>
+            <span>Filtros de Busca</span>
+            <span id="badgeFiltroAgTec" class="filter-active-pill hidden">Ativo</span>
+          </button>
+          <button type="button" class="btn-secondary btn-sm" onclick="limparFiltrosAgTec()">Limpar</button>
+        </div>
+        <div id="filtrosAgTec" class="filter-drawer-panel hidden">
+          <div style="font-weight:700; margin-bottom:8px;">Unidades / Checklists</div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div><label for="agTecUnidade">Filtrar por unidade</label><select id="agTecUnidade" onchange="document.getElementById('agTecChecklist').value='';renderizarAgendamentosTecnico()"><option value="">Todas as unidades</option></select></div>
+            <div><label for="agTecChecklist">Filtrar por checklist</label><select id="agTecChecklist" disabled onchange="renderizarAgendamentosTecnico()"><option value="">Todos os checklists</option></select></div>
           </div>
-          <button type="button" class="btn-secondary btn-sm" style="margin-top:8px;" onclick="document.getElementById('agTecUnidade').value='';document.getElementById('agTecChecklist').value='';renderizarAgendamentosTecnico()">Limpar</button>
-        </details>
+        </div>
         <button id="agTecVerTodos" type="button" class="btn btn-secondary btn-full" aria-expanded="false" onclick="agTecListaAberta=!agTecListaAberta;renderizarAgendamentosTecnico()">Ver todos (0)</button>
         <div id="listaAgendamentosTecnico" class="file-list hidden"></div>
       </div>
@@ -2979,6 +2986,18 @@
     renderizarAgendamentosTecnico();
     renderizarAgendamentosGestor();
   }
+  function alternarFiltroAgTec(aberto) {
+    const painel = document.getElementById("filtrosAgTec");
+    const mostrar = typeof aberto === "boolean" ? aberto : painel.classList.contains("hidden");
+    painel.classList.toggle("hidden", !mostrar);
+    document.getElementById("setaFiltroAgTec").textContent = mostrar ? "▾" : "▸";
+    document.getElementById("btnFiltroAgTec").setAttribute("aria-expanded", String(mostrar));
+  }
+  function limparFiltrosAgTec() {
+    document.getElementById("agTecUnidade").value = "";
+    document.getElementById("agTecChecklist").value = "";
+    renderizarAgendamentosTecnico();
+  }
   function renderizarAgendamentosTecnico() {
     atualizarBadgeAgendamentosTecnico();
     const el = document.getElementById("listaAgendamentosTecnico");
@@ -3016,6 +3035,10 @@
     opcoes(checklist, modelos, "Todos os checklists");
     checklist.disabled = !u;
     const c = u ? checklist.value : "";
+    const ativos = Number(Boolean(u)) + Number(Boolean(c));
+    const badge = document.getElementById("badgeFiltroAgTec");
+    badge.classList.toggle("hidden", !ativos);
+    badge.textContent = `${ativos} filtro(s)`;
     const aceita = a => (!u || chave(a.fazenda)===u) && (!c || modelosAg(a).some(n=>chave(n)===c));
     pendentes = pendentes.filter(aceita); realizados = realizados.filter(aceita);
     const botao = document.getElementById("agTecVerTodos");
@@ -4180,7 +4203,8 @@
   }
   function sairGeral() {
     agTecListaAberta = false;
-    document.getElementById("filtrosAgTec").open = false;
+    alternarFiltroAgTec(false);
+    document.getElementById("badgeFiltroAgTec").classList.add("hidden");
     document.getElementById("agTecUnidade").value = "";
     document.getElementById("agTecChecklist").value = "";
     agendamentoTecnicoAbertoId = null;

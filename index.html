@@ -804,6 +804,11 @@
       .header-title.header-viaverde .header-checklist { font-size: 0.96rem; }
       .header-title.header-viaverde .header-viaverde-logo { width: 28px; height: 28px; flex-basis: 28px; }
     }
+
+    /* Simbolo institucional no banner inicial */
+    .home-hero-banner .home-hero-brand { position: absolute; top: 10px; right: 12px; width: 23px; height: 23px; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; z-index: 1; pointer-events: none; }
+    .home-hero-banner .home-hero-title { padding-right: 32px; overflow-wrap: anywhere; }
+    @media (max-width: 680px) { .home-hero-banner .home-hero-brand { width: 20px; height: 20px; top: 9px; right: 10px; } }
 </style>
 </head>
 <body>
@@ -1056,6 +1061,7 @@
   <main class="main-content">
     <section id="secInicio" class="hidden">
       <div class="home-hero-banner" style="margin-bottom:6px;">
+        <img class="home-hero-brand" alt="" aria-hidden="true" src="data:image/png;base64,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" />
         <h2 id="homeBoasVindasTitulo" class="home-hero-title">Checklist Viaverde</h2>
         <p id="homeBoasVindasSub" class="home-hero-sub">Confira as ultimas atualizacoes do aplicativo, informativos da equipe e o resumo das suas atividades antes de ir a campo.</p>
         <div class="home-hero-actions">
@@ -3399,7 +3405,7 @@
         par.forEach(({png},j)=>{const x=margin+j*(w+4);doc.setFillColor(235,235,235);doc.roundedRect(x,y,w,altura,1,1,"F");if(png?.dataUrl){const r=Math.min(w/png.width,altura/png.height);doc.addImage(png.dataUrl,"PNG",x+(w-png.width*r)/2,y+(altura-png.height*r)/2,png.width*r,png.height*r);}else{doc.setFontSize(9);doc.setTextColor(80,80,80);doc.text("Imagem indisponível",x+3,y+10);}});y+=altura+2;
         par.forEach(({leg})=>bloco("Legenda",leg));
       }
-    } else if(!incluirMidias) bloco("Fotos", "Evidências fotográficas disponíveis na pasta fotos_png do ZIP.");
+    } else if(!incluirMidias) bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
     secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
     garantirEspaco(55); secao("Geral");
     if(assUrl){const png=await converterDataUrlParaPng(assUrl);if(png?.dataUrl){const r=Math.min(85/png.width,25/png.height);doc.addImage(png.dataUrl,"PNG",margin,y,png.width*r,png.height*r);}}
@@ -3435,109 +3441,55 @@
   }
 
   function gerarCsvVisita() {
-    if (!modalDetalhesVisitaId) return;
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
-    if (!visita) return;
-
-    const nota = obterNotaVisita(visita);
-    const nomeTec = resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor);
-    const produtorNome = `${visita.entrevistado_nome || "-"}${visita.entrevistado_cargo ? ` (${visita.entrevistado_cargo})` : ""}`;
-    const listaPlanos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
-
-    const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis
-      .filter(r => {
-        if (!r) return false;
-        const perg = String(r.pergunta || "").trim();
-        const st = String(r.status || "").trim();
-        if (!perg || perg.startsWith("__") || st.startsWith("data:image/")) return false;
-        return true;
-      });
-
-    const escCsv = (val) => `"${String(val ?? "").replace(/\r?\n/g, " ").replace(/"/g, '""').trim()}"`;
-    const linhas = [
-      ["Fazenda / Propriedade", visita.fazenda || "-"].map(escCsv).join(","),
-      ["Data / Hora", formatarDataHoraCurta(visita.data_hora_visita)].map(escCsv).join(","),
-      ["Tecnico Responsavel", nomeTec].map(escCsv).join(","),
-      ["Produtor / Entrevistado", produtorNome].map(escCsv).join(","),
-      ["Nota Final (0-100)", `${nota} pts`].map(escCsv).join(","),
-      ["Observacoes Gerais", visita.observacoes || "Sem observacoes"].map(escCsv).join(","),
-      "",
-      ["Item", "Pergunta", "Resposta", "Comentario", "Plano de Acao"].map(escCsv).join(",")
-    ];
-
-    listaResp.forEach((r, idx) => {
-      const pl = listaPlanos.find(p => p.item === r.pergunta);
-      const planoTexto = pl?.acao
-        ? `${pl.acao}${pl.responsavel ? ` (Resp.: ${pl.responsavel})` : ""}${pl.prazo ? ` - Prazo: ${pl.prazo}` : ""}`
-        : "-";
-      linhas.push([
-        idx + 1,
-        r.pergunta || `Item ${idx + 1}`,
-        r.status || "-",
-        r.nota || "-",
-        planoTexto
-      ].map(escCsv).join(","));
+    if (!modalDetalhesVisitaId || !visita) return;
+    const modelo = obterTodosModelos().find(m => String(m.id) === String(visita.modelo_id));
+    const planos = Array.isArray(visita.planos_acao) ? visita.planos_acao : [];
+    const respostas = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis.filter(r => r && r.pergunta && !String(r.pergunta).startsWith("__"));
+    const fotos = extrairImagensVisita(visita);
+    const cab = ["ID da visita","Unidade","Checklist","Data e hora","Técnico","Produtor","Cargo","GPS","Status da visita","Pontuação","Observações gerais","Total de fotos","Nº","Área","Pergunta","Resposta","Observação da pergunta","Plano de ação","Responsável","Prazo"];
+    const dados = [visita.id_visita || visita.id, visita.fazenda, visita.modelo_nome || modelo?.nome, formatarDataHoraCurta(visita.data_hora_visita), resolverNomeTecnicoExibicao(visita.tecnico_ou_produtor), visita.entrevistado_nome, visita.entrevistado_cargo, obterGpsFormatadoVisita(visita).texto, visita.status || "Pendente", obterNotaVisita(visita), visita.observacoes, fotos.length];
+    const esc = v => { let t = String(v ?? ""); if (/^\s*[=+@-]/.test(t) && !/^-?\d+(?:[.,]\d+)?$/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const linhas = [cab];
+    respostas.forEach((r,i) => {
+      const item = modelo?.itens?.find(it => it.texto === r.pergunta);
+      const ps = planos.filter(p => p.item === r.pergunta);
+      linhas.push([...dados,i+1,r.area || item?.area || "",r.pergunta,r.status ?? "",r.nota || "",ps.map(p=>p.acao || "").join(" | "),ps.map(p=>p.responsavel || "").join(" | "),ps.map(p=>p.prazo || "").join(" | ")]);
     });
-
-    const csvBlob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(csvBlob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `checklist_${String(visita.fazenda || "visita").replace(/[^a-zA-Z0-9_-]+/g, "_")}_${String(visita.id_visita || Date.now())}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    mostrarToast("Arquivo CSV organizado baixado!");
+    if (!respostas.length) linhas.push([...dados,...Array(8).fill("")]);
+    const blob = new Blob(["\uFEFF" + linhas.map(l=>l.map(esc).join(";")).join("\r\n")], {type:"text/csv;charset=utf-8;"});
+    baixarExportacaoVisita(blob, `checklist_${nomeSeguroExportacao(visita.fazenda)}_${nomeSeguroExportacao(visita.id_visita || visita.id)}.csv`);
+    mostrarToast("CSV exportado com sucesso!");
   }
-
+  function nomeSeguroExportacao(v) { return String(v || "visita").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g,"_"); }
+  function baixarExportacaoVisita(blob,nome) {
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
   async function extrairMidiaZipESemMidiaPdf() {
-    if (!modalDetalhesVisitaId) return;
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
-    if (!visita) return;
-    const imagens = extrairImagensVisita(visita);
-
-    if (typeof JSZip === "undefined") {
-      mostrarToast("Biblioteca ZIP indisponivel no momento.");
-      return;
-    }
-
-    mostrarToast("Gerando pacote ZIP (PNGs + PDF sem midias)...");
-    const zip = new JSZip();
-    const pastaFotos = zip.folder("fotos_png");
-    const manifesto = [];
-    const slugFazenda = String(visita.fazenda || "visita").replace(/[^a-zA-Z0-9_-]+/g, "_");
-    const idVisitaStr = String(visita.id_visita || Date.now());
-
-    for (let i = 0; i < imagens.length; i++) {
-      const im = imagens[i];
-      const legenda = im.legenda || `Foto ${i + 1}`;
-      const nomeSeg = `foto_${String(i + 1).padStart(2, "0")}_${String(legenda).slice(0, 32).replace(/[^a-zA-Z0-9_-]+/g, "_") || "evidencia"}.png`;
-      manifesto.push(`${i + 1}. ${nomeSeg} — Legenda: ${legenda}`);
-      const png = await converterDataUrlParaPng(im.src);
-      if (png && png.base64) {
-        pastaFotos.file(nomeSeg, png.base64, { base64: true });
+    if (!modalDetalhesVisitaId || !visita) return;
+    if (typeof JSZip === "undefined") return mostrarToast("Biblioteca ZIP indisponível.");
+    mostrarToast("Preparando PDF e fotos PNG...");
+    try {
+      const zip = new JSZip(), pasta = zip.folder("Fotos"), imagens = extrairImagensVisita(visita), manifesto = [];
+      let total = 0;
+      for (let i=0;i<imagens.length;i++) {
+        const im=imagens[i], nome=`Foto_${String(i+1).padStart(3,"0")}.png`;
+        const png=await converterDataUrlParaPng(im.src);
+        if (png?.dataUrl?.startsWith("data:image/png;base64,") && png.base64?.startsWith("iVBORw0KGgo")) {
+          pasta.file(nome,png.base64,{base64:true}); total++;
+          manifesto.push(`${nome} - ${im.legenda || "Sem legenda"}`);
+        } else manifesto.push(`${nome} - NÃO EXPORTADA (imagem indisponível) - ${im.legenda || ""}`);
       }
-    }
-
-    const pdfSemMidia = await construirDocumentoPdfVisita(visita, false);
-    if (pdfSemMidia) {
-      const pdfArrayBuffer = pdfSemMidia.output("arraybuffer");
-      zip.file(`relatorio_sem_midia_${slugFazenda}_${idVisitaStr}.pdf`, pdfArrayBuffer);
-    }
-
-    zip.file(
-      "LEGENDAS_FOTOS.txt",
-      `Visita: ${visita.fazenda || "-"}\r\nID: ${idVisitaStr}\r\nData: ${formatarDataHoraCurta(visita.data_hora_visita)}\r\nProdutor: ${visita.entrevistado_nome || "-"} (${visita.entrevistado_cargo || "-"})\r\nTotal de midias (PNG): ${imagens.length}\r\n\r\n` +
-      (manifesto.length ? manifesto.join("\r\n") : "Nenhuma foto anexada nesta visita.")
-    );
-
-    const zipBlob = await zip.generateAsync({ type: "blob" });
-    const url = URL.createObjectURL(zipBlob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `pacote_midias_${slugFazenda}_${idVisitaStr}.zip`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    mostrarToast("ZIP baixado (imagens PNG + PDF sem midias)!");
+      const pdf=await construirDocumentoPdfVisita(visita,false);
+      if (!pdf) throw new Error("PDF indisponível");
+      zip.file("Relatorio_Sem_Fotos.pdf",pdf.output("arraybuffer"));
+      zip.file("LEGENDAS_FOTOS.txt",`Fotos exportadas: ${total}/${imagens.length}\r\n`+manifesto.join("\r\n"));
+      baixarExportacaoVisita(await zip.generateAsync({type:"blob"}),`Visita_${nomeSeguroExportacao(visita.fazenda)}_${nomeSeguroExportacao(visita.id_visita || visita.id)}.zip`);
+      mostrarToast(total===imagens.length ? "ZIP exportado com sucesso!" : `ZIP exportado: ${total}/${imagens.length} fotos disponíveis.`);
+    } catch(e) { console.error(e); mostrarToast("Não foi possível gerar o ZIP. Tente novamente."); }
   }
 
   /* CARGOS, MODELOS E HISTORICO */
@@ -5606,12 +5558,12 @@
       const id = String(v.id_visita || v.id), nota = obterNotaVisita(v), imgs = extrairImagensVisita(v), st = v.status || "Pendente";
       const mapaExc = lerMapaVisitasExcluidas();
       const motivoExc = v.motivo_exclusao || mapaExc[id]?.motivo || "";
-      const boxCorr = correcaoAbertaId === id ? `<div class="corr-box"><input id="motivoCorr_${escapeHtml(id)}" type="text" placeholder="Motivo da devolucao..." /><div class="action-group"><button type="button" class="btn-warn btn-sm" onclick="confirmarCorrecao('${escapeAttrJs(id)}')">Enviar Devolucao</button><button type="button" class="btn-secondary btn-sm" onclick="correcaoAbertaId=null;renderizarTabela();">Cancelar</button></div></div>` : "";
+      const boxCorr = st !== "Concluido" && correcaoAbertaId === id ? `<div class="corr-box"><input id="motivoCorr_${escapeHtml(id)}" type="text" placeholder="Motivo da devolucao..." /><div class="action-group"><button type="button" class="btn-warn btn-sm" onclick="confirmarCorrecao('${escapeAttrJs(id)}')">Enviar Devolucao</button><button type="button" class="btn-secondary btn-sm" onclick="correcaoAbertaId=null;renderizarTabela();">Cancelar</button></div></div>` : "";
       let acoesHtml = "";
       if (st === "Excluida") {
         acoesHtml = `<div class="action-group"><button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoVisitaGestor('${escapeAttrJs(id)}')">Reverter</button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button></div>`;
       } else {
-        acoesHtml = `<div class="action-group">${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Concluir</button>` : ""}<button type="button" class="btn-acao-correcao btn-sm" onclick="correcaoAbertaId='${escapeAttrJs(id)}';renderizarTabela();">Correcao</button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button><button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Apagar</button></div>${boxCorr}`;
+        acoesHtml = `<div class="action-group">${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Concluir</button>` : ""}${st !== "Concluido" ? `<button type="button" class="btn-acao-correcao btn-sm" onclick="correcaoAbertaId='${escapeAttrJs(id)}';renderizarTabela();">Correcao</button>` : ""}<button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button><button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Apagar</button></div>${boxCorr}`;
       }
       return `<tr>
         <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>

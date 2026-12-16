@@ -823,6 +823,14 @@
     .ag-tec-summary {display:grid;gap:7px;margin-top:0;font-size:.82rem;overflow-wrap:anywhere;min-width:0;}
     @media(max-width:680px){.ag-tec-actions button{min-height:44px;}.ag-tec-heading{flex-wrap:wrap;}}
 
+
+    #secCampo .campo-titulo-wrap { flex:1 1 180px; min-width:0; }
+    #secCampo .campo-titulo-linha { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    #secCampo #tituloModeloCampo { min-width:0; overflow-wrap:anywhere; }
+    #secCampo #contadorRespondidasBadge { flex-shrink:0; white-space:nowrap; }
+    #secCampo #resumoUnidadeTravada { padding:7px 10px; font-size:.78rem; overflow-wrap:anywhere; }
+    #secCampo #resumoUnidadeTravada small { color:var(--muted); }
+    @media(max-width:680px) { #secCampo .card-header-flex > .action-group { width:auto; flex:0 0 auto; } }
 </style>
 
 <style>
@@ -1163,17 +1171,17 @@
     <section id="secCampo" class="hidden">
       <div class="card campo-card-shell">
         <div class="card-header-flex">
-          <div><h2 id="tituloModeloCampo">Visita Tecnica - Pecuaria</h2><small id="resumoEtapaSub" style="color:var(--muted);">Etapa 1 de 3 • Propriedade, produtor e GPS</small></div>
+          <div class="campo-titulo-wrap"><div class="campo-titulo-linha"><h2 id="tituloModeloCampo">Visita Tecnica - Pecuaria</h2><span id="contadorRespondidasBadge" class="badge" style="background:#f1f5f9; color:var(--text-soft); border-color:var(--border);">0/11</span></div><small id="resumoEtapaSub" style="color:var(--muted);">Etapa 1 de 3 • Propriedade, produtor e GPS</small></div>
           <div class="action-group">
             <span id="notaAoVivoBadge" class="badge online">0 / 100 pts</span>
-            <span id="contadorRespondidasBadge" class="badge" style="background:#f1f5f9; color:var(--text-soft); border-color:var(--border);">0/11</span>
+            
           </div>
         </div>
         <div id="bannerAgendamentoAtivo" class="agendamento-banner hidden">
           <div><strong>Visita Agendada:</strong> <span id="bannerAgendamentoTexto">-</span></div>
           <button type="button" class="btn-secondary btn-sm" onclick="desvincularAgendamentoAtivo()">Desvincular</button>
         </div>
-        <div class="campo-field-block" style="margin-bottom:12px;"><h3>Unidade e Checklists</h3><label for="selectUnidadeCampo">Unidade</label><select id="selectUnidadeCampo" onchange="selecionarUnidadeCampo(this.value)"></select><label for="selectModeloCampo" style="margin-top:10px;">Checklist</label><select id="selectModeloCampo" onchange="selecionarModeloChecklist(this.value)"></select><small id="avisoUnidadeChecklist" style="display:block;margin-top:6px;color:var(--muted);"></small></div>
+        <div id="resumoUnidadeTravada" class="campo-field-block hidden" style="margin-bottom:12px;"><small><strong>Unidade e Checklists</strong> · &#128274;</small><div id="nomeUnidadeTravada"></div></div><div id="selecaoUnidadeChecklist" class="campo-field-block" style="margin-bottom:12px;"><h3>Unidade e Checklists</h3><label for="selectUnidadeCampo">Unidade</label><select id="selectUnidadeCampo" onchange="selecionarUnidadeCampo(this.value)"></select><label for="selectModeloCampo" style="margin-top:10px;">Checklist</label><select id="selectModeloCampo" onchange="selecionarModeloChecklist(this.value)"></select><small id="avisoUnidadeChecklist" style="display:block;margin-top:6px;color:var(--muted);"></small></div>
         <div class="stepper-bar">
           <button type="button" id="btnEtapa1" class="step-btn active" onclick="irParaEtapaCampo(1)"><span class="step-num">Etapa 1</span><span>Dados</span></button>
           <button type="button" id="btnEtapa2" class="step-btn locked" onclick="irParaEtapaCampo(2)"><span class="step-num">Etapa 2</span><span>Perguntas</span></button>
@@ -1183,7 +1191,7 @@
           <div class="campo-section-grid">
             <div class="campo-field-block"><label>Tecnico Responsavel</label><input id="tecnico" type="text" readonly /><small id="tecnicoSessaoInfo" hidden style="display:none !important;"></small></div>
             <div class="campo-field-block">
-              <label id="labelFazendaCampo">Unidade / Fazenda / Produtor *</label>
+              <label id="labelFazendaCampo">Unidade *</label>
               <input id="fazenda" type="text" oninput="onAlterarDadosEtapa1()" onblur="salvarFazendaAutomatica()" />
               <div id="fazendaPickerRow" class="fazenda-picker-row">
                 <select id="selectFazendaCampo" onfocus="sincronizarFazendasGlobaisNuvem(true)" onchange="selecionarFazendaSalva(this.value)"><option value="">Fazendas salvas</option></select>
@@ -3672,6 +3680,7 @@
       (unidadesCampo().some(f => f.toLowerCase() === faz.toLowerCase())));
   }
   function selecionarUnidadeCampo(valor) {
+    if (etapaCampoAtual > 1) return;
     const campo = document.getElementById("fazenda");
     if (valor && !unidadesCampo().some(f => f.toLowerCase() === valor.toLowerCase())) { mostrarToast("Unidade não autorizada."); renderizarAbasModelos(); return; }
     if (valor === campo.value) return;
@@ -3702,9 +3711,11 @@
     sel.value = modeloAtivoId;
     sel.disabled = tecnico && !lista.length;
     document.getElementById("tituloModeloCampo").textContent = lista.some(m => m.id === modeloAtivoId) ? obterModeloAtivo().nome : "Novo Checklist";
+    atualizarSelecaoCampoCompacta();
   }
 
   function selecionarModeloChecklist(id) {
+    if (perfilLogado === "tecnico" && etapaCampoAtual > 1) return;
     if (id === modeloAtivoId) return;
     if (perfilLogado === "tecnico" && id && !obterModelosDaFazenda(document.getElementById("fazenda").value).some(m => m.id === id)) return;
     if (perfilLogado === "tecnico" && (Object.keys(respostas).length || assinaturaDesenhada || fotosAnexadas.length || Object.keys(fotosPerguntas).length || rascunhoAtivoId)) {
@@ -5021,9 +5032,20 @@
     }
     renderizarAbasModelos();
   }
+  function atualizarSelecaoCampoCompacta() {
+    const travado = etapaCampoAtual > 1;
+    document.getElementById("selecaoUnidadeChecklist").classList.toggle("hidden", travado);
+    document.getElementById("resumoUnidadeTravada").classList.toggle("hidden", !travado);
+    document.getElementById("nomeUnidadeTravada").textContent = document.getElementById("fazenda").value;
+    if (travado) {
+      document.getElementById("selectUnidadeCampo").disabled = true;
+      document.getElementById("selectModeloCampo").disabled = true;
+    }
+  }
   function irParaEtapaCampo(etapa) {
     if (etapa > 1 && !etapa1Completa()) { mostrarToast("Complete fazenda, produtor e GPS antes."); return; }
     etapaCampoAtual = etapa;
+    renderizarAbasModelos();
     [1, 2, 3].forEach(n => {
       document.getElementById(`etapaCampo${n}`)?.classList.toggle("hidden", n !== etapa);
       const b = document.getElementById(`btnEtapa${n}`);

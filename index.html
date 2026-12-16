@@ -830,7 +830,7 @@
     #secCampo #contadorRespondidasBadge { flex-shrink:0; white-space:nowrap; }
     #secCampo #resumoUnidadeTravada { padding:7px 10px; font-size:.78rem; overflow-wrap:anywhere; }
     #secCampo #resumoUnidadeTravada small { color:var(--muted); }
-    @media(max-width:680px) { #secCampo .card-header-flex > .action-group { width:auto; flex:0 0 auto; } }
+    @media(max-width:680px) { #secCampo .campo-titulo-wrap { flex: 1 1 100%; } #secCampo .card-header-flex > .action-group { width:100%; flex:0 0 100%; justify-content:flex-start; } }
 </style>
 
 <style>
@@ -1171,9 +1171,10 @@
     <section id="secCampo" class="hidden">
       <div class="card campo-card-shell">
         <div class="card-header-flex">
-          <div class="campo-titulo-wrap"><div class="campo-titulo-linha"><h2 id="tituloModeloCampo">Visita Tecnica - Pecuaria</h2><span id="contadorRespondidasBadge" class="badge" style="background:#f1f5f9; color:var(--text-soft); border-color:var(--border);">0/11</span></div><small id="resumoEtapaSub" style="color:var(--muted);">Etapa 1 de 3 • Propriedade, produtor e GPS</small></div>
+          <div class="campo-titulo-wrap"><div class="campo-titulo-linha"><h2 id="tituloModeloCampo">Visita Tecnica - Pecuaria</h2></div><small id="resumoEtapaSub" style="color:var(--muted);">Etapa 1 de 3 • Propriedade, produtor e GPS</small></div>
           <div class="action-group">
             <span id="notaAoVivoBadge" class="badge online">0 / 100 pts</span>
+            <span id="contadorRespondidasBadge" class="badge" style="background:#f1f5f9; color:var(--text-soft); border-color:var(--border);">0/11</span>
             
           </div>
         </div>

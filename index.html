@@ -361,7 +361,17 @@
     .encerrar-box { margin-top: 10px; padding: 12px; background: #fbeae8; border: 1px solid #ebb7b1; border-radius: 10px; }
     .foto-item-legenda { width: 100%; margin-top: 4px; font-size: 0.82rem; }
     .tec-config-card { border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; background: var(--surface-alt); margin-bottom: 10px; }
-    .fazenda-check-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .fazenda-check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 6px; margin-top: 8px; max-height: 280px; overflow-y: auto; padding: 4px; }
+    .fazenda-menu { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .fazenda-menu summary { display: flex; align-items: center; gap: 8px; padding: 12px; min-height: 44px; cursor: pointer; list-style: none; font-size: 0.85rem; font-weight: 700; color: var(--primary); }
+    .fazenda-menu summary::-webkit-details-marker { display: none; }
+    .fazenda-menu summary::after { content: "▾"; margin-left: auto; }
+    .fazenda-menu[open] summary::after { transform: rotate(180deg); }
+    .fazenda-menu[open] summary { border-bottom: 1px solid var(--border-soft); }
+    .fazenda-menu-body { padding: 8px; }
+    .fazenda-menu-count { color: var(--muted); font-size: 0.72rem; text-align: right; margin-left: auto; }
+    .fazenda-menu .fazenda-check-pill { width: 100%; min-height: 44px; text-align: left; border-radius: 9px; overflow-wrap: anywhere; }
+    @media (max-width: 680px) { .fazenda-check-grid { grid-template-columns: 1fr; max-height: 240px; } }
     .fazenda-check-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.8rem; font-weight: 600; color: var(--text-soft); cursor: pointer; user-select: none; transition: all 0.14s ease; }
     .fazenda-check-pill:hover { border-color: var(--primary); }
     .fazenda-check-pill.ativa { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 700; }
@@ -686,6 +696,37 @@
         width: 100%;
         min-height: 34px;
       }
+    }
+
+    /* Padrao responsivo das janelas modais */
+    @media (max-width: 900px) {
+      .modal-backdrop, #modalVerVisita.modal-backdrop {
+        align-items: center; justify-content: center;
+        background: rgba(36, 28, 21, 0.32);
+        padding: 12px;
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
+      .modal-backdrop > .modal-card, #modalVerVisita .modal-card {
+        width: 100%; min-width: 0; margin: 0;
+        max-height: 84vh; max-height: 84dvh;
+        border-radius: 16px; padding: 14px;
+        overflow-y: auto; overscroll-behavior: contain;
+        box-shadow: 0 12px 36px rgba(36, 28, 21, 0.16);
+      }
+      .modal-card .btn-fechar-x-redondo {
+        width: 28px; height: 28px; min-width: 28px;
+        box-shadow: 0 2px 6px rgba(185, 28, 28, 0.18);
+      }
+      .modal-card .btn-fechar-x-redondo svg { width: 13px; height: 13px; }
+      #modalChecklistsFazenda .modal-card > .card-header-flex,
+      .modal-card > .card-header-flex:has(> .btn-fechar-x-redondo),
+      .modal-detalhes-top {
+        display: flex; flex-direction: row; flex-wrap: nowrap;
+        align-items: flex-start; justify-content: space-between; gap: 10px;
+      }
+      #modalChecklistsFazenda .modal-card > .card-header-flex > div:first-child,
+      .modal-detalhes-top > h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      #modalChecklistsFazenda .modal-card > .card-header-flex .item-area-tag { display: inline-block; }
     }
   </style>
 </head>
@@ -1424,7 +1465,7 @@
     </section>
     <section id="secConfigTecnicos" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2>Configuracoes por Tecnico (Gestor)</h2><small style="color:var(--muted);">Clique nas fazendas abaixo de cada tecnico para permitir ou remover acesso.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">Salvar Configuracoes</button></div>
+        <div class="card-header-flex"><div><h2>Configuracoes por Tecnico (Gestor)</h2><small style="color:var(--muted);">Abra o menu de fazendas de cada técnico para configurar o acesso.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">Salvar Configuracoes</button></div>
         <div id="listaConfigTecnicos"></div>
       </div>
     </section>
@@ -1513,12 +1554,25 @@
   </div>
 </div>
 <div id="modalSeletorMapa" class="modal-backdrop hidden" onclick="if(event.target===this) fecharSeletorMapa()">
-      <div class="action-group" style="justify-content:flex-end;">
-        <button type="button" class="btn btn-secondary" onclick="fecharSeletorMapa()">Cancelar</button>
-        <button type="button" class="btn btn-primary" onclick="confirmarLocalizacaoMapa()">✓ Confirmar Localizacao</button>
-      </div>
+  <div class="modal-card" style="max-width:740px;">
+    <div class="card-header-flex" style="flex-wrap:nowrap;align-items:flex-start;">
+      <div><h2>Selecionar localização</h2><small style="color:var(--muted);">Toque no mapa ou arraste o pino.</small></div>
+      <button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" onclick="fecharSeletorMapa()">×</button>
+    </div>
+    <div class="mapa-busca-row">
+      <input id="inputBuscaMapa" type="search" placeholder="Buscar cidade ou endereço" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarEnderecoNoMapa();}" />
+      <button type="button" class="btn btn-secondary" onclick="buscarEnderecoNoMapa()">Buscar</button>
+      <button type="button" class="btn btn-secondary" onclick="centralizarMapaNoGpsAtual()">Meu GPS</button>
+    </div>
+    <div id="mapaSeletorCanvas" class="mapa-seletor-container" aria-label="Mapa interativo"></div>
+    <small id="mapaAviso" class="hidden" role="status" style="color:var(--warn);">Mapa indisponível. Verifique a conexão ou use o GPS.</small>
+    <div class="mapa-coords-bar"><span>Coordenadas</span><strong id="mapaCoordsPreview">—</strong></div>
+    <div class="action-group" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-secondary" onclick="fecharSeletorMapa()">Cancelar</button>
+      <button id="btnConfirmarMapa" type="button" class="btn btn-primary" disabled onclick="confirmarLocalizacaoMapa()">✓ Confirmar localização</button>
     </div>
   </div>
+</div>
 <div id="modalChecklistsFazenda" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalChecklistsFazenda()">
   <div class="modal-card" style="max-width:780px;">
     <div class="card-header-flex">
@@ -1605,7 +1659,7 @@
   const RASCUNHOS_KEY = "checklist_rascunhos_v5", RASCUNHOS_EXCLUIDOS_KEY = "checklist_rascunhos_excluidos_v5", MODELOS_CUSTOM_KEY = "checklist_modelos_custom_v5";
   const CONFIG_TECNICOS_KEY = "checklist_config_tecnicos_v5", SESSAO_KEY = "checklist_sessao_tecnico_v5", ASSINATURAS_CACHE_KEY = "checklist_assinaturas_cache_v5";
   const AGENDAMENTOS_KEY = "checklist_agendamentos_gestor_v5", AGENDAMENTOS_EXCLUIDOS_KEY = "checklist_agendamentos_excluidos_v5";
-  const AGENDAMENTOS_VISTOS_KEY = "checklist_agendamentos_vistos_v5", INTERVALO_AUTO_MS = 10000;
+  const AGENDAMENTOS_VISTOS_KEY = "checklist_agendamentos_vistos_v5", INTERVALO_AUTO_MS = 60000;
   const ID_REGISTRO_CATALOGO_FAZENDAS = "__CATALOGO_FAZENDAS_GLOBAIS__";
   const ID_REGISTRO_CATALOGO_AGENDAMENTOS = "__CATALOGO_AGENDAMENTOS_GLOBAIS__";
   const ID_REGISTRO_CATALOGO_VISITAS_EXCLUIDAS = "__CATALOGO_VISITAS_EXCLUIDAS__";
@@ -2897,6 +2951,11 @@
     btn.classList.toggle("ativa");
     const check = btn.querySelector(".pill-check-mark");
     if (check) check.textContent = btn.classList.contains("ativa") ? "✓" : "+";
+    btn.setAttribute("aria-pressed", String(btn.classList.contains("ativa")));
+    const card = btn.closest(".tec-config-card");
+    const count = card?.querySelector(".fazenda-menu-count");
+    const total = card?.querySelectorAll(".fazenda-check-pill.ativa").length || 0;
+    if (count) count.textContent = total ? `${total} selecionada(s)` : "Todas liberadas";
   }
   function renderizarConfigTecnicosGestor() {
     const el = document.getElementById("listaConfigTecnicos");
@@ -2910,7 +2969,7 @@
       const pillsHtml = todasFazendas.length
         ? todasFazendas.map(f => {
             const marcada = permitidasLower.includes(f.toLowerCase());
-            return `<button type="button" class="fazenda-check-pill ${marcada ? "ativa" : ""}" data-fazenda="${escapeHtml(f)}" onclick="alternarFazendaTecnicoPill(this)"><span class="pill-check-mark">${marcada ? "✓" : "+"}</span><span>${escapeHtml(f)}</span></button>`;
+            return `<button type="button" class="fazenda-check-pill ${marcada ? "ativa" : ""}" data-fazenda="${escapeHtml(f)}" aria-pressed="${marcada}" onclick="alternarFazendaTecnicoPill(this)"><span class="pill-check-mark">${marcada ? "✓" : "+"}</span><span>${escapeHtml(f)}</span></button>`;
           }).join("")
         : `<small style="color:var(--muted);">Cadastre fazendas na aba "Fazendas Globais" para selecionar aqui.</small>`;
 
@@ -2921,8 +2980,14 @@
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita nao realizada</span></label>
         </div>
         <div>
-          <label>Fazendas vinculadas (clique para selecionar; nenhuma marcada = acesso a todas)</label>
-          <div class="fazenda-check-grid">${pillsHtml}</div>
+          <label>Fazendas vinculadas</label>
+          <details class="fazenda-menu">
+            <summary><span>Selecionar fazendas</span><span class="fazenda-menu-count">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length ? `${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length} selecionada(s)` : "Todas liberadas"}</span></summary>
+            <div class="fazenda-menu-body">
+              <small style="color:var(--muted);">Nenhuma marcada = acesso a todas.</small>
+              <div class="fazenda-check-grid">${pillsHtml}</div>
+            </div>
+          </details>
         </div>
       </div>`;
     }).join("");
@@ -3957,8 +4022,7 @@
 
     const mesclado = {
       ...base,
-      ...(syncGlobal || {}),
-      ...(cache || {}),
+      ...(Number(cache?.atualizadoEmTs || 0) > Number(syncGlobal?.atualizadoEmTs || 0) ? { ...syncGlobal, ...cache } : { ...cache, ...syncGlobal }),
       id: k || base.id,
       id_visita: k || base.id_visita,
       historico_etapas: histMesclado
@@ -5154,6 +5218,8 @@
 
   /* SELETOR INTERATIVO DE LOCALIZACAO NO MAPA */
   let mapaSeletorInstancia = null;
+  let mapaSelecaoValida = false;
+  let mapaAbertura = 0;
   let mapaSeletorMarcador = null;
   let mapaSeletorDestino = "campo";
   let mapaCoordsSelecionadas = { lat: -20.9169, lon: -46.9836 };
@@ -5177,6 +5243,8 @@
   }
 
   function posicionarPinoNoMapa(lat, lon, ajustarZoom = false) {
+    mapaSelecaoValida = true;
+    document.getElementById("btnConfirmarMapa").disabled = false;
     atualizarPreviewCoordenadasMapa(lat, lon);
     if (!mapaSeletorInstancia || !mapaSeletorMarcador) return;
     mapaSeletorMarcador.setLatLng([lat, lon]);
@@ -5188,6 +5256,7 @@
   }
 
   function abrirSeletorMapa(destino = "campo") {
+    const abertura = ++mapaAbertura;
     mapaSeletorDestino = destino;
     const campoAlvo = destino === "edicao" ? document.getElementById("editGps") : document.getElementById("gps");
     const coordsAtuais = extrairLatLonDeTexto(campoAlvo?.value || "");
@@ -5195,13 +5264,18 @@
 
     document.getElementById("modalSeletorMapa").classList.remove("hidden");
     atualizarPreviewCoordenadasMapa(inicial.lat, inicial.lon);
+    mapaSelecaoValida = !!coordsAtuais;
+    document.getElementById("btnConfirmarMapa").disabled = !mapaSelecaoValida;
+    document.getElementById("mapaAviso").classList.add("hidden");
 
     if (typeof L === "undefined") {
+      document.getElementById("mapaAviso").classList.remove("hidden");
       mostrarToast("Mapa indisponivel offline. Digite ou use Capturar GPS.");
       return;
     }
 
     setTimeout(() => {
+      if (abertura !== mapaAbertura) return;
       if (!mapaSeletorInstancia) {
         mapaSeletorInstancia = L.map("mapaSeletorCanvas").setView([inicial.lat, inicial.lon], coordsAtuais ? 15 : 12);
 
@@ -5222,9 +5296,20 @@
           attribution: "&copy; OpenStreetMap &copy; CARTO"
         });
 
+        let errosMapa = 0;
+        const camadaReserva = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap contributors"});
+        camadaMapa.on("tileerror", () => {
+          if (++errosMapa >= 3 && mapaSeletorInstancia.hasLayer(camadaMapa)) {
+            mapaSeletorInstancia.removeLayer(camadaMapa);
+            camadaReserva.addTo(mapaSeletorInstancia);
+          }
+        });
+        camadaReserva.on("tileerror", () => document.getElementById("mapaAviso").classList.remove("hidden"));
+        camadaReserva.on("tileload", () => document.getElementById("mapaAviso").classList.add("hidden"));
         camadaMapa.addTo(mapaSeletorInstancia);
         L.control.layers({
           "Mapa (Ruas)": camadaMapa,
+          "OpenStreetMap": camadaReserva,
           "Satelite (Fazendas)": camadaSatelite,
           "Mapa Claro": camadaClaras
         }, null, { position: "topright" }).addTo(mapaSeletorInstancia);
@@ -5232,19 +5317,22 @@
         mapaSeletorMarcador = L.marker([inicial.lat, inicial.lon], { draggable: true }).addTo(mapaSeletorInstancia);
         mapaSeletorMarcador.on("dragend", () => {
           const pos = mapaSeletorMarcador.getLatLng();
-          atualizarPreviewCoordenadasMapa(pos.lat, pos.lng);
+          posicionarPinoNoMapa(pos.lat, pos.lng);
         });
         mapaSeletorInstancia.on("click", (e) => {
           posicionarPinoNoMapa(e.latlng.lat, e.latlng.lng, false);
         });
       } else {
         mapaSeletorInstancia.invalidateSize();
-        posicionarPinoNoMapa(inicial.lat, inicial.lon, true);
+        mapaSeletorMarcador.setLatLng([inicial.lat, inicial.lon]);
+        mapaSeletorInstancia.setView([inicial.lat, inicial.lon], coordsAtuais ? 15 : 12);
       }
 
+      requestAnimationFrame(() => { if (abertura === mapaAbertura) mapaSeletorInstancia.invalidateSize(); });
+      setTimeout(() => { if (abertura === mapaAbertura) mapaSeletorInstancia.invalidateSize(); }, 300);
       if (!coordsAtuais && navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-          (p) => posicionarPinoNoMapa(p.coords.latitude, p.coords.longitude, true),
+          (p) => { if (abertura === mapaAbertura && !mapaSelecaoValida) posicionarPinoNoMapa(p.coords.latitude, p.coords.longitude, true); },
           () => {},
           { enableHighAccuracy: true, timeout: 5000 }
         );
@@ -5253,6 +5341,7 @@
   }
 
   function fecharSeletorMapa() {
+    mapaAbertura++;
     document.getElementById("modalSeletorMapa").classList.add("hidden");
   }
 
@@ -5297,6 +5386,7 @@
   }
 
   function confirmarLocalizacaoMapa() {
+    if (!mapaSelecaoValida) return;
     const valorFormatado = `${mapaCoordsSelecionadas.lat.toFixed(6)}, ${mapaCoordsSelecionadas.lon.toFixed(6)}`;
     if (mapaSeletorDestino === "edicao") {
       const inpEdit = document.getElementById("editGps");
@@ -5326,7 +5416,7 @@
     if (sb) { sb.textContent = `Sincronizar (${fila.length})`; sb.classList.toggle("hidden", fila.length === 0); }
     if (cb) cb.classList.toggle("hidden", fila.length === 0);
   }
-  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarFila(true); });
+  window.addEventListener("online", () => { atualizarStatusRede(); sincronizarVisitasAutomaticamente(); });
   window.addEventListener("offline", atualizarStatusRede);
 
   async function finalizarVisitaNaoRealizada() {
@@ -5404,16 +5494,25 @@
       return r.ok && (!j || j.ok !== false);
     } catch { return false; }
   }
+  let filaEmSincronizacao = false;
+  async function enviarAlteracaoVisita(payload) {
+    const fila = lerFila(); fila.push(payload); salvarFila(fila);
+    await sincronizarFila(true);
+  }
   async function sincronizarFila(sil = true) {
-    const f = lerFila();
-    if (!f.length || !estaOnline()) return;
-    const rest = [];
-    for (const item of f) {
-      if (!await enviarParaNuvem(item)) rest.push(item);
-    }
-    salvarFila(rest);
-    if (!sil) mostrarToast(rest.length ? `${rest.length} item(ns) ainda pendentes.` : "Fila sincronizada!");
-    carregarVisitasNuvem(true);
+    if (filaEmSincronizacao || !estaOnline()) return;
+    filaEmSincronizacao = true;
+    try {
+      while (lerFila().length && estaOnline()) {
+        const item = lerFila()[0];
+        if (!await enviarParaNuvem(item)) break;
+        const atual = lerFila();
+        if (JSON.stringify(atual[0]) === JSON.stringify(item)) salvarFila(atual.slice(1));
+        else break;
+      }
+      if (!sil) mostrarToast(lerFila().length ? "Ainda existem itens pendentes." : "Fila sincronizada!");
+    } finally { filaEmSincronizacao = false; }
+    await carregarVisitasNuvem(true);
   }
   function limparFilaLocal() { salvarFila([]); mostrarToast("Fila local limpa."); }
   async function carregarVisitasNuvem(sil = true) {
@@ -5429,7 +5528,7 @@
         aplicarCatalogoSyncVisitasNuvem(json.visitas);
 
         const antMap = new Map(todasVisitas.map(v => [String(v.id_visita || v.id), v]));
-        const filaMap = new Map(lerFila().map(v => [String(v.id_visita || v.id), v]));
+        const filaMap = new Map(lerFila().filter(v => v.acao === "criar").map(v => [String(v.id_visita || v.id), v]));
         const nuvemMap = new Map();
 
         json.visitas
@@ -5446,7 +5545,7 @@
           });
 
         const nuvemIds = new Set(nuvemMap.keys());
-        const locaisPendentes = [...lerFila(), ...todasVisitas]
+        const locaisPendentes = [...lerFila().filter(v => v.acao === "criar"), ...todasVisitas]
           .filter(v => {
             const k = String(v.id_visita || v.id);
             return k && !ehRascunhoId(k) && !ehRegistroSistemaId(k) && !nuvemIds.has(k);
@@ -5466,7 +5565,14 @@
         salvarFazendasConsolidadasLocal([...lerListaStorageSeguro(FAZENDAS_KEY), ...todasVisitas.map(v => v.fazenda)]);
         atualizarSelectFazendas();
         atualizarDatalistFazendasModelo();
+        const campoMotivo = correcaoAbertaId ? document.getElementById(`motivoCorr_${correcaoAbertaId}`) : null;
+        const motivoDigitado = campoMotivo?.value;
+        const motivoFocado = campoMotivo && document.activeElement === campoMotivo;
         renderizarTabela();
+        if (motivoDigitado !== undefined) {
+          const campo = document.getElementById(`motivoCorr_${correcaoAbertaId}`);
+          if (campo) { campo.value = motivoDigitado; if (motivoFocado) campo.focus(); }
+        }
         if (abaAtiva === "inicio") renderizarTelaInicioNovidades();
         if (abaAtiva === "agendamentos_gestor") renderizarAgendamentosGestor();
         if (abaAtiva === "agendamentos_tecnico") renderizarAgendamentosTecnico();
@@ -5611,7 +5717,7 @@
     renderizarTabela();
     mostrarToast("Visita concluida!");
     publicarSyncVisitaGlobal(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
-    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "atualizar_status", id, id_visita: id, status: "Concluido", data_conclusao: agora, historico_etapas: h }) }).catch(() => {});
+    await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Concluido", data_conclusao: agora, historico_etapas: h });
   }
   async function confirmarCorrecao(id) {
     const m = (document.getElementById(`motivoCorr_${id}`)?.value || "").trim();
@@ -5624,7 +5730,7 @@
     renderizarTabela();
     mostrarToast("Devolvida para correcao!");
     publicarSyncVisitaGlobal(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
-    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "atualizar_status", id, id_visita: id, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h }) }).catch(() => {});
+    await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
   }
   function renderizarPlanosAcaoGestor() {
     const tb = document.getElementById("tabelaPlanosGestor"), bd = document.getElementById("badgeQtdPlanosGestor");
@@ -5824,10 +5930,21 @@
       planos_acao: listaPlanos,
       historico_etapas: hist
     });
-    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "editar_visita", id: vid, id_visita: vid, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist }) }).catch(() => {});
+    await enviarAlteracaoVisita({ acao: "editar_visita", id: vid, id_visita: vid, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist });
   }
 
   function mostrarToast(m) { const t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.classList.remove("hidden"); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add("hidden"), 2800); }
+
+  let cicloSyncVisitasAtivo = false;
+  async function sincronizarVisitasAutomaticamente() {
+    if (!perfilLogado || !estaOnline() || cicloSyncVisitasAtivo) return;
+    cicloSyncVisitasAtivo = true;
+    try {
+      await sincronizarFila(true);
+      await sincronizarAgendamentosNuvem(true);
+      if (perfilLogado === "tecnico") await sincronizarRascunhosNuvem(true);
+    } finally { cicloSyncVisitasAtivo = false; }
+  }
 
   /* INICIALIZACAO */
   window.addEventListener("DOMContentLoaded", () => {
@@ -5854,14 +5971,8 @@
       sincronizarAgendamentosNuvem(true);
       carregarVisitasNuvem(true);
     }
-    setInterval(() => {
-      if (estaOnline()) {
-        sincronizarFila(true);
-        sincronizarAgendamentosNuvem(true);
-        if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
-        if (perfilLogado) carregarVisitasNuvem(true);
-      }
-    }, INTERVALO_AUTO_MS);
+    setInterval(sincronizarVisitasAutomaticamente, INTERVALO_AUTO_MS);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarVisitasAutomaticamente(); });
   });
 
   /* BLOQUEIO DE ZOOM POR PINCA E DUPLO-TOQUE NO CELULAR (EXCETO NO MAPA) */

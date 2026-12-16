@@ -515,7 +515,7 @@
         font-size: 0.84rem;
       }
       #modalVerVisita .modal-detalhes-header { gap: 8px; margin-bottom: 10px; padding-bottom: 8px; }
-      #modalVerVisita #modalTituloVisita { font-size: 0.98rem; line-height: 1.25; }
+      #modalVerVisita #modalTituloVisita { font-size: 0.86rem; line-height: 1.25; }
       #modalVerVisita .detalhe-item { padding: 8px; margin-bottom: 6px; font-size: 0.8rem; }
       .modal-detalhes-acoes button { min-width: calc(50% - 4px); }
       .sig-canvas { height: 135px; }
@@ -1315,10 +1315,10 @@
           <div id="previewFotosGrid" class="file-list"></div>
           <div class="campo-field-block" style="margin-top:12px;"><label>Comentario / Observacoes Gerais</label><textarea id="observacoes" rows="3" placeholder="Recomendacoes finais da visita..."></textarea></div>
           <div class="campo-field-block" style="margin-top:12px;">
-            <div class="assinatura-expand-header"><label>Assinatura do Produtor / Entrevistado *</label><button type="button" class="btn-secondary btn-sm assinatura-expand-btn" aria-label="Ampliar assinatura" title="Ampliar assinatura" onclick="abrirAssinaturaAmpliada()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
+            <div class="assinatura-expand-header"><label>Assinatura *</label><button type="button" class="btn-secondary btn-sm assinatura-expand-btn" aria-label="Ampliar assinatura" title="Ampliar assinatura" onclick="abrirAssinaturaAmpliada()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
             <div class="sig-box">
               <canvas id="canvasAssinatura" class="sig-canvas"></canvas>
-              <div class="sig-legenda"><strong>Produtor:</strong> <span id="legendaAssinaturaProdutor">Nao informado</span> - <strong>Cargo:</strong> <span id="legendaAssinaturaCargo">Nao informado</span></div>
+              <div class="sig-legenda"><strong>Produtor/Entrevistado:</strong> <span id="legendaAssinaturaProdutor">Nao informado</span> - <strong>Cargo:</strong> <span id="legendaAssinaturaCargo">Nao informado</span></div>
               <div class="sig-footer">
                 <span id="statusAssinaturaLabel" style="font-size:0.78rem; color:var(--warn); font-weight:600;">Assine no quadro acima para liberar o envio.</span>
                 <div class="action-group">
@@ -1842,6 +1842,7 @@
   let abaAtiva = "inicio", modeloAtivoId = "", etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
   let agendamentoAtivoObj = null;
   let novidadesAppExpandido = false;
+  let novidadesTodasVisiveis = false;
   let guiaRapidoExpandido = false;
 
   function renderizarNovidadesApp() {
@@ -1852,7 +1853,7 @@
     if (seta) seta.classList.toggle("aberto", novidadesAppExpandido);
     if (btn) btn.setAttribute("aria-expanded", String(novidadesAppExpandido));
     if (!lista) return;
-    lista.innerHTML = NOVIDADES_SISTEMA.map(item => `
+    lista.innerHTML = NOVIDADES_SISTEMA.slice(0, novidadesTodasVisiveis ? 5 : 3).map(item => `
       <div class="update-item-card ${escapeHtml(item.classeCard || "")}">
         <div class="update-item-top">
           <span class="update-tag ${escapeHtml(item.tipo || "novo")}">${escapeHtml(item.tag || "Atualizacao")}</span>
@@ -1861,7 +1862,7 @@
         <h3 class="update-title">${escapeHtml(item.titulo || "")}</h3>
         <p class="update-desc">${escapeHtml(item.descricao || "")}</p>
       </div>
-    `).join("");
+    `).join("") + `<button type="button" class="btn btn-secondary btn-full" aria-expanded="${novidadesTodasVisiveis}" onclick="novidadesTodasVisiveis = !novidadesTodasVisiveis; renderizarNovidadesApp();">${novidadesTodasVisiveis ? "Mostrar menos" : "Ver todas as atualizações (5)"}</button>`;
   }
 
   function alternarNovidadesApp() {
@@ -1958,38 +1959,46 @@
 
   const NOVIDADES_SISTEMA = [
     {
-      tipo: "novo",
-      classeCard: "",
-      tag: "Novo Recurso",
-      data: "Versao Testes",
-      titulo: "Tela Inicial de Novidades e Resumo Diario",
-      descricao: "Agora ao entrar no aplicativo voce visualiza primeiro os avisos de atualizacao do sistema, informativos importantes e um painel rapido com seus agendamentos, rascunhos e devolucoes."
+        "tipo": "melhoria",
+        "classeCard": "tipo-info",
+        "tag": "Melhoria",
+        "data": "16/12/2026",
+        "titulo": "Novo banco de dados",
+        "descricao": "Estrutura de armazenamento reorganizada para facilitar a gestão e a recuperação das informações."
     },
     {
-      tipo: "melhoria",
-      classeCard: "tipo-info",
-      tag: "Melhoria",
-      data: "Sincronizacao",
-      titulo: "Agendamentos Integrados entre Gestor e Tecnico",
-      descricao: "Visitas agendadas pelo gestor aparecem com notificacao no perfil e preenchem automaticamente a fazenda e orientacoes ao clicar em Iniciar Visita."
+        "tipo": "melhoria",
+        "classeCard": "tipo-info",
+        "tag": "Melhoria",
+        "data": "16/12/2026",
+        "titulo": "Sincronização automática",
+        "descricao": "Atualização automática a cada minuto enquanto o aplicativo estiver aberto."
     },
     {
-      tipo: "novo",
-      classeCard: "",
-      tag: "Relatorios",
-      data: "Exportacao",
-      titulo: "Geracao de PDF Completo, CSV e Pacote ZIP de Midias",
-      descricao: "O gestor agora pode baixar o relatorio tecnico em PDF com fotos e assinatura, exportar planilha CSV organizada ou extrair todas as imagens em PNG junto com o PDF leve."
+        "tipo": "novo",
+        "classeCard": "",
+        "tag": "Novo Recurso",
+        "data": "16/12/2026",
+        "titulo": "Edição de checklists",
+        "descricao": "O gestor pode editar modelos existentes, perguntas, pesos e configurações."
     },
     {
-      tipo: "aviso",
-      classeCard: "tipo-alerta",
-      tag: "Informativo",
-      data: "GPS & Mapa",
-      titulo: "Localizacao GPS Clicavel no Google Maps",
-      descricao: "As coordenadas capturadas na Etapa 1 agora geram um link direto para abrir a localizacao exata da propriedade no Google Maps durante a revisao."
+        "tipo": "novo",
+        "classeCard": "",
+        "tag": "Novo Recurso",
+        "data": "16/12/2026",
+        "titulo": "Evidências fotográficas",
+        "descricao": "Fotos vinculadas às perguntas, com legendas obrigatórias e identificação nos relatórios."
+    },
+    {
+        "tipo": "novo",
+        "classeCard": "",
+        "tag": "Novo Recurso",
+        "data": "16/12/2026",
+        "titulo": "Assinatura ampliada",
+        "descricao": "Área de assinatura maior, disponível na vertical e na horizontal no celular."
     }
-  ];
+];
   let respostas = {}, planosAcao = {}, planosMeta = {}, notasPerguntas = {}, fotosPerguntas = {}, notaAbertaPorPergunta = {}, infoAbertaPorPergunta = {}, fotosAnexadas = [], todasVisitas = [];
   let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Pendente", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
   let filtroGestorAberto = false, filtroAcompAberto = false, filtroAgGestorAberto = false;

@@ -812,6 +812,17 @@
     .home-hero-banner .home-hero-brand { position: absolute; top: 10px; right: 12px; width: 23px; height: 23px; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; z-index: 1; pointer-events: none; }
     .home-hero-banner .home-hero-title { padding-right: 32px; overflow-wrap: anywhere; }
     @media (max-width: 680px) { .home-hero-banner .home-hero-brand { width: 20px; height: 20px; top: 9px; right: 10px; } }
+
+    #listaAgendamentosTecnico .ag-tec-card {display:grid;gap:8px;padding:12px;min-width:0;}
+    .ag-tec-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;}
+    .ag-tec-heading strong {min-width:0;overflow-wrap:anywhere;}
+    .ag-tec-date {font-size:.78rem;color:var(--muted);overflow-wrap:anywhere;}
+    .ag-tec-actions {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+    .ag-tec-actions button {min-height:40px;width:100%;white-space:normal;}
+    .ag-tec-actions button:only-child {grid-column:1/-1;}
+    .ag-tec-summary {display:grid;gap:7px;margin-top:0;font-size:.82rem;overflow-wrap:anywhere;min-width:0;}
+    @media(max-width:680px){.ag-tec-actions button{min-height:44px;}.ag-tec-heading{flex-wrap:wrap;}}
+
 </style>
 </head>
 <body>
@@ -1938,6 +1949,7 @@
   let filtroGestorAberto = false, filtroAcompAberto = false, filtroAgGestorAberto = false;
   let subAbaAgendamentosGestor = "ativos", filtroAgModoPeriodo = "mes_atual", filtroAgMesAnoSelecionado = "";
   let agendamentoResumoAbertoId = null;
+  let agendamentoTecnicoAbertoId = null;
   let atualizandoDados = false, correcaoAbertaId = null, pendenciaConclusao = null, visitaParaApagar = null, splashTimer = null, splashRetornoTimer = null, telaEnvioTravada = false;
   let editVisitaId = null, editModoPerfil = "tecnico", editItensModelo = [], editRespostas = {}, editPlanos = {}, editPlanosMeta = {}, editFotosNovas = [], modalDetalhesVisitaId = null;
   let editAssinaturaOriginal = "", editAssinaturaNova = "", editAssinaturaDesenhada = false, editAssinaturaModoCanvas = false;
@@ -2976,41 +2988,26 @@
       return;
     }
 
-    const htmlPendentes = pendentes.map(a => `
-      <div class="file-chip" style="border-left: 4px solid ${a.iniciado ? "#d97706" : "var(--primary)"};">
-        <div class="file-chip-top">
-          <div class="file-chip-info">
-            <span class="file-chip-icon" style="${a.iniciado ? "background:#fef3c7;color:#92400e;border-color:#fcd34d;" : ""}">${a.iniciado ? "INICIADO" : "AGENDADO"}</span>
-            <div class="file-chip-text">
-              <div class="file-chip-name">${escapeHtml(a.fazenda)}</div>
-              <div class="file-chip-size">
-                Inicio: <strong>${escapeHtml(formatarDataHoraCurta(a.inicio))}</strong>
-                ${a.fim ? ` • Fim: ${escapeHtml(formatarDataHoraCurta(a.fim))}` : ""}
-- ${escapeHtml(a.repeticao || "Sem repeticao")}
-              </div>
-              ${a.obs ? `<div style="font-size:0.78rem; color:#0369a1; margin-top:3px;"><strong>Orientacao:</strong> ${escapeHtml(a.obs)}</div>` : ""}
-            </div>
-          </div>
-          <button type="button" class="btn-primary btn-sm" onclick="iniciarChecklistDeAgendamento('${escapeAttrJs(a.id)}')">▶ ${a.iniciado ? "Continuar" : "Iniciar Visita"}</button>
-        </div>
-      </div>
-    `).join("");
-
-    const htmlRealizados = realizados.slice(0, 5).map(a => `
-      <div class="file-chip" style="opacity:0.86;">
-        <div class="file-chip-top">
-          <div class="file-chip-info">
-            <span class="file-chip-icon" style="background:#dcfce7;color:#166534;border-color:#86efac;">REALIZADO</span>
-            <div class="file-chip-text">
-              <div class="file-chip-name">${escapeHtml(a.fazenda)}</div>
-              <div class="file-chip-size">Agendado: ${escapeHtml(formatarDataHoraCurta(a.inicio))}${a.concluidoEm ? ` • Realizado em ${escapeHtml(a.concluidoEm)}` : ""}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `).join("");
-
-    el.innerHTML = htmlPendentes + (htmlRealizados ? `<div style="margin-top:10px; font-size:0.78rem; font-weight:700; color:var(--muted);">Concluidos Recentemente</div>${htmlRealizados}` : "");
+    const renderCard = (a, realizado) => {
+      const aberto = String(agendamentoTecnicoAbertoId) === String(a.id);
+      const status = realizado ? "REALIZADO" : a.iniciado ? "INICIADO" : "AGENDADO";
+      const cor = realizado ? "#166534" : a.iniciado ? "#92400e" : "var(--primary)";
+      const id = escapeAttrJs(a.id);
+      const visita = realizado && a.visitaId ? todasVisitas.find(v => String(v.id_visita || v.id) === String(a.visitaId) && !visitaFoiExcluida(v.id_visita || v.id)) : null;
+      return `<article class="file-chip ag-tec-card" style="border-left:4px solid ${cor};">
+        <div class="ag-tec-heading"><strong>${escapeHtml(a.fazenda)}</strong><span class="file-chip-icon" style="color:${cor}">${status}</span></div>
+        <div class="ag-tec-date">${escapeHtml(formatarDataHoraCurta(a.inicio))}${a.fim ? ` → ${escapeHtml(formatarDataHoraCurta(a.fim))}` : ""}</div>
+        <div class="ag-tec-actions"><button type="button" class="btn-secondary btn-sm" aria-expanded="${aberto}" onclick="alternarResumoAgendamentoTecnico('${id}')">${aberto ? "Ocultar ▴" : "Ver ▾"}</button>${realizado ? "" : `<button type="button" class="btn-primary btn-sm" onclick="iniciarChecklistDeAgendamento('${id}')">▶ ${a.iniciado ? "Continuar" : "Iniciar Visita"}</button>`}</div>
+        ${aberto ? `<div class="subcard-box ag-tec-summary"><strong>Resumo do agendamento</strong><div>Responsável: ${escapeHtml(a.tecnico || obterNomeTecnicoConectado())}</div><div>Repetição: ${escapeHtml(a.repeticao || "Sem repetição")}</div>${a.obs ? `<div><strong>Orientação:</strong> ${escapeHtml(a.obs)}</div>` : ""}${a.concluidoEm ? `<div>Realizado em: ${escapeHtml(a.concluidoEm)}</div>` : ""}${realizado ? (visita ? `<div>Nota: ${obterNotaVisita(visita)}/100 pts • ${extrairImagensVisita(visita).length} foto(s)</div><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(visita.id_visita || visita.id)}')">Detalhes da visita</button>` : `<div>Visita vinculada ainda não disponível.</div>`) : ""}</div>` : ""}
+      </article>`;
+    };
+    const htmlPendentes = pendentes.map(a => renderCard(a, false)).join("");
+    const htmlRealizados = realizados.slice(0, 5).map(a => renderCard(a, true)).join("");
+    el.innerHTML = htmlPendentes + (htmlRealizados ? `<div style="margin-top:10px; font-size:0.78rem; font-weight:700; color:var(--muted);">Concluídos recentemente</div>${htmlRealizados}` : "");
+  }
+  function alternarResumoAgendamentoTecnico(id) {
+    agendamentoTecnicoAbertoId = String(agendamentoTecnicoAbertoId) === String(id) ? null : String(id);
+    renderizarAgendamentosTecnico();
   }
 
   /* CONFIGURACOES POR TECNICO (FAZENDAS CLICAVEIS) */
@@ -4142,6 +4139,7 @@
     aplicarEstadoSessao();
   }
   function sairGeral() {
+    agendamentoTecnicoAbertoId = null;
     perfilLogado = ""; gestorUsuarioAtivo = ""; tecnicoUsuarioAtivo = ""; tecnicoUsuarioLogin = ""; tecnicoFazendaFixa = "";
     agendamentoAtivoObj = null;
     try { localStorage.removeItem(SESSAO_KEY); } catch {}

@@ -838,6 +838,10 @@
 #secCampo .item-tools .comment-icon-btn svg { width: 20px; height: 20px; }
 @media (max-width: 680px) { #secCampo .item-tools .comment-icon-btn { width: 44px; height: 44px; } }
 </style>
+<style>
+.assinatura-expand-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.assinatura-expand-header label{margin:0}.assinatura-expand-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;flex-shrink:0}
+#modalAssinaturaAmpliada{z-index:90;align-items:center;justify-content:center}#modalAssinaturaAmpliada .modal-card{width:min(96vw,850px);max-width:850px;max-height:90vh;max-height:90dvh;overflow:auto}#canvasAssinaturaAmpliada{width:100%;height:auto;aspect-ratio:260/88;min-height:0;background:white;touch-action:none}#modalAssinaturaAmpliada .sig-footer{display:flex;justify-content:flex-end;gap:8px}#modalAssinaturaAmpliada .sig-footer button{min-height:44px}#modalAssinaturaAmpliada .modal-detalhes-top{align-items:center}#modalAssinaturaAmpliada .btn-fechar-x-redondo svg{width:22px;height:22px}@media(max-width:680px){#modalAssinaturaAmpliada .sig-footer{display:grid;grid-template-columns:1fr 2fr}#modalAssinaturaAmpliada .modal-card{padding:12px}}
+</style>
 </head>
 <body>
 <header>
@@ -1301,7 +1305,7 @@
           <div id="previewFotosGrid" class="file-list"></div>
           <div class="campo-field-block" style="margin-top:12px;"><label>Comentario / Observacoes Gerais</label><textarea id="observacoes" rows="3" placeholder="Recomendacoes finais da visita..."></textarea></div>
           <div class="campo-field-block" style="margin-top:12px;">
-            <label>Assinatura do Produtor / Entrevistado *</label>
+            <div class="assinatura-expand-header"><label>Assinatura do Produtor / Entrevistado *</label><button type="button" class="btn-secondary btn-sm assinatura-expand-btn" aria-label="Ampliar assinatura" title="Ampliar assinatura" onclick="abrirAssinaturaAmpliada()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
             <div class="sig-box">
               <canvas id="canvasAssinatura" class="sig-canvas"></canvas>
               <div class="sig-legenda"><strong>Produtor:</strong> <span id="legendaAssinaturaProdutor">Nao informado</span> - <strong>Cargo:</strong> <span id="legendaAssinaturaCargo">Nao informado</span></div>
@@ -6165,6 +6169,19 @@
     if (!btn) return;
     btn.style.pointerEvents = "auto";
   }, { passive: true });
+</script>
+<div id="modalAssinaturaAmpliada" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloAssinaturaAmpliada">
+<div class="modal-card"><div class="modal-detalhes-top"><h2 id="tituloAssinaturaAmpliada">Assinatura ampliada</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Cancelar assinatura ampliada" onclick="fecharAssinaturaAmpliada()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p style="font-size:.82rem;color:var(--muted)">Assine abaixo. Se preferir, gire o celular na horizontal.</p><canvas id="canvasAssinaturaAmpliada" class="sig-canvas" width="1040" height="352" aria-label="Quadro de assinatura ampliado"></canvas><div class="sig-footer"><button type="button" class="btn btn-secondary" onclick="limparAssinaturaAmpliada()">Limpar</button><button id="btnConfirmarAssinaturaAmpliada" type="button" class="btn btn-primary" disabled onclick="confirmarAssinaturaAmpliada()">Confirmar assinatura</button></div></div></div>
+<script>
+let assinaturaAmpliadaTemTraco=false, assinaturaAmpliadaPointer=null, assinaturaAmpliadaVersao=0, assinaturaAmpliadaOverflow="";
+function limparAssinaturaAmpliada(){ assinaturaAmpliadaVersao++; const c=document.getElementById("canvasAssinaturaAmpliada"), ctx=c.getContext("2d"); ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);assinaturaAmpliadaTemTraco=false;assinaturaAmpliadaPointer=null;document.getElementById("btnConfirmarAssinaturaAmpliada").disabled=true; }
+function abrirAssinaturaAmpliada(){const m=document.getElementById("modalAssinaturaAmpliada"),c=document.getElementById("canvasAssinaturaAmpliada"),ctx=c.getContext("2d"),b=document.getElementById("btnConfirmarAssinaturaAmpliada");if(!m.classList.contains("hidden"))return;assinaturaAmpliadaOverflow=document.body.style.overflow;document.body.style.overflow="hidden";m.classList.remove("hidden");limparAssinaturaAmpliada();ctx.strokeStyle="#0f172a";ctx.lineWidth=6;ctx.lineCap="round";ctx.lineJoin="round";
+const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{if(assinaturaAmpliadaPointer!==null||e.button!==0)return;e.preventDefault();assinaturaAmpliadaVersao++;assinaturaAmpliadaPointer=e.pointerId;c.setPointerCapture(e.pointerId);const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();assinaturaAmpliadaTemTraco=true;b.disabled=false;};c.onpointermove=e=>{if(e.pointerId!==assinaturaAmpliadaPointer)return;e.preventDefault();ctx.lineTo(...pos(e));ctx.stroke();};c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===assinaturaAmpliadaPointer)assinaturaAmpliadaPointer=null;};
+if(assinaturaDesenhada&&assinaturaTecnicoDataUrl){const img=new Image(),v=assinaturaAmpliadaVersao;img.onload=()=>{if(v!==assinaturaAmpliadaVersao)return;ctx.drawImage(img,0,0,c.width,c.height);assinaturaAmpliadaTemTraco=true;b.disabled=false;};img.src=assinaturaTecnicoDataUrl;}}
+function fecharAssinaturaAmpliada(){const m=document.getElementById("modalAssinaturaAmpliada");if(m.classList.contains("hidden"))return;assinaturaAmpliadaVersao++;assinaturaAmpliadaPointer=null;m.classList.add("hidden");document.body.style.overflow=assinaturaAmpliadaOverflow;document.querySelector(".assinatura-expand-btn")?.focus();}
+function confirmarAssinaturaAmpliada(){if(!assinaturaAmpliadaTemTraco)return;const url=gerarDataUrlAssinaturaCompacta(document.getElementById("canvasAssinaturaAmpliada"));if(!url)return;historicoTracosAssinatura.push(assinaturaDesenhada?assinaturaTecnicoDataUrl:"");if(historicoTracosAssinatura.length>25)historicoTracosAssinatura.shift();assinaturaTecnicoDataUrl=url;assinaturaDesenhada=true;ASSINATURAS_MEMORIA.set("__rascunho_atual__",url);fecharAssinaturaAmpliada();inicializarCanvasAssinatura();}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("modalAssinaturaAmpliada").classList.contains("hidden")){e.preventDefault();fecharAssinaturaAmpliada();}});
 </script>
 </body>
 </html>

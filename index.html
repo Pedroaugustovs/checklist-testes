@@ -3127,39 +3127,41 @@
     if (!estado?.pendente || perfilLogado !== "gestor" || !estaOnline() || publicandoConfigTecnicos) return false;
     publicandoConfigTecnicos = true;
     try {
-      const texto = JSON.stringify({ ts: estado.ts, config: estado.config });
-      const id = CONFIG_TEC_PREFIX + estado.ts;
-      const ok = await enviarParaNuvem({ acao: "criar", id, id_visita: id,
-        modelo_nome: CONFIG_TEC_PREFIX, data_visita: new Date(estado.ts).toISOString().slice(0,10),
-        status: "Sistema", tecnico_ou_produtor: "Sistema", fazenda: CONFIG_TEC_PREFIX,
-        conformidade_pct: 0, respostas: [{ pergunta: "__config_tecnicos__", tipo: "sistema", peso: 0, status: texto }],
-        observacoes: texto, planos_acao: [], fotos: [] });
+      const ok = await enviarParaNuvem({ acao: "salvar_config_tecnicos", config: estado.config });
       if (ok && lerEstadoConfigTecnicos()?.ts === estado.ts) localStorage.setItem(CONFIG_TEC_SYNC_KEY, JSON.stringify({...estado, pendente:false}));
       return ok;
     } finally { publicandoConfigTecnicos = false; }
   }
-  function aplicarConfigTecnicosNuvem(visitas) {
-    let recente = null;
-    for (const v of visitas || []) {
-      if (!String(v.id_visita || v.id || "").toUpperCase().startsWith(CONFIG_TEC_PREFIX)) continue;
+  // A aba ConfigTecnicos e a fonte oficial; registros antigos nao a sobrescrevem.
+  function aplicarConfigTecnicosNuvem(visitas) {}
+  let consultaConfigTecnicos = null;
+  async function sincronizarConfigTecnicosDireto() {
+    if (!perfilLogado || !estaOnline()) return false;
+    if (consultaConfigTecnicos) return consultaConfigTecnicos;
+    const estadoInicial = lerEstadoConfigTecnicos();
+    if (estadoInicial?.pendente && perfilLogado === "gestor") return false;
+    consultaConfigTecnicos = (async () => {
       try {
-        const r = Array.isArray(v.respostas) ? v.respostas : JSON.parse(v.respostas || "[]");
-        const bruto = r.find(x => x.pergunta === "__config_tecnicos__")?.status || v.observacoes;
-        const d = typeof bruto === "string" ? JSON.parse(bruto) : bruto;
-        if (Number.isFinite(d?.ts) && d.config && typeof d.config === "object" && !Array.isArray(d.config) && (!recente || d.ts > recente.ts)) recente = d;
-      } catch {}
-    }
-    const local = lerEstadoConfigTecnicos();
-    if (!recente || recente.ts <= (local?.ts || 0) || local?.pendente) return;
-    localStorage.setItem(CONFIG_TECNICOS_KEY, JSON.stringify(recente.config));
-    localStorage.setItem(CONFIG_TEC_SYNC_KEY, JSON.stringify({...recente, pendente:false}));
-    if (perfilLogado === "tecnico") {
-      atualizarSelectFazendas();
-      if (abaAtiva === "campo" && etapaCampoAtual > 1 && !checklistCampoValido()) {
-        irParaEtapaCampo(1); mostrarToast("Permissões atualizadas. Consulte o gestor sobre esta unidade.");
-      }
-      if (abaAtiva === "campo" && etapaCampoAtual === 2) renderizarPerguntaUnica();
-    }
+        const r = await fetch(`${API_URL}?acao=listar_config_tecnicos&v=${Date.now()}`, {cache:"no-store"});
+        const j = await r.json();
+        if (!r.ok || j.status !== "ok" || !j.config || typeof j.config !== "object" || Array.isArray(j.config)) return false;
+        const atual = lerEstadoConfigTecnicos();
+        if (atual?.pendente && perfilLogado === "gestor" || atual?.ts !== estadoInicial?.ts) return false;
+        // Nao liberar todas as unidades por causa de uma aba ainda vazia.
+        if (!Object.keys(j.config).length) return false;
+        const config = Object.fromEntries(Object.entries(j.config).map(([k,v]) => [k.trim().toLowerCase(),v]));
+        localStorage.setItem(CONFIG_TECNICOS_KEY, JSON.stringify(config));
+        localStorage.setItem(CONFIG_TEC_SYNC_KEY, JSON.stringify({ts:Date.now(),config,pendente:false}));
+        if (perfilLogado === "tecnico") {
+          atualizarSelectFazendas();
+          if (abaAtiva === "campo" && etapaCampoAtual > 1 && !checklistCampoValido()) {
+            irParaEtapaCampo(1); mostrarToast("Permissões atualizadas. Consulte o gestor sobre esta unidade.");
+          }
+        }
+        return true;
+      } catch { return false; }
+    })();
+    try { return await consultaConfigTecnicos; } finally { consultaConfigTecnicos = null; }
   }
   function lerConfigTecnicos() {
     let salvo = {};
@@ -4191,6 +4193,7 @@
     document.getElementById("splashStatusTexto").textContent = "";
     document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Ola, ${obterNomeTecnicoConectado()}` : `Ola, ${gestorUsuarioAtivo}`;
     if (estaOnline()) {
+      sincronizarConfigTecnicosDireto();
       sincronizarFazendasGlobaisNuvem(true);
       sincronizarAgendamentosNuvem(true);
       if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
@@ -4886,8 +4889,9 @@
     if (tec) {
       const k = String(tec).trim().toLowerCase(), cfg = lerConfigTecnicos()[k];
       if (cfg && Array.isArray(cfg.fazendasPermitidas) && cfg.fazendasPermitidas.length > 0) {
-        const permLower = cfg.fazendasPermitidas.map(x => x.toLowerCase());
-        base = base.filter(f => permLower.includes(f.toLowerCase()));
+        const norm = x => String(x).trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const permLower = cfg.fazendasPermitidas.map(norm);
+        base = base.filter(f => permLower.includes(norm(f)));
       }
     }
     return base;
@@ -5049,6 +5053,7 @@
       renderizarTelaInicioNovidades();
     }
     if (aba === "campo") {
+      sincronizarConfigTecnicosDireto();
       renderizarAbasModelos();
       atualizarSelectFazendas();
       atualizarBannerAgendamentoAtivo();
@@ -5070,7 +5075,7 @@
     if (aba === "planos_gestor") renderizarPlanosAcaoGestor();
     if (aba === "fazendas_globais") { sincronizarFazendasGlobaisNuvem(true); renderizarFazendasGlobaisGestor(); }
     if (aba === "modelos") { atualizarDatalistFazendasModelo(); renderizarConstrutorModelo(); renderizarListaModelosExistentes(); }
-    if (aba === "config_tecnicos") { sincronizarFazendasGlobaisNuvem(true); renderizarConfigTecnicosGestor(); }
+    if (aba === "config_tecnicos") { sincronizarFazendasGlobaisNuvem(true); renderizarConfigTecnicosGestor(); sincronizarConfigTecnicosDireto().then(ok => { if (ok && abaAtiva === "config_tecnicos") renderizarConfigTecnicosGestor(); }); }
     rolarParaTopoTela();
   }
   function ciclarAbaMobile(dir) {
@@ -6142,6 +6147,7 @@
     cicloSyncVisitasAtivo = true;
     try {
       await publicarConfigTecnicosPendente();
+      await sincronizarConfigTecnicosDireto();
       await sincronizarFila(true);
       await sincronizarFazendasGlobaisNuvem(true);
       await sincronizarAgendamentosNuvem(true);
@@ -6171,6 +6177,7 @@
     if (restaurarSessaoTecnico()) aplicarEstadoSessao();
     else aplicarEstadoSessao();
     if (estaOnline()) {
+      sincronizarConfigTecnicosDireto();
       sincronizarFazendasGlobaisNuvem(true);
       sincronizarAgendamentosNuvem(true);
       carregarVisitasNuvem(true);

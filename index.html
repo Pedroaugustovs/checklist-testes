@@ -1332,10 +1332,10 @@
           <button type="button" class="btn-secondary btn-sm" onclick="limparFiltrosAcompanhamento()">Limpar</button>
         </div>
         <div id="painelFiltroAcompanhamento" class="filter-drawer-panel hidden">
-          <div id="filtroAcompanhamentoArea" class="grid-3" style="margin-bottom:10px;">
-            <div><label>Filtrar por Fazenda</label><select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)"><option value="">Todas as fazendas</option></select></div>
-            <div><label>Regiao / Grupo</label><input id="filtroAcompRegiao" type="text" placeholder="Ex.: Grupo I" oninput="renderizarVisaoAcompanhamento()" /></div>
-            <div><label>Buscar Fazenda ou Produtor</label><input id="filtroProdutorTexto" type="text" placeholder="Digite para filtrar..." oninput="renderizarVisaoAcompanhamento()" /></div>
+          <div style="font-weight:700; margin-bottom:8px;">Unidades / Checklists</div>
+          <div id="filtroAcompanhamentoArea" class="grid-2" style="margin-bottom:10px;">
+            <div><label for="selectProdutor">Filtrar por unidade</label><select id="selectProdutor" onchange="sincronizarFiltroProdutor(this.value)"><option value="">Todas as unidades</option></select></div>
+            <div><label for="filtroAcompChecklist">Filtrar por checklist</label><select id="filtroAcompChecklist" disabled onchange="renderizarVisaoAcompanhamento()"><option value="">Todos os checklists</option></select></div>
           </div>
           <div class="grid-2">
             <div><label>De (Data inicial)</label><input id="filtroAcompDe" type="date" onchange="renderizarVisaoAcompanhamento()" /></div>
@@ -1348,8 +1348,8 @@
           <div class="summary-box"><div id="qtdConcluidasProdutor" class="summary-num pill-ok">0</div><div id="lblResumoConcluidas" class="summary-lbl">Concluída(s)</div></div>
         </div>
         <div class="action-group" style="margin-bottom:12px;">
-          <button type="button" id="btnProdTodos" class="btn-primary btn-sm" onclick="definirFiltroProdutor('Todos')">Todas</button>
-          <button type="button" id="btnProdFila" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Pendente')">Enviado(s)</button>
+          <button type="button" id="btnProdTodos" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Todos')">Todas</button>
+          <button type="button" id="btnProdFila" class="btn-primary btn-sm" onclick="definirFiltroProdutor('Pendente')">Enviado(s)</button>
           <button type="button" id="btnProdCorrecao" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Em Correcao')">Devolvida(s)</button>
           <button type="button" id="btnProdConcluido" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Concluido')">Concluída(s)</button>
         </div>
@@ -1894,7 +1894,7 @@
     } else {
       if (idx === 1) mudarAba("agendamentos_tecnico");
       else if (idx === 2) mudarAba("rascunhos");
-      else { definirFiltroProdutor("Em Correcao"); mudarAba("acompanhamento"); }
+      else { mudarAba("acompanhamento"); definirFiltroProdutor("Em Correcao"); }
     }
   }
 
@@ -1933,7 +1933,7 @@
     }
   ];
   let respostas = {}, planosAcao = {}, planosMeta = {}, notasPerguntas = {}, fotosPerguntas = {}, notaAbertaPorPergunta = {}, infoAbertaPorPergunta = {}, fotosAnexadas = [], todasVisitas = [];
-  let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Todos", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
+  let fotoNaoRealizadaObj = null, perguntaAlvoFoto = null, filtroAtual = "Pendente", filtroProdutorAtual = "Pendente", mesAnoConcluidasSelecionado = "", mostrarTodosMesesConcluidas = false;
   let filtroGestorAberto = false, filtroAcompAberto = false, filtroAgGestorAberto = false;
   let subAbaAgendamentosGestor = "ativos", filtroAgModoPeriodo = "mes_atual", filtroAgMesAnoSelecionado = "";
   let agendamentoResumoAbertoId = null;
@@ -2010,7 +2010,7 @@
     if (seta) seta.textContent = filtroAcompAberto ? "▾" : "▸";
   }
   function atualizarBadgeFiltroAcompAtivo() {
-    const ativos = ["selectProdutor", "filtroAcompRegiao", "filtroProdutorTexto", "filtroAcompDe", "filtroAcompAte"]
+    const ativos = ["selectProdutor", "filtroAcompChecklist", "filtroAcompDe", "filtroAcompAte"]
       .filter(id => Boolean((document.getElementById(id)?.value || "").trim())).length;
     const pill = document.getElementById("badgeFiltroAcompAtivo");
     if (pill) {
@@ -2019,7 +2019,7 @@
     }
   }
   function limparFiltrosAcompanhamento() {
-    ["selectProdutor", "filtroAcompRegiao", "filtroProdutorTexto", "filtroAcompDe", "filtroAcompAte"].forEach(id => {
+    ["selectProdutor", "filtroAcompChecklist", "filtroAcompDe", "filtroAcompAte"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = "";
     });
@@ -4839,7 +4839,7 @@
       renderizarAgendamentosTecnico();
     }
     if (aba === "rascunhos") renderizarTabelaRascunhos();
-    if (aba === "acompanhamento") { renderizarVisaoAcompanhamento(); carregarVisitasNuvem(true); }
+    if (aba === "acompanhamento") { if (filtroAcompAberto) alternarFiltroAcompanhamento(); definirFiltroProdutor("Pendente"); carregarVisitasNuvem(true); }
     if (aba === "gestor") { renderizarTabela(); carregarVisitasNuvem(true); }
     if (aba === "agendamentos_gestor") {
       sincronizarFazendasGlobaisNuvem(true);
@@ -5644,31 +5644,43 @@
   }
   function definirFiltroProdutor(st) {
     filtroProdutorAtual = st;
+    if ((st === "Todos" || st === "Concluido") && filtroAcompAberto) alternarFiltroAcompanhamento();
     ["btnProdTodos", "btnProdFila", "btnProdCorrecao", "btnProdConcluido"].forEach(id => document.getElementById(id).className = "btn-secondary btn-sm");
     const m = { Todos: "btnProdTodos", Pendente: "btnProdFila", "Em Correcao": "btnProdCorrecao", Concluido: "btnProdConcluido" };
     if (m[st]) document.getElementById(m[st]).className = "btn-primary btn-sm";
     renderizarVisaoAcompanhamento();
   }
-  function sincronizarFiltroProdutor(v) { document.getElementById("selectProdutor").value = v; renderizarVisaoAcompanhamento(); }
+  function sincronizarFiltroProdutor(v) { document.getElementById("selectProdutor").value = v; document.getElementById("filtroAcompChecklist").value = ""; renderizarVisaoAcompanhamento(); }
   function renderizarVisaoAcompanhamento() {
     const tbody = document.getElementById("tabelaProdutor"), sel = document.getElementById("selectProdutor");
     if (!tbody || !sel) return;
     const validas = todasVisitas.filter(v => !ehRascunhoId(v.id_visita || v.id) && !ehRegistroSistemaId(v.id_visita || v.id) && !visitaFoiExcluida(v.id_visita || v.id) && (v.status || "Pendente") !== "Excluida");
-    const at = sel.value, faz = Array.from(new Set(validas.map(v => String(v.fazenda || "").trim()).filter(Boolean))).sort();
-    sel.innerHTML = `<option value="">Todas as fazendas</option>` + faz.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+    const at = sel.value;
+    const faz = Array.from(new Set([...lerFazendasSalvas(obterNomeTecnicoConectado()), ...validas.map(v => String(v.fazenda || "").trim())].filter(Boolean))).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+    sel.innerHTML = `<option value="">Todas as unidades</option>` + faz.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
     if (faz.includes(at)) sel.value = at;
-
     const fFaz = (sel.value || "").trim().toLowerCase();
-    const fReg = (document.getElementById("filtroAcompRegiao")?.value || "").trim().toLowerCase();
-    const fTxt = (document.getElementById("filtroProdutorTexto")?.value || "").trim().toLowerCase();
+    const checklist = document.getElementById("filtroAcompChecklist");
+    const anterior = checklist.value;
+    const modelos = new Map();
+    if (fFaz) {
+      obterModelosDaFazenda(sel.value).forEach(m => modelos.set(String(m.id), String(m.nome || m.id)));
+      validas.filter(v => String(v.fazenda || "").trim().toLowerCase() === fFaz).forEach(v => {
+        const id = String(v.modelo_id || v.modelo_nome || "");
+        if (id && !modelos.has(id)) modelos.set(id, String(v.modelo_nome || id));
+      });
+    }
+    checklist.innerHTML = `<option value="">Todos os checklists</option>` + [...modelos].sort((a,b)=>a[1].localeCompare(b[1],"pt-BR")).map(([id,nome])=>`<option value="${escapeHtml(id)}">${escapeHtml(nome)}</option>`).join("");
+    checklist.disabled = !fFaz;
+    if (modelos.has(anterior)) checklist.value = anterior;
+    const fChecklist = checklist.value;
     const fDe = document.getElementById("filtroAcompDe")?.value || "";
     const fAte = document.getElementById("filtroAcompAte")?.value || "";
     atualizarBadgeFiltroAcompAtivo();
 
     const base = validas.filter(v => {
       if (fFaz && String(v.fazenda || "").trim().toLowerCase() !== fFaz) return false;
-      if (fReg && !`${v.fazenda || ""} ${v.observacoes || ""}`.toLowerCase().includes(fReg)) return false;
-      if (fTxt && !`${v.fazenda || ""} ${v.entrevistado_nome || ""} ${v.tecnico_ou_produtor || ""}`.toLowerCase().includes(fTxt)) return false;
+      if (fChecklist && String(v.modelo_id || v.modelo_nome || "") !== fChecklist) return false;
       const iso = extrairIsoDataVisita(v);
       if (fDe && iso && iso < fDe) return false;
       if (fAte && iso && iso > fAte) return false;

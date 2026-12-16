@@ -1312,7 +1312,16 @@
         <div class="card-header-flex">
           <div><h2>Meus Agendamentos</h2><small style="color:var(--muted);">Visitas programadas pelo gestor. Clique em "Iniciar Visita" para preencher o checklist.</small></div>
         </div>
-        <div id="listaAgendamentosTecnico" class="file-list"></div>
+        <details id="filtrosAgTec" class="filter-drawer-panel" style="margin-bottom:10px;">
+          <summary style="cursor:pointer;font-weight:700;">Filtros de Busca</summary>
+          <div class="grid-2" style="margin-top:10px;">
+            <div><label for="agTecUnidade">Unidade</label><select id="agTecUnidade" onchange="document.getElementById('agTecChecklist').value='';renderizarAgendamentosTecnico()"></select></div>
+            <div><label for="agTecChecklist">Checklist</label><select id="agTecChecklist" onchange="renderizarAgendamentosTecnico()"></select></div>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" style="margin-top:8px;" onclick="document.getElementById('agTecUnidade').value='';document.getElementById('agTecChecklist').value='';renderizarAgendamentosTecnico()">Limpar</button>
+        </details>
+        <button id="agTecVerTodos" type="button" class="btn btn-secondary btn-full" aria-expanded="false" onclick="agTecListaAberta=!agTecListaAberta;renderizarAgendamentosTecnico()">Ver todos (0)</button>
+        <div id="listaAgendamentosTecnico" class="file-list hidden"></div>
       </div>
     </section>
     <section id="secRascunhos" class="hidden">
@@ -1950,6 +1959,7 @@
   let subAbaAgendamentosGestor = "ativos", filtroAgModoPeriodo = "mes_atual", filtroAgMesAnoSelecionado = "";
   let agendamentoResumoAbertoId = null;
   let agendamentoTecnicoAbertoId = null;
+  let agTecListaAberta = false;
   let atualizandoDados = false, correcaoAbertaId = null, pendenciaConclusao = null, visitaParaApagar = null, splashTimer = null, splashRetornoTimer = null, telaEnvioTravada = false;
   let editVisitaId = null, editModoPerfil = "tecnico", editItensModelo = [], editRespostas = {}, editPlanos = {}, editPlanosMeta = {}, editFotosNovas = [], modalDetalhesVisitaId = null;
   let editAssinaturaOriginal = "", editAssinaturaNova = "", editAssinaturaDesenhada = false, editAssinaturaModoCanvas = false;
@@ -2973,8 +2983,8 @@
     atualizarBadgeAgendamentosTecnico();
     const el = document.getElementById("listaAgendamentosTecnico");
     if (!el) return;
-    const pendentes = obterAgendamentosDoTecnicoAtual();
-    const realizados = lerAgendamentosGestor().filter(a => {
+    let pendentes = obterAgendamentosDoTecnicoAtual();
+    let realizados = lerAgendamentosGestor().filter(a => {
       if (!a.concluido) return false;
       const nomeTec = obterNomeTecnicoConectado().toLowerCase();
       const loginTec = String(tecnicoUsuarioLogin || "").trim().toLowerCase();
@@ -2983,6 +2993,36 @@
       return (nomeTec && alvo === nomeTec) || (loginTec && (alvo === loginTec || alvoUsuario === loginTec));
     });
 
+    const chave = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+    const unidade = document.getElementById("agTecUnidade"), checklist = document.getElementById("agTecChecklist");
+    const todosAg = [...pendentes, ...realizados];
+    const nomes = new Map();
+    todosAg.forEach(a => { if (chave(a.fazenda)) nomes.set(chave(a.fazenda), a.fazenda); });
+    const opcoes = (sel, mapa, rotulo) => {
+      const anterior = sel.value;
+      const html = `<option value="">${rotulo}</option>` + [...mapa].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),"pt-BR")).map(([k,n])=>`<option value="${escapeHtml(k)}">${escapeHtml(n)}</option>`).join("");
+      if (sel.innerHTML !== html && document.activeElement !== sel) sel.innerHTML = html;
+      if (anterior && mapa.has(anterior)) sel.value = anterior;
+    };
+    const modelosAg = a => {
+      const visita = a.visitaId && todasVisitas.find(v => String(v.id_visita || v.id) === String(a.visitaId));
+      const nome = visita?.modelo_nome || a.modelo_nome || a.modeloNome || obterTodosModelos().find(m => String(m.id) === String(visita?.modelo_id || a.modelo_id || a.modeloId || ""))?.nome;
+      return nome ? [nome] : obterModelosDaFazenda(a.fazenda).map(m=>m.nome);
+    };
+    opcoes(unidade, nomes, "Todas as unidades");
+    const u = unidade.value;
+    const modelos = new Map();
+    if (u) todosAg.filter(a=>chave(a.fazenda)===u).forEach(a=>modelosAg(a).forEach(n=>{if(chave(n)) modelos.set(chave(n),n);}));
+    opcoes(checklist, modelos, "Todos os checklists");
+    checklist.disabled = !u;
+    const c = u ? checklist.value : "";
+    const aceita = a => (!u || chave(a.fazenda)===u) && (!c || modelosAg(a).some(n=>chave(n)===c));
+    pendentes = pendentes.filter(aceita); realizados = realizados.filter(aceita);
+    const botao = document.getElementById("agTecVerTodos");
+    botao.textContent = agTecListaAberta ? "Ocultar agendamentos" : `Ver todos (${pendentes.length + realizados.length})`;
+    botao.setAttribute("aria-expanded", String(agTecListaAberta));
+    el.classList.toggle("hidden", !agTecListaAberta);
+    if (!agTecListaAberta) { el.innerHTML = ""; return; }
     if (!pendentes.length && !realizados.length) {
       el.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">Nenhuma visita agendada para voce no momento.</div>`;
       return;
@@ -3002,8 +3042,8 @@
       </article>`;
     };
     const htmlPendentes = pendentes.map(a => renderCard(a, false)).join("");
-    const htmlRealizados = realizados.slice(0, 5).map(a => renderCard(a, true)).join("");
-    el.innerHTML = htmlPendentes + (htmlRealizados ? `<div style="margin-top:10px; font-size:0.78rem; font-weight:700; color:var(--muted);">Concluídos recentemente</div>${htmlRealizados}` : "");
+    const htmlRealizados = realizados.map(a => renderCard(a, true)).join("");
+    el.innerHTML = htmlPendentes + (htmlRealizados ? `<div style="margin-top:10px; font-size:0.78rem; font-weight:700; color:var(--muted);">Concluídos</div>${htmlRealizados}` : "");
   }
   function alternarResumoAgendamentoTecnico(id) {
     agendamentoTecnicoAbertoId = String(agendamentoTecnicoAbertoId) === String(id) ? null : String(id);
@@ -4139,6 +4179,10 @@
     aplicarEstadoSessao();
   }
   function sairGeral() {
+    agTecListaAberta = false;
+    document.getElementById("filtrosAgTec").open = false;
+    document.getElementById("agTecUnidade").value = "";
+    document.getElementById("agTecChecklist").value = "";
     agendamentoTecnicoAbertoId = null;
     perfilLogado = ""; gestorUsuarioAtivo = ""; tecnicoUsuarioAtivo = ""; tecnicoUsuarioLogin = ""; tecnicoFazendaFixa = "";
     agendamentoAtivoObj = null;

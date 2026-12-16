@@ -1296,17 +1296,6 @@
           </div>
         </div>
         <div id="etapaCampo3" class="hidden">
-          <div class="summary-grid">
-          <div class="summary-box"><div id="etapa3QtdFilaGestor" class="summary-num pill-fila">0</div><div id="etapa3LblResumoEnviados" class="summary-lbl">Enviado(s)</div></div>
-          <div class="summary-box"><div id="etapa3QtdVoltouCorrecao" class="summary-num pill-warn">0</div><div id="etapa3LblResumoDevolvidas" class="summary-lbl">Devolvida(s)</div></div>
-          <div class="summary-box"><div id="etapa3QtdConcluidasProdutor" class="summary-num pill-ok">0</div><div id="etapa3LblResumoConcluidas" class="summary-lbl">Concluída(s)</div></div>
-        </div>
-        <div class="action-group" style="margin-bottom:12px;">
-          <button type="button" id="etapa3BtnProdTodos" class="btn-primary btn-sm" onclick="definirFiltroProdutor('Todos')">Todas</button>
-          <button type="button" id="etapa3BtnProdFila" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Pendente')">Enviado(s)</button>
-          <button type="button" id="etapa3BtnProdCorrecao" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Em Correcao')">Devolvida(s)</button>
-          <button type="button" id="etapa3BtnProdConcluido" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Concluido')">Concluída(s)</button>
-        </div>
           <div id="previewFotosPerguntas" class="file-list" style="margin-bottom:14px;"></div>
           <div class="card-header-flex" style="margin-bottom:6px;">
             <label style="margin:0;">Outras fotos da visita (legenda obrigatória)</label>
@@ -5945,17 +5934,17 @@
       document.querySelectorAll(selector).forEach(el => { el.textContent = texto; });
     };
 
-    setTextoTodos("#qtdFilaGestor, #etapa3QtdFilaGestor", String(qtdEnviados));
-    setTextoTodos("#qtdVoltouCorrecao, #etapa3QtdVoltouCorrecao", String(qtdDevolvidas));
-    setTextoTodos("#qtdConcluidasProdutor, #etapa3QtdConcluidasProdutor", String(qtdConcluidas));
+    setTextoTodos("#qtdFilaGestor", String(qtdEnviados));
+    setTextoTodos("#qtdVoltouCorrecao", String(qtdDevolvidas));
+    setTextoTodos("#qtdConcluidasProdutor", String(qtdConcluidas));
 
-    setTextoTodos("#lblResumoEnviados, #etapa3LblResumoEnviados", txtEnviados);
-    setTextoTodos("#lblResumoDevolvidas, #etapa3LblResumoDevolvidas", txtDevolvidas);
-    setTextoTodos("#lblResumoConcluidas, #etapa3LblResumoConcluidas", txtConcluidas);
+    setTextoTodos("#lblResumoEnviados", txtEnviados);
+    setTextoTodos("#lblResumoDevolvidas", txtDevolvidas);
+    setTextoTodos("#lblResumoConcluidas", txtConcluidas);
 
-    setTextoTodos("#btnProdFila, #etapa3BtnProdFila", txtEnviados);
-    setTextoTodos("#btnProdCorrecao, #etapa3BtnProdCorrecao", txtDevolvidas);
-    setTextoTodos("#btnProdConcluido, #etapa3BtnProdConcluido", txtConcluidas);
+    setTextoTodos("#btnProdFila", txtEnviados);
+    setTextoTodos("#btnProdCorrecao", txtDevolvidas);
+    setTextoTodos("#btnProdConcluido", txtConcluidas);
 
     atualizarBadgeAcompanhamento();
     const vis = base.filter(v => filtroProdutorAtual === "Todos" || (v.status || "Pendente") === filtroProdutorAtual);

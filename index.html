@@ -1270,8 +1270,9 @@
           <button type="button" id="etapa3BtnProdCorrecao" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Em Correcao')">Devolvida(s)</button>
           <button type="button" id="etapa3BtnProdConcluido" class="btn-secondary btn-sm" onclick="definirFiltroProdutor('Concluido')">Concluída(s)</button>
         </div>
+          <div id="previewFotosPerguntas" class="file-list" style="margin-bottom:14px;"></div>
           <div class="card-header-flex" style="margin-bottom:6px;">
-            <label style="margin:0;">Fotos da Visita (legenda obrigatoria em cada foto)</label>
+            <label style="margin:0;">Outras fotos da visita (legenda obrigatória)</label>
             <button id="btnLimparFotos" type="button" class="btn-danger-outline btn-sm" onclick="limparFotosAnexadas()" disabled>Limpar</button>
           </div>
           <div class="photo-actions">
@@ -5227,9 +5228,12 @@
     const todas = [...Object.values(fotosPerguntas), ...fotosAnexadas];
     const badge = document.getElementById("contadorFotosBadge"), btnL = document.getElementById("btnLimparFotos"), grid = document.getElementById("previewFotosGrid");
     if (badge) badge.textContent = `${todas.length} arq.`;
-    if (btnL) btnL.disabled = todas.length === 0;
+    if (btnL) btnL.disabled = fotosAnexadas.length === 0;
     if (!grid) return;
-    grid.innerHTML = todas.map((f, idx) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">IMG ${idx + 1}</span><span class="file-chip-name">${escapeHtml(f.nome)}</span></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoGeral(${idx})">Remover</button></div><input type="text" class="foto-item-legenda" value="${escapeHtml(f.legenda || "")}" placeholder="Legenda obrigatoria da foto *" oninput="atualizarLegendaFotoGeral(${idx},this.value)" /></div>`).join("");
+    const perguntasGrid = document.getElementById("previewFotosPerguntas");
+    const perguntas = Object.entries(fotosPerguntas);
+    if (perguntasGrid) perguntasGrid.innerHTML = `<h3>Fotos das perguntas (${perguntas.length})</h3>` + (perguntas.map(([i,f]) => `<div class="file-chip"><strong style="font-size:.8rem;overflow-wrap:anywhere;">${escapeHtml(f.pergunta || obterItensAtivos()[Number(i)]?.texto || "Pergunta " + (Number(i)+1))}</strong><img src="${escapeHtml(f.base64 || "")}" alt="Foto da pergunta" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;"><small style="overflow-wrap:anywhere;">Legenda: ${escapeHtml(f.legenda || "Sem legenda")}</small></div>`).join("") || `<small>Nenhuma foto vinculada às perguntas.</small>`);
+    grid.innerHTML = fotosAnexadas.map((f, idx) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">IMG ${idx + 1}</span><span class="file-chip-name">${escapeHtml(f.nome)}</span></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoGeral(${idx + Object.keys(fotosPerguntas).length})">Remover</button></div><input type="text" class="foto-item-legenda" value="${escapeHtml(f.legenda || "")}" placeholder="Legenda obrigatoria da foto *" oninput="atualizarLegendaFotoGeral(${idx + Object.keys(fotosPerguntas).length},this.value)" /></div>`).join("");
   }
   function removerFotoGeral(idx) {
     const keysPerg = Object.keys(fotosPerguntas);
@@ -5242,7 +5246,7 @@
     if (idx < keysPerg.length) fotosPerguntas[keysPerg[idx]].legenda = v;
     else if (fotosAnexadas[idx - keysPerg.length]) fotosAnexadas[idx - keysPerg.length].legenda = v;
   }
-  function limparFotosAnexadas() { fotosAnexadas = []; fotosPerguntas = {}; renderizarPreviewFotos(); }
+  function limparFotosAnexadas() { fotosAnexadas = []; renderizarPreviewFotos(); }
 
   /* GPS */
   function capturarGPS() {
@@ -5935,7 +5939,10 @@
       }).join("")}
       <div class="detalhe-item"><strong>Observacoes:</strong> ${escapeHtml(v.observacoes || "Sem observacoes.")}</div>
       ${renderizarPastaObservacoesHtml(v, "modal")}
-      ${imgs.length ? `<div class="detalhe-item"><strong>Fotos (${imgs.length}):</strong><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:8px;">${imgs.map((im, idx) => `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;background:#fff;"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label)}" style="width:100%;height:125px;object-fit:cover;border-radius:6px;" /><div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:5px;">${escapeHtml(im.baseRotulo || `Evidencia ${idx + 1}`)}</div><div style="font-size:0.78rem;color:var(--text);margin-top:2px;line-height:1.3;"><strong>Legenda:</strong> ${escapeHtml(im.legenda || "Sem legenda informada")}</div></div>`).join("")}</div></div>` : ""}
+      ${imgs.length ? `<div class="detalhe-item"><strong>Fotos (${imgs.length}):</strong><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:8px;">${imgs.map((im, idx) => {
+        const pergunta = im.pergunta || (im.perguntaIdx != null ? resp[Number(im.perguntaIdx)]?.pergunta : "") || "";
+        return `<div style="min-width:0;border:1px solid var(--border);border-radius:8px;padding:7px;background:#fff;"><div style="font-size:0.72rem;line-height:1.35;font-weight:700;margin-bottom:5px;overflow-wrap:anywhere;">${pergunta ? `Pergunta: ${escapeHtml(pergunta)}` : "Foto geral / sem pergunta identificada"}</div><div style="position:relative;overflow:hidden;border-radius:6px;background:var(--surface-alt);"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label)}" style="display:block;width:100%;height:160px;object-fit:contain;" /><div style="position:absolute;bottom:0;right:0;max-width:100%;max-height:65%;overflow:auto;padding:4px 6px;background:rgba(0,0,0,.72);color:#fff;font-size:0.68rem;line-height:1.3;text-align:right;overflow-wrap:anywhere;">${escapeHtml(im.legenda || "Sem legenda informada")}</div></div><div style="font-size:0.7rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;">${escapeHtml(im.baseRotulo || `Foto ${idx + 1}`)}</div></div>`;
+      }).join("")}</div></div>` : ""}
       ${ass ? `<div class="detalhe-item"><strong>Assinatura do Produtor:</strong><br><img src="${ass}" style="max-height:95px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px;margin-top:6px;" /><div class="sig-legenda" style="margin-top:6px;"><strong>Produtor:</strong> ${escapeHtml(v.entrevistado_nome || "Nao informado")} &nbsp;•&nbsp; <strong>Cargo:</strong> ${escapeHtml(v.entrevistado_cargo || "Nao informado")}</div></div>` : ""}
     `;
     document.getElementById("modalVerVisita").classList.remove("hidden");

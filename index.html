@@ -1043,7 +1043,7 @@
           <div><strong>Visita Agendada:</strong> <span id="bannerAgendamentoTexto">-</span></div>
           <button type="button" class="btn-secondary btn-sm" onclick="desvincularAgendamentoAtivo()">Desvincular</button>
         </div>
-        <div class="campo-field-block" style="margin-bottom:12px;"><label>Aba / Modelo de Checklist</label><select id="selectModeloCampo" onchange="selecionarModeloChecklist(this.value)"></select></div>
+        <div class="campo-field-block" style="margin-bottom:12px;"><h3>Unidade e Checklists</h3><label for="selectUnidadeCampo">Unidade</label><select id="selectUnidadeCampo" onchange="selecionarUnidadeCampo(this.value)"></select><label for="selectModeloCampo" style="margin-top:10px;">Checklist</label><select id="selectModeloCampo" onchange="selecionarModeloChecklist(this.value)"></select><small id="avisoUnidadeChecklist" style="display:block;margin-top:6px;color:var(--muted);"></small></div>
         <div class="stepper-bar">
           <button type="button" id="btnEtapa1" class="step-btn active" onclick="irParaEtapaCampo(1)"><span class="step-num">Etapa 1</span><span>Dados</span></button>
           <button type="button" id="btnEtapa2" class="step-btn locked" onclick="irParaEtapaCampo(2)"><span class="step-num">Etapa 2</span><span>Perguntas</span></button>
@@ -1655,7 +1655,7 @@
   ];
 
   let perfilLogado = "", gestorUsuarioAtivo = "", tecnicoUsuarioAtivo = "", tecnicoUsuarioLogin = "", tecnicoFazendaFixa = "";
-  let abaAtiva = "inicio", modeloAtivoId = MODELOS_PADRAO[0].id, etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
+  let abaAtiva = "inicio", modeloAtivoId = "", etapaCampoAtual = 1, perguntaAtualIdx = 0, rascunhoAtivoId = "";
   let agendamentoAtivoObj = null;
   let novidadesAppExpandido = false;
   let guiaRapidoExpandido = false;
@@ -2749,10 +2749,10 @@
 
     const travarFazenda = Boolean(agendamentoAtivoObj && agendamentoAtivoObj.fazenda);
     if (inpFazenda) {
-      inpFazenda.readOnly = travarFazenda;
+      inpFazenda.readOnly = travarFazenda || perfilLogado === "tecnico";
       if (travarFazenda) inpFazenda.value = agendamentoAtivoObj.fazenda;
     }
-    if (pickerRow) pickerRow.classList.toggle("hidden", travarFazenda);
+    if (pickerRow) pickerRow.classList.toggle("hidden", travarFazenda || perfilLogado === "tecnico");
     if (avisoTravada) avisoTravada.classList.toggle("hidden", !travarFazenda);
 
     if (!box || !txt) return;
@@ -3568,35 +3568,61 @@
     } catch { return MODELOS_PADRAO; }
   }
   function obterModeloAtivo() { const l = obterTodosModelos(); return l.find(m => m.id === modeloAtivoId) || l[0]; }
-  function obterItensAtivos() { return Array.isArray(obterModeloAtivo().itens) ? obterModeloAtivo().itens : []; }
+  function obterItensAtivos() { if (perfilLogado === "tecnico" && !modeloAtivoId) return []; return Array.isArray(obterModeloAtivo().itens) ? obterModeloAtivo().itens : []; }
   function atualizarPermissoesGestorUi() {
     if (perfilLogado !== "gestor" && (abaAtiva === "modelos" || abaAtiva === "config_tecnicos" || abaAtiva === "fazendas_globais" || abaAtiva === "agendamentos_gestor")) {
       abaAtiva = "campo";
     }
   }
+  function unidadesCampo() {
+    const lista = lerFazendasSalvas(tecnicoUsuarioLogin || obterNomeTecnicoConectado());
+    return tecnicoFazendaFixa ? lista.filter(f => f.toLowerCase() === tecnicoFazendaFixa.toLowerCase()) : lista;
+  }
+  function checklistCampoValido() {
+    const faz = document.getElementById("fazenda").value.trim();
+    return Boolean(faz && modeloAtivoId && obterModelosDaFazenda(faz).some(m => m.id === modeloAtivoId) &&
+      (unidadesCampo().some(f => f.toLowerCase() === faz.toLowerCase()) || agendamentoAtivoObj?.fazenda === faz));
+  }
+  function selecionarUnidadeCampo(valor) {
+    const campo = document.getElementById("fazenda");
+    if (valor === campo.value) return;
+    if ((Object.keys(respostas).length || assinaturaDesenhada || fotosAnexadas.length || Object.keys(fotosPerguntas).length || rascunhoAtivoId) && !confirm("Trocar a unidade inicia um novo checklist. Continuar?")) { renderizarAbasModelos(); return; }
+    limparFormulario(); rascunhoAtivoId = "";
+    campo.value = valor; modeloAtivoId = "";
+    onAlterarDadosEtapa1(); atualizarContadorChecklist();
+  }
   function renderizarAbasModelos() {
     atualizarPermissoesGestorUi();
-    const sel = document.getElementById("selectModeloCampo");
+    const sel = document.getElementById("selectModeloCampo"), unidade = document.getElementById("selectUnidadeCampo");
+    const campo = document.getElementById("fazenda");
+    const tecnico = perfilLogado === "tecnico";
+    const faz = campo.value.trim();
     let lista = obterTodosModelos();
-    const fazAtual = (document.getElementById("fazenda")?.value || "").trim().toLowerCase();
-    if (perfilLogado === "tecnico" && fazAtual) {
-      const filtrados = lista.filter(m => !m.fazendaVinculada || String(m.fazendaVinculada).trim().toLowerCase() === fazAtual);
-      if (filtrados.length) lista = filtrados;
+    if (tecnico) {
+      let unidades = unidadesCampo();
+      if (agendamentoAtivoObj?.fazenda && !unidades.includes(agendamentoAtivoObj.fazenda)) unidades = [...unidades, agendamentoAtivoObj.fazenda];
+      unidade.innerHTML = '<option value="">Selecione a unidade...</option>' + unidades.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+      unidade.value = unidades.find(f => f.toLowerCase() === faz.toLowerCase()) || "";
+      unidade.disabled = Boolean(agendamentoAtivoObj || tecnicoFazendaFixa);
+      campo.readOnly = true;
+      document.getElementById("fazendaPickerRow").classList.add("hidden");
+      lista = unidade.value ? obterModelosDaFazenda(faz) : [];
+      document.getElementById("avisoUnidadeChecklist").textContent = !unidade.value ? "Selecione uma unidade primeiro." : !lista.length ? "Nenhum checklist vinculado a esta unidade. Consulte o gestor." : "Selecione o checklist da unidade.";
     }
-    if (!lista.some(m => m.id === modeloAtivoId)) modeloAtivoId = lista[0].id;
-    if (sel) {
-      sel.innerHTML = lista.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}${m.fazendaVinculada ? ` • ${escapeHtml(m.fazendaVinculada)}` : ""} (${(m.itens || []).length} itens)</option>`).join("");
-      sel.value = modeloAtivoId;
-    }
-    const ativo = obterModeloAtivo();
-    if (document.getElementById("tituloModeloCampo")) document.getElementById("tituloModeloCampo").textContent = ativo.nome;
-    if (ativo.fazendaVinculada && document.getElementById("fazenda") && !document.getElementById("fazenda").value.trim()) {
-      document.getElementById("fazenda").value = ativo.fazendaVinculada;
-      onAlterarDadosEtapa1();
-    }
+    sel.innerHTML = (tecnico ? '<option value="">Selecione o checklist...</option>' : '') + lista.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)} (${(m.itens || []).length} itens)</option>`).join("");
+    sel.value = modeloAtivoId;
+    sel.disabled = tecnico && !lista.length;
+    document.getElementById("tituloModeloCampo").textContent = lista.some(m => m.id === modeloAtivoId) ? obterModeloAtivo().nome : "Novo Checklist";
   }
+
   function selecionarModeloChecklist(id) {
-    if (!id || id === modeloAtivoId) return;
+    if (id === modeloAtivoId) return;
+    if (perfilLogado === "tecnico" && id && !obterModelosDaFazenda(document.getElementById("fazenda").value).some(m => m.id === id)) return;
+    if (perfilLogado === "tecnico" && (Object.keys(respostas).length || assinaturaDesenhada || fotosAnexadas.length || Object.keys(fotosPerguntas).length || rascunhoAtivoId)) {
+      if (!confirm("Trocar o checklist limpa as respostas e evidências atuais. Continuar?")) { renderizarAbasModelos(); return; }
+      respostas = {}; planosAcao = {}; planosMeta = {}; notasPerguntas = {}; fotosPerguntas = {}; fotosAnexadas = []; fotoNaoRealizadaObj = null; notaAbertaPorPergunta = {}; infoAbertaPorPergunta = {}; perguntaAtualIdx = 0; rascunhoAtivoId = "";
+      limparAssinaturaTecnico(); renderizarPreviewFotos(); irParaEtapaCampo(1);
+    }
     modeloAtivoId = id;
     const ativo = obterModeloAtivo();
     if (ativo.fazendaVinculada && document.getElementById("fazenda") && !document.getElementById("fazenda").value.trim()) {
@@ -3723,6 +3749,7 @@
   }
   function salvarRascunhoManual() {
     if (perfilLogado !== "tecnico" || telaEnvioTravada) return;
+    if (!checklistCampoValido()) { mostrarToast("Selecione uma unidade e um checklist antes de salvar."); return; }
     const fEl = document.getElementById("fazenda"); if (!fEl) return;
     const fazenda = (fEl.value || "").trim(), entrNome = (document.getElementById("entrevistadoNome").value || "").trim(), entrCargo = (document.getElementById("entrevistadoCargo").value || "").trim(), gps = (document.getElementById("gps").value || "").trim(), obs = (document.getElementById("observacoes").value || "").trim(), justNR = (document.getElementById("justificativaNaoRealizada")?.value || "").trim();
     const qtdResp = Object.keys(respostas).filter(k => String(respostas[k] || "").trim() !== "").length, assAtual = assinaturaTecnicoDataUrl || ASSINATURAS_MEMORIA.get("__rascunho_atual__") || "";
@@ -3751,6 +3778,7 @@
   function continuarRascunho(id) {
     const r = lerRascunhos().find(x => x.id === id);
     if (!r) return;
+    agendamentoAtivoObj = null; atualizarBannerAgendamentoAtivo();
     rascunhoAtivoId = r.id;
     modeloAtivoId = r.modeloId || MODELOS_PADRAO[0].id;
     renderizarAbasModelos();
@@ -3834,6 +3862,7 @@
     modeloAtivoId = novo.id;
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
+    publicarAlteracaoChecklists();
     mostrarToast(`Aba "${nome}" vinculada a "${fazendaVinculada}"!`);
   }
   function excluirModeloPersonalizado(id) {
@@ -3841,6 +3870,7 @@
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
     localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom.filter(m => m.id !== id)));
+    publicarAlteracaoChecklists();
     if (modeloAtivoId === id) modeloAtivoId = MODELOS_PADRAO[0].id;
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
@@ -4128,7 +4158,7 @@
     const u = (document.getElementById("loginTecnicoUsuario").value || "").trim().toLowerCase(), s = (document.getElementById("loginTecnicoSenha").value || "").trim();
     const conta = TECNICOS_AUTORIZADOS.find(t => t.usuario.toLowerCase() === u && t.senha === s);
     if (!conta) { mostrarToast("Usuario ou senha invalidos."); return; }
-    perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = "inicio";
+    modeloAtivoId = ""; perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = "inicio";
     salvarSessaoAtual(); atualizarTravaCampoTecnico(); aplicarEstadoSessao();
   }
   function obterGestorPorIdentificador(v) { const id = String(v || "").trim().toLowerCase(); return USUARIOS_AUTORIZADOS.find(u => u.usuario.toLowerCase() === id || u.emailAutorizado.toLowerCase() === id) || null; }
@@ -4302,6 +4332,11 @@
       return raw && typeof raw === "object" ? raw : {};
     } catch { return {}; }
   }
+  function publicarAlteracaoChecklists() {
+    if (perfilLogado !== "gestor") return;
+    localStorage.setItem("vv_catalogo_checklists_ts", String(Date.now()));
+    publicarCatalogoFazendasNaNuvem(lerFazendasSalvas());
+  }
   function salvarVinculosFazendaModelos(mapa) {
     try { localStorage.setItem("checklist_vinculos_fazenda_modelos_v5", JSON.stringify(mapa || {})); } catch {}
   }
@@ -4377,6 +4412,7 @@
     popularSelectVincularModeloFazenda();
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
+    publicarAlteracaoChecklists();
     mostrarToast("Modelo vinculado a fazenda!");
   }
   function desvincularModeloFazenda(modeloId) {
@@ -4395,6 +4431,7 @@
     popularSelectVincularModeloFazenda();
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
+    publicarAlteracaoChecklists();
     mostrarToast("Checklist desvinculado da fazenda.");
   }
   function renderizarListaChecklistsFazendaModal() {
@@ -4549,6 +4586,7 @@
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
     fecharEditorModeloFazenda();
+    publicarAlteracaoChecklists();
     mostrarToast("Checklist atualizado!");
   }
 
@@ -4557,6 +4595,12 @@
     const u = consolidarFazendasUnicas([lista]), agora = new Date();
     const mapaExc = lerFazendasExcluidas();
     const dadosCatalogo = { atualizadoEmTs: Date.now(), fazendas: u, excluidas: mapaExc };
+    if (perfilLogado === "gestor") {
+      dadosCatalogo.catalogoChecklists = { ts: Number(localStorage.getItem("vv_catalogo_checklists_ts") || 0), modelos: obterTodosModelos().filter(m => !MODELOS_PADRAO.some(p => p.id === m.id)), vinculos: lerVinculosFazendaModelos() };
+    } else {
+      const cache = localStorage.getItem("vv_catalogo_checklists_cache");
+      if (cache) { try { dadosCatalogo.catalogoChecklists = JSON.parse(cache); } catch {} }
+    }
     const textoCatalogo = JSON.stringify(dadosCatalogo);
     let ok = false;
     try {
@@ -4600,6 +4644,13 @@
       const bruto = itemCat?.status || reg?.observacoes || "";
       if (bruto) { try { parsed = JSON.parse(String(bruto)); } catch {} }
       if (parsed && typeof parsed === "object") {
+        const cat = parsed.catalogoChecklists;
+        if (cat && Array.isArray(cat.modelos) && cat.vinculos && Number(cat.ts) > Number(localStorage.getItem("vv_catalogo_checklists_ts") || 0)) {
+          localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(cat.modelos));
+          localStorage.setItem("checklist_vinculos_fazenda_modelos_v5", JSON.stringify(cat.vinculos));
+          localStorage.setItem("vv_catalogo_checklists_ts", String(cat.ts));
+          localStorage.setItem("vv_catalogo_checklists_cache", JSON.stringify(cat));
+        }
         if (parsed.excluidas && typeof parsed.excluidas === "object") {
           Object.entries(parsed.excluidas).forEach(([k, val]) => {
             const chave = String(k || "").trim().toLowerCase();
@@ -4676,6 +4727,7 @@
     const b = document.getElementById("badgeQtdFazendasGlobais");
     if (b) b.textContent = lerFazendasSalvas("").length;
     sel.innerHTML = `<option value="">Fazendas salvas (${f.length})</option>` + f.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join("");
+    if (perfilLogado === "tecnico") onAlterarDadosEtapa1();
   }
   function selecionarFazendaSalva(v) { if (!v) return; document.getElementById("fazenda").value = v; onAlterarDadosEtapa1(); }
   function adicionarFazendaManual() {
@@ -4845,7 +4897,7 @@
   }
   function etapa1Completa() {
     const f = (document.getElementById("fazenda")?.value || "").trim(), n = (document.getElementById("entrevistadoNome")?.value || "").trim(), c = (document.getElementById("entrevistadoCargo")?.value || "").trim(), g = (document.getElementById("gps")?.value || "").trim();
-    return Boolean(f && n && c && g);
+    return Boolean(f && n && c && g && (perfilLogado !== "tecnico" || checklistCampoValido()));
   }
   function onAlterarDadosEtapa1() {
     const ok = etapa1Completa();
@@ -4854,7 +4906,7 @@
     if (st2) st2.classList.toggle("locked", !ok);
     if (st3) st3.classList.toggle("locked", !ok);
     if (av) {
-      av.textContent = ok ? "Dados completos! Pronto para iniciar." : "Preencha fazenda, nome/cargo do produtor e GPS.";
+      av.textContent = ok ? "Dados completos! Pronto para iniciar." : "Selecione unidade e checklist e preencha nome/cargo do produtor e GPS.";
       av.style.color = ok ? "#15803d" : "var(--warn)";
     }
     renderizarAbasModelos();
@@ -5327,7 +5379,8 @@
     concluirTelaEnvioVisita(ok);
   }
   function limparFormulario() {
-    if (document.getElementById("fazenda")) document.getElementById("fazenda").value = "";
+    if (perfilLogado === "tecnico") modeloAtivoId = "";
+    if (document.getElementById("fazenda")) document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
     if (document.getElementById("entrevistadoNome")) document.getElementById("entrevistadoNome").value = "";
     if (document.getElementById("entrevistadoCargo")) document.getElementById("entrevistadoCargo").value = "";
     if (document.getElementById("gps")) document.getElementById("gps").value = "";

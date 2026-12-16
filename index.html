@@ -728,7 +728,14 @@
       .modal-detalhes-top > h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
       #modalChecklistsFazenda .modal-card > .card-header-flex .item-area-tag { display: inline-block; }
     }
-  </style>
+  
+    @media (max-width: 680px) {
+      #tabelaProdutor .obs-folder-box { min-width: 0; width: 100%; }
+      #tabelaProdutor .obs-folder-body { overflow-wrap: anywhere; }
+      #tabelaProdutor .obs-folder-toggle { min-width: 0; min-height: 40px; }
+      #tabelaProdutor td.acomp-col-registros { align-items: start; }
+    }
+</style>
 </head>
 <body>
 <header>
@@ -3740,7 +3747,13 @@
     }
     return mesclado;
   }
-  function alternarEtapasPasta(k) { etapasExpandidasPorId[k] = !etapasExpandidasPorId[k]; renderizarTabela(); if (modalDetalhesVisitaId) abrirModalVisita(modalDetalhesVisitaId); }
+  function alternarEtapasPasta(k) {
+    etapasExpandidasPorId[k] = !etapasExpandidasPorId[k];
+    if (k.startsWith("acomp_")) { renderizarVisaoAcompanhamento(); return; }
+    if (k.startsWith("ag_mini_")) { renderizarAgendamentosGestor(); return; }
+    if (k.startsWith("modal_") && modalDetalhesVisitaId) { abrirModalVisita(modalDetalhesVisitaId); return; }
+    renderizarTabela();
+  }
   function renderizarPastaObservacoesHtml(v, ctx = "tabela") {
     const ch = `${ctx}_${String(v.id_visita || v.id || Math.random())}`, exp = Boolean(etapasExpandidasPorId[ch]), hist = construirHistoricoEtapas(v), obs = String(v.observacoes || "").trim();
     return `<div class="obs-folder-box"><button type="button" class="obs-folder-toggle" onclick="alternarEtapasPasta('${escapeAttrJs(ch)}')"><span>REGISTROS</span><span>${hist.length} ${exp ? "▾" : "▸"}</span></button>${exp ? `<div class="obs-folder-body">${obs ? `<div class="obs-text-block"><strong>Obs.:</strong> ${escapeHtml(obs)}</div>` : ""}<div class="timeline-list">${hist.map(ev => `<div class="timeline-step step-${ev.tipo || "enviado"}"><div class="timeline-title">${escapeHtml(ev.titulo)}</div>${ev.dataHora && ev.dataHora !== "-" ? `<div class="timeline-time">${ev.dataHora}</div>` : ""}${ev.detalhe ? `<div class="timeline-detail">${escapeHtml(ev.detalhe)}</div>` : ""}</div>`).join("")}</div></div>` : ""}</div>`;

@@ -4591,7 +4591,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
             motivo: String(v.motivo || "").trim(),
             excluidaPor: String(v.excluidaPor || "gestor").trim(),
             excluidaEm: String(v.excluidaEm || "").trim(),
-            revertida: Boolean(v.revertida),
+            permanente: Boolean(v.permanente), revertida: Boolean(v.revertida),
             ts: Number(v.ts || v.atualizadoEmTs || 0)
           };
         } else {
@@ -4633,7 +4633,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const m = lerFazendasExcluidas();
     return Object.entries(m)
       .filter(([chave, info]) => {
-        if (!info || info.revertida || !Number(info.ts || 0)) return false;
+        if (!info || info.permanente || info.revertida || !Number(info.ts || 0)) return false;
         const ehPadrao = FAZENDAS_PADRAO_SISTEMA.some(p => p.toLowerCase() === chave);
         return !ehPadrao;
       })
@@ -4666,6 +4666,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const c = n.toLowerCase();
       const regExc = exc[c];
       const ehPadrao = FAZENDAS_PADRAO_SISTEMA.some(p => p.toLowerCase() === c);
+      if (regExc?.permanente) return;
       if (regExc && !regExc.revertida && Number(regExc.ts || 0) > 0 && !ehPadrao) return;
       if (!m.has(c)) m.set(c, n);
     }));
@@ -5069,10 +5070,10 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
             const chave = String(k || "").trim().toLowerCase();
             if (!chave) return;
             const infoNuvem = typeof val === "object" && val !== null
-              ? { nome: String(val.nome || k).trim(), motivo: String(val.motivo || "").trim(), excluidaPor: String(val.excluidaPor || "gestor").trim(), excluidaEm: String(val.excluidaEm || "").trim(), revertida: Boolean(val.revertida), ts: Number(val.ts || val.atualizadoEmTs || 0) }
+              ? { nome: String(val.nome || k).trim(), motivo: String(val.motivo || "").trim(), excluidaPor: String(val.excluidaPor || "gestor").trim(), excluidaEm: String(val.excluidaEm || "").trim(), permanente: Boolean(val.permanente), revertida: Boolean(val.revertida), ts: Number(val.ts || val.atualizadoEmTs || 0) }
               : { nome: String(k).trim(), motivo: "", excluidaPor: "gestor", excluidaEm: "", revertida: false, ts: Number(val || 0) };
             const infoLocal = exc[chave];
-            if (!infoLocal || infoNuvem.ts >= Number(infoLocal.ts || 0)) {
+            if (infoNuvem.permanente || (!infoLocal?.permanente && (!infoLocal || infoNuvem.ts >= Number(infoLocal.ts || 0)))) {
               exc[chave] = infoNuvem;
             }
           });
@@ -5241,7 +5242,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
               </div>
             </div>
             <div class="action-group">
-              <button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoFazendaGestor('${escapeAttrJs(item.nome)}')" title="Restaurar unidade" aria-label="Restaurar unidade"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button>
+              <button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoFazendaGestor('${escapeAttrJs(item.nome)}')" title="Restaurar unidade" aria-label="Restaurar unidade"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button><button type="button" class="btn-danger-outline btn-sm" onclick="abrirExcluirUnidadeDefinitiva('${escapeAttrJs(item.nome)}')" title="Excluir permanentemente" aria-label="Excluir permanentemente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
             </div>
           </div>
         </div>
@@ -6664,5 +6665,12 @@ async function confirmarPurge(event){event.preventDefault();if(lixeiraOcupada||p
 <script>
 async function confirmarCorrecaoMonitoria(){const id=modalDetalhesVisitaId;const campo=document.getElementById('monCorrecaoMotivo');const motivo=campo.value.trim();if(!motivo){campo.reportValidity();campo.focus();mostrarToast('Informe o motivo.');return;}const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(perfilLogado!=='gestor'||!v||(v.status||'Pendente')!=='Pendente'||visitaFoiExcluida(id)){mostrarToast('Esta visita não está pendente.');return;}document.getElementById('monCorrecaoDialog').classList.add('hidden');fecharModalVisita();await confirmarCorrecao(id,motivo);renderMonitoria();}
 </script>
-</body>
+<script>
+function abrirExcluirUnidadeDefinitiva(nome){
+ if(perfilLogado!=='gestor')return;
+ const modal=document.createElement('div');modal.className='modal-backdrop';modal.style.zIndex='110';
+ modal.innerHTML=`<div class="modal-card" style="max-width:440px"><h2 style="color:var(--danger)">Excluir unidade permanentemente</h2><p>${escapeHtml(nome)}</p><p>Esta ação não poderá ser desfeita. Relatórios históricos serão preservados.</p><label>Chave administrativa</label><input type="password" autocomplete="off"><p role="alert" style="color:var(--danger)"></p><div class="action-group"><button class="btn btn-secondary">Cancelar</button><button class="btn btn-danger-outline">Excluir definitivamente</button></div></div>`;
+ document.body.append(modal);const input=modal.querySelector('input'),err=modal.querySelector('[role=alert]'),[cancel,ok]=modal.querySelectorAll('button');cancel.onclick=()=>modal.remove();input.focus();ok.onclick=async()=>{if(!input.value){err.textContent='Informe a chave.';return;}ok.disabled=cancel.disabled=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'excluir_unidade_permanente',nome,chave:input.value})});const d=await r.json();if(!d.ok)throw Error(d.mensagem||'Falha na exclusão');const m=lerFazendasExcluidas();m[nome.trim().toLowerCase()]=d.registro;salvarMapaFazendasExcluidas(m);salvarFazendasConsolidadasLocal(lerFazendasSalvas(''));atualizarSelectFazendas();atualizarDatalistFazendasModelo();renderizarFazendasGlobaisGestor();modal.remove();mostrarToast('Unidade excluída permanentemente.');}catch(e){err.textContent=e.message;ok.disabled=cancel.disabled=false;}};
+}
+</script></body>
 </html>

@@ -1077,7 +1077,13 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 @media(max-width:680px){#modalChecklistsFazenda .modal-card{padding:13px}#tituloModalFazendaChecklists{font-size:1.08rem}#listaChecklistsFazendaModal .action-group button{width:44px;height:44px}#listaChecklistsFazendaModal .action-group{justify-content:flex-end;width:100%}#codigoModalUnidade .mon-code button{padding:8px}}
 </style>
 <style id="tecnicos-compactos">#listaConfigTecnicos .tec-config-card{padding:0;overflow:hidden;margin-bottom:10px}.tec-config-summary{display:flex;align-items:center;gap:12px;padding:13px;cursor:pointer;list-style:none}.tec-config-summary::-webkit-details-marker{display:none}.tec-config-summary:hover{background:var(--primary-soft)}.tec-avatar{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-weight:800}.tec-ident{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}.tec-ident small{color:var(--muted)}.tec-gear{font-size:23px;color:var(--primary);transition:transform .2s}.tec-config-details[open] .tec-gear{transform:rotate(45deg)}.tec-config-body{padding:14px;border-top:1px solid var(--border-soft);background:var(--surface)}.tec-config-body input[type=checkbox]{accent-color:var(--primary);width:18px!important;height:18px;flex:none}.tec-save{display:flex;justify-content:flex-end;margin-top:12px}@media(max-width:680px){.tec-save button{width:100%;min-height:44px}.tec-config-summary{padding:11px}.tec-config-body .grid-2{gap:12px}}</style>
-<style id="agendamento-visual">#secAgendamentosGestor h2,#secAgendamentosGestor h3,#secAgendamentosGestor label,#secAgendamentosGestor button{display:flex;align-items:center;gap:7px}#secAgendamentosGestor svg{flex-shrink:0}#secAgendamentosGestor h2 svg,#secAgendamentosGestor label svg,#secAgendamentosGestor h3 svg{color:var(--primary)}#secAgendamentosGestor .ag-form{padding:16px;background:var(--surface-alt);border:1px solid var(--border-soft);border-radius:12px}#secAgendamentosGestor .ag-form h3{margin-bottom:16px}#secAgendamentosGestor .ag-form .grid-3{gap:12px}#secAgendamentosGestor .ag-submit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}#secAgendamentosGestor .ag-submit small{color:var(--muted)}#secAgendamentosGestor .ag-history{margin-top:24px}#listaAgendamentosGestor .file-chip{padding:14px;transition:background .15s,border-color .15s}#listaAgendamentosGestor .file-chip:hover{border-color:var(--primary);background:var(--primary-soft)}#listaAgendamentosGestor .file-chip-name{white-space:normal;overflow-wrap:anywhere;max-width:none}#listaAgendamentosGestor .file-chip-text{min-width:0}#listaAgendamentosGestor .file-chip-size{line-height:1.6}#secAgendamentosGestor .filter-collapse-bar{flex-wrap:wrap}#secAgendamentosGestor .filter-collapse-btn{flex-wrap:wrap}#listaAgendamentosGestor .ag-empty{text-align:center;padding:28px 12px;color:var(--muted);border:1px dashed var(--border);border-radius:12px;display:grid;justify-items:center;gap:8px}@media(max-width:680px){#secAgendamentosGestor .ag-form{padding:12px}#secAgendamentosGestor .ag-submit{align-items:stretch;flex-direction:column}#secAgendamentosGestor .ag-submit button{justify-content:center;min-height:44px}#secAgendamentosGestor .ag-history .action-group button{justify-content:center;min-height:40px}}</style></head>
+<style id="agendamento-visual">#secAgendamentosGestor h2,#secAgendamentosGestor h3,#secAgendamentosGestor label,#secAgendamentosGestor button{display:flex;align-items:center;gap:7px}#secAgendamentosGestor svg{flex-shrink:0}#secAgendamentosGestor h2 svg,#secAgendamentosGestor label svg,#secAgendamentosGestor h3 svg{color:var(--primary)}#secAgendamentosGestor .ag-form{padding:16px;background:var(--surface-alt);border:1px solid var(--border-soft);border-radius:12px}#secAgendamentosGestor .ag-form h3{margin-bottom:16px}#secAgendamentosGestor .ag-form .grid-3{gap:12px}#secAgendamentosGestor .ag-submit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}#secAgendamentosGestor .ag-submit small{color:var(--muted)}#secAgendamentosGestor .ag-history{margin-top:24px}#listaAgendamentosGestor .file-chip{padding:14px;transition:background .15s,border-color .15s}#listaAgendamentosGestor .file-chip:hover{border-color:var(--primary);background:var(--primary-soft)}#listaAgendamentosGestor .file-chip-name{white-space:normal;overflow-wrap:anywhere;max-width:none}#listaAgendamentosGestor .file-chip-text{min-width:0}#listaAgendamentosGestor .file-chip-size{line-height:1.6}#secAgendamentosGestor .filter-collapse-bar{flex-wrap:wrap}#secAgendamentosGestor .filter-collapse-btn{flex-wrap:wrap}#listaAgendamentosGestor .ag-empty{text-align:center;padding:28px 12px;color:var(--muted);border:1px dashed var(--border);border-radius:12px;display:grid;justify-items:center;gap:8px}@media(max-width:680px){#secAgendamentosGestor .ag-form{padding:12px}#secAgendamentosGestor .ag-submit{align-items:stretch;flex-direction:column}#secAgendamentosGestor .ag-submit button{justify-content:center;min-height:44px}#secAgendamentosGestor .ag-history .action-group button{justify-content:center;min-height:40px}}</style><style id="tec-modal-individual">
+.tec-open{width:100%;border:0;background:transparent;text-align:left;color:var(--text);font:inherit}.tec-open:focus-visible{outline:2px solid var(--primary);outline-offset:-3px}.tec-config-dialog{width:min(620px,calc(100% - 28px));max-height:85dvh;overflow:auto;border:1px solid var(--border);border-radius:16px;padding:0;background:var(--surface);color:var(--text);box-shadow:0 16px 48px #241c1540}.tec-config-dialog::backdrop{background:#241c1588}.tec-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;position:sticky;top:0;background:var(--surface);z-index:2;border-bottom:1px solid var(--border-soft)}.tec-modal-head small{color:var(--muted)}.tec-config-dialog .tec-config-body{border:0;padding:16px}.tec-config-dialog .fazenda-check-grid{max-height:240px}.tec-config-dialog .grid-2{grid-template-columns:1fr}.tec-config-dialog .tec-save{position:sticky;bottom:0;background:var(--surface);padding:8px 0}.tec-config-dialog[open]{animation:tecModalIn .18s ease-out}@keyframes tecModalIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.tec-config-dialog[open]{animation:none}}
+</style>
+<style id="modelos-organizados">
+#secModelos .modelo-ico{flex:none;vertical-align:middle}#secModelos h2,#secModelos h3{display:flex;align-items:center;gap:8px}#secModelos h2 .modelo-ico,#secModelos h3 .modelo-ico{color:var(--primary)}#secModelos .card-header-flex{gap:12px;margin-bottom:16px}#secModelos .modelo-section-title{margin:16px 0 10px}#secModelos .modelo-dados,#secModelos .modelo-pergunta{background:var(--surface-alt);border:1px solid var(--border-soft);border-radius:12px;padding:16px}#secModelos .modelo-dados{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#secModelos .modelo-pergunta{margin-bottom:20px}#secModelos .modelo-pergunta h3{margin-bottom:14px}#secModelos .modelo-pergunta .grid-2:first-of-type{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}#secModelos button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px}#secModelos .file-chip{transition:background .16s,border-color .16s}#secModelos .file-chip:hover{background:var(--primary-soft);border-color:#95c5ad}#secModelos .file-chip-name{white-space:normal;overflow-wrap:anywhere;max-width:none}#secModelos .file-chip-info{flex:1 1 180px;min-width:0}#secModelos .file-chip-top{flex-wrap:wrap}#secModelos input[type=checkbox]{accent-color:var(--primary)}#secModelos #listaModelosExistentes{margin-top:14px}#secModelos #listaPerguntasConstrutor{margin-top:8px}@media(max-width:680px){#secModelos .modelo-dados,#secModelos .modelo-pergunta .grid-2:first-of-type{grid-template-columns:1fr}#secModelos .modelo-dados,#secModelos .modelo-pergunta{padding:12px}#secModelos button{min-height:44px}#secModelos .action-group>button{flex:1 1 auto}#secModelos .file-chip-info{flex-basis:100%}}
+</style>
+<style>#modalChecklistsFazenda:not(.modo-editor-lista) #btnEditarDoVisualizadorFazenda{display:none!important}</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1775,33 +1781,33 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     </section>
     <section id="secModelos" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2>Criar Nova Aba / Checklist (Gestor)</h2><small style="color:var(--muted);">Pontuacao de 0 a 100 pontos</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()">Voltar ao Painel</button></div>
-        <div class="grid-3" style="margin-bottom:10px;">
-          <div><label>Nome da Aba / Checklist *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div>
+        <div class="card-header-flex"><div><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Criar checklist</h2><small style="color:var(--muted);">Configure o modelo e suas perguntas. Pontuação de 0 a 100 pontos.</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Voltar ao painel</button></div>
+        <h3 class="modelo-section-title"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg> Dados do checklist</h3><div class="grid-3 modelo-dados" style="margin-bottom:14px;">
+          <div><label>Nome do checklist *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div>
           <div>
-            <label>Fazenda / Produtor do Checklist *</label>
-            <input id="novoModeloFazenda" type="text" list="datalistFazendasModelo" placeholder="Selecione ou digite a fazenda / produtor" required />
+            <label>Unidade do checklist *</label>
+            <input id="novoModeloFazenda" type="text" list="datalistFazendasModelo" placeholder="Selecione ou digite a unidade" required />
             <datalist id="datalistFazendasModelo"></datalist>
-            <small style="color:var(--muted); font-size:0.74rem; display:block; margin-top:4px;">Todo novo checklist fica vinculado a uma fazenda/produtor e ela e salva automaticamente.</small>
+            <small style="color:var(--muted); font-size:0.74rem; display:block; margin-top:4px;">O checklist será vinculado à unidade e salvo automaticamente.</small>
           </div>
-          <div><label>Categoria / Area Padrao</label><input id="novoModeloArea" type="text" value="Visita Tecnica" /></div>
+          <div><label>Categoria / Área padrão</label><input id="novoModeloArea" type="text" value="Visita Tecnica" /></div>
         </div>
-        <div style="background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:8px; padding:12px; margin-bottom:12px;">
-          <h3>Adicionar Pergunta na Aba</h3>
-          <div class="grid-2" style="margin-bottom:8px;"><div><label>Texto da Pergunta *</label><input id="novaPerguntaTexto" type="text" /></div><div><label>Peso da Pergunta (0 a 100)</label><input id="novaPerguntaPeso" type="number" min="0" max="100" value="20" /></div></div>
-          <div style="margin-bottom:8px;"><label>Texto do Informativo (botao "i")</label><input id="novaPerguntaDica" type="text" /></div>
+        <div class="modelo-pergunta">
+          <h3><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Adicionar pergunta</h3>
+          <div class="grid-2" style="margin-bottom:8px;"><div><label>Texto da pergunta *</label><input id="novaPerguntaTexto" type="text" /></div><div><label>Peso da Pergunta (0 a 100)</label><input id="novaPerguntaPeso" type="number" min="0" max="100" value="20" /></div></div>
+          <div style="margin-bottom:8px;"><label>Texto informativo (botão “i”)</label><input id="novaPerguntaDica" type="text" /></div>
           <div class="grid-2" style="margin-bottom:8px;">
-            <div><label>Tipo de Resposta</label><select id="novaPerguntaTipo"><option value="conformidade">Conforme / Nao Conforme / N/A</option><option value="sim_nao">Sim / Nao</option><option value="numero">Numero / Indicador</option><option value="texto">Texto Livre / Orientacao</option></select></div>
-            <div><label>Plano de Acao</label><select id="novaPerguntaPlano"><option value="negativo">Exigir quando Nao Conforme / Nao</option><option value="sempre">Sempre disponivel (opcional)</option><option value="nenhum">Nao exibir plano de acao</option></select></div>
+            <div><label>Tipo de resposta</label><select id="novaPerguntaTipo"><option value="conformidade">Conforme / Nao Conforme / N/A</option><option value="sim_nao">Sim / Nao</option><option value="numero">Numero / Indicador</option><option value="texto">Texto Livre / Orientacao</option></select></div>
+            <div><label>Plano de ação</label><select id="novaPerguntaPlano"><option value="negativo">Exigir quando Nao Conforme / Nao</option><option value="sempre">Sempre disponivel (opcional)</option><option value="nenhum">Nao exibir plano de acao</option></select></div>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;"><input id="novaPerguntaFoto" type="checkbox" style="width:auto;" /><span>Exibir botao de foto nesta pergunta</span></label>
-          <button type="button" class="btn-secondary btn-sm" onclick="adicionarPerguntaNoConstrutor()">+ Adicionar Pergunta</button>
+          <label style="display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;"><input id="novaPerguntaFoto" type="checkbox" style="width:auto;" /><span>Exibir botão de foto nesta pergunta</span></label>
+          <button type="button" class="btn-secondary btn-sm" onclick="adicionarPerguntaNoConstrutor()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Adicionar pergunta</button>
         </div>
-        <div class="card-header-flex"><h3>Perguntas desta Nova Aba</h3><span id="somaPesosCriadorBadge" class="badge online">Soma: 0 pts (0-100)</span></div>
+        <div class="card-header-flex"><h3><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Perguntas adicionadas</h3><span id="somaPesosCriadorBadge" class="badge online">Soma: 0 pts (0-100)</span></div>
         <div id="listaPerguntasConstrutor" class="file-list" style="margin-bottom:12px;"></div>
-        <div class="action-group"><button type="button" class="btn btn-primary" onclick="salvarNovoModeloPersonalizado()">Salvar Aba Personalizada</button><button type="button" class="btn btn-secondary" onclick="limparConstrutorModelo()">Limpar</button></div>
+        <div class="action-group"><button type="button" class="btn btn-primary" onclick="salvarNovoModeloPersonalizado()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Salvar checklist</button><button type="button" class="btn btn-secondary" onclick="limparConstrutorModelo()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Limpar</button></div>
       </div>
-      <div class="card"><h2>Abas / Modelos Disponiveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
+      <div class="card"><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Modelos disponíveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
     </section>
     <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Iniciadas</option><option>Em validação</option><option>Em correção</option><option>Aprovadas</option><option>Finalizadas</option><option>Em atraso</option><option>Urgentes</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
     <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
@@ -1923,7 +1929,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <div class="card-header-flex">
       <div>
         <div class="item-area-tag" style="margin-bottom:4px;">Checklists da unidade</div>
-        <h2 id="tituloModalFazendaChecklists" style="margin:0;">Checklists da Fazenda</h2>
+        <div style="display:flex;align-items:center;gap:8px"><h2 id="tituloModalFazendaChecklists" style="margin:0;">Checklists da Fazenda</h2><button type="button" class="btn btn-secondary btn-sm" title="Renomear unidade" aria-label="Renomear unidade" onclick="abrirRenomearUnidade()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button></div>
         <small id="subtituloModalFazendaChecklists" style="color:var(--muted);">Visualize, vincule ou edite os checklists desta unidade.</small>
       </div>
       <button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" title="Fechar" onclick="fecharModalChecklistsFazenda()">
@@ -1934,7 +1940,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       </button>
     </div>
 
-    <div id="codigoModalUnidade" class="subcard-box" style="margin-bottom:12px"></div>
+    <div id="renomearUnidadeBox" class="subcard-box hidden"><label for="novoNomeUnidade">Novo nome da unidade</label><input id="novoNomeUnidade" maxlength="180"><label for="chaveRenomearUnidade" style="margin-top:8px">Chave administrativa</label><input id="chaveRenomearUnidade" type="password" autocomplete="off"><div id="erroRenomearUnidade" role="alert" style="color:var(--danger);margin:8px 0"></div><div class="action-group"><button class="btn btn-primary" onclick="confirmarRenomearUnidade(this)">Salvar nome</button><button class="btn btn-secondary" onclick="document.getElementById('renomearUnidadeBox').classList.add('hidden');document.getElementById('chaveRenomearUnidade').value=''">Cancelar</button></div></div><div id="codigoModalUnidade" class="subcard-box" style="margin-bottom:12px"></div>
     <div class="filter-collapse-bar" style="margin-bottom:10px;">
       <button type="button" class="filter-collapse-btn" onclick="alternarVincularModeloFazenda()" aria-expanded="false" aria-controls="painelVincularModeloFazenda">
         <span id="setaVincularModeloFazenda">▸</span>
@@ -2542,7 +2548,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   async function publicarCatalogoVisitasExcluidasNaNuvem(mapa) {
     if (!estaOnline()) return false;
     const agora = new Date();
-    const dadosCatalogo = { atualizadoEmTs: Date.now(), excluidas: mapa || {} };
+    const dadosCatalogo = { renomeadas: lerRenomesUnidade(), atualizadoEmTs: Date.now(), excluidas: mapa || {} };
     const textoCatalogo = JSON.stringify(dadosCatalogo);
     let ok = false;
     try {
@@ -3386,6 +3392,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (count) count.textContent = total ? `${total} selecionada(s)` : "Todas liberadas";
     const resumo = card?.querySelector(".tec-total"); if(resumo) resumo.textContent = total ? `${total} unidade(s) vinculada(s)` : "Todas as unidades liberadas";
   }
+  function abrirConfigTecnicoModal(btn) {
+    const dialog = btn.closest(".tec-config-card").querySelector("dialog");
+    if (!dialog.open) dialog.showModal();
+  }
   function renderizarConfigTecnicosGestor() {
     const el = document.getElementById("listaConfigTecnicos");
     if (!el) return;
@@ -3403,7 +3413,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         : `<small style="color:var(--muted);">Cadastre fazendas na aba "Fazendas Globais" para selecionar aqui.</small>`;
 
       return `<div class="tec-config-card" data-tec="${k}">
-        <details class="tec-config-details"><summary class="tec-config-summary"><span class="tec-avatar">${escapeHtml(t.nome.slice(0,2).toUpperCase())}</span><span class="tec-ident"><strong>${escapeHtml(t.nome)}</strong><small>@${escapeHtml(t.usuario)} · <span class="tec-total">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length || 'Todas as'} unidades${permitidasLower.length ? ' vinculadas' : ' liberadas'}</span></small></span><span class="tec-gear" aria-hidden="true">⚙</span></summary><div class="tec-config-body"><h3>Permissões</h3>
+        <button type="button" class="tec-config-summary tec-open" onclick="abrirConfigTecnicoModal(this)"><span class="tec-avatar">${escapeHtml(t.nome.slice(0,2).toUpperCase())}</span><span class="tec-ident"><strong>${escapeHtml(t.nome)}</strong><small>@${escapeHtml(t.usuario)} · <span class="tec-total">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length || 'Todas as'} unidades${permitidasLower.length ? ' vinculadas' : ' liberadas'}</span></small></span><span class="tec-gear" aria-hidden="true">⚙</span></button><dialog class="tec-config-dialog" onclose="this.closest('.tec-config-card').querySelector('.tec-open').focus()"><div class="tec-modal-head"><div><h2>${escapeHtml(t.nome)}</h2><small>@${escapeHtml(t.usuario)}</small></div><button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" onclick="this.closest('dialog').close()">✕</button></div><div class="tec-config-body"><h3>Permissões</h3>
         <div class="grid-2" style="margin-bottom:8px;">
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-plano" style="width:auto;" ${c.permitePlanoAcao ? "checked" : ""} /><span>Permitir plano de ação</span></label>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita não realizada</span></label>
@@ -3418,7 +3428,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
             </div>
           </details>
         </div>
-        <div class="tec-save"><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">✓ Salvar configurações</button></div></div></details>
+        <div class="tec-save"><button type="button" class="btn btn-primary btn-sm" onclick="this.closest('dialog').close(); salvarConfigTecnicosGestor()">✓ Salvar configurações</button></div></div></dialog>
       </div>`;
     }).join("");
   }
@@ -4196,7 +4206,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const el = document.getElementById("listaPerguntasConstrutor"), sb = document.getElementById("somaPesosCriadorBadge");
     if (!el || !sb) return;
     sb.textContent = `Soma: ${perguntasConstrutorTemp.reduce((a, p) => a + Number(p.peso || 0), 0)} pts (0-100)`;
-    el.innerHTML = perguntasConstrutorTemp.length ? perguntasConstrutorTemp.map((p, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${p.peso} pts</span><div class="file-chip-text"><div class="file-chip-name">${i + 1}. ${escapeHtml(p.texto)}</div><div class="file-chip-size">Plano: ${p.planoModo} • Foto: ${p.permiteFoto ? "Sim" : "Nao"}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerPerguntaConstrutor(${i})">Remover</button></div></div>`).join("") : `<div style="color:var(--muted);font-size:0.82rem;">Nenhuma pergunta adicionada ainda.</div>`;
+    el.innerHTML = perguntasConstrutorTemp.length ? perguntasConstrutorTemp.map((p, i) => `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${p.peso} pts</span><div class="file-chip-text"><div class="file-chip-name">${i + 1}. ${escapeHtml(p.texto)}</div><div class="file-chip-size">Plano: ${p.planoModo} • Foto: ${p.permiteFoto ? "Sim" : "Nao"}</div></div></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerPerguntaConstrutor(${i})"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Remover</button></div></div>`).join("") : `<div style="color:var(--muted);font-size:0.82rem;">Nenhuma pergunta adicionada ainda.</div>`;
   }
   function salvarNovoModeloPersonalizado() {
     if (perfilLogado !== "gestor") return;
@@ -4241,7 +4251,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const nomeLimpo = fazVinculada
         ? String(m.nome || "").replace(new RegExp(`\\s*[•\\-]\\s*${fazVinculada.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i"), "").trim() || m.nome
         : m.nome;
-      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(nomeLimpo)}</div></div></div>${perfilLogado === "gestor" ? `<button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloLista('${escapeAttrJs(m.id)}')">Editar Checklist</button>` : ""}${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${escapeAttrJs(m.id)}')">Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`;
+      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(nomeLimpo)}</div></div></div>${perfilLogado === "gestor" ? `<button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloLista('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg> Editar</button>` : ""}${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`;
     }).join("");
   }
   function voltarParaTelaPrincipalPerfil() { mudarAba(perfilLogado === "gestor" ? "gestor" : "campo"); }
@@ -4651,7 +4661,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   function consolidarFazendasUnicas(fontes) {
     const exc = lerFazendasExcluidas(), m = new Map();
     [FAZENDAS_PADRAO_SISTEMA, ...fontes].forEach(arr => Array.isArray(arr) && arr.forEach(item => {
-      const n = String(item || "").trim();
+      const n = nomeUnidadeAtual(String(item || "").trim());
       if (!n || n.length < 2 || n.startsWith("__")) return;
       const c = n.toLowerCase();
       const regExc = exc[c];
@@ -4735,8 +4745,16 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     painel.classList.toggle("hidden", !vaiAbrir);
     if (seta) seta.textContent = vaiAbrir ? "▾" : "▸";
   }
+
+function lerRenomesUnidade(){try{return JSON.parse(localStorage.getItem('vv_unidades_renomeadas')||'{}')}catch(e){return {}}}
+function nomeUnidadeAtual(n){const m=lerRenomesUnidade(),seen=new Set();while(m[n.toLowerCase()]&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());n=m[n.toLowerCase()]}return n}
+function abrirRenomearUnidade(){if(perfilLogado!=='gestor')return;document.getElementById('novoNomeUnidade').value=fazendaModalAtual;document.getElementById('erroRenomearUnidade').textContent='';document.getElementById('renomearUnidadeBox').classList.remove('hidden');document.getElementById('novoNomeUnidade').focus()}
+async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo=document.getElementById('novoNomeUnidade').value.trim(),key=document.getElementById('chaveRenomearUnidade'),err=document.getElementById('erroRenomearUnidade');if(perfilLogado!=='gestor'||!novo||!key.value)return;btn.disabled=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'renomear_unidade',antigo,novo,codigo:codigoUnidade(antigo),chave:key.value})});const j=await r.json();if(j.status!=='ok')throw Error(j.mensagem||'Falha ao renomear');localStorage.setItem('vv_unidades_renomeadas',JSON.stringify(j.renomeadas));key.value='';mostrarToast('Unidade renomeada. Atualizando dados...');location.reload()}catch(e){err.textContent=e.message}finally{btn.disabled=false}}
+
   function abrirModalChecklistsFazenda(nomeFazenda) {
     document.getElementById("modalChecklistsFazenda")?.classList.remove("modo-editor-lista");
+    document.getElementById("renomearUnidadeBox").classList.add("hidden");
+    document.getElementById("chaveRenomearUnidade").value="";
     fazendaModalAtual = String(nomeFazenda || "").trim();
     if (!fazendaModalAtual) return;
     fecharVisualizadorModeloFazenda();
@@ -4829,7 +4847,6 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           </div>
           <div class="action-group">
             <button type="button" class="btn-acao-detalhes btn-sm" onclick="visualizarModeloFazenda('${escapeAttrJs(m.id)}')" title="Ver" aria-label="Ver"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-            <button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloFazenda('${escapeAttrJs(m.id)}')" title="Editar" aria-label="Editar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button>
             <button type="button" class="btn-danger-outline btn-sm" onclick="desvincularModeloFazenda('${escapeAttrJs(m.id)}')" title="Desvincular" aria-label="Desvincular"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6M7 17l-2 2a4 4 0 0 1-5-5l4-4m13-3 2-2a4 4 0 0 1 5 5l-4 4M3 3l18 18"/></svg></button>
           </div>
         </div>
@@ -5039,6 +5056,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const bruto = itemCat?.status || reg?.observacoes || "";
       if (bruto) { try { parsed = JSON.parse(String(bruto)); } catch {} }
       if (parsed && typeof parsed === "object") {
+        if(parsed.renomeadas) localStorage.setItem("vv_unidades_renomeadas",JSON.stringify(parsed.renomeadas));
         const cat = parsed.catalogoChecklists;
         if (cat && Array.isArray(cat.modelos) && cat.vinculos && Number(cat.ts) > Number(localStorage.getItem("vv_catalogo_checklists_ts") || 0)) {
           localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(cat.modelos));

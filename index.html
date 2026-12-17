@@ -863,7 +863,79 @@
 #modalChecklistsFazenda.modo-editor-lista .filter-collapse-bar, #modalChecklistsFazenda.modo-editor-lista #painelVincularModeloFazenda, #modalChecklistsFazenda.modo-editor-lista #listaChecklistsFazendaModal {display:none!important}
 #listaModelosExistentes .file-chip-top {flex-wrap:wrap} #listaModelosExistentes .file-chip-info {flex:1 1 180px} #listaModelosExistentes .file-chip-name {white-space:normal;overflow-wrap:anywhere}
 </style>
-<style>.mon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.mon-etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0}.mon-etapas>div{display:flex;flex-direction:column;align-items:center;font-size:.72rem;gap:5px;text-align:center}.mon-etapas span{width:14px;height:14px;border-radius:50%}#monBusca{margin-top:8px}</style></head>
+<style>.mon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.mon-etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0}.mon-etapas>div{display:flex;flex-direction:column;align-items:center;font-size:.72rem;gap:5px;text-align:center}.mon-etapas span{width:14px;height:14px;border-radius:50%}#monBusca{margin-top:8px}</style><style>
+#secMonitoria .mon-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#secMonitoria h2{font-size:clamp(1.35rem,2.5vw,2.2rem)}.mon-head p{color:var(--muted);margin:6px 0}.mon-filtros{padding:12px;background:var(--surface-alt);border-radius:10px;margin:12px 0}.mon-filtros summary{cursor:pointer;font-weight:700}.mon-filtros select{margin-top:10px}#monAtualizacao{font-size:.8rem;color:var(--muted)}#secMonitoria .mon-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}#secMonitoria .mon-grid button{cursor:pointer;min-height:90px;font-weight:700;font-size:.85rem;border-width:2px}#secMonitoria .mon-grid button strong{font-size:2rem!important}.mon-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.mon-visit{margin:0;padding:16px;overflow-wrap:anywhere}.mon-visit h3{font-size:1.12rem}.mon-visit small{font-size:.85rem}.mon-etapas{position:relative}.mon-etapas span{width:19px;height:19px;box-shadow:0 0 0 3px white}.mon-etapas>div{font-size:.8rem;font-weight:700}.mon-tv{position:fixed;inset:0;z-index:100;background:#f6f4ef;overflow:auto;padding:20px}.mon-tv>.card{min-height:100%;max-width:none}.mon-tv .mon-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.mon-tv .mon-visit h3{font-size:1.4rem}.mon-tv .mon-grid button{min-height:110px}.mon-code{display:flex;gap:8px;align-items:center}.mon-code input{flex:1;min-width:0}.mon-code [hidden]{display:none!important}.modo-editor-lista #codigoModalUnidade{display:none}@media(max-width:680px){#secMonitoria .mon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mon-tv{padding:8px}}
+</style><style>@media(min-width:681px){#cardEscolhaPerfil .role-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}#cardLoginCliente .login-form-header{flex-wrap:nowrap}#cardLoginCliente .login-form-header>button{flex-shrink:0;white-space:nowrap}#cardLoginCliente .login-form-identity{min-width:0}</style><style>
+#secMonitoria .mon-head{padding:12px 14px;background:linear-gradient(115deg,#f1eee6,#e6f2ec);border-radius:12px;margin-bottom:8px;position:relative}.mon-brand{display:flex;align-items:center;gap:12px;min-width:0}.mon-brand img{width:40px;height:40px;object-fit:contain}.mon-live{font-size:.76rem;color:#387659;display:flex;align-items:center;gap:7px;margin-top:4px}.mon-live i{width:8px;height:8px;background:#387659;border-radius:50%;animation:monPulse 2s infinite}#secMonitoria .mon-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}#secMonitoria .mon-grid button{min-height:68px;font-size:.72rem;padding:6px;overflow-wrap:anywhere}#secMonitoria .mon-grid button strong{font-size:1.65rem!important}#secMonitoria .mon-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}#secMonitoria .mon-visit{padding:10px 12px;min-width:0}#secMonitoria .mon-visit h3{font-size:.98rem;margin:0 0 4px}#secMonitoria .mon-visit small{font-size:.75rem}#secMonitoria .mon-visit p{margin:7px 0;font-size:.82rem}#secMonitoria .mon-etapas{margin:8px 0;gap:2px}#secMonitoria .mon-etapas>div{font-size:.65rem}#secMonitoria .mon-etapas span{width:12px;height:12px}#secMonitoria .mon-etapas .mon-current{animation:monPulse 2s infinite}#secMonitoria .mon-visit:not(.mon-done) .q-progress-fill{background-image:linear-gradient(110deg,transparent 20%,#ffffff70 50%,transparent 80%)!important;background-size:70px 100%!important;animation:monFlow 1.6s linear infinite;min-width:5px}#secMonitoria .q-progress-track{height:5px}#secMonitoria.mon-tv{padding:12px}#secMonitoria.mon-tv>.card{padding:14px}#secMonitoria.mon-tv .mon-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#secMonitoria.mon-tv .mon-tv-controls{position:fixed;right:20px;top:20px;z-index:5;padding:12px;opacity:0;transition:opacity .2s}#secMonitoria.mon-tv .mon-tv-controls:hover,#secMonitoria.mon-tv .mon-tv-controls:focus-within,#secMonitoria.mon-tv.mon-mouse .mon-tv-controls{opacity:1} @keyframes monFlow{to{background-position:70px 0}}@keyframes monPulse{0%,100%{box-shadow:0 0 0 0 #38765944}50%{box-shadow:0 0 0 5px #38765922}}@media(max-width:900px){#secMonitoria .mon-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:480px){#secMonitoria .mon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(hover:none){#secMonitoria.mon-tv .mon-tv-controls{opacity:1}}@media(prefers-reduced-motion:reduce){#secMonitoria *{animation:none!important;transition:none!important}}
+</style><style>
+@property --mon-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+#secMonitoria .mon-head { border: 2px solid transparent; background: linear-gradient(115deg,#f1eee6,#e6f2ec) padding-box, conic-gradient(from var(--mon-angle),#d5e5d9 0deg,#d5e5d9 230deg,#387659 285deg,#a8dfbb 315deg,#d5e5d9 360deg) border-box; animation: monOrbit 6s linear infinite; }
+@keyframes monOrbit { to { --mon-angle: 360deg; } }
+#secMonitoria .mon-cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:12px; }
+#secMonitoria.mon-tv .mon-cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); }
+#secMonitoria .mon-visit { padding:15px 16px; min-height:178px; }
+#secMonitoria .mon-visit h3 { font-size:1.12rem; margin-bottom:6px; }
+#secMonitoria .mon-visit small { font-size:.85rem; }
+#secMonitoria .mon-visit p { font-size:.94rem; margin:9px 0; }
+#secMonitoria .mon-etapas { margin:12px 0; }
+#secMonitoria .mon-etapas>div { font-size:.75rem; gap:7px; }
+#secMonitoria .mon-etapas span { width:15px;height:15px; }
+#secMonitoria .q-progress-track { height:7px; }
+@media(max-width:480px){#secMonitoria .mon-visit{padding:12px;min-height:0}#secMonitoria .mon-etapas>div{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){#secMonitoria .mon-head{animation:none}}
+</style><style>.settings-sub{color:var(--muted);font-size:.86rem}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-card{position:relative;text-align:left;display:grid;gap:8px;padding:16px 34px 16px 14px;min-height:100px;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text);cursor:pointer}.settings-card:hover{border-color:var(--primary);background:var(--primary-soft)}.settings-card small{color:var(--muted)}.settings-card>span{position:absolute;right:12px;top:16px;color:var(--primary)}#tabMonitoria.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}@media(max-width:680px){.settings-grid{grid-template-columns:1fr}.settings-card{min-height:78px}#tabMonitoria{padding:5px 8px;font-size:.7rem}}</style><style>
+#secMonitoria .mon-head{justify-content:center;padding:18px 100px;min-height:105px}
+#secMonitoria .mon-brand{justify-content:center;text-align:center;gap:14px}
+#secMonitoria h2{font-size:clamp(1.65rem,3.2vw,3rem);line-height:1.12}
+#secMonitoria .mon-brand img{width:48px;height:48px}
+#secMonitoria .mon-live{justify-content:center;font-size:.86rem}
+#secMonitoria .mon-tv-controls{position:absolute;right:10px;top:10px}
+#secMonitoria.mon-tv .mon-tv-controls{position:fixed;right:16px;top:16px;padding:0;transition:opacity .12s;opacity:0}
+@media(hover:hover) and (pointer:fine){#secMonitoria.mon-tv:not(.mon-mouse) .mon-tv-controls{opacity:0;pointer-events:none}#secMonitoria.mon-tv.mon-mouse .mon-tv-controls,#secMonitoria.mon-tv .mon-tv-controls:focus-within{opacity:1;pointer-events:auto}}
+.mon-update-row{display:flex;align-items:center;gap:5px;margin:4px 0 10px}
+#monFilterToggle{display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid var(--border-soft);border-radius:6px;background:var(--surface-alt);color:var(--muted);cursor:pointer}
+#monFilterToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#monFilterPanel[hidden]{display:none!important}#monFilterPanel{margin:0 0 10px}
+#secMonitoria .mon-cards,#secMonitoria.mon-tv .mon-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:14px}
+#secMonitoria .mon-visit{padding:20px;min-height:220px}
+#secMonitoria .mon-visit h3{font-size:1.32rem}#secMonitoria .mon-visit small{font-size:.95rem}#secMonitoria .mon-visit p{font-size:1.05rem;margin:12px 0}
+#secMonitoria .mon-etapas>div{font-size:.85rem}#secMonitoria .mon-etapas span{width:18px;height:18px}#secMonitoria .q-progress-track{height:9px;margin-top:14px}
+@media(max-width:680px){#secMonitoria .mon-head{padding:16px 8px 54px}#secMonitoria .mon-brand img{width:34px;height:34px}#secMonitoria .mon-tv-controls{top:auto;bottom:8px;right:8px}#secMonitoria .mon-visit{padding:15px;min-height:190px}#secMonitoria .mon-visit h3{font-size:1.15rem}}
+@media(hover:none),(pointer:coarse){#secMonitoria.mon-tv .mon-tv-controls{opacity:1;pointer-events:auto}}
+</style><style>
+#secMonitoria .mon-update-row{margin-bottom:18px}
+#secMonitoria #monTVBtn{width:36px;height:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#secMonitoria .mon-head{padding:18px 54px}
+@media(max-width:680px){#secMonitoria .mon-head{padding:16px 44px}#secMonitoria .mon-tv-controls{top:8px;bottom:auto;right:8px}#secMonitoria .mon-brand{gap:7px}#secMonitoria h2{font-size:clamp(1.15rem,4.5vw,1.65rem)}}
+</style><style id="monitoria-hover">
+#secMonitoria .mon-visit { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+#secMonitoria .mon-grid .summary-box { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
+@media (hover:hover) and (pointer:fine) {
+  #secMonitoria .mon-visit:hover { transform: translateY(-3px); background-color: #fff; box-shadow: 0 8px 20px rgba(45,106,79,.16), inset 0 0 0 1px #95c5ad; }
+  #secMonitoria .mon-grid .summary-box:hover { transform: translateY(-2px); background-color: #fff; box-shadow: 0 5px 14px rgba(45,106,79,.14); cursor:pointer; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #secMonitoria .mon-visit, #secMonitoria .mon-grid .summary-box { transition:none; }
+  #secMonitoria .mon-visit:hover, #secMonitoria .mon-grid .summary-box:hover { transform:none; }
+}
+</style>
+<style id="monitoria-tv-fit">
+html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!important;overscroll-behavior:none}
+#secMonitoria.mon-tv{box-sizing:border-box;width:100%;height:100%;max-height:100dvh;overflow:hidden!important;padding:12px}
+#secMonitoria.mon-tv>.card{height:100%;min-height:0;margin:0;display:flex;flex-direction:column;overflow:hidden}
+#secMonitoria.mon-tv .mon-head{flex:none;position:relative}
+#secMonitoria.mon-tv .mon-tv-controls{position:absolute;top:10px;right:10px;bottom:auto;padding:0;z-index:5}
+#secMonitoria.mon-tv #monLista{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#secMonitoria.mon-tv .mon-grid{flex:none}
+#secMonitoria.mon-tv .mon-cards{flex:1;min-height:0;align-content:start;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+#secMonitoria.mon-tv .mon-cards::-webkit-scrollbar{display:none}
+@media(max-width:680px){#secMonitoria.mon-tv{padding:8px}#secMonitoria.mon-tv .mon-tv-controls{top:8px;right:8px}}
+</style><style>
+#secMonitoria .mon-etapas span.mon-current { background:transparent!important; box-sizing:border-box; border:3px solid #d8cfc0; border-top-color:var(--mon-stage-color); border-right-color:var(--mon-stage-color); box-shadow:none; animation:monStageSpin 1.25s linear infinite; }
+@keyframes monStageSpin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce){#secMonitoria .mon-etapas span.mon-current{animation:none!important;}}
+</style>
+</head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -873,6 +945,7 @@
   <div class="header-actions">
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
     <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
+    <button id="tabMonitoria" type="button" class="btn-sair-header hidden" onclick="mudarAba('monitoria')" title="Monitoria de visitas"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M6 12l4-4 3 3 5-5"/></svg><span>Monitoria</span></button>
     <button id="btnTrocarConta" type="button" class="btn-sair-header hidden" onclick="sairGeral()" title="Encerrar sessao atual">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -1105,15 +1178,16 @@
         <button id="tabGestorFila" type="button" class="tab-btn" onclick="mudarAba('gestor')"><span>Controles Visitas</span><span class="badge sync" id="badgeQtdFilaGestorMenu">0</span></button>
         <button id="tabGestorAgendamentos" type="button" class="tab-btn" onclick="mudarAba('agendamentos_gestor')"><span>Agendamentos</span><span class="badge sync" id="badgeQtdAgendamentosGestor">0</span></button>
         <button id="tabGestorPlanos" type="button" class="tab-btn" onclick="mudarAba('planos_gestor')"><span>Planos de Acao</span><span class="badge sync" id="badgeQtdPlanosGestor">0</span></button>
-        <button id="tabGestorFazendas" type="button" class="tab-btn" onclick="mudarAba('fazendas_globais')"><span>Fazendas</span><span class="badge online" id="badgeQtdFazendasGlobais">0</span></button>
-        <button id="tabGestorModelos" type="button" class="tab-btn" onclick="mudarAba('modelos')"><span>Abas / Modelos</span></button>
-        <button id="tabMonitoria" type="button" class="tab-btn" onclick="mudarAba('monitoria')">Monitoria</button>
-        <button id="tabGestorTecnicos" type="button" class="tab-btn" onclick="mudarAba('config_tecnicos')"><span>Config. Tecnicos</span></button>
-      </div>
+        
+        
+        
+        
+      <button id="tabConfiguracoes" type="button" class="tab-btn" onclick="mudarAba('configuracoes')"><span>Configurações</span></button>
+</div>
       <button type="button" class="mobile-tab-arrow" aria-label="Proxima aba" onclick="ciclarAbaMobile(1)">›</button>
     </div>
   </aside>
-  <main class="main-content">
+  <main class="main-content"><section id="secConfiguracoes" class="hidden"><div class="card"><h2>Configurações</h2><p class="settings-sub">Gerencie os cadastros e permissões do sistema.</p><div class="settings-grid"><button type="button" class="settings-card" onclick="mudarAba('fazendas_globais')"><strong>Fazendas e unidades <span class="badge online" id="badgeQtdFazendasGlobais">0</span></strong><small>Cadastros, códigos, vínculos e backup.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('modelos')"><strong>Abas / Modelos </strong><small>Crie e edite perguntas e pontuações.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('clientes')"><strong>Clientes </strong><small>Cadastre clientes e gerencie acessos.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('config_tecnicos')"><strong>Config. Técnicos </strong><small>Permissões e unidades autorizadas.</small><span aria-hidden="true">→</span></button></div></div></section><div id="settingsBack" class="hidden" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" onclick="mudarAba('configuracoes')">← Configurações</button></div>
     <section id="secInicio" class="hidden">
       <div class="home-hero-banner" style="margin-bottom:6px;">
         <img class="home-hero-brand" alt="" aria-hidden="true" src="data:image/png;base64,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" />
@@ -1419,7 +1493,7 @@
       <div class="card">
         <div class="card-header-flex">
           <div><h2>Controles Visitas</h2><small id="gestorSessaoInfo" style="color:var(--muted);"></small></div>
-          <div class="action-group">
+          <div class="action-group"><button class="btn btn-primary btn-sm" onclick="abrirExportacaoCsv()">Exportar CSV</button>
             <button type="button" class="btn-secondary btn-sm" onclick="mudarAba('agendamentos_gestor')">Agendamentos</button>
             
             <button type="button" class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
@@ -1588,8 +1662,8 @@
       </div>
       <div class="card"><h2>Abas / Modelos Disponiveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
     </section>
-    <section id="secMonitoria" class="hidden"><div class="card"><h2>Monitoria de checklists</h2><p>Envio técnico: 24h • Entrega: 72h</p><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Pendente</option><option>Em atraso</option><option>Em validação</option><option>Em correção</option><option>Urgente</option><option>Aprovado</option><option>Finalizado</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"><div id="monLista"></div><h3>Códigos das unidades</h3><div id="monCodigos"></div></div></section>
-    <section id="secConfigTecnicos" class="hidden">
+    <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Iniciadas</option><option>Em validação</option><option>Em correção</option><option>Aprovadas</option><option>Finalizadas</option><option>Em atraso</option><option>Urgentes</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
+    <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
       <div class="card">
         <div class="card-header-flex"><div><h2>Configuracoes por Tecnico (Gestor)</h2><small style="color:var(--muted);">Abra o menu de fazendas de cada técnico para configurar o acesso.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">Salvar Configuracoes</button></div>
         <div id="listaConfigTecnicos"></div>
@@ -1715,6 +1789,7 @@
       </button>
     </div>
 
+    <div id="codigoModalUnidade" class="subcard-box" style="margin-bottom:12px"></div>
     <div class="filter-collapse-bar" style="margin-bottom:10px;">
       <button type="button" class="filter-collapse-btn" onclick="alternarVincularModeloFazenda()" aria-expanded="false" aria-controls="painelVincularModeloFazenda">
         <span id="setaVincularModeloFazenda">▸</span>
@@ -2151,6 +2226,7 @@
 
     const metaFotos = [];
     try { const rr = typeof visita.respostas === "string" ? JSON.parse(visita.respostas) : visita.respostas; const m = (rr || []).find(r => r.pergunta === "__legendas_fotos__"); if(m) metaFotos.push(...JSON.parse(m.status)); } catch {}
+    try { const atual = typeof visita.legendas_fotos === "string" ? JSON.parse(visita.legendas_fotos) : visita.legendas_fotos; if(Array.isArray(atual)) metaFotos.unshift(...atual.filter(x=>x && typeof x === "object")); } catch {}
     const add = (src, nomeBase, legendaExplicit, idx, foto) => {
       const limpo = converterLinkImagemParaExibicao(src);
       if (!limpo || vistos.has(limpo)) return;
@@ -3554,26 +3630,32 @@
     const respondidos=listaResp.filter(r=>String(r.status ?? "").trim()).length;
     bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
     secao("Itens");
-    const usadas = new Set();
-    async function fotoPdf(im) {
+    async function fotoPdf(im, titulo, secaoTitulo) {
       const png = await converterDataUrlParaPng(im.src);
+      doc.setFont("helvetica","bold"); doc.setFontSize(10);
+      const q = doc.splitTextToSize(titulo, contentW-8);
+      const qh = q.length*4.5+7;
+      if (!png?.dataUrl || !png.width || !png.height) {
+        garantirEspaco(qh+35+(secaoTitulo?16:0)); if(secaoTitulo) secao(secaoTitulo);
+        bloco(titulo, "Imagem indisponível — " + (im.legenda || "Sem legenda informada")); return;
+      }
+      const r = Math.min((contentW-8)/png.width, 104/png.height);
+      const w=png.width*r, alt=png.height*r;
       doc.setFont("helvetica","normal"); doc.setFontSize(9);
-      const leg = doc.splitTextToSize(String(im.legenda || "Sem legenda informada"), contentW-12);
-      const h = Math.max(65, Math.min(110, leg.length*4+12));
-      garantirEspaco(h+5);
-      if (png?.dataUrl) {
-        const r = Math.min(contentW/png.width,h/png.height), w=png.width*r, alt=png.height*r;
-        const x=margin+(contentW-w)/2, top=y;
-        doc.addImage(png.dataUrl,"PNG",x,top,w,alt);
-        doc.setFontSize(8);
-        const linhas=doc.splitTextToSize(String(im.legenda || "Sem legenda informada"),Math.max(10,w-6));
-        const cabem=Math.max(1,Math.floor((alt-4)/3.5));
-        const parte=linhas.slice(0,cabem); const lh=parte.length*3.5+3;
-        doc.setFillColor(35,35,35); doc.rect(x,top+alt-lh,w,lh,"F");
-        doc.setTextColor(255,255,255); doc.text(parte,x+w-3,top+alt-lh+3.5,{align:"right"});
-        y+=alt+4;
-        if(linhas.length>cabem) bloco("Continuação da legenda",linhas.slice(cabem).join(" "));
-      } else { bloco("Imagem indisponível",im.legenda || "-"); }
+      const linhas=doc.splitTextToSize(String(im.legenda || "Sem legenda informada"),Math.max(5,w-6));
+      const cabem=Math.max(0,Math.floor((alt-5)/4));
+      const parte=linhas.slice(0,cabem), lh=parte.length*4+4;
+      garantirEspaco(qh+alt+9+(secaoTitulo?16:0)); if(secaoTitulo) secao(secaoTitulo);
+      doc.setFillColor(246,244,239); doc.roundedRect(margin,y,contentW,qh+alt+5,2,2,"F");
+      doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(35,35,35);
+      doc.text(q,margin+4,y+5); y+=qh;
+      const x=margin+(contentW-w)/2, top=y;
+      doc.addImage(png.dataUrl,"PNG",x,top,w,alt);
+      if(parte.length){doc.setFillColor(35,35,35); doc.rect(x,top+alt-lh,w,lh,"F");
+        doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(255,255,255);
+        doc.text(parte,x+w-3,top+alt-lh+3.5,{align:"right",lineHeightFactor:1.26});}
+      y+=alt+9;
+      if(linhas.length>cabem) bloco(parte.length?"Continuação da legenda":"Legenda",linhas.slice(cabem).join(" "));
     }
     for (let i=0;i<listaResp.length;i++) {
       const r=listaResp[i];
@@ -3582,14 +3664,12 @@
       listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
 
     }
-    if(incluirMidias && imagens.some(im=>im.pergunta || im.perguntaIdx != null)) {
-      secao("Evidências das perguntas");
-      for(const im of imagens.filter(im=>im.pergunta || im.perguntaIdx != null)){ usadas.add(im); garantirEspaco(125); bloco("Pergunta",im.pergunta || listaResp[im.perguntaIdx]?.pergunta || "Pergunta vinculada"); await fotoPdf(im); }
-    }
-    if(incluirMidias && imagens.some(im=>!usadas.has(im))) {
-      secao("Outras fotos da visita");
-      for(const im of imagens) if(!usadas.has(im)) { if(im.pergunta) bloco("Pergunta",im.pergunta); await fotoPdf(im); }
-    } else if(!incluirMidias) bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
+    if(incluirMidias) {
+      const vinculada = im => Boolean(String(im.pergunta || "").trim()) || (im.perguntaIdx !== null && im.perguntaIdx !== undefined && String(im.perguntaIdx).trim() !== "" && Number.isInteger(Number(im.perguntaIdx)) && Number(im.perguntaIdx)>=0);
+      const evidencias=imagens.filter(vinculada), outras=imagens.filter(im=>!vinculada(im));
+      for(let i=0;i<evidencias.length;i++) {const im=evidencias[i]; await fotoPdf(im, "Foto "+(i+1)+" — "+(im.pergunta || listaResp[Number(im.perguntaIdx)]?.pergunta || "Pergunta vinculada"), i===0?"Fotos das perguntas":"");}
+      for(let i=0;i<outras.length;i++) await fotoPdf(outras[i], "Foto "+(i+1), i===0?"Outras fotos da visita":"");
+    } else bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
     secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
     garantirEspaco(55); secao("Geral");
     if(assUrl){const png=await converterDataUrlParaPng(assUrl);if(png?.dataUrl){const r=Math.min(85/png.width,25/png.height);doc.addImage(png.dataUrl,"PNG",margin,y,png.width*r,png.height*r);}}
@@ -4309,6 +4389,7 @@
     document.getElementById("telaInicialLogin").classList.toggle("hidden", log);
     document.getElementById("appPrincipal").classList.toggle("hidden", !log);
     document.getElementById("btnTrocarConta").classList.toggle("hidden", !log);
+    document.getElementById("tabMonitoria").classList.toggle("hidden", perfilLogado !== "gestor");
     atualizarPermissoesGestorUi();
     rolarParaTopoTela();
     if (!log) { voltarEscolhaPerfil(); return; }
@@ -4545,6 +4626,7 @@
     if (sub) sub.textContent = "Checklists vinculados a esta fazenda em ordem alfabetica.";
 
     popularSelectVincularModeloFazenda();
+    mostrarCodigoModal();
     renderizarListaChecklistsFazendaModal();
     document.getElementById("modalChecklistsFazenda")?.classList.remove("hidden");
   }
@@ -5022,10 +5104,11 @@
     }
   }
   function mudarAba(aba) {
-    if (perfilLogado !== "gestor" && (aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais" || aba === "agendamentos_gestor")) aba = "inicio";
+    if (perfilLogado !== "gestor" && (aba === "configuracoes" || aba === "clientes" || aba === "monitoria" || aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais" || aba === "agendamentos_gestor")) aba = "inicio";
     abaAtiva = aba;
     salvarSessaoAtual();
     const mapa = {
+      configuracoes: ["secConfiguracoes", "tabConfiguracoes"],
       inicio: ["secInicio", perfilLogado === "gestor" ? "tabInicioGestor" : "tabInicioTecnico"],
       campo: ["secCampo", "tabCampo"],
       agendamentos_tecnico: ["secAgendamentosTecnico", "tabAgendamentosTecnico"],
@@ -5034,10 +5117,11 @@
       gestor: ["secGestor", "tabGestorFila"],
       agendamentos_gestor: ["secAgendamentosGestor", "tabGestorAgendamentos"],
       planos_gestor: ["secPlanosGestor", "tabGestorPlanos"],
-      fazendas_globais: ["secFazendasGlobais", "tabGestorFazendas"],
-      modelos: ["secModelos", "tabGestorModelos"],
+      fazendas_globais: ["secFazendasGlobais", "tabConfiguracoes"],
+      modelos: ["secModelos", "tabConfiguracoes"],
       monitoria: ["secMonitoria", "tabMonitoria"],
-      config_tecnicos: ["secConfigTecnicos", "tabGestorTecnicos"]
+      clientes: ["secClientes", "tabConfiguracoes"],
+      config_tecnicos: ["secConfigTecnicos", "tabConfiguracoes"]
     };
     Object.values(mapa).forEach(([secId, tabId]) => {
       document.getElementById(secId)?.classList.add("hidden");
@@ -5049,7 +5133,8 @@
       document.getElementById(mapa[aba][0])?.classList.remove("hidden");
       document.getElementById(mapa[aba][1])?.classList.add("active");
     }
-    if (aba === "monitoria") carregarMonitoria();
+    document.getElementById("settingsBack").classList.toggle("hidden", !["fazendas_globais","modelos","clientes","config_tecnicos"].includes(aba));
+    if (aba === "monitoria") { document.getElementById("tabGestorFila").classList.add("active"); carregarMonitoria(); }
     if (aba === "inicio") {
       renderizarTelaInicioNovidades();
     }
@@ -5081,9 +5166,9 @@
   }
   function ciclarAbaMobile(dir) {
     const abas = perfilLogado === "gestor"
-      ? ["inicio", "gestor", "monitoria", "agendamentos_gestor", "planos_gestor", "fazendas_globais", "modelos", "config_tecnicos"]
+      ? ["inicio", "gestor", "agendamentos_gestor", "planos_gestor", "configuracoes"]
       : ["inicio", "campo", "acompanhamento", "rascunhos", "agendamentos_tecnico"];
-    const idx = abas.indexOf(abaAtiva);
+    const idx = abas.indexOf(["fazendas_globais","modelos","clientes","config_tecnicos"].includes(abaAtiva) ? "configuracoes" : abaAtiva);
     mudarAba(abas[(idx + dir + abas.length) % abas.length]);
   }
   function etapa1Completa() {
@@ -5831,6 +5916,15 @@
       return true;
     });
 
+    // Priorizar as visitas mais antigas na fila de validacao do gestor.
+    if (filtroAtual === "Pendente") {
+      const dataFila = v => parseDataHoraOrdenacao(v.data_hora_visita) || parseDataHoraOrdenacao(v.data_visita) || Infinity;
+      filtradas.sort((a, b) => {
+        const da = dataFila(a), db = dataFila(b);
+        return da === db ? 0 : da < db ? -1 : 1;
+      });
+    }
+
     if (!filtradas.length) {
       tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita encontrada nesta aba.</td></tr>`;
       return;
@@ -6237,14 +6331,19 @@
 var monitoriaId = "", monitoriaInicio = 0, monitoriaDados = [], codigosUnidades = {};
 function codigoUnidade(n){return codigosUnidades[n] || "UN-"+Array.from(String(n||"")).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,0).toString(36).toUpperCase();}
 async function registrarInicioMonitoria(){if(monitoriaId)return; monitoriaInicio=Date.now(); monitoriaId="VIS-"+monitoriaInicio+"-"+Math.random().toString(36).slice(2,8); await enviarAlteracaoVisita({acao:"inicio_monitoria",id:monitoriaId,inicio:monitoriaInicio,unidade:document.getElementById("fazenda").value,tecnico:obterNomeTecnicoConectado(),modelo:obterModeloAtivo().nome});}
-async function carregarMonitoria(){try{const r=await fetch(API_URL+"?acao=monitoria&v="+Date.now());const j=await r.json();if(j.status!=="ok")throw Error();monitoriaDados=j.monitoria||[];codigosUnidades=j.codigos||{};if(perfilLogado==="gestor"&&abaAtiva==="monitoria"){renderMonitoria();document.getElementById("monCodigos").innerHTML=lerFazendasSalvas().map(n=>`<div class="subcard-box"><label>${escapeHtml(n)}</label><input value="${escapeHtml(codigoUnidade(n))}" data-unidade="${escapeHtml(n)}"><button class="btn-sm btn-primary" onclick="salvarCodigoUnidade(this)">Salvar código</button></div>`).join("");}}catch(e){if(abaAtiva==="monitoria")document.getElementById("monLista").textContent="Monitoria indisponível. Confira a conexão e a implantação.";}}
-async function salvarCodigoUnidade(btn){const i=btn.previousElementSibling;if(!i.value.trim())return; if(await enviarParaNuvem({acao:"codigo_unidade",unidade:i.dataset.unidade,codigo:i.value.trim()})){await carregarMonitoria();mostrarToast("Código salvo");}else mostrarToast("Não foi possível salvar o código.");}
+async function carregarMonitoria(){try{const r=await fetch(API_URL+"?acao=monitoria&v="+Date.now());const j=await r.json();if(j.status!=="ok")throw Error();monitoriaDados=j.monitoria||[];codigosUnidades=j.codigos||{};document.getElementById('monAtualizacao').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');if(perfilLogado==="gestor"&&abaAtiva==="monitoria")renderMonitoria();return true;}catch(e){document.getElementById('monAtualizacao').textContent='Sem sincronização • dados podem estar desatualizados';return false;}}
+async function mostrarCodigoModal(){const n=fazendaModalAtual, el=document.getElementById('codigoModalUnidade');el.textContent='Carregando código...';const ok=await carregarMonitoria();if(n!==fazendaModalAtual)return;el.innerHTML=`<label>Código da unidade</label><div class="mon-code"><input readonly value="${escapeHtml(codigoUnidade(n))}" data-unidade="${escapeHtml(n)}"><button class="btn btn-secondary" onclick="this.previousElementSibling.readOnly=false;this.previousElementSibling.focus();this.hidden=true;this.nextElementSibling.hidden=false">Editar</button><button hidden class="btn btn-primary" onclick="salvarCodigoUnidade(this)">Salvar</button></div>${ok?'':'<small>Sem conexão: código não confirmado.</small>'}`;}
+async function salvarCodigoUnidade(btn){const i=btn.parentElement.querySelector('input');if(!i.value.trim())return;btn.disabled=true;try{if(await enviarParaNuvem({acao:"codigo_unidade",unidade:i.dataset.unidade,codigo:i.value.trim()})){await mostrarCodigoModal();mostrarToast("Código salvo");}else mostrarToast("Não foi possível salvar o código.");}finally{btn.disabled=false;}}
+function alternarTV(){const el=document.getElementById('secMonitoria');if(document.fullscreenElement){document.exitFullscreen();return;}if(el.classList.contains('mon-tv')){el.classList.remove('mon-tv');return;}el.classList.add('mon-tv');if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('secMonitoria').classList.remove('mon-tv');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('secMonitoria').classList.remove('mon-tv');});
 function renderMonitoria(){
  const f=document.getElementById('monFiltro').value,q=document.getElementById('monBusca').value.toLowerCase();
- const cores={'Pendente':'#a87916','Em atraso':'#b9382c','Em validação':'#286aa3','Em correção':'#b86a19','Aprovado':'#258c86','Finalizado':'#387659','Urgente':'#a51625'};
- const lista=monitoriaDados.filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=Math.max(0,((r.entregue?Number(r.entregue)||Date.now():Date.now())-Number(r.inicio))/3600000)||0;const fase=r.entregue?'Finalizado':r.status==='Concluido'?'Aprovado':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':h>=24?'Em atraso':'Pendente';return {...r,h,fase,urg:!r.entregue&&h>=72};}).sort((a,b)=>Number(b.urg)-Number(a.urg)||b.h-a.h);
- const match=(r,t)=>t==='Todas'||(t==='Urgente'?r.urg:r.fase===t);
- document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div>'+lista.filter(r=>match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q)).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue?3:r.fase==='Aprovado'?2:r.status?1:0;return `<div class="subcard-box" style="border-left:5px solid ${cores[r.urg?'Urgente':r.fase]}">${r.urg?'<strong style="color:#a51625;font-size:1.15rem">PRIORIDADE URGENTE — prazo de 72h ultrapassado</strong>':''}<h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span style="background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/72*100)}%;background:${cores[r.urg?'Urgente':r.fase]}"></div></div><small>${r.entregue?'Entregue':r.h>=72?'Prazo excedido':Math.ceil(72-r.h)+'h restantes para entrega'}</small></div>`}).join('')||'';
+ const cores={'Iniciadas':'#a87916','Em validação':'#286aa3','Em correção':'#b86a19','Aprovadas':'#258c86','Finalizadas':'#387659','Em atraso':'#b9382c','Urgentes':'#a51625'};
+ const lista=monitoriaDados.filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=Math.max(0,((r.entregue?Number(r.entregue)||Date.now():Date.now())-Number(r.inicio))/3600000)||0;const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':h>=24?'Em atraso':'Iniciadas';return {...r,h,fase,urg:!r.entregue&&h>=72};}).sort((a,b)=>{const prioridade=r=>r.entregue?3:r.urg?0:r.fase==='Em atraso'?1:2;return prioridade(a)-prioridade(b)||(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
+ const match=(r,t)=>t==='Todas'||(t==='Urgentes'?r.urg:r.fase===t);
+ const visivel=r=>(f!=='Todas'||!r.entregue)&&match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q);
+ document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(visivel).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue||r.fase==='Aprovadas'?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':''}" style="border-left:5px solid ${cores[r.urg?'Urgentes':r.fase]}">${r.urg?'<strong style="color:#a51625;font-size:1.15rem">PRIORIDADE URGENTE — prazo de 72h ultrapassado</strong>':''}<h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="--mon-stage-color:${['#a87916','#286aa3','#258c86','#387659'][i]};background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/72*100)}%;background:${cores[r.urg?'Urgentes':r.fase]}"></div></div></div>`}).join('')+'</div>'; if(!lista.some(visivel))document.querySelector('.mon-cards').textContent=f==='Todas'?'Nenhuma visita em andamento.':'Nenhuma visita neste filtro.';
 }
 setInterval(()=>{if(perfilLogado==="gestor"&&abaAtiva==="monitoria")carregarMonitoria();},60000);
 </script>
@@ -6263,49 +6362,40 @@ function fecharAssinaturaAmpliada(){const m=document.getElementById("modalAssina
 function confirmarAssinaturaAmpliada(){if(!assinaturaAmpliadaTemTraco)return;const url=gerarDataUrlAssinaturaCompacta(document.getElementById("canvasAssinaturaAmpliada"));if(!url)return;historicoTracosAssinatura.push(assinaturaDesenhada?assinaturaTecnicoDataUrl:"");if(historicoTracosAssinatura.length>25)historicoTracosAssinatura.shift();assinaturaTecnicoDataUrl=url;assinaturaDesenhada=true;ASSINATURAS_MEMORIA.set("__rascunho_atual__",url);fecharAssinaturaAmpliada();inicializarCanvasAssinatura();}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("modalAssinaturaAmpliada").classList.contains("hidden")){e.preventDefault();fecharAssinaturaAmpliada();}});
 </script>
-<style>
-#avisoOrientacaoCelular { display:none; position:fixed; inset:0; z-index:2147483647; background:#f6f4ef; color:#241c15; align-items:center; justify-content:center; padding:20px; text-align:center; }
-#avisoOrientacaoCelular .orientacao-card { max-width:420px; padding:20px; border:1px solid #d8cfc0; border-radius:16px; background:white; }
-#avisoOrientacaoCelular svg { color:#387659; margin-bottom:8px; }
-html.orientacao-bloqueada #avisoOrientacaoCelular { display:flex; }
-html.orientacao-bloqueada, html.orientacao-bloqueada body { overflow:hidden; }
-</style>
-<div id="avisoOrientacaoCelular" role="alert" aria-hidden="true">
- <div class="orientacao-card">
-  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-  <h2>Vire o celular para a vertical</h2>
-  <p style="margin-bottom:0">A orientação horizontal está disponível apenas durante a assinatura ampliada.</p>
- </div>
-</div>
+
 <script>
-(function () {
- const modal = document.getElementById('modalAssinaturaAmpliada');
- const aviso = document.getElementById('avisoOrientacaoCelular');
- const mobile = /Android.*Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent) || navigator.userAgentData?.mobile === true;
- const paisagem = window.matchMedia('(orientation: landscape)');
- const bloqueados = new Set();
- function atualizarOrientacao() {
-   const bloquear = mobile && paisagem.matches && modal.classList.contains('hidden');
-   document.documentElement.classList.toggle('orientacao-bloqueada', bloquear);
-   aviso.setAttribute('aria-hidden', String(!bloquear));
-   if (bloquear) {
-     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-     for (const el of document.body.children) {
-       if (el === aviso || el.matches('script,style') || el.inert) continue;
-       el.inert = true; bloqueados.add(el);
-     }
-   } else {
-     for (const el of bloqueados) el.inert = false;
-     bloqueados.clear();
-   }
- }
- if (paisagem.addEventListener) paisagem.addEventListener('change', atualizarOrientacao);
- else paisagem.addListener(atualizarOrientacao);
- window.addEventListener('orientationchange', atualizarOrientacao);
- window.addEventListener('pageshow', atualizarOrientacao);
- new MutationObserver(atualizarOrientacao).observe(modal, {attributes:true, attributeFilter:['class']});
- atualizarOrientacao();
+(()=>{
+const $=id=>document.getElementById(id);let sess=null,adminKey='';
+async function api(acao,d={}){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,...d})});const j=await r.json();if(j.status!=='ok')throw Error(j.mensagem||'Falha na API');return j;}
+function btn(t,fn){const b=document.createElement('button');b.type='button';b.className='btn btn-primary';b.textContent=t;b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.message)}finally{b.disabled=false}};return b;}
+const card=document.createElement('div');card.id='cardLoginCliente';card.className='card login-form-card hidden';card.innerHTML=`<div class="login-form-header"><div class="login-form-identity"><div class="login-form-badge-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><h2 class="login-form-title">Acesso do Cliente</h2><p class="login-form-subtitle">Consulte seus relatórios</p></div></div><button id="clienteVoltar" type="button" class="btn-secondary btn-sm">← Voltar</button></div><form id="clienteForm"><div class="auth-field-group"><label for="clienteUser">Usuário do Cliente</label><div class="auth-input-wrapper"><span class="auth-input-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg></span><input id="clienteUser" placeholder="Digite seu usuário" autocomplete="username" required></div></div><div class="auth-field-group" style="margin-bottom:18px"><label for="clientePass">Chave de Acesso</label><div class="auth-input-wrapper"><span class="auth-input-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><input id="clientePass" class="has-toggle" type="password" placeholder="Digite sua chave de acesso" autocomplete="current-password" required><button type="button" class="auth-toggle-pass" title="Mostrar ou ocultar chave" onclick="alternarVisibilidadeSenha('clientePass',this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div><button id="clienteEntrar" type="submit" class="btn btn-primary btn-full auth-submit-btn">Entrar como Cliente →</button></form><div id="clienteLista"></div><div class="auth-footer-note">Checklist Viaverde</div>`;$('loginLayout').append(card);
+const role=btn('Cliente',()=>{$('cardEscolhaPerfil').classList.add('hidden');card.classList.remove('hidden');$('clienteUser').focus()});role.className='role-card-btn';role.innerHTML='<div class="role-card-header"><div class="role-icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg></div><span class="role-card-arrow">→</span></div><span class="role-card-title">Cliente</span><span class="role-card-desc">Consulte e baixe seus relatórios.</span>';$('cardEscolhaPerfil').querySelector('.role-choice-grid').append(role);
+async function listar(){const atual=sess;const j=await api('cliente_login',atual);if(sess!==atual)return;const l=$('clienteLista');l.replaceChildren();const h=document.createElement('h3');h.textContent='Olá, '+j.nome+' • '+j.relatorios.length+' relatório(s)';l.append(h);for(const r of j.relatorios){const x=document.createElement('div');x.className='subcard-box';const t=document.createElement('p');t.textContent=r.unidade+' — '+r.modelo;x.append(t,btn('Baixar PDF',async()=>{const j=await api('cliente_pdf',{...sess,id:r.id});const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.pdf),c=>c.charCodeAt(0))],{type:'application/pdf'}));const a=document.createElement('a');a.href=u;a.download='relatorio_'+r.id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}));l.append(x);}}
+$('clienteForm').onsubmit=async e=>{e.preventDefault();const b=$('clienteEntrar');b.disabled=true;sess={usuario:$('clienteUser').value.trim().toLowerCase(),senha:$('clientePass').value};try{await listar();if(!sess)return;$('clientePass').value='';$('clienteForm').classList.add('hidden');$('clienteVoltar').textContent='Sair'}catch(e){sess=null;alert(e.message)}finally{b.disabled=false}};
+$('clienteVoltar').onclick=()=>{sess=null;$('clienteLista').replaceChildren();$('clienteForm').reset();$('clienteForm').classList.remove('hidden');$('clientePass').type='password';$('clienteVoltar').textContent='← Voltar';card.classList.add('hidden');$('cardEscolhaPerfil').classList.remove('hidden')};
+setInterval(()=>{if(sess&&!card.classList.contains('hidden'))listar().catch(()=>{})},60000);
+function chave(){if(!adminKey)adminKey=prompt('Chave administrativa de clientes (Apps Script)')||'';return adminKey;}
+const cadastro=btn('Cadastrar cliente',async()=>{const k=chave();if(!k)return;const usuario=prompt('Usuário do cliente');if(!usuario)return;const nome=prompt('Nome do cliente');if(!nome)return;const unidades=lerFazendasSalvas();const escolha=prompt('Informe os números das unidades separados por vírgula:\n'+unidades.map((u,i)=>(i+1)+' - '+u).join('\n'));if(!escolha)return;const sel=[...new Set(escolha.split(',').map(x=>unidades[Number(x.trim())-1]).filter(Boolean))];const j=await api('clientes_salvar',{chave:k,usuario,nome,unidades:sel});prompt('Copie a chave de acesso do cliente. Ela substitui qualquer chave anterior:',j.senha)});
+$('clienteAdminAcoes').append(cadastro);
+const enviar=btn('Enviar ao cliente',async()=>{if(perfilLogado!=='gestor')return;const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(modalDetalhesVisitaId));if(!v||v.status!=='Concluido')throw Error('Conclua a visita primeiro');const k=chave();if(!k)return;const j=await api('clientes_listar',{chave:k});const cs=j.clientes.filter(c=>{try{return c.ativo==='sim'&&JSON.parse(c.unidades).includes(v.fazenda)}catch{return false}});if(!cs.length)throw Error('Nenhum cliente vinculado a esta unidade');const id=prompt('Informe o usuário do destinatário:\n'+cs.map(c=>c.id+' — '+c.nome).join('\n'));if(!cs.some(c=>c.id===id))return;if(!confirm('Enviar PDF para '+id+'?'))return;const doc=await construirDocumentoPdfVisita(v,true);if(!doc)throw Error('PDF indisponível');await api('clientes_enviar',{chave:k,cliente:id,visita:v.id_visita,pdf:doc.output('datauristring').split(',')[1]});mostrarToast('Relatório disponibilizado');await carregarMonitoria()});$('modalDetalhesBarraAcoes').append(enviar);new MutationObserver(()=>{enviar.classList.toggle('hidden',$('btnGerarPdfModal').classList.contains('hidden'))}).observe($('btnGerarPdfModal'),{attributes:true,attributeFilter:['class']});enviar.classList.add('hidden');
 })();
 </script>
-</body>
+
+<style>#csvModal{z-index:100}.csv-col{display:flex;align-items:center;gap:6px;padding:6px;border-bottom:1px solid var(--border-soft)}.csv-col label{flex:1;display:flex;align-items:center;gap:8px;margin:0}.csv-col input{width:18px;height:18px;flex:none}#csvCols{max-height:280px;overflow:auto}#csvModal select[multiple]{min-height:95px}</style><div id="csvModal" class="modal-backdrop hidden"><div class="modal-card"><div class="card-header-flex"><h2>Exportação personalizada</h2><button class="btn-fechar-x-redondo" onclick="document.getElementById('csvModal').classList.add('hidden')">×</button></div><p>Exporte visitas concluídas. Sem seleção nos filtros, todas serão incluídas. Selecione vários nomes com Ctrl no computador.</p><div class="grid-3"><div><label>Técnicos</label><select id="csvTec" multiple onchange="csvContar()"></select></div><div><label>Unidades</label><select id="csvUni" multiple onchange="csvContar()"></select></div><div><label>Checklists</label><select id="csvMod" multiple onchange="csvContar()"></select></div></div><div class="grid-2"><div><label>Data inicial</label><input id="csvDe" type="date" onchange="csvContar()"></div><div><label>Data final</label><input id="csvAte" type="date" onchange="csvContar()"></div></div><p id="csvCount"></p><label>Visualização</label><select id="csvModo"><option value="wide">Itens em colunas (modelo anexado)</option><option value="long">Resposta por linha</option></select><h3 style="margin-top:14px">Reorganizar colunas</h3><small>Marque os campos desejados e use as setas para alterar a ordem.</small><div id="csvCols"></div><button class="btn btn-primary btn-full" style="margin-top:12px" onclick="exportarCsvConfigurado()">Gerar CSV</button></div></div><script>
+const csvCampos = [
+['Status',v=>v.status],['Checklist',v=>v.modelo_nome],['Código',v=>v.id_visita||v.id],['Autor',v=>resolverNomeTecnicoExibicao(v.tecnico_ou_produtor)],['Unidade',v=>v.fazenda],['Código da unidade',v=>codigoUnidade(v.fazenda)],['Região/Grupo',v=>v.regiao||v.grupo],['Cidade',v=>v.cidade],['Estado',v=>v.estado],['Resultado',v=>v.conformidade_pct==null?'':v.conformidade_pct+'%'],['Resultado do checklist',v=>obterNotaVisita(v)],['Data de início',v=>csvData(v.inicio_monitoria||v.data_hora_visita)],['Hora de início',v=>csvData(v.inicio_monitoria||v.data_hora_visita,true)],['Data de conclusão',v=>csvData(v.data_conclusao)],['Hora de conclusão',v=>csvData(v.data_conclusao,true)],['Agendamento',v=>v.agendamento_id||v.agendamento],['Produtor/Entrevistado',v=>v.entrevistado_nome],['Cargo',v=>v.entrevistado_cargo],['Localização',v=>obterGpsFormatadoVisita(v).texto],['Observações gerais',v=>v.observacoes],['Possui mídias',v=>extrairImagensVisita(v).length?'Sim':'Não'],['Planos de Ação',v=>(v.planos_acao||[]).map(p=>p.acao).join(' | ')],['Data de sincronização',v=>v.atualizado_em],['Data de reabertura',v=>v.data_correcao],['Duração',v=>{let a=csvDate(v.inicio_monitoria),b=csvDate(v.data_conclusao);return a&&b&&b>=a?Math.round((b-a)/60000)+' min':''}],['Resposta do item',null],['Observação do item',null],['Área',null],['Pergunta',null]];
+function csvDate(x){if(!x)return null;let d=new Date(/^\d{13}$/.test(String(x))?Number(x):x);return isNaN(+d)?null:d;}
+function csvData(x,h=false){let d=csvDate(x);return d?(h?d.toLocaleTimeString('pt-BR'):d.toLocaleDateString('pt-BR')):'';}
+let csvLista=[],csvOrdem=[],csvIndividual=null;
+function abrirExportacaoCsv(id=null){if(perfilLogado!=='gestor')return;csvIndividual=id;csvLista=todasVisitas.filter(v=>v.status==='Concluido'&&(!id||String(v.id_visita||v.id)===String(id)));let m=document.getElementById('csvModal');m.classList.remove('hidden');for(const [el,fn] of [['csvTec',v=>resolverNomeTecnicoExibicao(v.tecnico_ou_produtor)],['csvUni',v=>v.fazenda],['csvMod',v=>v.modelo_nome]]){let box=document.getElementById(el);box.replaceChildren();for(const s of [...new Set(csvLista.map(fn).filter(Boolean))].sort()){let o=new Option(s,s);box.add(o);}}let saved;try{saved=JSON.parse(localStorage.getItem('csvColunasV1'))}catch{}csvOrdem=Array.isArray(saved)?saved.filter(x=>csvCampos.some(c=>c[0]===x.n)):[];for(const [n] of csvCampos)if(!csvOrdem.some(x=>x.n===n))csvOrdem.push({n,on:!saved&& !['Região/Grupo','Cidade','Estado','Duração','Data de sincronização','Data de reabertura','Observação do item','Área','Pergunta'].includes(n)});renderCsvColunas();csvContar();}
+function renderCsvColunas(){let box=document.getElementById('csvCols');box.replaceChildren();csvOrdem.forEach((x,i)=>{let row=document.createElement('div');row.className='csv-col';let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=x.on;c.onchange=()=>x.on=c.checked;l.append(c,document.createTextNode(x.n));row.append(l);for(const [delta,txt] of [[-1,'↑'],[1,'↓']]){let b=document.createElement('button');b.type='button';b.className='btn-secondary btn-sm';b.textContent=txt;b.disabled=i+delta<0||i+delta>=csvOrdem.length;b.onclick=()=>{[csvOrdem[i],csvOrdem[i+delta]]=[csvOrdem[i+delta],csvOrdem[i]];renderCsvColunas()};row.append(b)}box.append(row)});}
+function csvFiltradas(){let sel=id=>Array.from(document.getElementById(id).selectedOptions).map(o=>o.value),t=sel('csvTec'),u=sel('csvUni'),m=sel('csvMod'),a=document.getElementById('csvDe').value,b=document.getElementById('csvAte').value;return csvLista.filter(v=>{let d=csvDate(v.data_hora_visita||v.data_visita),s=d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';return (!t.length||t.includes(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor)))&&(!u.length||u.includes(v.fazenda))&&(!m.length||m.includes(v.modelo_nome))&&(!a||s>=a)&&(!b||s&&s<=b)})}
+function csvContar(){document.getElementById('csvCount').textContent=csvFiltradas().length+' visita(s) selecionada(s)';}
+function exportarCsvConfigurado(){if(perfilLogado!=='gestor')return;let vs=csvFiltradas(),cols=csvOrdem.filter(x=>x.on).map(x=>csvCampos.find(c=>c[0]===x.n)),wide=document.getElementById('csvModo').value==='wide';if(!vs.length||!cols.length)return mostrarToast('Selecione visitas e colunas.');localStorage.setItem('csvColunasV1',JSON.stringify(csvOrdem));let items=v=>extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis.filter(r=>r?.pergunta&&!r.pergunta.startsWith('__')),area=(v,r)=>r.area||obterTodosModelos().find(m=>String(m.id)===String(v.modelo_id))?.itens?.find(i=>i.texto===r.pergunta)?.area||'Itens do checklist';let qs=new Map();for(const v of vs){let counts={};for(const r of items(v)){let k=JSON.stringify([v.modelo_nome,area(v,r),r.pergunta]);let n=counts[k]=(counts[k]||0)+1;qs.set(k+'#'+n,{k,n,area:area(v,r),q:r.pergunta,modelo:v.modelo_nome})}}let spec=[];for(const [n,fn] of cols){if(wide&&!fn){if(n==='Resposta do item'||n==='Observação do item')for(const [key,q] of qs)spec.push({n:q.q+(n==='Observação do item'?' — Observação':'')+(q.n>1?' #'+q.n:''),group:q.area,key,kind:n});}else spec.push({n,fn});}if(!spec.length)return mostrarToast('Selecione colunas válidas.');let lines=[];if(wide)lines.push(spec.map(c=>c.group||''));lines.push(spec.map(c=>c.n));for(const v of vs){let rr=items(v),map=new Map(),counts={};for(const r of rr){let k=JSON.stringify([v.modelo_nome,area(v,r),r.pergunta]);let n=counts[k]=(counts[k]||0)+1;map.set(k+'#'+n,r)}if(wide)lines.push(spec.map(c=>c.fn?c.fn(v):c.kind==='Resposta do item'?map.get(c.key)?.status:map.get(c.key)?.nota));else for(const r of rr.length?rr:[{}])lines.push(spec.map(c=>c.fn?c.fn(v):c.n==='Pergunta'?r.pergunta:c.n==='Área'?area(v,r):c.n==='Observação do item'?r.nota:r.status));}let esc=x=>{let s=String(x??'');if(/^\s*[=+@-]/.test(s)&&!/^[-+]?\d+(?:[.,]\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};baixarExportacaoVisita(new Blob(['\uFEFF'+lines.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Checklist_exportacao_'+new Date().toISOString().slice(0,10)+'.csv');mostrarToast('CSV gerado com '+vs.length+' visitas.');}
+gerarCsvVisita=function(){abrirExportacaoCsv(modalDetalhesVisitaId)};
+
+</script>
+<script>
+(()=>{const el=document.getElementById('secMonitoria');document.getElementById('monLogo').src=document.querySelector('.header-viaverde-logo').src;let timer;el.addEventListener('pointermove',e=>{if(!el.classList.contains('mon-tv')||e.pointerType==='touch')return;el.classList.add('mon-mouse');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('mon-mouse'),850);});document.addEventListener('fullscreenchange',()=>{clearTimeout(timer);el.classList.remove('mon-mouse');document.getElementById('monTVBtn').blur();});document.getElementById('monTVBtn').addEventListener('click',e=>e.currentTarget.blur());})();
+</script></body>
 </html>

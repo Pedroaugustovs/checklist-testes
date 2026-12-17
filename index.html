@@ -1024,6 +1024,21 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #modalVerVisita .dv-score{font-family:"Plus Jakarta Sans",sans-serif;font-size:.72em;color:var(--primary);font-weight:700;white-space:nowrap}
 #modalVerVisita .dv-model-name{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:.76em;font-weight:600;color:var(--muted);margin-top:5px;line-height:1.35;overflow-wrap:anywhere}
 </style>
+<style>
+#modalVerVisita .dv-signature{margin:8px 0 14px;}
+#modalVerVisita #modalTituloVisita{flex:1;min-width:0}
+#dvHistoricoBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;color:#296ba3;min-height:36px;padding:6px 9px}
+#dvHistoricoBtn[aria-expanded=true]{background:#eaf1f8;border-color:#296ba3}
+#modalVerVisita .dv-content-layout{display:flex;flex:1;min-height:0;position:relative;overflow:hidden}
+#modalVerVisita #modalCorpoVisita{flex:1;min-width:0}
+#dvHistoricoPainel{width:280px;flex:0 0 280px;overflow-y:auto;padding:14px;background:var(--surface-alt);border-left:1px solid var(--border);animation:dvHistoryIn .2s ease-out}
+.dv-history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;font-size:.85rem}
+#dvHistoricoPainel .timeline-step{margin-bottom:10px;overflow-wrap:anywhere}
+#modalVerVisita.dv-history-open>.modal-card{width:min(96vw,1100px);max-width:1100px}
+@keyframes dvHistoryIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:680px){#dvHistoricoPainel{position:absolute;right:0;top:0;bottom:0;width:min(100%,320px);z-index:2;box-shadow:-8px 0 22px #241c1522}#dvHistoricoBtn{min-height:38px}#modalVerVisita.dv-history-open>.modal-card{width:100%}}
+@media(prefers-reduced-motion:reduce){#dvHistoricoPainel{animation:none}}
+</style>
 </head>
 <body>
 <header>
@@ -1765,6 +1780,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <div class="modal-detalhes-header">
       <div class="modal-detalhes-top">
         <h2 id="modalTituloVisita">Detalhes da Visita</h2>
+        <button type="button" id="dvHistoricoBtn" class="btn-secondary btn-sm" title="Registros da visita" aria-label="Registros da visita" aria-expanded="false" aria-controls="dvHistoricoPainel" onclick="alternarHistoricoDetalhes()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="dvHistoricoCount">0</span></button>
         <button type="button" class="btn-fechar-x-redondo" aria-label="Fechar detalhes" title="Fechar" onclick="fecharModalVisita()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"/>
@@ -1779,7 +1795,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         <button id="btnGerarPdfModal" type="button" class="btn-modal-pdf btn-sm hidden" onclick="gerarRelatorioPdfVisita(false)" title="Baixar PDF" aria-label="Baixar PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>PDF</span></button>
       </div>
     </div>
-    <div id="modalCorpoVisita"></div>
+    <div class="dv-content-layout"><div id="modalCorpoVisita"></div><aside id="dvHistoricoPainel" class="hidden" aria-label="Histórico da visita"><div class="dv-history-head"><strong>Registros da visita</strong><button type="button" class="btn-secondary btn-sm" aria-label="Fechar registros" onclick="alternarHistoricoDetalhes(false)">×</button></div><div id="dvHistoricoConteudo"></div></aside></div>
   </div>
 </div>
 <div id="modalEditarCorrecao" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalEdicaoCorrecao()">
@@ -3938,10 +3954,6 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (st === "Excluida" || v?.motivo_exclusao) d.push({ tipo: "excluida", titulo: `Apagada pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_exclusao || ""), detalhe: v?.motivo_exclusao ? `Motivo: ${v.motivo_exclusao}` : "Removida da fila." });
     const eventos = Array.isArray(v?.historico_etapas) ? v.historico_etapas.filter(ev => !(ev?.tipo === "edicao_gestor" && ev?.detalhe === "Ajustes realizados na revisao.")) : [];
     const mesclado = mesclarHistoricosEtapas(d, eventos);
-    if (st === "Concluido" && mesclado.length > 1) {
-      const i = mesclado.findIndex(ev => String(ev.tipo || "").toLowerCase() === "concluido");
-      if (i >= 0 && i < mesclado.length - 1) { const [evC] = mesclado.splice(i, 1); mesclado.push(evC); }
-    }
     return mesclado;
   }
   function alternarEtapasPasta(k) {
@@ -6045,7 +6057,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         </td>
         
         <td><span class="${nota >= 70 ? "pill-ok" : "pill-warn"}">${nota}/100 pts</span><br><small style="color:var(--muted);">${imgs.length} foto(s)</small></td>
-        <td><div class="visita-acoes-linha">${acoesHtml}${renderizarPastaObservacoesHtml(v, "gestor")}</div></td>
+        <td><div class="visita-acoes-linha">${acoesHtml}</div></td>
       </tr>`;
     }).join("");
     renderizarVisaoAcompanhamento();
@@ -6216,6 +6228,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       : (gpsInfo.texto ? `<span>${escapeHtml(gpsInfo.texto)}</span>` : `<span style="color:var(--muted);">Nao informada</span>`);
 
     document.getElementById("modalTituloVisita").innerHTML = `<span class="dv-unit-name">${escapeHtml(v.fazenda || "Visita")}</span> <span class="dv-score">(${escapeHtml(String(nota))}/100 pts)</span><span class="dv-model-name">${escapeHtml(v.modelo_nome || "Checklist")}</span>`;
+    const histDetalhes = construirHistoricoEtapas(v);
+    document.getElementById("dvHistoricoCount").textContent = histDetalhes.length;
+    document.getElementById("dvHistoricoConteudo").innerHTML = histDetalhes.length ? `<div class="timeline-list">${histDetalhes.map(ev => `<div class="timeline-step"><div class="timeline-title">${escapeHtml(ev.titulo)}</div><div class="timeline-time">${escapeHtml(ev.dataHora || "")}</div><div class="timeline-detail">${escapeHtml(ev.detalhe || "")}</div></div>`).join("")}</div>` : "Nenhum registro disponível.";
+    alternarHistoricoDetalhes(false);
     document.getElementById("modalCorpoVisita").innerHTML = `
       <div class="detalhe-item dv-meta">
         <div><strong>Técnico:</strong> ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))}</div><div><strong>Data:</strong> ${formatarDataHoraCurta(v.data_hora_visita)}</div>
@@ -6228,7 +6244,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         return `<div class="detalhe-item"><strong>${escapeHtml(r.pergunta)}</strong><span class="dv-resposta ${r.status === "Conforme" ? "dv-ok" : r.status === "Nao Conforme" || r.status === "Não conforme" ? "dv-nc" : ""}">Resposta: <strong>${escapeHtml(r.status)}</strong></span>${r.nota ? `<br><small>Comentario: ${escapeHtml(r.nota)}</small>` : ""}${p?.acao ? `<br><small style="color:var(--warn);">Plano: ${escapeHtml(p.acao)}</small>` : ""}</div>`;
       }).join("")}
       <div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/></svg> Observações</h3><p class="dv-observacao">${escapeHtml(v.observacoes || "Sem observações.")}</p></div>
-      ${renderizarPastaObservacoesHtml(v, "modal")}
+      
       ${(() => {
         const fotos = imgs.map((im, idx) => ({im, idx, pergunta: im.pergunta || (im.perguntaIdx != null && im.perguntaIdx !== "" ? resp[Number(im.perguntaIdx)]?.pergunta : "") || ""}));
         const grupos = [["Fotos das perguntas", fotos.filter(f => f.pergunta)], ["Outras fotos da visita", fotos.filter(f => !f.pergunta)]];
@@ -6239,7 +6255,13 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     document.getElementById("modalVerVisita").classList.remove("hidden");
     document.getElementById("modalCorpoVisita").scrollTop = 0;
   }
-  function fecharModalVisita() { modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
+  function alternarHistoricoDetalhes(forcar) {
+    const painel = document.getElementById("dvHistoricoPainel"), botao = document.getElementById("dvHistoricoBtn");
+    const abrir = typeof forcar === "boolean" ? forcar : painel.classList.contains("hidden");
+    painel.classList.toggle("hidden", !abrir); botao.setAttribute("aria-expanded", String(abrir));
+    document.getElementById("modalVerVisita").classList.toggle("dv-history-open", abrir);
+  }
+  function fecharModalVisita() { alternarHistoricoDetalhes(false); modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
   function abrirEdicaoGestorDoModal() { if (!modalDetalhesVisitaId) return; const id = modalDetalhesVisitaId; fecharModalVisita(); abrirModalEdicaoUnificada(id, "gestor"); }
   function abrirModalEdicaoCorrecao(id) { abrirModalEdicaoUnificada(id, "tecnico"); }
   let estadoInicialEdicao = null;

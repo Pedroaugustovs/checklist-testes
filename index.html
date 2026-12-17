@@ -1039,6 +1039,23 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 @media(max-width:680px){#dvHistoricoPainel{position:absolute;right:0;top:0;bottom:0;width:min(100%,320px);z-index:2;box-shadow:-8px 0 22px #241c1522}#dvHistoricoBtn{min-height:38px}#modalVerVisita.dv-history-open>.modal-card{width:100%}}
 @media(prefers-reduced-motion:reduce){#dvHistoricoPainel{animation:none}}
 </style>
+<style id="lixeira-barra-icones">#lixeiraBarra{gap:7px}#lixeiraBarra button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px}#lixeiraBarra svg{flex-shrink:0}#lixeiraBarra button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:680px){#lixeiraBarra button{min-height:44px;flex:1 1 auto}#lixeiraBarra #lixeiraExcluir{flex-basis:100%}}</style>
+<style id="fazendas-visual-refinado">
+#secFazendasGlobais .card-header-flex{gap:14px;padding-bottom:14px;border-bottom:1px solid var(--border-soft)}
+#secFazendasGlobais h2{font-size:1.3rem;margin-bottom:5px}
+#secFazendasGlobais button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);min-height:36px}
+#secFazendasGlobais button svg{flex:none}
+#secFazendasGlobais .file-chip{padding:12px 14px;transition:background .16s,border-color .16s}
+#secFazendasGlobais .file-chip:hover{background:var(--primary-soft);border-color:#95c5ad}
+#secFazendasGlobais .file-chip-text{min-width:0}
+#secFazendasGlobais .file-chip-name{white-space:normal;overflow-wrap:anywhere;max-width:none;font-size:.92rem;margin-bottom:4px}
+#secFazendasGlobais .file-chip-size{line-height:1.4}
+#secFazendasGlobais .file-chip-top>.action-group{flex:none;gap:7px}
+#secFazendasGlobais .file-chip-top>.action-group button{width:40px;height:40px;padding:0}
+#secFazendasGlobais .file-chip-icon{min-width:34px;text-align:center}
+#secFazendasGlobais #barraCadastroFazendaGlobal{padding:10px;background:var(--surface-alt);border:1px solid var(--border-soft);border-radius:12px}
+@media(max-width:680px){#secFazendasGlobais .card-header-flex>.action-group{display:grid;grid-template-columns:1fr 1fr}#secFazendasGlobais .card-header-flex button{min-height:44px;white-space:normal}#secFazendasGlobais .file-chip-top{align-items:center;gap:8px}#secFazendasGlobais .file-chip-info{flex:1;min-width:0}#secFazendasGlobais .file-chip-top>.action-group button{width:44px;height:44px}#secFazendasGlobais .file-chip{padding:10px}#secFazendasGlobais #barraCadastroFazendaGlobal button{width:100%}}
+</style>
 </head>
 <body>
 <header>
@@ -1715,22 +1732,21 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <section id="secFazendasGlobais" class="hidden">
       <div class="card">
         <div class="card-header-flex">
-          <div><h2>Fazendas &amp; Backup (Gestor)</h2><small id="statusBackupFazendas" style="color:var(--muted);">Disponiveis em "Fazendas salvas" para todos os tecnicos.</small></div>
+          <div><h2>Fazendas &amp; Backup</h2><small id="statusBackupFazendas" style="color:var(--muted);">Gerencie as unidades, os checklists vinculados e os backups.</small></div>
           <div class="action-group">
             
-            <button type="button" class="btn-secondary btn-sm" onclick="exportarBackupFazendasJson()">Baixar Backup JSON</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('inputImportarBackupFazendas').click()">Restaurar JSON</button>
-            <button type="button" id="btnTabFazendasExcluidas" class="btn-secondary btn-sm" onclick="alternarSubAbaFazendasGlobais('excluidas')">Excluidos (<span id="badgeQtdFazendasExcluidas">0</span>)</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="exportarBackupFazendasJson()"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Baixar backup</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('inputImportarBackupFazendas').click()"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></svg> Restaurar backup</button>
             <input id="inputImportarBackupFazendas" type="file" accept="application/json,.json" class="hidden" onchange="importarBackupFazendasJson(this.files)" />
           </div>
         </div>
         <div class="action-group" style="margin-bottom:10px;">
-          <button type="button" id="btnSubAbaFazendasAtivas" class="btn-primary btn-sm" onclick="alternarSubAbaFazendasGlobais('ativas')">Ativas (<span id="badgeQtdFazendasAtivasSub">0</span>)</button>
-          <button type="button" id="btnSubAbaFazendasExcluidas" class="btn-secondary btn-sm" onclick="alternarSubAbaFazendasGlobais('excluidas')">Excluidos (<span id="badgeQtdFazendasExcluidasSub">0</span>)</button>
+          <button type="button" id="btnSubAbaFazendasAtivas" class="btn-primary btn-sm" onclick="alternarSubAbaFazendasGlobais('ativas')"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg> Ativas (<span id="badgeQtdFazendasAtivasSub">0</span>)</button>
+          <button type="button" id="btnSubAbaFazendasExcluidas" class="btn-secondary btn-sm" onclick="alternarSubAbaFazendasGlobais('excluidas')"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg> Excluídas (<span id="badgeQtdFazendasExcluidasSub">0</span>)</button>
         </div>
         <div id="barraCadastroFazendaGlobal" class="fazenda-picker-row" style="margin-top:0; margin-bottom:12px;">
           <input id="novaFazendaGlobalInput" type="text" placeholder="Ex.: Fazenda Boa Vista • Unidade Norte" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarFazendaGlobalGestor();}" />
-          <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="adicionarFazendaGlobalGestor()">+ Adicionar &amp; Sincronizar</button>
+          <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="adicionarFazendaGlobalGestor()"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Adicionar &amp; sincronizar</button>
         </div>
         <div id="listaFazendasGlobais" class="file-list"></div>
         <div id="listaFazendasExcluidas" class="file-list hidden"></div>
@@ -1789,6 +1805,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         </button>
       </div>
       <div id="modalDetalhesBarraAcoes" class="modal-detalhes-acoes hidden">
+        <button id="btnConcluirDeDetalhes" type="button" class="btn-acao-concluir btn-sm hidden" onclick="concluirVisitaDosDetalhes()" title="Concluir visita" aria-label="Concluir visita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Concluir</span></button>
+        <button id="btnCorrecaoDeDetalhes" type="button" class="btn-acao-correcao btn-sm hidden" onclick="abrirCorrecaoDosDetalhes()" title="Enviar para correção" aria-label="Enviar para correção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-5 5 5 5M4 10h10a6 6 0 0 1 0 12"/></svg><span>Correção</span></button>
         <button id="btnAbrirEditarDeDetalhes" type="button" class="btn-modal-editar btn-sm hidden" onclick="abrirEdicaoGestorDoModal()" title="Editar Visita" aria-label="Editar Visita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16 4l4 4M4 16l-1 5 5-1L21 7l-4-4Z"/></svg><span>Editar</span></button>
         <button id="btnGerarCsvModal" type="button" class="btn-modal-csv btn-sm hidden" onclick="gerarCsvVisita()" title="Exportar CSV" aria-label="Exportar CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM5 9h14M5 15h14M12 9v12"/></svg><span>CSV</span></button>
         <button id="btnExtrairZipModal" type="button" class="btn-modal-zip btn-sm hidden" onclick="extrairMidiaZipESemMidiaPdf()" title="Extrair Midia (ZIP)" aria-label="Extrair Midia (ZIP)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM12 3v3m0 2v3m0 2v3"/></svg><span>ZIP</span></button>
@@ -5165,7 +5183,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (el) {
       el.innerHTML = f.length ? f.map((x, idx) => {
         const qtd = obterModelosDaFazenda(x).length;
-        return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">#${idx + 1}</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(x)}</div><div class="file-chip-size">${qtd} checklist(s) vinculado(s) • Sincronizada globalmente</div></div></div><div class="action-group"><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalChecklistsFazenda('${escapeAttrJs(x)}')">Ver</button><button type="button" class="btn-danger-outline btn-sm" onclick="removerFazendaGlobalGestor('${escapeAttrJs(x)}')">Excluir</button></div></div></div>`;
+        return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">#${idx + 1}</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(x)}</div><div class="file-chip-size">${qtd} checklist(s) vinculado(s) • Sincronizada globalmente</div></div></div><div class="action-group"><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalChecklistsFazenda('${escapeAttrJs(x)}')" title="Ver unidade" aria-label="Ver unidade"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="btn-danger-outline btn-sm" onclick="removerFazendaGlobalGestor('${escapeAttrJs(x)}')" title="Excluir unidade" aria-label="Excluir unidade"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div></div></div>`;
       }).join("") : `<div style="color:var(--muted);">Nenhuma fazenda global cadastrada.</div>`;
     }
 
@@ -5182,7 +5200,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
               </div>
             </div>
             <div class="action-group">
-              <button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoFazendaGestor('${escapeAttrJs(item.nome)}')">Reverter</button>
+              <button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoFazendaGestor('${escapeAttrJs(item.nome)}')" title="Restaurar unidade" aria-label="Restaurar unidade"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button>
             </div>
           </div>
         </div>
@@ -6090,8 +6108,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     publicarSyncVisitaGlobal(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
     await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Concluido", data_conclusao: agora, historico_etapas: h });
   }
-  async function confirmarCorrecao(id) {
-    const m = (document.getElementById(`motivoCorr_${id}`)?.value || "").trim();
+  async function confirmarCorrecao(id, motivoOpcional) {
+    const m = String(motivoOpcional ?? document.getElementById(`motivoCorr_${id}`)?.value ?? "").trim();
     if (!m) { mostrarToast("Informe o motivo."); return; }
     correcaoAbertaId = null;
     const agora = formatarDataHoraCurta(new Date().toISOString()), a = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
@@ -6227,6 +6245,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const podeExportar = ehGestor && v.status === "Concluido";
     document.getElementById("modalDetalhesBarraAcoes")?.classList.toggle("hidden", !ehGestor);
     document.getElementById("btnAbrirEditarDeDetalhes").classList.toggle("hidden", !ehGestor);
+    document.getElementById("btnConcluirDeDetalhes").classList.toggle("hidden", !(ehGestor && (v.status || "Pendente") === "Pendente" && !visitaFoiExcluida(id)));
+    document.getElementById("btnCorrecaoDeDetalhes").classList.toggle("hidden", !(ehGestor && (v.status || "Pendente") === "Pendente" && !visitaFoiExcluida(id)));
     document.getElementById("btnGerarCsvModal").classList.toggle("hidden", !podeExportar);
     document.getElementById("btnExtrairZipModal").classList.toggle("hidden", !podeExportar);
     document.getElementById("btnGerarPdfModal").classList.toggle("hidden", !podeExportar);
@@ -6275,6 +6295,33 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     document.getElementById("modalVerVisita").classList.toggle("dv-history-open", abrir);
   }
   function fecharModalVisita() { alternarHistoricoDetalhes(false); modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
+  function abrirCorrecaoDosDetalhes() {
+    if (perfilLogado !== "gestor" || !modalDetalhesVisitaId) return;
+    const id = modalDetalhesVisitaId;
+    const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
+    if (!v || (v.status || "Pendente") !== "Pendente" || visitaFoiExcluida(id)) { mostrarToast("Esta visita não está pendente."); return; }
+    if (abaAtiva === "monitoria") {
+      const painel = document.getElementById("monCorrecaoDialog");
+      document.getElementById("monCorrecaoMotivo").value = "";
+      painel.classList.remove("hidden");
+      document.getElementById("monCorrecaoMotivo").focus();
+      return;
+    }
+    fecharModalVisita();
+    correcaoAbertaId = id;
+    renderizarTabela();
+    const campo = document.getElementById(`motivoCorr_${id}`);
+    if (campo) { campo.scrollIntoView({block:"center",behavior:"smooth"}); campo.focus({preventScroll:true}); }
+    else { correcaoAbertaId = null; mostrarToast("Abra a visita na aba Pendentes para enviar para correção."); }
+  }
+  function concluirVisitaDosDetalhes() {
+    if (perfilLogado !== "gestor" || !modalDetalhesVisitaId) return;
+    const id = modalDetalhesVisitaId;
+    const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
+    if (!v || (v.status || "Pendente") !== "Pendente" || visitaFoiExcluida(id)) { mostrarToast("Esta visita não está pendente."); return; }
+    fecharModalVisita();
+    pedirConfirmacaoConclusao(id, v.fazenda || "");
+  }
   function abrirEdicaoGestorDoModal() { if (!modalDetalhesVisitaId) return; const id = modalDetalhesVisitaId; fecharModalVisita(); abrirModalEdicaoUnificada(id, "gestor"); }
   function abrirModalEdicaoCorrecao(id) { abrirModalEdicaoUnificada(id, "tecnico"); }
   let estadoInicialEdicao = null;
@@ -6472,7 +6519,7 @@ async function registrarInicioMonitoria(){if(monitoriaId)return; monitoriaInicio
 async function carregarMonitoria(){try{const r=await fetch(API_URL+"?acao=monitoria&v="+Date.now());const j=await r.json();if(j.status!=="ok")throw Error();monitoriaDados=j.monitoria||[];codigosUnidades=j.codigos||{};document.getElementById('monAtualizacao').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');if(perfilLogado==="gestor"&&abaAtiva==="monitoria")renderMonitoria();return true;}catch(e){document.getElementById('monAtualizacao').textContent='Sem sincronização • dados podem estar desatualizados';return false;}}
 async function mostrarCodigoModal(){const n=fazendaModalAtual, el=document.getElementById('codigoModalUnidade');el.textContent='Carregando código...';const ok=await carregarMonitoria();if(n!==fazendaModalAtual)return;el.innerHTML=`<label>Código da unidade</label><div class="mon-code"><input readonly value="${escapeHtml(codigoUnidade(n))}" data-unidade="${escapeHtml(n)}"><button class="btn btn-secondary" onclick="this.previousElementSibling.readOnly=false;this.previousElementSibling.focus();this.hidden=true;this.nextElementSibling.hidden=false">Editar</button><button hidden class="btn btn-primary" onclick="salvarCodigoUnidade(this)">Salvar</button></div>${ok?'':'<small>Sem conexão: código não confirmado.</small>'}`;}
 async function salvarCodigoUnidade(btn){const i=btn.parentElement.querySelector('input');if(!i.value.trim())return;btn.disabled=true;try{if(await enviarParaNuvem({acao:"codigo_unidade",unidade:i.dataset.unidade,codigo:i.value.trim()})){await mostrarCodigoModal();mostrarToast("Código salvo");}else mostrarToast("Não foi possível salvar o código.");}finally{btn.disabled=false;}}
-function alternarTV(){const el=document.getElementById('secMonitoria');if(document.fullscreenElement){document.exitFullscreen();return;}if(el.classList.contains('mon-tv')){el.classList.remove('mon-tv');return;}el.classList.add('mon-tv');if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});}
+function alternarTV(){const el=document.getElementById('secMonitoria');if(document.fullscreenElement){document.exitFullscreen();return;}if(el.classList.contains('mon-tv')){el.classList.remove('mon-tv');return;}el.classList.add('mon-tv');if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('secMonitoria').classList.remove('mon-tv');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('secMonitoria').classList.remove('mon-tv');});
 let monAbrindoVisita=false;
@@ -6489,13 +6536,6 @@ async function abrirVisitaDaMonitoria(id){
   }
   if(perfilLogado!=="gestor"||abaAtiva!=="monitoria")return;
   if(!visita){const r=monitoriaDados.find(x=>String(x.id)===String(id));mostrarToast(r&&!r.status?"Visita em preenchimento pelo técnico. Aguarde o envio.":"Visita ainda indisponível. Aguarde a sincronização.");return;}
-  const painel=document.getElementById("secMonitoria");
-  if(document.fullscreenElement===painel)await document.exitFullscreen();
-  painel.classList.remove("mon-tv","mon-mouse");
-  limparFiltrosGestor();
-  if(visita.status==="Concluido"){mostrarTodosMesesConcluidas=false;mesAnoConcluidasSelecionado=extrairChaveMesAnoVisita(visita);}
-  definirFiltro(["Pendente","Em Correcao","Concluido","Excluida"].includes(visita.status)?visita.status:"Pendente");
-  mudarAba("gestor");
   abrirModalVisita(id);
  }catch(e){mostrarToast("Não foi possível abrir a visita. Tente novamente.");}finally{monAbrindoVisita=false;}
 }
@@ -6571,12 +6611,17 @@ gerarCsvVisita=function(){abrirExportacaoCsv(modalDetalhesVisitaId)};
 </script><script>
 const lixeiraSelecao=new Set(), lixeiraMortos=new Set(); let lixeiraVisiveis=[], lixeiraOcupada=false;
 function limparLixeiraLocal(){todasVisitas=todasVisitas.filter(v=>!lixeiraMortos.has(String(v.id_visita||v.id)));const m=lerMapaVisitasExcluidas();for(const id of lixeiraMortos){delete m[id];lixeiraSelecao.delete(id);}salvarMapaVisitasExcluidas(m);salvarFila(lerFila().filter(v=>!lixeiraMortos.has(String(v.id_visita||v.id))));}
-function atualizarSelecaoLixeira(lista){let b=document.getElementById('lixeiraBarra');if(!b){b=document.createElement('div');b.id='lixeiraBarra';b.className='action-group';b.style.margin='12px 0';document.getElementById('tabelaVisitasGrid').before(b);}b.classList.toggle('hidden',filtroAtual!=='Excluida'||perfilLogado!=='gestor');lixeiraVisiveis=lista.map(v=>String(v.id_visita||v.id));for(const id of lixeiraSelecao)if(!lixeiraVisiveis.includes(id))lixeiraSelecao.delete(id);b.innerHTML='<button class="btn-secondary btn-sm" onclick="selecionarTodasLixeira()">Selecionar todas exibidas</button><button class="btn-secondary btn-sm" onclick="lixeiraSelecao.clear();renderizarTabela()">Limpar seleção</button><button id="lixeiraExcluir" class="btn-acao-apagar btn-sm" onclick="excluirPermanente([...lixeiraSelecao])"></button>';atualizarBotaoLixeira();}
-function atualizarBotaoLixeira(){const b=document.getElementById('lixeiraExcluir');if(b){b.textContent='Excluir permanentemente ('+lixeiraSelecao.size+')';b.disabled=!lixeiraSelecao.size||lixeiraOcupada;}}
+function atualizarSelecaoLixeira(lista){let b=document.getElementById('lixeiraBarra');if(!b){b=document.createElement('div');b.id='lixeiraBarra';b.className='action-group';b.style.margin='12px 0';document.getElementById('tabelaVisitasGrid').before(b);}b.classList.toggle('hidden',filtroAtual!=='Excluida'||perfilLogado!=='gestor');lixeiraVisiveis=lista.map(v=>String(v.id_visita||v.id));for(const id of lixeiraSelecao)if(!lixeiraVisiveis.includes(id))lixeiraSelecao.delete(id);b.innerHTML='<button class="btn-secondary btn-sm" onclick="selecionarTodasLixeira()"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 2 2 4-4M11 6h10M3 13l2 2 4-4M11 13h10M3 20l2 2 4-4M11 20h10"/></svg><span>Selecionar todas exibidas</span></button><button class="btn-secondary btn-sm" onclick="lixeiraSelecao.clear();renderizarTabela()"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Limpar seleção</span></button><button id="lixeiraExcluir" class="btn-acao-apagar btn-sm" onclick="excluirPermanente([...lixeiraSelecao])"></button>';atualizarBotaoLixeira();}
+function atualizarBotaoLixeira(){const b=document.getElementById('lixeiraExcluir');if(b){b.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>Excluir permanentemente ('+lixeiraSelecao.size+')</span>';b.disabled=!lixeiraSelecao.size||lixeiraOcupada;}}
 function selecionarLixeira(el){if(el.checked)lixeiraSelecao.add(el.dataset.id);else lixeiraSelecao.delete(el.dataset.id);atualizarBotaoLixeira();}
 function selecionarTodasLixeira(){lixeiraVisiveis.forEach(id=>lixeiraSelecao.add(id));renderizarTabela();}
 let purgeIds=[];
 function excluirPermanente(ids){if(perfilLogado!=='gestor'||lixeiraOcupada||!ids.length)return;purgeIds=[...new Set(ids.map(String))];document.getElementById('purgeCount').textContent=purgeIds.length+' visita(s) selecionada(s)';document.getElementById('purgeKey').value='';document.getElementById('purgeErro').textContent='';document.getElementById('purgeDialog').showModal();}
 async function confirmarPurge(event){event.preventDefault();if(lixeiraOcupada||perfilLogado!=='gestor')return;const ids=purgeIds.slice(), chave=document.getElementById('purgeKey').value;if(!chave)return;document.getElementById('purgeKey').value='';document.getElementById('purgeConfirm').disabled=true;document.getElementById('purgeDialog').close();lixeiraOcupada=true;atualizarBotaoLixeira();try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'excluir_permanente',ids,chave,orfaosLocais:ids.filter(id=>todasVisitas.some(v=>String(v.id_visita||v.id)===id&&v.status==='Excluida')||visitaFoiExcluida(id))})});const j=await r.json();if(j.status!=='ok'||!Array.isArray(j.ids))throw Error(j.mensagem||'Exclusão não confirmada');j.ids.forEach(id=>lixeiraMortos.add(String(id)));limparLixeiraLocal();renderizarTabela();mostrarToast('Visitas excluídas permanentemente.');await carregarVisitasNuvem();}catch(e){document.getElementById('purgeErro').textContent=e.message;document.getElementById('purgeDialog').showModal();}finally{lixeiraOcupada=false;atualizarBotaoLixeira();document.getElementById('purgeConfirm').disabled=false;}}
-</script><dialog id="purgeDialog" style="border:1px solid #dedbd1;border-radius:16px;padding:22px;width:min(440px,calc(100% - 32px));box-sizing:border-box;color:#302d27;background:#fff"><form onsubmit="confirmarPurge(event)"><h2 style="margin:0 0 10px;color:#a52d29">Excluir permanentemente</h2><strong id="purgeCount"></strong><p style="font-size:14px">Esta ação não poderá ser desfeita. Arquivos do Drive e relatórios entregues serão preservados.</p><label for="purgeKey">Chave administrativa do gestor</label><div style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="purgeKey" type="password" required autocomplete="off" style="flex:1;min-width:0" placeholder="Digite a chave"><button type="button" class="btn-secondary btn-sm" onclick="const k=document.getElementById('purgeKey');k.type=k.type==='password'?'text':'password';this.textContent=k.type==='password'?'Mostrar':'Ocultar'">Mostrar</button></div><p id="purgeErro" role="alert" style="color:#a52d29;overflow-wrap:anywhere"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn-secondary" onclick="document.getElementById('purgeKey').value='';document.getElementById('purgeDialog').close()">Cancelar</button><button id="purgeConfirm" type="submit" class="btn-acao-apagar">Excluir definitivamente</button></div></form></dialog><style>#purgeDialog::backdrop{background:rgba(35,32,26,.58)}</style></body>
+</script><dialog id="purgeDialog" style="border:1px solid #dedbd1;border-radius:16px;padding:22px;width:min(440px,calc(100% - 32px));box-sizing:border-box;color:#302d27;background:#fff"><form onsubmit="confirmarPurge(event)"><h2 style="margin:0 0 10px;color:#a52d29">Excluir permanentemente</h2><strong id="purgeCount"></strong><p style="font-size:14px">Esta ação não poderá ser desfeita. Arquivos do Drive e relatórios entregues serão preservados.</p><label for="purgeKey">Chave administrativa do gestor</label><div style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="purgeKey" type="password" required autocomplete="off" style="flex:1;min-width:0" placeholder="Digite a chave"><button type="button" class="btn-secondary btn-sm" onclick="const k=document.getElementById('purgeKey');k.type=k.type==='password'?'text':'password';this.textContent=k.type==='password'?'Mostrar':'Ocultar'">Mostrar</button></div><p id="purgeErro" role="alert" style="color:#a52d29;overflow-wrap:anywhere"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn-secondary" onclick="document.getElementById('purgeKey').value='';document.getElementById('purgeDialog').close()">Cancelar</button><button id="purgeConfirm" type="submit" class="btn-acao-apagar">Excluir definitivamente</button></div></form></dialog><style>#purgeDialog::backdrop{background:rgba(35,32,26,.58)}</style><style>body:has(#secMonitoria.mon-tv) .modal-backdrop{z-index:110}body:has(#secMonitoria.mon-tv) #modalAssinaturaAmpliada{z-index:130}body:has(#secMonitoria.mon-tv) #csvModal{z-index:130}body:has(#secMonitoria.mon-tv) #toast{z-index:150}#monCorrecaoDialog{z-index:140!important}</style>
+<div id="monCorrecaoDialog" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="monCorrecaoTitulo"><div class="modal-card" style="max-width:440px"><h2 id="monCorrecaoTitulo">Enviar para correção</h2><label for="monCorrecaoMotivo" style="margin-top:12px">Motivo da devolução *</label><textarea id="monCorrecaoMotivo" rows="3" required></textarea><div class="action-group" style="margin-top:12px;justify-content:flex-end"><button class="btn btn-secondary" onclick="document.getElementById('monCorrecaoDialog').classList.add('hidden')">Cancelar</button><button class="btn btn-warn" onclick="confirmarCorrecaoMonitoria()">Enviar para correção</button></div></div></div>
+<script>
+async function confirmarCorrecaoMonitoria(){const id=modalDetalhesVisitaId;const campo=document.getElementById('monCorrecaoMotivo');const motivo=campo.value.trim();if(!motivo){campo.reportValidity();campo.focus();mostrarToast('Informe o motivo.');return;}const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(perfilLogado!=='gestor'||!v||(v.status||'Pendente')!=='Pendente'||visitaFoiExcluida(id)){mostrarToast('Esta visita não está pendente.');return;}document.getElementById('monCorrecaoDialog').classList.add('hidden');fecharModalVisita();await confirmarCorrecao(id,motivo);renderMonitoria();}
+</script>
+</body>
 </html>

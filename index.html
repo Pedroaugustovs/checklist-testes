@@ -3714,7 +3714,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
     secao("Itens");
     async function fotosPdf(lista) {
-      const gap=3, cw=(contentW-gap)/2, ih=50;
+      const gap=3, cw=(contentW-gap)/2, ih=cw*0.94;
       for(let i=0;i<lista.length;i+=2){
         const par=await Promise.all(lista.slice(i,i+2).map(async im=>{
           let png=null; try { png=await converterDataUrlParaPng(im.src); } catch(e) {}
@@ -3754,6 +3754,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if(incluirMidias) {
       if(imagens.length) await fotosPdf(imagens);
     } else bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
+    garantirEspaco(26); y+=6;
     secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
     garantirEspaco(61); secao("Geral"); y+=6;
     if(assUrl){const png=await converterDataUrlParaPng(assUrl);if(png?.dataUrl){const r=Math.min(85/png.width,25/png.height);doc.addImage(png.dataUrl,"PNG",margin,y,png.width*r,png.height*r);}}

@@ -979,6 +979,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 @media(min-width:681px){#tabelaVisitasGrid th:nth-child(1){width:15%}#tabelaVisitasGrid th:nth-child(2){width:33%}#tabelaVisitasGrid th:nth-child(3),#tabelaVisitasGrid:has(.lixeira-check) th:nth-child(3){width:15%}#tabelaVisitasGrid th:nth-child(4){width:37%}}
 @media(max-width:680px){#tabelaVisitas tr{grid-template-columns:minmax(0,1fr) auto}#tabelaVisitas td:nth-child(3){grid-column:2;grid-row:1}#tabelaVisitas td:nth-child(4){grid-column:1/-1;grid-row:3;text-align:left;padding:8px 0 0}#tabelaVisitas .visita-acoes-linha>.action-group>button,#tabelaVisitas .visita-acoes-linha .obs-folder-toggle{flex-basis:44px;width:44px;min-width:44px;max-width:44px;height:44px}#tabelaVisitas tr:has(td:only-child){display:block}#tabelaVisitas td:only-child{display:block}}
 </style>
+
+<style id="controles-lixeira-final">
+#tabelaVisitas .visita-acoes-linha .btn-acao-apagar{order:4}
+</style>
 </head>
 <body>
 <header>
@@ -1575,7 +1579,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         </div>
         <div class="table-wrap-gestor">
           <table id="tabelaVisitasGrid">
-            <thead><tr><th>Data/Hora</th><th>Fazenda &amp; Tecnico</th><th>Nota &amp; Foto</th><th>Ações</th></tr></thead>
+            <thead><tr><th>Data/Hora</th><th>Unidade &amp; Técnico</th><th>Nota &amp; Foto</th><th>Ações</th></tr></thead>
             <tbody id="tabelaVisitas"><tr><td colspan="4" style="color:var(--muted);">Carregando visitas...</td></tr></tbody>
           </table>
         </div>
@@ -5995,7 +5999,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         <td class="data-hora-cell">${st === "Excluida" ? `<div class="lixeira-data"><input class="lixeira-check" type="checkbox" aria-label="Selecionar visita" title="Selecionar visita" data-id="${escapeHtml(id)}" ${lixeiraSelecao.has(id)?"checked":""} onchange="selecionarLixeira(this)"><span>${formatarDataHoraDuasLinhas(v.data_hora_visita)}</span></div>` : formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
         <td>
           <strong>${escapeHtml(v.fazenda || "-")}</strong><br>
-          <small style="color:var(--muted);">Tec.: ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))} • Prod.: ${escapeHtml(v.entrevistado_nome || "-")}</small>
+          <small style="color:var(--muted);">Tec.: ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))} • Entrev.: ${escapeHtml(v.entrevistado_nome || "-")}</small>
           ${st === "Excluida" && motivoExc ? `<br><span class="excluida-motivo-tag"><strong>Motivo exclusao:</strong> ${escapeHtml(motivoExc)}</span>` : ""}
         </td>
         

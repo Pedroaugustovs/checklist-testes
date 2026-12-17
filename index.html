@@ -966,7 +966,20 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #tabelaVisitasGrid th:nth-child(1){width:15%}#tabelaVisitasGrid th:nth-child(2){width:40%}#tabelaVisitasGrid th:nth-child(3),#tabelaVisitasGrid:has(.lixeira-check) th:nth-child(3){width:15%}#tabelaVisitasGrid th:nth-child(4){width:30%}
 #tabelaVisitas .visita-acoes-linha{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:flex-end}#tabelaVisitas .visita-acoes-linha>.action-group{gap:5px;flex-wrap:wrap;justify-content:flex-end}#tabelaVisitas .visita-acoes-linha>.action-group>button,#tabelaVisitas .obs-folder-toggle{display:inline-flex;align-items:center;justify-content:center;gap:3px;width:36px;height:36px;min-width:36px;padding:0;flex:0 0 36px}#tabelaVisitas .obs-folder-toggle{width:auto;min-width:42px;padding:0 5px;color:#296ba3}#tabelaVisitas .obs-folder-box{width:auto;max-width:100%;flex:0 0 auto}#tabelaVisitas .obs-folder-box:has(.obs-folder-body){flex:1 1 100%}#tabelaVisitas .corr-box{order:3;flex:1 1 100%}#tabelaVisitas .visita-acoes-linha button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media(max-width:680px){#tabelaVisitas td:nth-child(3){grid-column:2;grid-row:1;text-align:right;font-size:.76rem}#tabelaVisitas td:nth-child(4){grid-column:1/-1;grid-row:3;text-align:left;white-space:normal;border-top:1px dashed var(--border-soft);padding-top:8px}#tabelaVisitas .visita-acoes-linha{justify-content:flex-start}#tabelaVisitas .visita-acoes-linha>.action-group>button,#tabelaVisitas .obs-folder-toggle{height:44px;min-width:44px;flex-basis:44px}}
-</style></head>
+</style><style id="controles-alinhamento">
+#tabelaVisitasGrid th:nth-child(4){text-align:center}
+#tabelaVisitas td:nth-child(4){min-width:0;vertical-align:top}
+#tabelaVisitas .visita-acoes-linha{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:100%;min-width:0}
+#tabelaVisitas .visita-acoes-linha>.action-group,#tabelaVisitas .visita-acoes-linha>.obs-folder-box{display:contents}
+#tabelaVisitas .visita-acoes-linha>.action-group>button,#tabelaVisitas .visita-acoes-linha .obs-folder-toggle{flex:0 0 40px;width:40px;min-width:40px;max-width:40px;height:40px;padding:0;margin:0;gap:2px}
+#tabelaVisitas .visita-acoes-linha .obs-folder-toggle svg{flex-shrink:0;width:16px;height:16px}
+#tabelaVisitas .visita-acoes-linha .obs-folder-toggle span{font-size:.65rem}
+#tabelaVisitas .visita-acoes-linha .obs-folder-body,#tabelaVisitas .visita-acoes-linha>.corr-box{flex:0 0 100%;width:100%;max-width:100%;min-width:0;order:5;margin:3px 0 0;text-align:left;overflow-wrap:anywhere}
+#tabelaVisitas .visita-acoes-linha .obs-folder-body .timeline-list{margin-left:7px}
+@media(min-width:681px){#tabelaVisitasGrid th:nth-child(1){width:15%}#tabelaVisitasGrid th:nth-child(2){width:33%}#tabelaVisitasGrid th:nth-child(3),#tabelaVisitasGrid:has(.lixeira-check) th:nth-child(3){width:15%}#tabelaVisitasGrid th:nth-child(4){width:37%}}
+@media(max-width:680px){#tabelaVisitas tr{grid-template-columns:minmax(0,1fr) auto}#tabelaVisitas td:nth-child(3){grid-column:2;grid-row:1}#tabelaVisitas td:nth-child(4){grid-column:1/-1;grid-row:3;text-align:left;padding:8px 0 0}#tabelaVisitas .visita-acoes-linha>.action-group>button,#tabelaVisitas .visita-acoes-linha .obs-folder-toggle{flex-basis:44px;width:44px;min-width:44px;max-width:44px;height:44px}#tabelaVisitas tr:has(td:only-child){display:block}#tabelaVisitas td:only-child{display:block}}
+</style>
+</head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1563,7 +1576,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         <div class="table-wrap-gestor">
           <table id="tabelaVisitasGrid">
             <thead><tr><th>Data/Hora</th><th>Fazenda &amp; Tecnico</th><th>Nota &amp; Foto</th><th>Ações</th></tr></thead>
-            <tbody id="tabelaVisitas"><tr><td colspan="5" style="color:var(--muted);">Carregando visitas...</td></tr></tbody>
+            <tbody id="tabelaVisitas"><tr><td colspan="4" style="color:var(--muted);">Carregando visitas...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -5963,7 +5976,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 
     atualizarSelecaoLixeira(filtradas);
     if (!filtradas.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita encontrada nesta aba.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Nenhuma visita encontrada nesta aba.</td></tr>`;
       return;
     }
 

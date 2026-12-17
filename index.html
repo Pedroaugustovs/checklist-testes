@@ -1056,7 +1056,28 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #secFazendasGlobais #barraCadastroFazendaGlobal{padding:10px;background:var(--surface-alt);border:1px solid var(--border-soft);border-radius:12px}
 @media(max-width:680px){#secFazendasGlobais .card-header-flex>.action-group{display:grid;grid-template-columns:1fr 1fr}#secFazendasGlobais .card-header-flex button{min-height:44px;white-space:normal}#secFazendasGlobais .file-chip-top{align-items:center;gap:8px}#secFazendasGlobais .file-chip-info{flex:1;min-width:0}#secFazendasGlobais .file-chip-top>.action-group button{width:44px;height:44px}#secFazendasGlobais .file-chip{padding:10px}#secFazendasGlobais #barraCadastroFazendaGlobal button{width:100%}}
 </style>
-</head>
+<style id="unidade-modal-refinado">
+#modalChecklistsFazenda .modal-card{max-width:740px!important;padding:20px;overflow-x:hidden}
+#modalChecklistsFazenda .card-header-flex{flex-wrap:nowrap;align-items:flex-start;gap:12px}
+#modalChecklistsFazenda .card-header-flex>div:first-child{min-width:0;flex:1}
+#modalChecklistsFazenda .item-area-tag{display:inline-flex;width:auto;margin-bottom:7px!important}
+#tituloModalFazendaChecklists{font-size:1.3rem;overflow-wrap:anywhere}
+#subtituloModalFazendaChecklists{display:block;margin-top:5px;line-height:1.45}
+#codigoModalUnidade{margin-top:8px;padding:13px}#codigoModalUnidade .mon-code button{min-height:42px;white-space:nowrap}
+#modalChecklistsFazenda .unidade-inline{display:inline-flex;align-items:center;gap:8px}
+#modalChecklistsFazenda .filter-collapse-btn{width:100%;min-height:32px}
+#listaChecklistsFazendaModal .file-chip{padding:12px;transition:background .15s,border-color .15s}
+#listaChecklistsFazendaModal .file-chip:hover{border-color:#95c5ad;background:var(--primary-soft)}
+#listaChecklistsFazendaModal .file-chip-top{flex-wrap:wrap;gap:10px}
+#listaChecklistsFazendaModal .file-chip-info{flex:1 1 190px;min-width:0}
+#listaChecklistsFazendaModal .file-chip-text{min-width:0}
+#listaChecklistsFazendaModal .file-chip-name{white-space:normal;overflow-wrap:anywhere;max-width:none}
+#listaChecklistsFazendaModal .action-group{margin-left:auto;gap:6px}
+#listaChecklistsFazendaModal .action-group button{display:inline-grid;place-items:center;width:40px;height:40px;padding:0}
+@media(max-width:680px){#modalChecklistsFazenda .modal-card{padding:13px}#tituloModalFazendaChecklists{font-size:1.08rem}#listaChecklistsFazendaModal .action-group button{width:44px;height:44px}#listaChecklistsFazendaModal .action-group{justify-content:flex-end;width:100%}#codigoModalUnidade .mon-code button{padding:8px}}
+</style>
+<style id="tecnicos-compactos">#listaConfigTecnicos .tec-config-card{padding:0;overflow:hidden;margin-bottom:10px}.tec-config-summary{display:flex;align-items:center;gap:12px;padding:13px;cursor:pointer;list-style:none}.tec-config-summary::-webkit-details-marker{display:none}.tec-config-summary:hover{background:var(--primary-soft)}.tec-avatar{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-weight:800}.tec-ident{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}.tec-ident small{color:var(--muted)}.tec-gear{font-size:23px;color:var(--primary);transition:transform .2s}.tec-config-details[open] .tec-gear{transform:rotate(45deg)}.tec-config-body{padding:14px;border-top:1px solid var(--border-soft);background:var(--surface)}.tec-config-body input[type=checkbox]{accent-color:var(--primary);width:18px!important;height:18px;flex:none}.tec-save{display:flex;justify-content:flex-end;margin-top:12px}@media(max-width:680px){.tec-save button{width:100%;min-height:44px}.tec-config-summary{padding:11px}.tec-config-body .grid-2{gap:12px}}</style>
+<style id="agendamento-visual">#secAgendamentosGestor h2,#secAgendamentosGestor h3,#secAgendamentosGestor label,#secAgendamentosGestor button{display:flex;align-items:center;gap:7px}#secAgendamentosGestor svg{flex-shrink:0}#secAgendamentosGestor h2 svg,#secAgendamentosGestor label svg,#secAgendamentosGestor h3 svg{color:var(--primary)}#secAgendamentosGestor .ag-form{padding:16px;background:var(--surface-alt);border:1px solid var(--border-soft);border-radius:12px}#secAgendamentosGestor .ag-form h3{margin-bottom:16px}#secAgendamentosGestor .ag-form .grid-3{gap:12px}#secAgendamentosGestor .ag-submit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}#secAgendamentosGestor .ag-submit small{color:var(--muted)}#secAgendamentosGestor .ag-history{margin-top:24px}#listaAgendamentosGestor .file-chip{padding:14px;transition:background .15s,border-color .15s}#listaAgendamentosGestor .file-chip:hover{border-color:var(--primary);background:var(--primary-soft)}#listaAgendamentosGestor .file-chip-name{white-space:normal;overflow-wrap:anywhere;max-width:none}#listaAgendamentosGestor .file-chip-text{min-width:0}#listaAgendamentosGestor .file-chip-size{line-height:1.6}#secAgendamentosGestor .filter-collapse-bar{flex-wrap:wrap}#secAgendamentosGestor .filter-collapse-btn{flex-wrap:wrap}#listaAgendamentosGestor .ag-empty{text-align:center;padding:28px 12px;color:var(--muted);border:1px dashed var(--border);border-radius:12px;display:grid;justify-items:center;gap:8px}@media(max-width:680px){#secAgendamentosGestor .ag-form{padding:12px}#secAgendamentosGestor .ag-submit{align-items:stretch;flex-direction:column}#secAgendamentosGestor .ag-submit button{justify-content:center;min-height:44px}#secAgendamentosGestor .ag-history .action-group button{justify-content:center;min-height:40px}}</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1661,38 +1682,38 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <section id="secAgendamentosGestor" class="hidden">
       <div class="card">
         <div class="card-header-flex">
-          <div><h2>Agendar Visita para Tecnico (Gestor)</h2><small style="color:var(--muted);">Defina tecnico, fazenda, janela de horario e repeticao. Sincronizado com o tecnico.</small></div>
+          <div><h2><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg> Agendamentos</h2><small style="color:var(--muted);">Planeje visitas e acompanhe os agendamentos da equipe.</small></div>
           <div class="action-group">
             
-            <button type="button" class="btn-secondary btn-sm" onclick="mudarAba('gestor')">← Voltar para Controles Visitas</button>
-            <button type="button" class="btn-primary btn-sm" onclick="criarAgendamentoGestor()">+ Agendar Visita</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="mudarAba('gestor')">← Controles Visitas</button>
+            
           </div>
         </div>
-        <div class="grid-3">
-          <div><label>Tecnico *</label><select id="agTecnicoSelect"></select></div>
-          <div><label>Fazenda / Unidade *</label><input id="agFazendaInput" type="text" list="datalistFazendasAg" placeholder="Selecione ou digite" /><datalist id="datalistFazendasAg"></datalist></div>
-          <div><label>Repeticao</label><select id="agRepeticao"><option value="Sem repeticao">Sem repeticao</option><option value="Mensal">Mensal</option><option value="Trimestral">Trimestral</option><option value="Semestral">Semestral</option><option value="Anual">Anual</option></select></div>
+        <div class="ag-form"><h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nova visita</h3><div class="grid-3">
+          <div><label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg> Técnico *</label><select id="agTecnicoSelect"></select></div>
+          <div><label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Unidade *</label><input id="agFazendaInput" type="text" list="datalistFazendasAg" placeholder="Selecione ou digite" /><datalist id="datalistFazendasAg"></datalist></div>
+          <div><label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11V8a2 2 0 0 1 2-2h16M7 22l-4-4 4-4m14-1v3a2 2 0 0 1-2 2H3"/></svg> Repetição</label><select id="agRepeticao"><option value="Sem repeticao">Sem repeticao</option><option value="Mensal">Mensal</option><option value="Trimestral">Trimestral</option><option value="Semestral">Semestral</option><option value="Anual">Anual</option></select></div>
         </div>
         <div class="grid-3" style="margin-top:8px;">
-          <div><label>Inicio *</label><input id="agInicio" type="datetime-local" /></div>
-          <div><label>Fim</label><input id="agFim" type="datetime-local" /></div>
-          <div><label>Observacao / Orientacao</label><input id="agObs" type="text" placeholder="Ex.: Coleta de solo e revisao de silo" /></div>
+          <div><label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg> Início *</label><input id="agInicio" type="datetime-local" /></div>
+          <div><label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Fim</label><input id="agFim" type="datetime-local" /></div>
+          <div><label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8m-8 4h6"/></svg> Observação / orientação</label><input id="agObs" type="text" placeholder="Ex.: Coleta de solo e revisao de silo" /></div>
         </div>
-        <div style="margin-top:16px;">
+        <div class="ag-submit"><small>* Campos obrigatórios</small><button type="button" class="btn btn-primary" onclick="criarAgendamentoGestor()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Agendar visita</button></div></div><div class="ag-history">
           <div class="card-header-flex" style="margin-bottom:8px;">
             <h3 id="tituloListaAgendamentosGestor" style="margin:0;">Agendamentos Ativos</h3>
             <div class="action-group">
-              <button type="button" id="btnSubAbaAgAtivos" class="btn-primary btn-sm" onclick="definirSubAbaAgendamentosGestor('ativos')">Ativos (<span id="qtdAgAtivosFiltro">0</span>)</button>
-              <button type="button" id="btnSubAbaAgConcluidos" class="btn-secondary btn-sm" onclick="definirSubAbaAgendamentosGestor('concluidos')">Concluidos (<span id="qtdAgConcluidosFiltro">0</span>)</button>
+              <button type="button" id="btnSubAbaAgAtivos" class="btn-primary btn-sm" onclick="definirSubAbaAgendamentosGestor('ativos')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ativos (<span id="qtdAgAtivosFiltro">0</span>)</button>
+              <button type="button" id="btnSubAbaAgConcluidos" class="btn-secondary btn-sm" onclick="definirSubAbaAgendamentosGestor('concluidos')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Concluídos (<span id="qtdAgConcluidosFiltro">0</span>)</button>
             </div>
           </div>
           <div class="filter-collapse-bar">
             <button type="button" class="filter-collapse-btn" onclick="alternarFiltroAgendamentosGestor()">
               <span id="setaFiltroAgGestor">▸</span>
-              <span>Filtros &amp; Historico Mensal</span>
+              <span>Filtros e histórico mensal</span>
               <span id="badgePeriodoAgGestor" class="filter-active-pill">Mes Atual</span>
             </button>
-            <button type="button" class="btn-secondary btn-sm" onclick="limparFiltrosAgendamentosGestor()">Mes Atual</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="limparFiltrosAgendamentosGestor()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg> Mês atual</button>
           </div>
           <div id="painelFiltroAgendamentosGestor" class="filter-drawer-panel hidden">
             <div class="grid-4">
@@ -1785,7 +1806,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Iniciadas</option><option>Em validação</option><option>Em correção</option><option>Aprovadas</option><option>Finalizadas</option><option>Em atraso</option><option>Urgentes</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
     <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2>Configuracoes por Tecnico (Gestor)</h2><small style="color:var(--muted);">Abra o menu de fazendas de cada técnico para configurar o acesso.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">Salvar Configuracoes</button></div>
+        <div class="card-header-flex"><div><h2>Configurações por técnico</h2><small style="color:var(--muted);">Abra as configurações de cada técnico para gerenciar permissões e unidades.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">✓ Salvar configurações</button></div>
         <div id="listaConfigTecnicos"></div>
       </div>
     </section>
@@ -1901,7 +1922,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   <div class="modal-card" style="max-width:780px;">
     <div class="card-header-flex">
       <div>
-        <div class="item-area-tag" style="margin-bottom:4px;">Aba de Checklist</div>
+        <div class="item-area-tag" style="margin-bottom:4px;">Checklists da unidade</div>
         <h2 id="tituloModalFazendaChecklists" style="margin:0;">Checklists da Fazenda</h2>
         <small id="subtituloModalFazendaChecklists" style="color:var(--muted);">Visualize, vincule ou edite os checklists desta unidade.</small>
       </div>
@@ -1917,13 +1938,13 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <div class="filter-collapse-bar" style="margin-bottom:10px;">
       <button type="button" class="filter-collapse-btn" onclick="alternarVincularModeloFazenda()" aria-expanded="false" aria-controls="painelVincularModeloFazenda">
         <span id="setaVincularModeloFazenda">▸</span>
-        <span>Vincular modelo existente</span>
+        <span class="unidade-inline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Vincular modelo existente</span>
       </button>
     </div>
     <div id="painelVincularModeloFazenda" class="subcard-box hidden" style="margin-top:0; margin-bottom:12px;">
       <div class="fazenda-picker-row" style="margin-top:0;">
         <select id="selectVincularModeloFazenda"></select>
-        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()">+ Vincular</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Vincular</button>
       </div>
     </div>
 
@@ -3056,11 +3077,11 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           : `<span class="file-chip-icon" style="background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;">AGENDADO</span>`;
       const aberto = String(agendamentoResumoAbertoId) === String(a.id);
       const botoesConcluido = a.concluido
-        ? `<button type="button" class="btn-acao-detalhes btn-sm" onclick="alternarResumoChecklistAgendamento('${escapeAttrJs(a.id)}')">${aberto ? "Fechar" : "Ver"}</button>`
+        ? `<button type="button" class="btn-acao-detalhes btn-sm" onclick="alternarResumoChecklistAgendamento('${escapeAttrJs(a.id)}')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> ${aberto ? "Fechar" : "Ver"}</button>`
         : "";
       const resumoMinizadoHtml = (a.concluido && aberto) ? renderizarResumoMinimizadoAgendamento(a) : "";
-      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info">${badgeStatus}<div class="file-chip-text"><div class="file-chip-name">${escapeHtml(a.fazenda)} • ${escapeHtml(a.tecnico)}</div><div class="file-chip-size">${escapeHtml(formatarDataHoraCurta(a.inicio))}${a.fim ? ` → ${escapeHtml(formatarDataHoraCurta(a.fim))}` : ""} • ${escapeHtml(a.repeticao)}${a.obs ? ` • ${escapeHtml(a.obs)}` : ""}${a.iniciado && !a.concluido ? ` • Iniciado em ${escapeHtml(a.iniciadoEm || "")}` : ""}${a.concluidoEm ? ` • Concluido em ${escapeHtml(a.concluidoEm)}` : ""}</div></div></div><div class="action-group">${botoesConcluido}<button type="button" class="btn-danger-outline btn-sm" onclick="removerAgendamentoGestor('${escapeAttrJs(a.id)}')">Excluir</button></div></div>${resumoMinizadoHtml}</div>`;
-    }).join("") : `<div style="color:var(--muted);font-size:0.8rem;">Nenhum agendamento ${subAbaAgendamentosGestor === "concluidos" ? "concluido" : "ativo"} encontrado neste filtro.</div>`;
+      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info">${badgeStatus}<div class="file-chip-text"><div class="file-chip-name">${escapeHtml(a.fazenda)} • ${escapeHtml(a.tecnico)}</div><div class="file-chip-size">${escapeHtml(formatarDataHoraCurta(a.inicio))}${a.fim ? ` → ${escapeHtml(formatarDataHoraCurta(a.fim))}` : ""} • ${escapeHtml(a.repeticao)}${a.obs ? ` • ${escapeHtml(a.obs)}` : ""}${a.iniciado && !a.concluido ? ` • Iniciado em ${escapeHtml(a.iniciadoEm || "")}` : ""}${a.concluidoEm ? ` • Concluido em ${escapeHtml(a.concluidoEm)}` : ""}</div></div></div><div class="action-group">${botoesConcluido}<button type="button" class="btn-danger-outline btn-sm" onclick="removerAgendamentoGestor('${escapeAttrJs(a.id)}')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg> Excluir</button></div></div>${resumoMinizadoHtml}</div>`;
+    }).join("") : `<div class="ag-empty"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span>Nenhum agendamento ${subAbaAgendamentosGestor === "concluidos" ? "concluido" : "ativo"} encontrado neste filtro.</span></div>`;
   }
   function alternarResumoChecklistAgendamento(agId) {
     agendamentoResumoAbertoId = String(agendamentoResumoAbertoId) === String(agId) ? null : String(agId);
@@ -3363,6 +3384,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const count = card?.querySelector(".fazenda-menu-count");
     const total = card?.querySelectorAll(".fazenda-check-pill.ativa").length || 0;
     if (count) count.textContent = total ? `${total} selecionada(s)` : "Todas liberadas";
+    const resumo = card?.querySelector(".tec-total"); if(resumo) resumo.textContent = total ? `${total} unidade(s) vinculada(s)` : "Todas as unidades liberadas";
   }
   function renderizarConfigTecnicosGestor() {
     const el = document.getElementById("listaConfigTecnicos");
@@ -3381,21 +3403,22 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         : `<small style="color:var(--muted);">Cadastre fazendas na aba "Fazendas Globais" para selecionar aqui.</small>`;
 
       return `<div class="tec-config-card" data-tec="${k}">
-        <div class="card-header-flex" style="margin-bottom:8px;"><strong>${escapeHtml(t.nome)} (@${escapeHtml(t.usuario)})</strong></div>
+        <details class="tec-config-details"><summary class="tec-config-summary"><span class="tec-avatar">${escapeHtml(t.nome.slice(0,2).toUpperCase())}</span><span class="tec-ident"><strong>${escapeHtml(t.nome)}</strong><small>@${escapeHtml(t.usuario)} · <span class="tec-total">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length || 'Todas as'} unidades${permitidasLower.length ? ' vinculadas' : ' liberadas'}</span></small></span><span class="tec-gear" aria-hidden="true">⚙</span></summary><div class="tec-config-body"><h3>Permissões</h3>
         <div class="grid-2" style="margin-bottom:8px;">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-plano" style="width:auto;" ${c.permitePlanoAcao ? "checked" : ""} /><span>Permitir plano de acao</span></label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita nao realizada</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-plano" style="width:auto;" ${c.permitePlanoAcao ? "checked" : ""} /><span>Permitir plano de ação</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita não realizada</span></label>
         </div>
         <div>
-          <label>Fazendas vinculadas</label>
+          <label>Unidades vinculadas</label>
           <details class="fazenda-menu">
-            <summary><span>Selecionar fazendas</span><span class="fazenda-menu-count">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length ? `${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length} selecionada(s)` : "Todas liberadas"}</span></summary>
+            <summary><span>Selecionar unidades</span><span class="fazenda-menu-count">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length ? `${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length} selecionada(s)` : "Todas liberadas"}</span></summary>
             <div class="fazenda-menu-body">
               <small style="color:var(--muted);">Nenhuma marcada = acesso a todas.</small>
               <div class="fazenda-check-grid">${pillsHtml}</div>
             </div>
           </details>
         </div>
+        <div class="tec-save"><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">✓ Salvar configurações</button></div></div></details>
       </div>`;
     }).join("");
   }
@@ -4805,9 +4828,9 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
             </div>
           </div>
           <div class="action-group">
-            <button type="button" class="btn-acao-detalhes btn-sm" onclick="visualizarModeloFazenda('${escapeAttrJs(m.id)}')">Ver</button>
-            <button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloFazenda('${escapeAttrJs(m.id)}')">Editar</button>
-            <button type="button" class="btn-danger-outline btn-sm" onclick="desvincularModeloFazenda('${escapeAttrJs(m.id)}')">Desvincular</button>
+            <button type="button" class="btn-acao-detalhes btn-sm" onclick="visualizarModeloFazenda('${escapeAttrJs(m.id)}')" title="Ver" aria-label="Ver"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloFazenda('${escapeAttrJs(m.id)}')" title="Editar" aria-label="Editar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button>
+            <button type="button" class="btn-danger-outline btn-sm" onclick="desvincularModeloFazenda('${escapeAttrJs(m.id)}')" title="Desvincular" aria-label="Desvincular"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6M7 17l-2 2a4 4 0 0 1-5-5l4-4m13-3 2-2a4 4 0 0 1 5 5l-4 4M3 3l18 18"/></svg></button>
           </div>
         </div>
       </div>
@@ -6517,7 +6540,7 @@ var monitoriaId = "", monitoriaInicio = 0, monitoriaDados = [], codigosUnidades 
 function codigoUnidade(n){return codigosUnidades[n] || "UN-"+Array.from(String(n||"")).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,0).toString(36).toUpperCase();}
 async function registrarInicioMonitoria(){if(monitoriaId)return; monitoriaInicio=Date.now(); monitoriaId="VIS-"+monitoriaInicio+"-"+Math.random().toString(36).slice(2,8); await enviarAlteracaoVisita({acao:"inicio_monitoria",id:monitoriaId,inicio:monitoriaInicio,unidade:document.getElementById("fazenda").value,tecnico:obterNomeTecnicoConectado(),modelo:obterModeloAtivo().nome});}
 async function carregarMonitoria(){try{const r=await fetch(API_URL+"?acao=monitoria&v="+Date.now());const j=await r.json();if(j.status!=="ok")throw Error();monitoriaDados=j.monitoria||[];codigosUnidades=j.codigos||{};document.getElementById('monAtualizacao').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');if(perfilLogado==="gestor"&&abaAtiva==="monitoria")renderMonitoria();return true;}catch(e){document.getElementById('monAtualizacao').textContent='Sem sincronização • dados podem estar desatualizados';return false;}}
-async function mostrarCodigoModal(){const n=fazendaModalAtual, el=document.getElementById('codigoModalUnidade');el.textContent='Carregando código...';const ok=await carregarMonitoria();if(n!==fazendaModalAtual)return;el.innerHTML=`<label>Código da unidade</label><div class="mon-code"><input readonly value="${escapeHtml(codigoUnidade(n))}" data-unidade="${escapeHtml(n)}"><button class="btn btn-secondary" onclick="this.previousElementSibling.readOnly=false;this.previousElementSibling.focus();this.hidden=true;this.nextElementSibling.hidden=false">Editar</button><button hidden class="btn btn-primary" onclick="salvarCodigoUnidade(this)">Salvar</button></div>${ok?'':'<small>Sem conexão: código não confirmado.</small>'}`;}
+async function mostrarCodigoModal(){const n=fazendaModalAtual, el=document.getElementById('codigoModalUnidade');el.textContent='Carregando código...';const ok=await carregarMonitoria();if(n!==fazendaModalAtual)return;el.innerHTML=`<label>Código da unidade</label><div class="mon-code"><input readonly value="${escapeHtml(codigoUnidade(n))}" data-unidade="${escapeHtml(n)}"><button class="btn btn-secondary" onclick="this.previousElementSibling.readOnly=false;this.previousElementSibling.focus();this.hidden=true;this.nextElementSibling.hidden=false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg> Editar</button><button hidden class="btn btn-primary" onclick="salvarCodigoUnidade(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-8h8v8"/></svg> Salvar</button></div>${ok?'':'<small>Sem conexão: código não confirmado.</small>'}`;}
 async function salvarCodigoUnidade(btn){const i=btn.parentElement.querySelector('input');if(!i.value.trim())return;btn.disabled=true;try{if(await enviarParaNuvem({acao:"codigo_unidade",unidade:i.dataset.unidade,codigo:i.value.trim()})){await mostrarCodigoModal();mostrarToast("Código salvo");}else mostrarToast("Não foi possível salvar o código.");}finally{btn.disabled=false;}}
 function alternarTV(){const el=document.getElementById('secMonitoria');if(document.fullscreenElement){document.exitFullscreen();return;}if(el.classList.contains('mon-tv')){el.classList.remove('mon-tv');return;}el.classList.add('mon-tv');if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('secMonitoria').classList.remove('mon-tv');});

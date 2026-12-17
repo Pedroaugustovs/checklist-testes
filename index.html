@@ -3708,7 +3708,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       campos.slice(i,i+2).forEach(([k,v],j)=>{const x=margin+j*contentW/2; doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(90,90,90);doc.text(k,x,y+3);doc.setFont("helvetica","normal");doc.setTextColor(35,35,35);const l=doc.splitTextToSize(String(v||"-"),contentW/2-5);doc.text(l,x,y+8);h=Math.max(h,l.length*4.5+10);}); y+=h;
     }
     secao("Localização da unidade"); doc.setFontSize(10);doc.setTextColor(40,110,170);
-    if(gpsInfo.valido) { doc.text(gpsTexto,margin,y+4); doc.textWithLink("Abrir localização no Google Maps",margin,y+10,{url:montarUrlGoogleMapsGps(gpsInfo.lat,gpsInfo.lon)}); y+=16; } else { doc.text("Não informada ou inválida",margin,y+4); y+=10; }
+    if(gpsInfo.valido) { doc.textWithLink(gpsTexto,margin,y+4,{url:montarUrlGoogleMapsGps(gpsInfo.lat,gpsInfo.lon)}); y+=10; } else { doc.text("Não informada ou inválida",margin,y+4); y+=10; }
     secao("Resumo");
     const respondidos=listaResp.filter(r=>String(r.status ?? "").trim()).length;
     bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
@@ -3724,7 +3724,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       }
       const r = Math.min((contentW-8)/png.width, 104/png.height);
       const w=png.width*r, alt=png.height*r;
-      doc.setFont("helvetica","normal"); doc.setFontSize(9);
+      doc.setFont("helvetica","bold"); doc.setFontSize(9);
       const linhas=doc.splitTextToSize(String(im.legenda || "Sem legenda informada"),Math.max(5,w-6));
       const cabem=Math.max(0,Math.floor((alt-5)/4));
       const parte=linhas.slice(0,cabem), lh=parte.length*4+4;
@@ -3734,8 +3734,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       doc.text(q,margin+4,y+5); y+=qh;
       const x=margin+(contentW-w)/2, top=y;
       doc.addImage(png.dataUrl,"PNG",x,top,w,alt);
-      if(parte.length){doc.setFillColor(35,35,35); doc.rect(x,top+alt-lh,w,lh,"F");
-        doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(255,255,255);
+      if(parte.length){doc.saveGraphicsState(); doc.setGState(new doc.GState({opacity:0.90})); doc.setFillColor(250,249,245); doc.rect(x,top+alt-lh,w,lh,"F"); doc.restoreGraphicsState();
+        doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(48,61,53);
         doc.text(parte,x+w-3,top+alt-lh+3.5,{align:"right",lineHeightFactor:1.26});}
       y+=alt+9;
       if(linhas.length>cabem) bloco(parte.length?"Continuação da legenda":"Legenda",linhas.slice(cabem).join(" "));
@@ -3783,7 +3783,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       mostrarToast("Biblioteca PDF indisponivel no momento.");
       return;
     }
-    const slugFazenda = String(visita.fazenda || "visita").replace(/[^a-zA-Z0-9_-]+/g, "_");
+    const slugFazenda = nomeSeguroExportacao(visita.fazenda);
     doc.save(`relatorio_${slugFazenda}_${nomeSeguroExportacao(codigoUnidade(visita.fazenda))}_${Date.now()}.pdf`);
     mostrarToast("PDF baixado com sucesso!");
   }

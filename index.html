@@ -1020,6 +1020,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #modalVerVisita .dv-signature-meta small{display:block;color:var(--muted);font-size:.72rem}
 @media(max-width:680px){#modalVerVisita .dv-photo-grid,#modalVerVisita .dv-signature-meta{grid-template-columns:1fr}#modalVerVisita .dv-photo-frame img{max-height:300px}#modalVerVisita .dv-bottom-title{font-size:.86rem}}
 </style>
+<style>
+#modalVerVisita .dv-score{font-family:"Plus Jakarta Sans",sans-serif;font-size:.72em;color:var(--primary);font-weight:700;white-space:nowrap}
+#modalVerVisita .dv-model-name{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:.76em;font-weight:600;color:var(--muted);margin-top:5px;line-height:1.35;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <header>
@@ -1782,7 +1786,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   <div class="modal-card">
     <div class="card-header-flex"><h2 id="modalEditTitulo">Editar Visita</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" title="Fechar" onclick="fecharModalEdicaoCorrecao()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="modalEditMotivoBox" class="corr-box" style="margin-bottom:12px;"></div>
-    <div class="grid-2" style="margin-bottom:10px;"><div><label>Fazenda / Produtor</label><input id="editFazendaNome" type="text" /></div><div><label>Coordenadas GPS</label><div style="display:flex; gap:6px; flex-wrap:wrap;"><input id="editGps" type="text" style="flex:1; min-width:140px;" /><button type="button" class="btn-secondary btn-sm" onclick="capturarGpsEdicao()">GPS</button><button type="button" class="btn-primary btn-sm" onclick="abrirSeletorMapa('edicao')">🗺️ Mapa</button></div></div></div>
+    <div class="grid-2" style="margin-bottom:10px;"><div><label>Fazenda / Produtor</label><input id="editFazendaNome" type="text" /></div><div><label>Coordenadas GPS</label><div style="display:flex; gap:6px; flex-wrap:wrap;"><input id="editGps" type="text" style="flex:1; min-width:140px;" /><button type="button" class="btn-secondary btn-sm" onclick="capturarGpsEdicao()">GPS</button></div></div></div>
     <div class="grid-2" style="margin-bottom:10px;"><div><label>Nome do Produtor / Entrevistado</label><input id="editEntrevistadoNome" type="text" /></div><div><label>Cargo / Funcao</label><input id="editEntrevistadoCargo" type="text" /></div></div>
     <div id="modalEditItens"></div>
     <div style="margin-top:10px;">
@@ -6211,7 +6215,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       ? `<a href="${montarUrlGoogleMapsGps(gpsInfo.lat, gpsInfo.lon)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:700; text-decoration:underline;">📍 ${escapeHtml(gpsInfo.texto)} (Abrir no Google Maps)</a>`
       : (gpsInfo.texto ? `<span>${escapeHtml(gpsInfo.texto)}</span>` : `<span style="color:var(--muted);">Nao informada</span>`);
 
-    document.getElementById("modalTituloVisita").textContent = `${v.fazenda || "Visita"} (${nota}/100 pts)`;
+    document.getElementById("modalTituloVisita").innerHTML = `<span class="dv-unit-name">${escapeHtml(v.fazenda || "Visita")}</span> <span class="dv-score">(${escapeHtml(String(nota))}/100 pts)</span><span class="dv-model-name">${escapeHtml(v.modelo_nome || "Checklist")}</span>`;
     document.getElementById("modalCorpoVisita").innerHTML = `
       <div class="detalhe-item dv-meta">
         <div><strong>Técnico:</strong> ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))}</div><div><strong>Data:</strong> ${formatarDataHoraCurta(v.data_hora_visita)}</div>

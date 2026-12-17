@@ -1321,7 +1321,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
             <div class="campo-field-block campo-section-full">
               <label>Coordenadas GPS *</label>
               <div class="gps-actions-row">
-                <input id="gps" type="text" placeholder="Clique no GPS ou Mapa" oninput="onAlterarDadosEtapa1()" />
+                <input id="gps" type="text" placeholder="Toque no ícone GPS" oninput="onAlterarDadosEtapa1()" />
                 <button type="button" class="btn-secondary gps-icon-btn" title="Capturar GPS" aria-label="Capturar GPS" onclick="capturarGPS()">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"/>
@@ -2333,42 +2333,17 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null;
   }
   function normalizarCoordenadaGps(valor, ehLatitude = true) {
-    const raw = String(valor || "").trim().replace(",", ".");
-    if (!raw) return "";
-    const limite = ehLatitude ? 90 : 180;
-    let num = Number(raw);
-    if (!Number.isFinite(num)) return raw;
-    if (Math.abs(num) > limite) {
-      const sinal = num < 0 ? -1 : 1;
-      const digitos = String(Math.abs(Math.trunc(num)));
-      for (let casas = 1; casas <= 3; casas++) {
-        if (digitos.length > casas) {
-          const candidato = sinal * Number(`${digitos.slice(0, casas)}.${digitos.slice(casas)}`);
-          if (Math.abs(candidato) <= limite) {
-            num = candidato;
-            break;
-          }
-        }
-      }
-    }
-    return Number.isFinite(num) ? num.toFixed(6) : raw;
+    const raw = String(valor ?? "").trim().replace(",", ".");
+    if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)) return "";
+    const num = Number(raw);
+    return Number.isFinite(num) && Math.abs(num) <= (ehLatitude ? 90 : 180) ? num.toFixed(6) : "";
   }
   function obterGpsFormatadoVisita(visita) {
-    const latRaw = String(visita?.latitude || "").trim();
-    const lonRaw = String(visita?.longitude || "").trim();
-    if (latRaw && lonRaw) {
-      const lat = normalizarCoordenadaGps(latRaw, true);
-      const lon = normalizarCoordenadaGps(lonRaw, false);
-      return { lat, lon, texto: `${lat}, ${lon}`, valido: Boolean(lat && lon) };
-    }
-    const unico = latRaw || lonRaw;
-    if (unico.includes(",")) {
-      const [p1, p2] = unico.split(",").map(s => s.trim());
-      const lat = normalizarCoordenadaGps(p1, true);
-      const lon = normalizarCoordenadaGps(p2, false);
-      return { lat, lon, texto: `${lat}, ${lon}`, valido: Boolean(lat && lon) };
-    }
-    return { lat: "", lon: "", texto: unico, valido: false };
+    const latRaw = String(visita?.latitude ?? "").trim(), lonRaw = String(visita?.longitude ?? "").trim();
+    const par = latRaw && lonRaw ? [latRaw, lonRaw] : (latRaw || lonRaw).split(",");
+    const lat = normalizarCoordenadaGps(par[0], true), lon = normalizarCoordenadaGps(par[1], false);
+    const valido = par.length === 2 && Boolean(lat && lon);
+    return {lat, lon, valido, texto: valido ? `${lat}, ${lon}` : ""};
   }
   function montarUrlGoogleMapsGps(lat, lon) {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lon}`)}`;
@@ -3625,7 +3600,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       campos.slice(i,i+2).forEach(([k,v],j)=>{const x=margin+j*contentW/2; doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(90,90,90);doc.text(k,x,y+3);doc.setFont("helvetica","normal");doc.setTextColor(35,35,35);const l=doc.splitTextToSize(String(v||"-"),contentW/2-5);doc.text(l,x,y+8);h=Math.max(h,l.length*4.5+10);}); y+=h;
     }
     secao("Localização da unidade"); doc.setFontSize(10);doc.setTextColor(40,110,170);
-    if(gpsInfo.valido) doc.textWithLink(gpsTexto,margin,y+4,{url:montarUrlGoogleMapsGps(gpsInfo.lat,gpsInfo.lon)}); else doc.text(gpsTexto,margin,y+4); y+=10;
+    if(gpsInfo.valido) { doc.text(gpsTexto,margin,y+4); doc.textWithLink("Abrir localização no Google Maps",margin,y+10,{url:montarUrlGoogleMapsGps(gpsInfo.lat,gpsInfo.lon)}); y+=16; } else { doc.text("Não informada ou inválida",margin,y+4); y+=10; }
     secao("Resumo");
     const respondidos=listaResp.filter(r=>String(r.status ?? "").trim()).length;
     bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
@@ -5173,7 +5148,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
   function etapa1Completa() {
     const f = (document.getElementById("fazenda")?.value || "").trim(), n = (document.getElementById("entrevistadoNome")?.value || "").trim(), c = (document.getElementById("entrevistadoCargo")?.value || "").trim(), g = (document.getElementById("gps")?.value || "").trim();
-    return Boolean(f && n && c && g && (perfilLogado !== "tecnico" || checklistCampoValido()));
+    return Boolean(f && n && c && extrairLatLonDeTexto(g) && (perfilLogado !== "tecnico" || checklistCampoValido()));
   }
   function onAlterarDadosEtapa1() {
     const ok = etapa1Completa();
@@ -5433,19 +5408,46 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   function limparFotosAnexadas() { fotosAnexadas = []; renderizarPreviewFotos(); }
 
   /* GPS */
-  function capturarGPS() {
-    if (!navigator.geolocation) { document.getElementById("gps").value = "-15.793889, -47.882778"; onAlterarDadosEtapa1(); return; }
-    mostrarToast("Obtendo coordenadas GPS...");
-    navigator.geolocation.getCurrentPosition(
-      p => { document.getElementById("gps").value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`; onAlterarDadosEtapa1(); mostrarToast("GPS capturado!"); },
-      () => { document.getElementById("gps").value = "-15.793889, -47.882778"; onAlterarDadosEtapa1(); mostrarToast("GPS aproximado preenchido."); },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
+  const capturasGps = new Map();
+  function cancelarCapturaGps(id) { capturasGps.get(id)?.(); }
+  function capturarGpsPreciso(id) {
+    cancelarCapturaGps(id);
+    const campo = document.getElementById(id);
+    if (!campo) return;
+    if (!navigator.geolocation || !window.isSecureContext) { mostrarToast("GPS indisponível. Use HTTPS e permita a localização."); return; }
+    const anterior = campo.value;
+    const contexto = id === "editGps" ? editVisitaId : monitoriaId;
+    const botao = campo.parentElement.querySelector('button[onclick*="capturar"]');
+    let melhor = null, watch = null, timer = null, ativo = true;
+    const status = document.createElement("small");
+    status.setAttribute("role", "status"); status.style.cssText = "display:block;color:var(--muted);margin-top:6px";
+    campo.parentElement.parentElement.querySelectorAll(".gps-precisao").forEach(e=>e.remove());
+    status.className = "gps-precisao"; campo.parentElement.after(status);
+    function encerrar() { ativo=false; if(watch!==null) navigator.geolocation.clearWatch(watch); clearTimeout(timer); if(botao) botao.disabled=false; capturasGps.delete(id); }
+    function concluir(erro) {
+      if(!ativo) return;
+      encerrar();
+      if(campo.value!==anterior || contexto !== (id === "editGps" ? editVisitaId : monitoriaId)) {status.remove();return;}
+      if(!melhor || melhor.accuracy>50) {status.textContent=erro || "Precisão insuficiente. Vá para um local aberto e tente novamente."; mostrarToast(status.textContent);return;}
+      campo.value=`${melhor.latitude.toFixed(6)}, ${melhor.longitude.toFixed(6)}`;
+      status.textContent=`Localização capturada • precisão estimada: ±${Math.ceil(melhor.accuracy)} m`;
+      if(id==="gps") onAlterarDadosEtapa1(); mostrarToast(status.textContent);
+    }
+    capturasGps.set(id,()=>{encerrar();status.remove();});
+    if(botao) botao.disabled=true;
+    status.textContent="Buscando localização precisa… aguarde até 30 segundos.";
+    timer=setTimeout(()=>concluir(),30000);
+    try {watch=navigator.geolocation.watchPosition(p=>{
+      if(!ativo) return;
+      const c=p.coords;
+      if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||!Number.isFinite(c.accuracy)||c.accuracy<0||Date.now()-p.timestamp>15000)return;
+      if(!melhor||c.accuracy<melhor.accuracy) melhor=c;
+      status.textContent=`Buscando melhor sinal • precisão estimada: ±${Math.ceil(melhor.accuracy)} m`;
+      if(melhor.accuracy<=15) concluir();
+    },e=>{if(e.code===1) concluir("Permita a localização precisa nas configurações do navegador e do aparelho.");}, {enableHighAccuracy:true,maximumAge:0,timeout:30000});} catch(e){concluir("Não foi possível acessar o GPS.");}
   }
-  function capturarGpsEdicao() {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(p => { document.getElementById("editGps").value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`; mostrarToast("GPS atualizado!"); });
-  }
+  function capturarGPS(){capturarGpsPreciso("gps");}
+  function capturarGpsEdicao(){capturarGpsPreciso("editGps");}
 
   /* SELETOR INTERATIVO DE LOCALIZACAO NO MAPA */
   let mapaSeletorInstancia = null;
@@ -5457,7 +5459,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 
   function extrairLatLonDeTexto(texto) {
     const partes = String(texto || "").split(",").map(s => s.trim());
-    if (partes.length >= 2) {
+    if (partes.length === 2 && normalizarCoordenadaGps(partes[0], true) && normalizarCoordenadaGps(partes[1], false)) {
       const lat = Number(normalizarCoordenadaGps(partes[0], true));
       const lon = Number(normalizarCoordenadaGps(partes[1], false));
       if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
@@ -5700,6 +5702,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     concluirTelaEnvioVisita(ok, payload.conformidade_pct);
   }
   function limparFormulario() {
+    cancelarCapturaGps("gps"); document.querySelectorAll("#secCampo .gps-precisao").forEach(e=>e.remove());
     monitoriaId = ""; monitoriaInicio = 0;
     if (perfilLogado === "tecnico") modeloAtivoId = "";
     if (document.getElementById("fazenda")) document.getElementById("fazenda").value = tecnicoFazendaFixa || "";
@@ -6173,7 +6176,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     estadoInicialEdicao = capturarEstadoEdicao();
     document.getElementById("modalEditarCorrecao").classList.remove("hidden");
   }
-  function fecharModalEdicaoCorrecao() { editVisitaId = null; document.getElementById("modalEditarCorrecao").classList.add("hidden"); }
+  function fecharModalEdicaoCorrecao() { cancelarCapturaGps("editGps"); document.querySelectorAll("#modalEditarCorrecao .gps-precisao").forEach(e=>e.remove()); editVisitaId = null; document.getElementById("modalEditarCorrecao").classList.add("hidden"); }
   function renderizarItensEdicao() {
     const c = document.getElementById("modalEditItens");
     if (!c) return;
@@ -6213,7 +6216,12 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (!legendasAnteriores.length && Array.isArray(orig.legendas_fotos)) legendasAnteriores.push(...orig.legendas_fotos);
     const legendasNovas = editFotosNovas.map((f, i) => ({ idx: legendasAnteriores.length + i, nome: String(f?.nome || `Foto ${legendasAnteriores.length + i + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
     const legendasCombinadas = [...legendasAnteriores, ...legendasNovas];
-    const atualizado = { ...orig, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), legendasCombinadas), legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
+    const gpsEdit = extrairLatLonDeTexto(document.getElementById("editGps").value);
+    const gpsOriginal = obterGpsFormatadoVisita(orig);
+    const gpsMudou = document.getElementById("editGps").value.trim() !== gpsOriginal.texto;
+    if(gpsMudou && !gpsEdit){mostrarToast("Coordenadas GPS inválidas.");return;}
+    const gpsCampos = gpsMudou ? {latitude:gpsEdit.lat.toFixed(6),longitude:gpsEdit.lon.toFixed(6)} : {};
+    const atualizado = { ...orig, ...gpsCampos, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), legendasCombinadas), legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
     todasVisitas[idx] = atualizado;
     salvarCacheStatusVisita(editVisitaId, { status: novoStatus, reenviadoEm: editModoPerfil === "tecnico" ? Date.now() : undefined, historico_etapas: hist });
     const vid = editVisitaId;
@@ -6221,7 +6229,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     renderizarTabela();
     mostrarToast("Alteracoes salvas!");
     publicarSyncVisitaGlobal(vid, {
-      fazenda,
+      ...gpsCampos, fazenda,
       entrevistado_nome: entrNome,
       entrevistado_cargo: entrCargo,
       observacoes: obs,
@@ -6233,7 +6241,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       planos_acao: listaPlanos,
       historico_etapas: hist
     });
-    await enviarAlteracaoVisita({ acao: "editar_visita", id: vid, id_visita: vid, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist });
+    await enviarAlteracaoVisita({ acao: "editar_visita", id: vid, id_visita: vid, ...gpsCampos, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist });
   }
 
   function mostrarToast(m) { const t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.classList.remove("hidden"); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add("hidden"), 2800); }

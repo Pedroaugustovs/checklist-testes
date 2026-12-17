@@ -955,7 +955,18 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #tabMonitoria{width:34px;height:34px;padding:0;justify-content:center;flex-shrink:0}
 @media(max-width:680px){#tabMonitoria{width:30px;height:30px;padding:0}#tabMonitoria svg{width:16px;height:16px}}
 </style>
-</head>
+<style id="lixeira-selecao-esquerda">
+#tabelaVisitas .lixeira-data{display:flex;align-items:center;gap:8px}
+#tabelaVisitas .lixeira-check{appearance:auto;width:18px;min-width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:var(--primary);cursor:pointer}
+#tabelaVisitas tr:has(.lixeira-check:checked){background:var(--primary-soft)}
+@media(min-width:681px){#tabelaVisitasGrid:has(.lixeira-check) th:nth-child(1){width:15%}#tabelaVisitasGrid:has(.lixeira-check) th:nth-child(3){width:21%}}
+@media(max-width:680px){#tabelaVisitas .lixeira-check{width:22px;height:22px;min-width:22px}}
+</style>
+<style id="visitas-acoes-compactas">
+#tabelaVisitasGrid th:nth-child(1){width:15%}#tabelaVisitasGrid th:nth-child(2){width:40%}#tabelaVisitasGrid th:nth-child(3),#tabelaVisitasGrid:has(.lixeira-check) th:nth-child(3){width:15%}#tabelaVisitasGrid th:nth-child(4){width:30%}
+#tabelaVisitas .visita-acoes-linha{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:flex-end}#tabelaVisitas .visita-acoes-linha>.action-group{gap:5px;flex-wrap:wrap;justify-content:flex-end}#tabelaVisitas .visita-acoes-linha>.action-group>button,#tabelaVisitas .obs-folder-toggle{display:inline-flex;align-items:center;justify-content:center;gap:3px;width:36px;height:36px;min-width:36px;padding:0;flex:0 0 36px}#tabelaVisitas .obs-folder-toggle{width:auto;min-width:42px;padding:0 5px;color:#296ba3}#tabelaVisitas .obs-folder-box{width:auto;max-width:100%;flex:0 0 auto}#tabelaVisitas .obs-folder-box:has(.obs-folder-body){flex:1 1 100%}#tabelaVisitas .corr-box{order:3;flex:1 1 100%}#tabelaVisitas .visita-acoes-linha button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media(max-width:680px){#tabelaVisitas td:nth-child(3){grid-column:2;grid-row:1;text-align:right;font-size:.76rem}#tabelaVisitas td:nth-child(4){grid-column:1/-1;grid-row:3;text-align:left;white-space:normal;border-top:1px dashed var(--border-soft);padding-top:8px}#tabelaVisitas .visita-acoes-linha{justify-content:flex-start}#tabelaVisitas .visita-acoes-linha>.action-group>button,#tabelaVisitas .obs-folder-toggle{height:44px;min-width:44px;flex-basis:44px}}
+</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1551,7 +1562,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         </div>
         <div class="table-wrap-gestor">
           <table id="tabelaVisitasGrid">
-            <thead><tr><th>Data/Hora</th><th>Fazenda &amp; Tecnico</th><th>Registros</th><th>Nota &amp; Foto</th><th>Acao</th></tr></thead>
+            <thead><tr><th>Data/Hora</th><th>Fazenda &amp; Tecnico</th><th>Nota &amp; Foto</th><th>Ações</th></tr></thead>
             <tbody id="tabelaVisitas"><tr><td colspan="5" style="color:var(--muted);">Carregando visitas...</td></tr></tbody>
           </table>
         </div>
@@ -3884,7 +3895,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
   function renderizarPastaObservacoesHtml(v, ctx = "tabela") {
     const ch = `${ctx}_${String(v.id_visita || v.id || Math.random())}`, exp = Boolean(etapasExpandidasPorId[ch]), hist = construirHistoricoEtapas(v), obs = String(v.observacoes || "").trim();
-    return `<div class="obs-folder-box"><button type="button" class="obs-folder-toggle" onclick="alternarEtapasPasta('${escapeAttrJs(ch)}')"><span>REGISTROS</span><span>${hist.length} ${exp ? "▾" : "▸"}</span></button>${exp ? `<div class="obs-folder-body">${obs ? `<div class="obs-text-block"><strong>Obs.:</strong> ${escapeHtml(obs)}</div>` : ""}<div class="timeline-list">${hist.map(ev => `<div class="timeline-step step-${ev.tipo || "enviado"}"><div class="timeline-title">${escapeHtml(ev.titulo)}</div>${ev.dataHora && ev.dataHora !== "-" ? `<div class="timeline-time">${ev.dataHora}</div>` : ""}${ev.detalhe ? `<div class="timeline-detail">${escapeHtml(ev.detalhe)}</div>` : ""}</div>`).join("")}</div></div>` : ""}</div>`;
+    return `<div class="obs-folder-box"><button type="button" class="obs-folder-toggle" title="Abrir registros" aria-label="Abrir registros" onclick="alternarEtapasPasta('${escapeAttrJs(ch)}')">${ctx === "gestor" ? `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${hist.length}</span>` : `<span>REGISTROS</span><span>${hist.length} ${exp ? "▾" : "▸"}</span>`}</button>${exp ? `<div class="obs-folder-body">${obs ? `<div class="obs-text-block"><strong>Obs.:</strong> ${escapeHtml(obs)}</div>` : ""}<div class="timeline-list">${hist.map(ev => `<div class="timeline-step step-${ev.tipo || "enviado"}"><div class="timeline-title">${escapeHtml(ev.titulo)}</div>${ev.dataHora && ev.dataHora !== "-" ? `<div class="timeline-time">${ev.dataHora}</div>` : ""}${ev.detalhe ? `<div class="timeline-detail">${escapeHtml(ev.detalhe)}</div>` : ""}</div>`).join("")}</div></div>` : ""}</div>`;
   }
 
   /* RASCUNHOS */
@@ -5963,20 +5974,20 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const boxCorr = st !== "Concluido" && correcaoAbertaId === id ? `<div class="corr-box"><input id="motivoCorr_${escapeHtml(id)}" type="text" placeholder="Motivo da devolucao..." /><div class="action-group"><button type="button" class="btn-warn btn-sm" onclick="confirmarCorrecao('${escapeAttrJs(id)}')">Enviar Devolucao</button><button type="button" class="btn-secondary btn-sm" onclick="correcaoAbertaId=null;renderizarTabela();">Cancelar</button></div></div>` : "";
       let acoesHtml = "";
       if (st === "Excluida") {
-        acoesHtml = `<div class="action-group"><label style="display:flex;align-items:center;gap:5px"><input class="lixeira-check" style="width:18px" type="checkbox" data-id="${escapeHtml(id)}" ${lixeiraSelecao.has(id)?"checked":""} onchange="selecionarLixeira(this)">Selecionar</label><button class="btn-acao-apagar btn-sm" onclick="excluirPermanente(['${escapeAttrJs(id)}'])">Excluir permanente</button><button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoVisitaGestor('${escapeAttrJs(id)}')">Reverter</button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button></div>`;
+        acoesHtml = `<div class="action-group"><button class="btn-acao-apagar btn-sm" onclick="excluirPermanente(['${escapeAttrJs(id)}'])" title="Excluir permanentemente" aria-label="Excluir permanentemente"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8-11 4 5m0-5-4 5"/></svg></button><button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoVisitaGestor('${escapeAttrJs(id)}')" title="Reverter exclusão" aria-label="Reverter exclusão"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-5 5 5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')" title="Visualizar detalhes" aria-label="Visualizar detalhes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`;
       } else {
-        acoesHtml = `<div class="action-group">${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Concluir</button>` : ""}${st !== "Concluido" ? `<button type="button" class="btn-acao-correcao btn-sm" onclick="correcaoAbertaId='${escapeAttrJs(id)}';renderizarTabela();">Correcao</button>` : ""}<button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button><button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Apagar</button></div>${boxCorr}`;
+        acoesHtml = `<div class="action-group">${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')" title="Concluir visita" aria-label="Concluir visita"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>` : ""}${st !== "Concluido" ? `<button type="button" class="btn-acao-correcao btn-sm" onclick="correcaoAbertaId='${escapeAttrJs(id)}';renderizarTabela();" title="Enviar para correção" aria-label="Enviar para correção"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button>` : ""}<button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')" title="Visualizar detalhes" aria-label="Visualizar detalhes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')" title="Excluir visita" aria-label="Excluir visita"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div>${boxCorr}`;
       }
       return `<tr>
-        <td class="data-hora-cell">${formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
+        <td class="data-hora-cell">${st === "Excluida" ? `<div class="lixeira-data"><input class="lixeira-check" type="checkbox" aria-label="Selecionar visita" title="Selecionar visita" data-id="${escapeHtml(id)}" ${lixeiraSelecao.has(id)?"checked":""} onchange="selecionarLixeira(this)"><span>${formatarDataHoraDuasLinhas(v.data_hora_visita)}</span></div>` : formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
         <td>
           <strong>${escapeHtml(v.fazenda || "-")}</strong><br>
           <small style="color:var(--muted);">Tec.: ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))} • Prod.: ${escapeHtml(v.entrevistado_nome || "-")}</small>
           ${st === "Excluida" && motivoExc ? `<br><span class="excluida-motivo-tag"><strong>Motivo exclusao:</strong> ${escapeHtml(motivoExc)}</span>` : ""}
         </td>
-        <td>${renderizarPastaObservacoesHtml(v, "gestor")}</td>
+        
         <td><span class="${nota >= 70 ? "pill-ok" : "pill-warn"}">${nota}/100 pts</span><br><small style="color:var(--muted);">${imgs.length} foto(s)</small></td>
-        <td>${acoesHtml}</td>
+        <td><div class="visita-acoes-linha">${acoesHtml}${renderizarPastaObservacoesHtml(v, "gestor")}</div></td>
       </tr>`;
     }).join("");
     renderizarVisaoAcompanhamento();

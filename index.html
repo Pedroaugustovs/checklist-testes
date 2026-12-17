@@ -1083,7 +1083,17 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 <style id="modelos-organizados">
 #secModelos .modelo-ico{flex:none;vertical-align:middle}#secModelos h2,#secModelos h3{display:flex;align-items:center;gap:8px}#secModelos h2 .modelo-ico,#secModelos h3 .modelo-ico{color:var(--primary)}#secModelos .card-header-flex{gap:12px;margin-bottom:16px}#secModelos .modelo-section-title{margin:16px 0 10px}#secModelos .modelo-dados,#secModelos .modelo-pergunta{background:var(--surface-alt);border:1px solid var(--border-soft);border-radius:12px;padding:16px}#secModelos .modelo-dados{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#secModelos .modelo-pergunta{margin-bottom:20px}#secModelos .modelo-pergunta h3{margin-bottom:14px}#secModelos .modelo-pergunta .grid-2:first-of-type{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}#secModelos button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px}#secModelos .file-chip{transition:background .16s,border-color .16s}#secModelos .file-chip:hover{background:var(--primary-soft);border-color:#95c5ad}#secModelos .file-chip-name{white-space:normal;overflow-wrap:anywhere;max-width:none}#secModelos .file-chip-info{flex:1 1 180px;min-width:0}#secModelos .file-chip-top{flex-wrap:wrap}#secModelos input[type=checkbox]{accent-color:var(--primary)}#secModelos #listaModelosExistentes{margin-top:14px}#secModelos #listaPerguntasConstrutor{margin-top:8px}@media(max-width:680px){#secModelos .modelo-dados,#secModelos .modelo-pergunta .grid-2:first-of-type{grid-template-columns:1fr}#secModelos .modelo-dados,#secModelos .modelo-pergunta{padding:12px}#secModelos button{min-height:44px}#secModelos .action-group>button{flex:1 1 auto}#secModelos .file-chip-info{flex-basis:100%}}
 </style>
-<style>#modalChecklistsFazenda:not(.modo-editor-lista) #btnEditarDoVisualizadorFazenda{display:none!important}</style></head>
+<style>#modalChecklistsFazenda:not(.modo-editor-lista) #btnEditarDoVisualizadorFazenda{display:none!important}</style><style>@media(max-width:680px){#tabelaRascunhos td.rasc-col-data small{display:inline-block;margin-left:8px;font-size:inherit;}}</style>
+<style id="dv-history-mobile-overlay">
+#dvHistoricoSombra{display:none}
+@media(max-width:680px){
+#modalVerVisita.dv-history-open #dvHistoricoSombra{display:block;position:absolute;inset:0;z-index:1;background:rgba(20,16,12,.86);border:0;border-radius:0;padding:0;width:100%;height:100%;cursor:pointer;animation:dvShadeIn .18s ease-out}
+#modalVerVisita #dvHistoricoPainel{z-index:2;width:min(86%,320px);box-shadow:-8px 0 24px #0004}
+}
+@keyframes dvShadeIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#dvHistoricoSombra{animation:none!important}}
+</style>
+</head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1581,12 +1591,6 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     </section>
     <section id="secRascunhos" class="hidden">
       <div class="card">
-        <div class="card-header-flex">
-          <div class="action-group">
-            
-            <button type="button" class="btn-primary btn-sm" onclick="iniciarNovoRascunhoLimpo()">+ Novo Checklist</button>
-          </div>
-        </div>
         <div class="table-wrap-rascunhos" style="overflow-x:auto;">
           <table id="tabelaRascunhosGrid">
             <thead><tr><th>Ultima Edicao</th><th>Progresso</th><th>Unidade &amp; Produtor</th><th>Acao</th></tr></thead>
@@ -1840,7 +1844,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         <button id="btnGerarPdfModal" type="button" class="btn-modal-pdf btn-sm hidden" onclick="gerarRelatorioPdfVisita(false)" title="Baixar PDF" aria-label="Baixar PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>PDF</span></button>
       </div>
     </div>
-    <div class="dv-content-layout"><div id="modalCorpoVisita"></div><aside id="dvHistoricoPainel" class="hidden" aria-label="Histórico da visita"><div class="dv-history-head"><strong>Registros da visita</strong><button type="button" class="btn-secondary btn-sm" aria-label="Fechar registros" onclick="alternarHistoricoDetalhes(false)">×</button></div><div id="dvHistoricoConteudo"></div></aside></div>
+    <div class="dv-content-layout"><div id="modalCorpoVisita"></div><button type="button" id="dvHistoricoSombra" tabindex="-1" aria-label="Fechar registros" onclick="alternarHistoricoDetalhes(false)"></button><aside id="dvHistoricoPainel" class="hidden" aria-label="Histórico da visita"><div class="dv-history-head"><strong>Registros da visita</strong><button type="button" class="btn-secondary btn-sm" aria-label="Fechar registros" onclick="alternarHistoricoDetalhes(false)">×</button></div><div id="dvHistoricoConteudo"></div></aside></div>
   </div>
 </div>
 <div id="modalEditarCorrecao" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalEdicaoCorrecao()">
@@ -2194,7 +2198,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         "tag": "Melhoria",
         "data": "16/12/2026",
         "titulo": "Sincronização automática",
-        "descricao": "Atualização automática a cada minuto enquanto o aplicativo estiver aberto."
+        "descricao": "Atualização automática a cada 15 segundos enquanto o aplicativo estiver aberto."
     },
     {
         "tipo": "novo",
@@ -5920,6 +5924,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
       }
       if (!sil) mostrarToast(lerFila().length ? "Ainda existem itens pendentes." : "Fila sincronizada!");
     } finally { filaEmSincronizacao = false; }
+    if(perfilLogado==="gestor"&&abaAtiva==="monitoria") void carregarMonitoria();
     await carregarVisitasNuvem(true);
   }
   function limparFilaLocal() { salvarFila([]); mostrarToast("Fila local limpa."); }
@@ -6145,6 +6150,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: observacaoGestor ? "Visita aprovada e encerrada. Observações do gestor: " + observacaoGestor : "Visita aprovada e encerrada." }]);
     if (a) { a.status = "Concluido"; a.data_conclusao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
+    atualizarFaseMonitoria(id,"Concluido");
     renderizarTabela();
     mostrarToast("Visita concluida!");
     publicarSyncVisitaGlobal(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
@@ -6158,6 +6164,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: m }]);
     if (a) { a.status = "Em Correcao"; a.motivo_correcao = m; a.data_correcao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
+    atualizarFaseMonitoria(id,"Em Correcao");
     renderizarTabela();
     mostrarToast("Devolvida para correcao!");
     publicarSyncVisitaGlobal(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
@@ -6555,10 +6562,13 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     btn.style.pointerEvents = "auto";
   }, { passive: true });
 
+var monitoriaStatusLocal = new Map();
+function atualizarFaseMonitoria(id,status){monitoriaStatusLocal.set(String(id),status);if(perfilLogado==="gestor"&&abaAtiva==="monitoria")renderMonitoria();}
 var monitoriaId = "", monitoriaInicio = 0, monitoriaDados = [], codigosUnidades = {};
 function codigoUnidade(n){return codigosUnidades[n] || "UN-"+Array.from(String(n||"")).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,0).toString(36).toUpperCase();}
 async function registrarInicioMonitoria(){if(monitoriaId)return; monitoriaInicio=Date.now(); monitoriaId="VIS-"+monitoriaInicio+"-"+Math.random().toString(36).slice(2,8); await enviarAlteracaoVisita({acao:"inicio_monitoria",id:monitoriaId,inicio:monitoriaInicio,unidade:document.getElementById("fazenda").value,tecnico:obterNomeTecnicoConectado(),modelo:obterModeloAtivo().nome});}
-async function carregarMonitoria(){try{const r=await fetch(API_URL+"?acao=monitoria&v="+Date.now());const j=await r.json();if(j.status!=="ok")throw Error();monitoriaDados=j.monitoria||[];codigosUnidades=j.codigos||{};document.getElementById('monAtualizacao').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');if(perfilLogado==="gestor"&&abaAtiva==="monitoria")renderMonitoria();return true;}catch(e){document.getElementById('monAtualizacao').textContent='Sem sincronização • dados podem estar desatualizados';return false;}}
+var monitoriaRequisicao=0;
+async function carregarMonitoria(){const seq=++monitoriaRequisicao;try{const r=await fetch(API_URL+"?acao=monitoria&v="+Date.now());const j=await r.json();if(j.status!=="ok")throw Error();if(seq!==monitoriaRequisicao)return false;monitoriaDados=j.monitoria||[];for(const r of monitoriaDados){const k=String(r.id);if(monitoriaStatusLocal.get(k)===r.status)monitoriaStatusLocal.delete(k);}codigosUnidades=j.codigos||{};document.getElementById('monAtualizacao').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');if(perfilLogado==="gestor"&&abaAtiva==="monitoria")renderMonitoria();return true;}catch(e){if(seq!==monitoriaRequisicao)return false;document.getElementById('monAtualizacao').textContent='Sem sincronização • dados podem estar desatualizados';return false;}}
 async function mostrarCodigoModal(){const n=fazendaModalAtual, el=document.getElementById('codigoModalUnidade');el.textContent='Carregando código...';const ok=await carregarMonitoria();if(n!==fazendaModalAtual)return;el.innerHTML=`<label>Código da unidade</label><div class="mon-code"><input readonly value="${escapeHtml(codigoUnidade(n))}" data-unidade="${escapeHtml(n)}"><button class="btn btn-secondary" onclick="this.previousElementSibling.readOnly=false;this.previousElementSibling.focus();this.hidden=true;this.nextElementSibling.hidden=false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg> Editar</button><button hidden class="btn btn-primary" onclick="salvarCodigoUnidade(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-8h8v8"/></svg> Salvar</button></div>${ok?'':'<small>Sem conexão: código não confirmado.</small>'}`;}
 async function salvarCodigoUnidade(btn){const i=btn.parentElement.querySelector('input');if(!i.value.trim())return;btn.disabled=true;try{if(await enviarParaNuvem({acao:"codigo_unidade",unidade:i.dataset.unidade,codigo:i.value.trim()})){await mostrarCodigoModal();mostrarToast("Código salvo");}else mostrarToast("Não foi possível salvar o código.");}finally{btn.disabled=false;}}
 function alternarTV(){const el=document.getElementById('secMonitoria');if(document.fullscreenElement){document.exitFullscreen();return;}if(el.classList.contains('mon-tv')){el.classList.remove('mon-tv');return;}el.classList.add('mon-tv');if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}
@@ -6587,7 +6597,7 @@ monListaAtalhos.addEventListener("keydown",e=>{const card=e.target.closest(".mon
 function renderMonitoria(){
  const f=document.getElementById('monFiltro').value,q=document.getElementById('monBusca').value.toLowerCase();
  const cores={'Iniciadas':'#a87916','Em validação':'#286aa3','Em correção':'#b86a19','Aprovadas':'#258c86','Finalizadas':'#387659','Em atraso':'#b9382c','Urgentes':'#a51625'};
- const lista=monitoriaDados.filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=Math.max(0,((r.entregue?Number(r.entregue)||Date.now():Date.now())-Number(r.inicio))/3600000)||0;const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':h>=24?'Em atraso':'Iniciadas';return {...r,h,fase,urg:!r.entregue&&h>=72};}).sort((a,b)=>{const prioridade=r=>r.entregue?3:r.urg?0:r.fase==='Em atraso'?1:2;return prioridade(a)-prioridade(b)||(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
+ const lista=monitoriaDados.map(r=>({...r,status:monitoriaStatusLocal.get(String(r.id))||r.status})).filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=Math.max(0,((r.entregue?Number(r.entregue)||Date.now():Date.now())-Number(r.inicio))/3600000)||0;const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':h>=24?'Em atraso':'Iniciadas';return {...r,h,fase,urg:!r.entregue&&h>=72};}).sort((a,b)=>{const prioridade=r=>r.entregue?3:r.urg?0:r.fase==='Em atraso'?1:2;return prioridade(a)-prioridade(b)||(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
  const match=(r,t)=>t==='Todas'||(t==='Urgentes'?r.urg:r.fase===t);
  const visivel=r=>(f!=='Todas'||!r.entregue)&&match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q);
  document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(visivel).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue||r.fase==='Aprovadas'?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':''}" role="button" tabindex="0" data-visita="${escapeHtml(String(r.id||''))}" aria-label="Abrir detalhes da visita" style="border-left:5px solid ${cores[r.urg?'Urgentes':r.fase]}">${r.urg?'<strong style="color:#a51625;font-size:1.15rem">PRIORIDADE URGENTE — prazo de 72h ultrapassado</strong>':''}<h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="--mon-stage-color:${['#a87916','#286aa3','#258c86','#387659'][i]};background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/72*100)}%;background:${cores[r.urg?'Urgentes':r.fase]}"></div></div></div>`}).join('')+'</div>'; if(!lista.some(visivel)){
@@ -6595,10 +6605,10 @@ function renderMonitoria(){
  area.classList.add('mon-empty-grid');
  const espera=f==='Todas'&&!q.trim();
  const sincronizado=document.getElementById('monAtualizacao').textContent.startsWith('Atualizado às');
- area.innerHTML=`<div class="mon-empty" role="status"><div class="mon-empty-ring" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M8 12l3 3 5-6"/></svg></div><h3>${espera?(sincronizado?'Nenhum checklist em andamento':'Aguardando sincronização'):'Nenhum checklist neste filtro'}</h3><p>${espera?(sincronizado?'Aguardando novas visitas.':'Os dados ainda não foram confirmados.'):'Altere os filtros para visualizar outras visitas.'}</p>${espera?'<small>Atualização automática a cada minuto</small>':''}</div>`;
+ area.innerHTML=`<div class="mon-empty" role="status"><div class="mon-empty-ring" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M8 12l3 3 5-6"/></svg></div><h3>${espera?(sincronizado?'Nenhum checklist em andamento':'Aguardando sincronização'):'Nenhum checklist neste filtro'}</h3><p>${espera?(sincronizado?'Aguardando novas visitas.':'Os dados ainda não foram confirmados.'):'Altere os filtros para visualizar outras visitas.'}</p>${espera?'<small>Atualização automática a cada 15 segundos</small>':''}</div>`;
 }
 }
-setInterval(()=>{if(perfilLogado==="gestor"&&abaAtiva==="monitoria")carregarMonitoria();},60000);
+setInterval(()=>{if(perfilLogado==="gestor"&&abaAtiva==="monitoria")carregarMonitoria();},15000);
 </script>
 <div id="modalExcluirRascunho" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloExcluirRascunho">
 <div class="modal-card" style="max-width:420px"><div class="modal-detalhes-top"><h2 id="tituloExcluirRascunho">Excluir rascunho?</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Cancelar" onclick="cancelarExclusaoRascunho()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p>Tem certeza de que deseja excluir este rascunho? Esta ação não poderá ser desfeita.</p><div class="grid-2"><button type="button" class="btn btn-secondary" onclick="cancelarExclusaoRascunho()">Cancelar</button><button type="button" class="btn btn-danger-outline" onclick="confirmarExclusaoRascunho()">Excluir rascunho</button></div></div></div>

@@ -1825,8 +1825,9 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 </div>
 <div id="modalConfirmarConclusao" class="modal-backdrop hidden" onclick="if(event.target===this) cancelarConfirmacaoConclusao()">
   <div class="modal-card" style="max-width:410px; text-align:center;">
-    <h2 style="margin-bottom:8px;">Confirmar Conclusao</h2>
+    <h2 style="margin-bottom:8px;">Confirmar Conclusão</h2>
     <p id="textoConfirmarConclusao" style="font-size:0.9rem; color:var(--text-soft); margin:0 0 16px 0;">Deseja mesmo concluir esta visita?</p>
+    <div style="text-align:left;margin-bottom:14px;"><label for="observacaoConclusaoGestor">Observações do gestor (opcional)</label><textarea id="observacaoConclusaoGestor" rows="3" maxlength="2000" placeholder="Adicione uma consideração sobre a visita..." style="resize:vertical;min-height:84px;"></textarea></div>
     <div class="action-group" style="justify-content:center;"><button type="button" class="btn btn-primary" onclick="confirmarConclusaoDefinitiva()">Sim, Concluir</button><button type="button" class="btn btn-secondary" onclick="cancelarConfirmacaoConclusao()">Cancelar</button></div>
   </div>
 </div>
@@ -3936,7 +3937,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const k = chaveEventoHistorico(n);
       if (!k) return;
       const ant = m.get(k);
-      if (!ant || n.titulo.length > ant.titulo.length || n.detalhe.length > ant.detalhe.length) m.set(k, n);
+      if (!ant || (t === "concluido" ? (n.detalhe.includes("Observações do gestor:") || (!ant.detalhe.includes("Observações do gestor:") && n.detalhe.length > ant.detalhe.length)) : (n.titulo.length > ant.titulo.length || n.detalhe.length > ant.detalhe.length))) m.set(k, n);
     }));
     return Array.from(m.values()).sort((x, y) => {
       const d = parseDataHoraOrdenacao(x.dataHora) - parseDataHoraOrdenacao(y.dataHora);
@@ -6063,14 +6064,15 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     renderizarVisaoAcompanhamento();
     if (abaAtiva === "planos_gestor") renderizarPlanosAcaoGestor();
   }
-  function pedirConfirmacaoConclusao(id, f) { pendenciaConclusao = { id, fazenda: f }; document.getElementById("textoConfirmarConclusao").textContent = `Deseja concluir a visita de "${f}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); }
+  function pedirConfirmacaoConclusao(id, f) { pendenciaConclusao = { id, fazenda: f }; document.getElementById("observacaoConclusaoGestor").value = ""; document.getElementById("textoConfirmarConclusao").textContent = `Deseja concluir a visita de "${f}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); }
   function cancelarConfirmacaoConclusao() { pendenciaConclusao = null; document.getElementById("modalConfirmarConclusao").classList.add("hidden"); }
   async function confirmarConclusaoDefinitiva() {
     if (!pendenciaConclusao) return;
     const { id } = pendenciaConclusao;
+    const observacaoGestor = document.getElementById("observacaoConclusaoGestor").value.trim();
     cancelarConfirmacaoConclusao();
     const agora = formatarDataHoraCurta(new Date().toISOString()), a = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
-    const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: "Visita aprovada." }]);
+    const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: observacaoGestor ? "Visita aprovada e encerrada. Observações do gestor: " + observacaoGestor : "Visita aprovada e encerrada." }]);
     if (a) { a.status = "Concluido"; a.data_conclusao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
     renderizarTabela();

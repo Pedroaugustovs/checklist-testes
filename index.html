@@ -946,6 +946,15 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 @keyframes monEmptySpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#secMonitoria .mon-empty-ring:before{animation:none}}
 </style>
+<style id="monitoria-card-spacing">
+#secMonitoria .mon-cards { margin-top: 12px; }
+#secMonitoria.mon-tv .mon-cards { margin-top: 12px; }
+</style>
+<style>#secMonitoria .mon-visit[data-visita]{cursor:pointer}#secMonitoria .mon-visit[data-visita]:focus-visible{outline:3px solid #387659;outline-offset:2px}</style>
+<style>
+#tabMonitoria{width:34px;height:34px;padding:0;justify-content:center;flex-shrink:0}
+@media(max-width:680px){#tabMonitoria{width:30px;height:30px;padding:0}#tabMonitoria svg{width:16px;height:16px}}
+</style>
 </head>
 <body>
 <header>
@@ -956,7 +965,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   <div class="header-actions">
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
     <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
-    <button id="tabMonitoria" type="button" class="btn-sair-header hidden" onclick="mudarAba('monitoria')" title="Monitoria de visitas"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M6 12l4-4 3 3 5-5"/></svg><span>Monitoria</span></button>
+    <button id="tabMonitoria" type="button" class="btn-sair-header hidden" onclick="mudarAba('monitoria')" title="Monitoria de visitas" aria-label="Monitoria de visitas"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M6 12l4-4 3 3 5-5"/></svg></button>
     <button id="btnTrocarConta" type="button" class="btn-sair-header hidden" onclick="sairGeral()" title="Encerrar sessao atual">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -4939,6 +4948,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const resp = await fetch(`${API_URL}?acao=listar&v=${Date.now()}`, { cache: "no-store" });
       const json = await resp.json().catch(() => null);
       if (Array.isArray(json?.visitas)) {
+        if(Array.isArray(json.exclusoes_permanentes)) { json.exclusoes_permanentes.forEach(id=>lixeiraMortos.add(String(id))); limparLixeiraLocal(); }
         aplicarCatalogoFazendasNuvem(json.visitas);
         const daNuvem = json.visitas.filter(v => !ehRegistroSistemaId(v?.id_visita || v?.id)).map(v => v?.fazenda);
         salvarFazendasConsolidadasLocal([...lerListaStorageSeguro(FAZENDAS_KEY), ...daNuvem]);
@@ -5808,6 +5818,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           }
         });
 
+        limparLixeiraLocal();
         salvarFazendasConsolidadasLocal([...lerListaStorageSeguro(FAZENDAS_KEY), ...todasVisitas.map(v => v.fazenda)]);
         atualizarSelectFazendas();
         atualizarDatalistFazendasModelo();
@@ -5939,6 +5950,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       });
     }
 
+    atualizarSelecaoLixeira(filtradas);
     if (!filtradas.length) {
       tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhuma visita encontrada nesta aba.</td></tr>`;
       return;
@@ -5951,7 +5963,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const boxCorr = st !== "Concluido" && correcaoAbertaId === id ? `<div class="corr-box"><input id="motivoCorr_${escapeHtml(id)}" type="text" placeholder="Motivo da devolucao..." /><div class="action-group"><button type="button" class="btn-warn btn-sm" onclick="confirmarCorrecao('${escapeAttrJs(id)}')">Enviar Devolucao</button><button type="button" class="btn-secondary btn-sm" onclick="correcaoAbertaId=null;renderizarTabela();">Cancelar</button></div></div>` : "";
       let acoesHtml = "";
       if (st === "Excluida") {
-        acoesHtml = `<div class="action-group"><button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoVisitaGestor('${escapeAttrJs(id)}')">Reverter</button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button></div>`;
+        acoesHtml = `<div class="action-group"><label style="display:flex;align-items:center;gap:5px"><input class="lixeira-check" style="width:18px" type="checkbox" data-id="${escapeHtml(id)}" ${lixeiraSelecao.has(id)?"checked":""} onchange="selecionarLixeira(this)">Selecionar</label><button class="btn-acao-apagar btn-sm" onclick="excluirPermanente(['${escapeAttrJs(id)}'])">Excluir permanente</button><button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoVisitaGestor('${escapeAttrJs(id)}')">Reverter</button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button></div>`;
       } else {
         acoesHtml = `<div class="action-group">${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Concluir</button>` : ""}${st !== "Concluido" ? `<button type="button" class="btn-acao-correcao btn-sm" onclick="correcaoAbertaId='${escapeAttrJs(id)}';renderizarTabela();">Correcao</button>` : ""}<button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')">Detalhes</button><button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')">Apagar</button></div>${boxCorr}`;
       }
@@ -6151,7 +6163,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         const pergunta = im.pergunta || (im.perguntaIdx != null ? resp[Number(im.perguntaIdx)]?.pergunta : "") || "";
         return `<div style="min-width:0;border:1px solid var(--border);border-radius:8px;padding:7px;background:#fff;"><div style="font-size:0.72rem;line-height:1.35;font-weight:700;margin-bottom:5px;overflow-wrap:anywhere;">${pergunta ? `Pergunta: ${escapeHtml(pergunta)}` : "Foto geral / sem pergunta identificada"}</div><div style="position:relative;overflow:hidden;border-radius:6px;background:var(--surface-alt);"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label)}" style="display:block;width:100%;height:160px;object-fit:contain;" /><div style="position:absolute;bottom:0;right:0;max-width:100%;max-height:65%;overflow:auto;padding:4px 6px;background:rgba(0,0,0,.72);color:#fff;font-size:0.68rem;line-height:1.3;text-align:right;overflow-wrap:anywhere;">${escapeHtml(im.legenda || "Sem legenda informada")}</div></div><div style="font-size:0.7rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;">${escapeHtml(im.baseRotulo || `Foto ${idx + 1}`)}</div></div>`;
       }).join("")}</div></div>` : ""}
-      ${ass ? `<div class="detalhe-item"><strong>Assinatura do Produtor:</strong><br><img src="${ass}" style="max-height:95px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px;margin-top:6px;" /><div class="sig-legenda" style="margin-top:6px;"><strong>Produtor:</strong> ${escapeHtml(v.entrevistado_nome || "Nao informado")} &nbsp;•&nbsp; <strong>Cargo:</strong> ${escapeHtml(v.entrevistado_cargo || "Nao informado")}</div></div>` : ""}
+      ${ass ? `<div class="detalhe-item"><strong>Assinatura do Produtor/Entrevistado:</strong><br><img src="${ass}" style="max-height:95px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px;margin-top:6px;" /><div class="sig-legenda" style="margin-top:6px;"><strong>Produtor/Entrevistado:</strong> ${escapeHtml(v.entrevistado_nome || "Nao informado")} &nbsp;•&nbsp; <strong>Cargo:</strong> ${escapeHtml(v.entrevistado_cargo || "Nao informado")}</div></div>` : ""}
     `;
     document.getElementById("modalVerVisita").classList.remove("hidden");
   }
@@ -6356,13 +6368,40 @@ async function salvarCodigoUnidade(btn){const i=btn.parentElement.querySelector(
 function alternarTV(){const el=document.getElementById('secMonitoria');if(document.fullscreenElement){document.exitFullscreen();return;}if(el.classList.contains('mon-tv')){el.classList.remove('mon-tv');return;}el.classList.add('mon-tv');if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('secMonitoria').classList.remove('mon-tv');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('secMonitoria').classList.remove('mon-tv');});
+let monAbrindoVisita=false;
+async function abrirVisitaDaMonitoria(id){
+ if(perfilLogado!=="gestor"||monAbrindoVisita||!id)return;
+ monAbrindoVisita=true;
+ try{
+  const localizar=()=>todasVisitas.find(v=>String(v.id_visita||v.id)===String(id));
+  let visita=localizar();
+  if(!visita){
+   if(!atualizandoDados)await carregarVisitasNuvem(true);
+   else {for(let i=0;i<50&&atualizandoDados;i++)await new Promise(resolve=>setTimeout(resolve,100));}
+   visita=localizar();
+  }
+  if(perfilLogado!=="gestor"||abaAtiva!=="monitoria")return;
+  if(!visita){const r=monitoriaDados.find(x=>String(x.id)===String(id));mostrarToast(r&&!r.status?"Visita em preenchimento pelo técnico. Aguarde o envio.":"Visita ainda indisponível. Aguarde a sincronização.");return;}
+  const painel=document.getElementById("secMonitoria");
+  if(document.fullscreenElement===painel)await document.exitFullscreen();
+  painel.classList.remove("mon-tv","mon-mouse");
+  limparFiltrosGestor();
+  if(visita.status==="Concluido"){mostrarTodosMesesConcluidas=false;mesAnoConcluidasSelecionado=extrairChaveMesAnoVisita(visita);}
+  definirFiltro(["Pendente","Em Correcao","Concluido","Excluida"].includes(visita.status)?visita.status:"Pendente");
+  mudarAba("gestor");
+  abrirModalVisita(id);
+ }catch(e){mostrarToast("Não foi possível abrir a visita. Tente novamente.");}finally{monAbrindoVisita=false;}
+}
+const monListaAtalhos=document.getElementById("monLista");
+monListaAtalhos.addEventListener("click",e=>{const card=e.target.closest(".mon-visit[data-visita]");if(card)abrirVisitaDaMonitoria(card.dataset.visita);});
+monListaAtalhos.addEventListener("keydown",e=>{const card=e.target.closest(".mon-visit[data-visita]");if(card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();abrirVisitaDaMonitoria(card.dataset.visita);}});
 function renderMonitoria(){
  const f=document.getElementById('monFiltro').value,q=document.getElementById('monBusca').value.toLowerCase();
  const cores={'Iniciadas':'#a87916','Em validação':'#286aa3','Em correção':'#b86a19','Aprovadas':'#258c86','Finalizadas':'#387659','Em atraso':'#b9382c','Urgentes':'#a51625'};
  const lista=monitoriaDados.filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=Math.max(0,((r.entregue?Number(r.entregue)||Date.now():Date.now())-Number(r.inicio))/3600000)||0;const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':h>=24?'Em atraso':'Iniciadas';return {...r,h,fase,urg:!r.entregue&&h>=72};}).sort((a,b)=>{const prioridade=r=>r.entregue?3:r.urg?0:r.fase==='Em atraso'?1:2;return prioridade(a)-prioridade(b)||(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
  const match=(r,t)=>t==='Todas'||(t==='Urgentes'?r.urg:r.fase===t);
  const visivel=r=>(f!=='Todas'||!r.entregue)&&match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q);
- document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(visivel).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue||r.fase==='Aprovadas'?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':''}" style="border-left:5px solid ${cores[r.urg?'Urgentes':r.fase]}">${r.urg?'<strong style="color:#a51625;font-size:1.15rem">PRIORIDADE URGENTE — prazo de 72h ultrapassado</strong>':''}<h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="--mon-stage-color:${['#a87916','#286aa3','#258c86','#387659'][i]};background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/72*100)}%;background:${cores[r.urg?'Urgentes':r.fase]}"></div></div></div>`}).join('')+'</div>'; if(!lista.some(visivel)){
+ document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(visivel).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue||r.fase==='Aprovadas'?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':''}" role="button" tabindex="0" data-visita="${escapeHtml(String(r.id||''))}" aria-label="Abrir detalhes da visita" style="border-left:5px solid ${cores[r.urg?'Urgentes':r.fase]}">${r.urg?'<strong style="color:#a51625;font-size:1.15rem">PRIORIDADE URGENTE — prazo de 72h ultrapassado</strong>':''}<h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="--mon-stage-color:${['#a87916','#286aa3','#258c86','#387659'][i]};background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/72*100)}%;background:${cores[r.urg?'Urgentes':r.fase]}"></div></div></div>`}).join('')+'</div>'; if(!lista.some(visivel)){
  const area=document.querySelector('#secMonitoria .mon-cards');
  area.classList.add('mon-empty-grid');
  const espera=f==='Todas'&&!q.trim();
@@ -6422,5 +6461,13 @@ gerarCsvVisita=function(){abrirExportacaoCsv(modalDetalhesVisitaId)};
 </script>
 <script>
 (()=>{const el=document.getElementById('secMonitoria');document.getElementById('monLogo').src=document.querySelector('.header-viaverde-logo').src;let timer;el.addEventListener('pointermove',e=>{if(!el.classList.contains('mon-tv')||e.pointerType==='touch')return;el.classList.add('mon-mouse');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('mon-mouse'),850);});document.addEventListener('fullscreenchange',()=>{clearTimeout(timer);el.classList.remove('mon-mouse');document.getElementById('monTVBtn').blur();});document.getElementById('monTVBtn').addEventListener('click',e=>e.currentTarget.blur());})();
+</script><script>
+const lixeiraSelecao=new Set(), lixeiraMortos=new Set(); let lixeiraVisiveis=[], lixeiraOcupada=false;
+function limparLixeiraLocal(){todasVisitas=todasVisitas.filter(v=>!lixeiraMortos.has(String(v.id_visita||v.id)));const m=lerMapaVisitasExcluidas();for(const id of lixeiraMortos){delete m[id];lixeiraSelecao.delete(id);}salvarMapaVisitasExcluidas(m);salvarFila(lerFila().filter(v=>!lixeiraMortos.has(String(v.id_visita||v.id))));}
+function atualizarSelecaoLixeira(lista){let b=document.getElementById('lixeiraBarra');if(!b){b=document.createElement('div');b.id='lixeiraBarra';b.className='action-group';b.style.margin='12px 0';document.getElementById('tabelaVisitasGrid').before(b);}b.classList.toggle('hidden',filtroAtual!=='Excluida'||perfilLogado!=='gestor');lixeiraVisiveis=lista.map(v=>String(v.id_visita||v.id));for(const id of lixeiraSelecao)if(!lixeiraVisiveis.includes(id))lixeiraSelecao.delete(id);b.innerHTML='<button class="btn-secondary btn-sm" onclick="selecionarTodasLixeira()">Selecionar todas exibidas</button><button class="btn-secondary btn-sm" onclick="lixeiraSelecao.clear();renderizarTabela()">Limpar seleção</button><button id="lixeiraExcluir" class="btn-acao-apagar btn-sm" onclick="excluirPermanente([...lixeiraSelecao])"></button>';atualizarBotaoLixeira();}
+function atualizarBotaoLixeira(){const b=document.getElementById('lixeiraExcluir');if(b){b.textContent='Excluir permanentemente ('+lixeiraSelecao.size+')';b.disabled=!lixeiraSelecao.size||lixeiraOcupada;}}
+function selecionarLixeira(el){if(el.checked)lixeiraSelecao.add(el.dataset.id);else lixeiraSelecao.delete(el.dataset.id);atualizarBotaoLixeira();}
+function selecionarTodasLixeira(){lixeiraVisiveis.forEach(id=>lixeiraSelecao.add(id));renderizarTabela();}
+async function excluirPermanente(ids){if(perfilLogado!=='gestor'||lixeiraOcupada||!ids.length)return;if(!confirm('Excluir permanentemente '+ids.length+' visita(s)? Não será possível restaurar. Relatórios já entregues e arquivos do Drive serão preservados.'))return;const chave=prompt('Informe a chave administrativa do gestor');if(!chave)return;lixeiraOcupada=true;atualizarBotaoLixeira();try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'excluir_permanente',ids,chave})});const j=await r.json();if(j.status!=='ok'||!Array.isArray(j.ids))throw Error(j.mensagem||'Exclusão não confirmada');j.ids.forEach(id=>lixeiraMortos.add(String(id)));limparLixeiraLocal();renderizarTabela();mostrarToast('Visitas excluídas permanentemente.');await carregarVisitasNuvem();}catch(e){mostrarToast('Não foi possível confirmar: '+e.message);}finally{lixeiraOcupada=false;atualizarBotaoLixeira();}}
 </script></body>
 </html>

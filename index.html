@@ -3827,18 +3827,22 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     try {
       const zip = new JSZip(), pasta = zip.folder("Fotos"), imagens = extrairImagensVisita(visita), manifesto = [];
       let total = 0;
+      const nomesUsados = new Set();
       for (let i=0;i<imagens.length;i++) {
-        const im=imagens[i], nome=`${nomeSeguroExportacao(im.legenda || "Foto")}_${nomeSeguroExportacao(visita.fazenda)}_${i+1}.png`;
+        const im=imagens[i];
+        const base=`${nomeSeguroExportacao(String(im.legenda || "").trim() || "Foto")} - ${nomeSeguroExportacao(visita.fazenda)}`;
+        let nome=base+".png", repeticao=1;
+        while (nomesUsados.has(nome.toLowerCase())) nome=`${base} (${repeticao++}).png`;
         const png=await converterDataUrlParaPng(im.src);
         if (png?.dataUrl?.startsWith("data:image/png;base64,") && png.base64?.startsWith("iVBORw0KGgo")) {
-          pasta.file(nome,png.base64,{base64:true}); total++;
+          pasta.file(nome,png.base64,{base64:true}); nomesUsados.add(nome.toLowerCase()); total++;
           manifesto.push(`${nome} - ${im.legenda || "Sem legenda"}`);
         } else manifesto.push(`${nome} - NÃO EXPORTADA (imagem indisponível) - ${im.legenda || ""}`);
       }
       const pdf=await construirDocumentoPdfVisita(visita,true);
       if (!pdf) throw new Error("PDF indisponível");
       zip.file("Relatorio_Completo.pdf",pdf.output("arraybuffer"));
-      baixarExportacaoVisita(await zip.generateAsync({type:"blob"}),`Visita_${nomeSeguroExportacao(visita.fazenda)}_${nomeSeguroExportacao(codigoUnidade(visita.fazenda))}_${Date.now()}.zip`);
+      baixarExportacaoVisita(await zip.generateAsync({type:"blob"}),`${nomeSeguroExportacao(visita.fazenda)} - (${nomeSeguroExportacao(codigoUnidade(visita.fazenda))}).zip`);
       mostrarToast(total===imagens.length ? "ZIP exportado com sucesso!" : `ZIP exportado: ${total}/${imagens.length} fotos disponíveis.`);
     } catch(e) { console.error(e); mostrarToast("Não foi possível gerar o ZIP. Tente novamente."); }
   }

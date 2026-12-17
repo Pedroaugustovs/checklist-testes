@@ -1016,7 +1016,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #modalVerVisita .dv-photo-caption{position:absolute;right:0;bottom:0;max-width:100%;max-height:70%;overflow:auto;background:#18251ee0;color:white;padding:6px 9px;font-size:.75rem;line-height:1.35;overflow-wrap:anywhere;text-align:right}
 #modalVerVisita .dv-photo-name{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;max-width:100%}
 #modalVerVisita .dv-signature{display:block;width:auto;height:auto;max-width:100%;max-height:155px;margin:8px auto 14px;background:white;border:1px solid var(--border);border-radius:9px;padding:6px}
-#modalVerVisita .dv-signature-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:white;border:1px solid var(--border-soft);border-radius:9px;padding:10px}
+#modalVerVisita .dv-signature-meta{display:grid;grid-template-columns:1fr;gap:10px;background:white;border:1px solid var(--border-soft);border-radius:9px;padding:10px}
 #modalVerVisita .dv-signature-meta small{display:block;color:var(--muted);font-size:.72rem}
 @media(max-width:680px){#modalVerVisita .dv-photo-grid,#modalVerVisita .dv-signature-meta{grid-template-columns:1fr}#modalVerVisita .dv-photo-frame img{max-height:300px}#modalVerVisita .dv-bottom-title{font-size:.86rem}}
 </style>
@@ -6247,6 +6247,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       
       ${(() => {
         const fotos = imgs.map((im, idx) => ({im, idx, pergunta: im.pergunta || (im.perguntaIdx != null && im.perguntaIdx !== "" ? resp[Number(im.perguntaIdx)]?.pergunta : "") || ""}));
+        if (!fotos.length) return `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg> Fotos (0)</h3><p class="dv-observacao">Sem fotos.</p></div>`;
         const grupos = [["Fotos das perguntas", fotos.filter(f => f.pergunta)], ["Outras fotos da visita", fotos.filter(f => !f.pergunta)]];
         return grupos.filter(([, lista]) => lista.length).map(([titulo, lista]) => `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg> ${titulo} (${lista.length})</h3><div class="dv-photo-grid">${lista.map(({im,idx,pergunta}) => `<div class="dv-photo">${pergunta ? `<div class="dv-photo-question">${escapeHtml(pergunta)}</div>` : ""}<div class="dv-photo-frame"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label || `Foto ${idx+1}`)}"/><div class="dv-photo-caption">${escapeHtml(im.legenda || "Sem legenda informada")}</div></div><div class="dv-photo-name">${escapeHtml(im.baseRotulo || `Foto ${idx+1}`)}</div></div>`).join("")}</div></div>`).join("");
       })()}

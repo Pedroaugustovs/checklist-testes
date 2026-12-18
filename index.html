@@ -1145,7 +1145,14 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 .sig-mobile-hint{display:block;font-size:.75rem;color:var(--muted);margin-top:6px}
 }
 </style>
-<style>.rv-item{margin-top:8px;border-top:1px solid #ddd;padding-top:8px}.rv-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.rv-toolbar button{padding:7px 12px;border:1px solid #b8c8bd;border-radius:7px;background:#eef4ef;color:#285e48}.rv-item textarea{width:100%;min-height:65px}</style></head>
+<style>.rv-item{margin-top:8px;border-top:1px solid #ddd;padding-top:8px}.rv-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.rv-toolbar button{padding:7px 12px;border:1px solid #b8c8bd;border-radius:7px;background:#eef4ef;color:#285e48}.rv-item textarea{width:100%;min-height:65px}</style><style>.vv-rec-controls{display:flex;justify-content:center;gap:16px}.vv-rec-controls button{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:12px}.vv-pause{color:#34765a;background:#e6f1eb;border:1px solid #a9c8b7}</style><style>#modalChecklistsFazenda.modo-editor-lista #codigoModalUnidade,#modalChecklistsFazenda.modo-editor-lista #renomearUnidadeBox,#modalChecklistsFazenda.modo-editor-lista [onclick="abrirRenomearUnidade()"]{display:none!important}</style><style>
+.gps-capturing {position:relative!important; isolation:isolate; color:#287354!important; background:#e6f1eb!important; opacity:1!important; overflow:hidden;}
+.gps-capturing::after {content:""; position:absolute; width:26px;height:26px;left:50%;top:50%;margin:-13px 0 0 -13px;border:2px solid #34765a;border-radius:50%;pointer-events:none;animation:vvGpsRadar 1.5s ease-out infinite;}
+@keyframes vvGpsRadar {from{transform:scale(.45);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.gps-captured {color:#287354!important;background:#e6f1eb!important;}
+@media(prefers-reduced-motion:reduce){.gps-capturing::after{animation:none;opacity:.6}}
+</style>
+<style>.rv-sugestao{display:block;width:100%;margin:6px 0 8px;padding:9px;border:1px solid #cbd8cf;border-radius:8px;background:#fff;color:#285e48;font-size:14px}.rv-item label{display:block;font-size:13px;font-weight:600;color:#b9382c}</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1397,7 +1404,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       <button type="button" class="mobile-tab-arrow" aria-label="Proxima aba" onclick="ciclarAbaMobile(1)">›</button>
     </div>
   </aside>
-  <main class="main-content"><section id="secConfiguracoes" class="hidden"><div class="card"><h2>Configurações</h2><p class="settings-sub">Gerencie os cadastros e permissões do sistema.</p><div class="settings-grid"><button type="button" class="settings-card" onclick="mudarAba('fazendas_globais')"><strong>Unidades <span class="badge online" id="badgeQtdFazendasGlobais">0</span></strong><small>Cadastros, códigos, vínculos e backup.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('clientes')"><strong>Clientes </strong><small>Cadastre clientes e gerencie acessos.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('config_tecnicos')"><strong>Config. Técnicos </strong><small>Permissões e unidades autorizadas.</small><span aria-hidden="true">→</span></button></div></div></section><div id="settingsBack" class="hidden" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" onclick="mudarAba('configuracoes')">← Configurações</button></div>
+  <main class="main-content"><section id="secConfiguracoes" class="hidden"><div class="card"><h2>Configurações</h2><p class="settings-sub">Gerencie os cadastros e permissões do sistema.</p><div class="settings-grid"><button type="button" class="settings-card" onclick="mudarAba('modelos')"><strong>Modelos de checklists</strong><small>Crie e edite modelos independentemente das unidades.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('fazendas_globais')"><strong>Unidades <span class="badge online" id="badgeQtdFazendasGlobais">0</span></strong><small>Cadastros, códigos, vínculos e backup.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('clientes')"><strong>Clientes </strong><small>Cadastre clientes e gerencie acessos.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('config_tecnicos')"><strong>Config. Técnicos </strong><small>Permissões e unidades autorizadas.</small><span aria-hidden="true">→</span></button></div></div></section><div id="settingsBack" class="hidden" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" onclick="mudarAba('configuracoes')">← Configurações</button></div>
     <section id="secInicio" class="hidden">
       <div class="home-hero-banner" style="margin-bottom:6px;">
         <img class="home-hero-brand" alt="" aria-hidden="true" src="data:image/png;base64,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" />
@@ -1839,12 +1846,12 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     </section>
     <section id="secModelos" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Criar checklist</h2><small style="color:var(--muted);">Configure o modelo e suas perguntas. Pontuação de 0 a 100 pontos.</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarCriacaoUnidade()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Voltar à unidade</button></div>
+        <div class="card-header-flex"><div><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Criar checklist</h2><small style="color:var(--muted);">Configure o modelo e suas perguntas. Pontuação de 0 a 100 pontos.</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarCriacaoUnidade()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Voltar às configurações</button></div>
         <h3 class="modelo-section-title"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg> Dados do checklist</h3><div class="grid-3 modelo-dados" style="margin-bottom:14px;">
           <div><label>Nome do checklist *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div>
-          <div>
-            <label>Unidade do checklist *</label>
-            <select id="novoModeloFazenda" required aria-label="Unidade do checklist"><option value="">Selecione a unidade</option></select>
+          <div hidden style="display:none">
+            <label>Unidade do checklist</label>
+            <select id="novoModeloFazenda" aria-label="Unidade do checklist"><option value="">Selecione a unidade</option></select>
             <datalist id="datalistFazendasModelo"></datalist>
             <small style="color:var(--muted); font-size:0.74rem; display:block; margin-top:4px;">O checklist será vinculado à unidade e salvo automaticamente.</small>
           </div>
@@ -1865,7 +1872,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         <div id="listaPerguntasConstrutor" class="file-list" style="margin-bottom:12px;"></div>
         <div class="action-group"><button type="button" class="btn btn-primary" onclick="salvarNovoModeloPersonalizado()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Salvar checklist</button><button type="button" class="btn btn-secondary" onclick="limparConstrutorModelo()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Limpar</button></div>
       </div>
-      <div class="card hidden" style="display:none"><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Modelos disponíveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
+      <div class="card"><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Modelos disponíveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
     </section>
     <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Iniciadas</option><option>Em validação</option><option>Em correção</option><option>Aprovadas</option><option>Finalizadas</option><option>Atenção</option><option>Urgentes</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
     <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
@@ -2008,11 +2015,11 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <div id="painelVincularModeloFazenda" class="subcard-box hidden" style="margin-top:0; margin-bottom:12px;">
       <div class="fazenda-picker-row" style="margin-top:0;">
         <select id="selectVincularModeloFazenda"></select>
-        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Copiar para unidade</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Vincular à unidade</button>
       </div>
     </div>
 
-    <div id="listaChecklistsFazendaModal" class="file-list"></div><button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" onclick="criarChecklistNaUnidade()">＋ Criar checklist nesta unidade</button>
+    <div id="listaChecklistsFazendaModal" class="file-list"></div>
 
     <div id="visualizadorModeloFazendaBox" class="subcard-box hidden" style="margin-top:14px; background:#fff; border-color:var(--border);">
       <div class="card-header-flex" style="margin-bottom:8px;">
@@ -2035,7 +2042,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
         <div><label>Nome do Checklist *</label><input id="editModeloNomeInput" type="text" /></div>
-        <div><label>Unidade / Produtor Vinculado</label><input id="editModeloFazendaInput" type="text" list="datalistFazendasModelo" /></div>
+        <div hidden style="display:none"><label>Unidade / Produtor Vinculado</label><input id="editModeloFazendaInput" type="text" list="datalistFazendasModelo" /></div>
       </div>
       <div id="listaPerguntasEdicaoModelo" class="file-list" style="margin-bottom:10px;"></div>
       <div class="subcard-box" style="margin-top:0; margin-bottom:10px;">
@@ -3827,18 +3834,18 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const respondidos=listaResp.filter(r=>String(r.status ?? "").trim()).length;
     bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
     secao("Itens");
-    async function fotosPdf(lista) {
+    async function fotosPdf(lista, titulo = "") {
       const gap=3, cw=(contentW-gap)/2, ih=cw*0.94;
       for(let i=0;i<lista.length;i+=2){
         const par=await Promise.all(lista.slice(i,i+2).map(async im=>{
           let png=null; try { png=await converterDataUrlParaPng(im.src); } catch(e) {}
           doc.setFont("helvetica","bold"); doc.setFontSize(9);
-          const pergunta=String(im.pergunta || (im.perguntaIdx != null && String(im.perguntaIdx).trim()!=="" ? listaResp[Number(im.perguntaIdx)]?.pergunta || "" : ""));
+          const pergunta="";
           const q=pergunta?doc.splitTextToSize(pergunta,cw-4):[];
           return {im,png,q};
         }));
         const qh=Math.max(...par.map(p=>p.q.length))*4+ (par.some(p=>p.q.length)?3:0);
-        garantirEspaco(qh+ih+gap+(i===0?16:0)); if(i===0) secao("Fotos da visita");
+        garantirEspaco(qh+ih+gap+(i===0 && titulo?16:0)); if(i===0 && titulo) secao(titulo);
         const extras=[];
         par.forEach(({im,png,q},j)=>{
           const x=margin+j*(cw+gap), top=y+qh;
@@ -3858,15 +3865,25 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         extras.forEach(([n,t])=>bloco("Legenda — Foto "+n,t||"Sem legenda informada"));
       }
     }
+    const fotosPorItem = listaResp.map(() => []), fotosGerais = [];
+    for (const im of imagens) {
+      const nome = String(im.pergunta || "").trim();
+      const idx = im.perguntaIdx == null || String(im.perguntaIdx).trim() === "" ? -1 : Number(im.perguntaIdx);
+      const valido = Number.isInteger(idx) && idx >= 0 && idx < listaResp.length;
+      const porNome = nome ? listaResp.findIndex(r => String(r.pergunta || "").trim() === nome) : -1;
+      const alvo = valido && (!nome || String(listaResp[idx].pergunta || "").trim() === nome) ? idx : porNome;
+      if (alvo >= 0) fotosPorItem[alvo].push(im); else fotosGerais.push(im);
+    }
     for (let i=0;i<listaResp.length;i++) {
       const r=listaResp[i];
       bloco(r.pergunta || `Item ${i+1}`,String(r.status ?? "-"));
       if(r.nota) bloco("Observação",r.nota); for(const m of (r.midias||[])) if(vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
       listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
-
+      if(incluirMidias && fotosPorItem[i].length) await fotosPdf(fotosPorItem[i]);
     }
     if(incluirMidias) {
-      if(imagens.length) await fotosPdf(imagens);
+      if(fotosGerais.length) await fotosPdf(fotosGerais, "Fotos da visita");
+      else { garantirEspaco(32); secao("Fotos da visita"); bloco("Evidências fotográficas", imagens.length ? "As fotos desta visita estão anexadas às respectivas perguntas." : "Nenhuma foto registrada nesta visita."); }
     } else bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
     garantirEspaco(26); y+=6;
     secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
@@ -4249,7 +4266,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const el=document.getElementById("novoModeloFazenda"); el.value=unidadeCriacaoChecklist; el.disabled=true;
     document.getElementById("novoModeloNome").focus();
   }
-  function voltarCriacaoUnidade(){const u=unidadeCriacaoChecklist; unidadeCriacaoChecklist=""; mudarAba("fazendas_globais"); if(u)abrirModalChecklistsFazenda(u);}
+  function voltarCriacaoUnidade(){unidadeCriacaoChecklist=""; mudarAba("configuracoes");}
   function adicionarPerguntaNoConstrutor() {
     if (perfilLogado !== "gestor") return;
     const texto = (document.getElementById("novaPerguntaTexto").value || "").trim();
@@ -4285,10 +4302,9 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   function salvarNovoModeloPersonalizado() {
     if (perfilLogado !== "gestor") return;
     const nome = (document.getElementById("novoModeloNome").value || "").trim();
-    const fazendaVinculada = unidadeCriacaoChecklist || (document.getElementById("novoModeloFazenda")?.value || "").trim();
+    const fazendaVinculada = "";
     if (!nome || !perguntasConstrutorTemp.length) { mostrarToast("Informe o nome e ao menos 1 pergunta."); return; }
-    if (!fazendaVinculada) { mostrarToast("Vincule o checklist a uma unidade / produtor."); return; }
-    registrarFazenda(fazendaVinculada, "", true);
+
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
     const novo = {
@@ -4305,10 +4321,12 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
     publicarAlteracaoChecklists();
-    mostrarToast(`Checklist "${nome}" criado!`); voltarCriacaoUnidade();
+    mostrarToast(`Checklist "${nome}" criado!`);
   }
   function excluirModeloPersonalizado(id) {
     if (perfilLogado !== "gestor") return;
+    if (obterTodosModelos().some(m=>String(m.id)===String(id)&&m.fazendaVinculada) || Object.values(lerVinculosFazendaModelos()).some(ids=>Array.isArray(ids)&&ids.map(String).includes(String(id)))) { mostrarToast("Desvincule o modelo das unidades antes de excluir."); return; }
+    if (!confirm("Excluir este modelo?")) return;
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
     localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom.filter(m => m.id !== id)));
@@ -4325,7 +4343,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const nomeLimpo = fazVinculada
         ? String(m.nome || "").replace(new RegExp(`\\s*[•\\-]\\s*${fazVinculada.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i"), "").trim() || m.nome
         : m.nome;
-      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(nomeLimpo)}</div></div></div>${perfilLogado === "gestor" ? `<button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloLista('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg> Editar</button>` : ""}${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`;
+      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(nomeLimpo)}</div><div class="file-chip-size">${fazVinculada ? "Vínculo anterior: " + escapeHtml(fazVinculada) : "Modelo independente"}</div></div></div>${perfilLogado === "gestor" ? `<button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloLista('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg> Editar</button>` : ""}${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`;
     }).join("");
   }
   function voltarParaTelaPrincipalPerfil() { mudarAba(perfilLogado === "gestor" ? "gestor" : "campo"); }
@@ -4900,7 +4918,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (!sel) return;
     const vinculadosIds = new Set(obterModelosDaFazenda(fazendaModalAtual).map(m => String(m.id)));
     const disponiveis = obterTodosModelos()
-      .filter(m => !vinculadosIds.has(String(m.id)))
+      .filter(m => !m.fazendaVinculada && !vinculadosIds.has(String(m.id)))
       .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
     sel.innerHTML = disponiveis.length
       ? `<option value="">Selecione um modelo para vincular...</option>` + disponiveis.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)} (${(m.itens || []).length} itens)</option>`).join("")
@@ -4911,15 +4929,15 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const sel = document.getElementById("selectVincularModeloFazenda");
     const modeloId = String(sel?.value || "").trim();
     if (!modeloId) { mostrarToast("Selecione um modelo para vincular."); return; }
-    const origem=obterTodosModelos().find(m=>String(m.id)===modeloId); if(!origem)return;
-    let custom=JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY)||"[]");
-    custom.push({...JSON.parse(JSON.stringify(origem)),id:"mod_custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),fazendaVinculada:fazendaModalAtual,padraoSistema:false});
-    localStorage.setItem(MODELOS_CUSTOM_KEY,JSON.stringify(custom));
+    const origem=obterTodosModelos().find(m=>String(m.id)===modeloId && !m.fazendaVinculada); if(!origem)return;
+    const mapa=lerVinculosFazendaModelos(), chave=fazendaModalAtual.toLowerCase();
+    mapa[chave]=Array.from(new Set([...(Array.isArray(mapa[chave])?mapa[chave]:[]),modeloId]));
+    salvarVinculosFazendaModelos(mapa);
     popularSelectVincularModeloFazenda();
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
     publicarAlteracaoChecklists();
-    mostrarToast("Cópia independente criada na unidade!");
+    mostrarToast("Modelo vinculado à unidade!");
   }
   function desvincularModeloFazenda(modeloId) {
     if (perfilLogado !== "gestor" || !fazendaModalAtual) return;
@@ -4960,7 +4978,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
           </div>
           <div class="action-group">
             <button type="button" class="btn-acao-detalhes btn-sm" onclick="visualizarModeloFazenda('${escapeAttrJs(m.id)}')" title="Ver" aria-label="Ver"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-            <button type="button" class="btn-sm btn-secondary" onclick="abrirEditorModeloFazenda('${escapeAttrJs(m.id)}')" title="Editar checklist" aria-label="Editar checklist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button>
+            
             <button type="button" class="btn-danger-outline btn-sm" onclick="desvincularModeloFazenda('${escapeAttrJs(m.id)}')" title="Desvincular" aria-label="Desvincular"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6M7 17l-2 2a4 4 0 0 1-5-5l4-4m13-3 2-2a4 4 0 0 1 5 5l-4 4M3 3l18 18"/></svg></button>
           </div>
         </div>
@@ -5007,7 +5025,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     fazendaModalAtual = "";
     const modal = document.getElementById("modalChecklistsFazenda");
     document.getElementById("tituloModalFazendaChecklists").textContent = "Editar Checklist";
-    document.getElementById("subtituloModalFazendaChecklists").textContent = modelo.padraoSistema ? "Modelo padrao: salvar cria uma copia vinculada a unidade informada." : "Altere as perguntas e seus pesos.";
+    document.getElementById("subtituloModalFazendaChecklists").textContent = modelo.padraoSistema ? "Modelo padrão: salvar cria um novo modelo independente." : "Altere as perguntas e seus pesos.";
     modal.classList.add("modo-editor-lista");
     modal.classList.remove("hidden");
     abrirEditorModeloFazenda(modeloId);
@@ -5077,7 +5095,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (!nome) { mostrarToast("Informe o nome do checklist."); return; }
     if (!perguntasEdicaoModeloTemp.length) { mostrarToast("Mantenha ao menos 1 pergunta."); return; }
     if (perguntasEdicaoModeloTemp.some(p => !String(p.texto || "").trim() || !Number.isFinite(Number(p.peso)) || Number(p.peso) < 0 || Number(p.peso) > 100)) { mostrarToast("Preencha as perguntas e informe pesos de 0 a 100."); return; }
-    if (MODELOS_PADRAO.some(m => m.id === modeloEditandoId) && !fazendaVinculada && !fazendaModalAtual) { mostrarToast("Informe a unidade para salvar uma copia do modelo padrao."); return; }
+
 
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
@@ -5706,18 +5724,20 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const anterior = campo.value;
     const contexto = id === "editGps" ? editVisitaId : monitoriaId;
     const botao = campo.parentElement.querySelector('button[onclick*="capturar"]');
+    if(botao) {if(botao.vvGpsRestore) botao.vvGpsRestore(); botao.classList.remove("gps-captured"); botao.classList.add("gps-capturing"); botao.setAttribute("aria-busy","true");}
     let melhor = null, watch = null, timer = null, ativo = true;
     const status = document.createElement("small");
     status.setAttribute("role", "status"); status.style.cssText = "display:block;color:var(--muted);margin-top:6px";
     campo.parentElement.parentElement.querySelectorAll(".gps-precisao").forEach(e=>e.remove());
     status.className = "gps-precisao"; campo.parentElement.after(status);
-    function encerrar() { ativo=false; if(watch!==null) navigator.geolocation.clearWatch(watch); clearTimeout(timer); if(botao) botao.disabled=false; capturasGps.delete(id); }
+    function encerrar() { ativo=false; if(watch!==null) navigator.geolocation.clearWatch(watch); clearTimeout(timer); if(botao) {botao.disabled=false;botao.classList.remove("gps-capturing");botao.removeAttribute("aria-busy");} capturasGps.delete(id); }
     function concluir(erro) {
       if(!ativo) return;
       encerrar();
       if(campo.value!==anterior || contexto !== (id === "editGps" ? editVisitaId : monitoriaId)) {status.remove();return;}
       if(!melhor || melhor.accuracy>50) {status.textContent=erro || "Precisão insuficiente. Vá para um local aberto e tente novamente."; mostrarToast(status.textContent);return;}
       campo.value=`${melhor.latitude.toFixed(6)}, ${melhor.longitude.toFixed(6)}`;
+      if(botao) {botao.classList.add("gps-captured"); const original=botao.innerHTML; botao.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'; const restore=()=>{clearTimeout(t);botao.innerHTML=original;botao.classList.remove("gps-captured");delete botao.vvGpsRestore;};const t=setTimeout(restore,1800);botao.vvGpsRestore=restore;}
       status.textContent=`Localização capturada • precisão estimada: ±${Math.ceil(melhor.accuracy)} m`;
       if(id==="gps") onAlterarDadosEtapa1(); mostrarToast(status.textContent);
     }
@@ -6405,8 +6425,10 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   function rvItens(v){return extrairAssinaturaDeRespostas(v?.respostas).respostasVisiveis;}
   function rvPronta(v){const a=rvItens(v);return a.length>0&&a.every(r=>r.revisao?.estado==="ok");}
   function rvCorrecoes(v){const a=rvItens(v);return a.length&&a.every(r=>r.revisao?.estado==="ok"||(r.revisao?.estado==="fix"&&String(r.revisao.motivo||"").trim()))&&a.some(r=>r.revisao.estado==="fix")?a.map((r,i)=>r.revisao.estado==="fix"?`${i+1}. ${r.pergunta}: ${r.revisao.motivo}`:"").filter(Boolean).join("\n"):"";}
-  function revisaoHtml(r,i,edit){const x=edit?(rvDraft[i]||{}):(r.revisao||{});return `<div class="rv-item" ${edit?`id="rv_${i}"`:""}><small style="color:${x.estado==="ok"?"#28664e":x.estado==="fix"?"#b9382c":"#777"}">${x.estado==="ok"?"✓ Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}</small>${edit?`<div class="rv-toolbar"><button onclick="rvMarcar(${i},'ok')">✓ Aprovar</button><button onclick="rvMarcar(${i},'fix')">↶ Corrigir</button></div>${x.estado==="fix"?`<textarea placeholder="Motivo obrigatório" oninput="rvDraft[${i}].motivo=this.value">${escapeHtml(x.motivo||"")}</textarea>`:""}`:x.motivo?`<p>${escapeHtml(x.motivo)}</p>`:""}</div>`;}
-  function rvMarcar(i,estado){rvDraft[i]={...rvDraft[i],estado};const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);}
+  const rvSugestoes=["Corrigir resposta para Conforme.","Corrigir resposta para Não Conforme.","Corrigir resposta para N/A.","Complementar o comentário.","Anexar evidência fotográfica.","Revisar o plano de ação."];
+  function revisaoHtml(r,i,edit){const x=edit?(rvDraft[i]||{}):(r.revisao||{});return `<div class="rv-item" ${edit?`id="rv_${i}"`:""}><small style="color:${x.estado==="ok"?"#28664e":x.estado==="fix"?"#b9382c":"#777"}">${x.estado==="ok"?"✓ Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}</small>${edit?`<div class="rv-toolbar"><button type="button" onclick="rvMarcar(${i},'ok')">✓ Aprovar</button><button type="button" aria-expanded="${x.estado==="fix"}" onclick="rvMarcar(${i},'fix')">↶ Corrigir</button></div>${x.estado==="fix"?`<label for="rv_motivo_${i}">Motivo obrigatório</label><select aria-label="Sugestões de correção" class="rv-sugestao" onchange="rvSugestao(${i},this)"><option value="">Selecionar motivo pronto...</option>${rvSugestoes.map((t,j)=>`<option value="${j}">${escapeHtml(t)}</option>`).join("")}</select><textarea id="rv_motivo_${i}" placeholder="Motivo obrigatório" oninput="rvDraft[${i}].motivo=this.value">${escapeHtml(x.motivo||"")}</textarea>`:""}`:x.motivo?`<p>${escapeHtml(x.motivo)}</p>`:""}</div>`;}
+  function rvSugestao(i,select){if(select.value==="")return;const t=rvSugestoes[Number(select.value)];if(!t)return;const el=document.getElementById("rv_motivo_"+i);if(!el)return;const atual=el.value.trim();if(!atual.includes(t))el.value=atual?atual+"\n"+t:t;rvDraft[i].motivo=el.value;select.value="";el.focus();}
+  function rvMarcar(i,estado){const anterior=rvDraft[i]||{};if(estado==="fix"&&anterior.estado==="fix"){rvDraft[i]={estado:"pending",motivo:""};}else{rvDraft[i]={...anterior,estado,motivo:estado==="ok"?"":anterior.motivo||""};}const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);}
   function rvTodas(){if(confirm("Aprovar todas as perguntas?"))rvDraft.forEach((_,i)=>rvMarcar(i,"ok"));}
   let rvBusy=false;
   async function rvSalvar(){if(rvBusy||perfilLogado!=="gestor")return;const id=modalDetalhesVisitaId;const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v)return;if(rvDraft.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe os motivos de correção.");return;}const chave=prompt("Chave administrativa do gestor");if(!chave)return;rvBusy=true;try{const result=await api("validar_perguntas",{id,chave,gestor:gestorUsuarioAtivo,revisoes:rvDraft,base:rvItens(v).map(r=>[r.pergunta,r.status,r.nota||""])});v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;abrirModalVisita(id);mostrarToast("Validação salva.");}catch(e){mostrarToast(e.message);}finally{rvBusy=false;}}
@@ -6845,7 +6867,8 @@ let vvRecording=null;
 function vvToggleNote(i,e,b){if(!e){const open=!!document.querySelector('#containerPerguntaAtual .nota-item-box');notaAbertaPorPergunta[i]=!open;renderizarPerguntaUnica();}else{const box=b.closest('.item-check').querySelector('.nota-item-box');if(box)box.hidden=!box.hidden;}}
 function vvUndoBadge(i,e,t){const box=t.closest('.nota-item-box');box.querySelector('.vv-undo-small')?.remove();if(!vvUndoStore.get(e?editMidias:midiasPerguntas)?.[i])return;const b=document.createElement('button');b.type='button';b.className='vv-undo-small';b.title='Desfazer correção';b.setAttribute('aria-label',b.title);b.innerHTML=vvIcon('undo');b.onclick=()=>vvUndo(i,e,b);box.append(b);}
 let vvStarting=false;
-async function vvRecord(i,e){if(vvRecording||vvStarting)return;if(perfilLogado==='tecnico'&&!vvMediaToken){alert('Entre novamente para habilitar a gravação.');return;}if(!confirm('Deseja gravar um áudio para esta pergunta?'))return;vvStarting=true;let stream,dlg,recognition,timer,ctx,frame;const map=e?editMidias:midiasPerguntas,notes=e?editNotasPerguntas:notasPerguntas;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});const r=new MediaRecorder(stream),chunks=[];vvRecording=r;let transcript='';dlg=document.createElement('dialog');dlg.className='vv-rec-dialog';dlg.innerHTML='<h3>Gravando áudio</h3><div class="vv-wave">'+Array.from({length:17},(_,j)=>'<i style="animation-delay:'+j*.08+'s"></i>').join('')+'</div><div class="vv-clock">00:00</div><p role="status">Gravação em andamento</p><button type="button" class="btn btn-danger-outline">■ Parar gravação</button>';document.body.append(dlg);dlg.showModal();const start=performance.now();const bars=[...dlg.querySelectorAll('.vv-wave i')];let analyser, samples;try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();ctx.resume().catch(()=>{});analyser=ctx.createAnalyser();analyser.fftSize=256;ctx.createMediaStreamSource(stream).connect(analyser);samples=new Uint8Array(analyser.fftSize);}catch(_){}function animate(){if(!dlg.isConnected)return;const sec=Math.floor((performance.now()-start)/1000);dlg.querySelector('.vv-clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');let rms=0;if(analyser){analyser.getByteTimeDomainData(samples);rms=Math.sqrt(samples.reduce((a,x)=>a+((x-128)/128)**2,0)/samples.length);}bars.forEach((b,j)=>b.style.transform='scaleY('+Math.min(1,.12+rms*6*(.4+.6*Math.abs(Math.sin(j*.8+performance.now()/180))))+')');frame=requestAnimationFrame(animate);}animate();dlg.oncancel=x=>{x.preventDefault();if(r.state==='recording')r.stop();};dlg.querySelector('button').onclick=()=>{if(r.state==='recording')r.stop();};r.ondataavailable=x=>{if(x.data.size)chunks.push(x.data);};const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(R){try{recognition=new R();recognition.lang='pt-BR';recognition.continuous=true;recognition.onresult=x=>{transcript=Array.from(x.results).filter(y=>y.isFinal).map(y=>y[0].transcript).join(' ');};recognition.onerror=()=>{dlg.querySelector('p').textContent='Ditado indisponível; áudio continua gravando.';};recognition.start();}catch(_){recognition=null;}}else dlg.querySelector('p').textContent='Ditado indisponível neste navegador.';r.onstop=async()=>{clearTimeout(timer);cancelAnimationFrame(frame);ctx?.close().catch(()=>{});try{recognition?.stop();}catch(_){}stream.getTracks().forEach(t=>t.stop());await new Promise(ok=>setTimeout(ok,700));dlg.remove();vvRecording=null;if(map!==(e?editMidias:midiasPerguntas))return;if(transcript.trim()){notes[i]=((notes[i]||'')+' '+transcript).trim();if(!e)notaAbertaPorPergunta[i]=true;if(e)renderizarItensEdicao();else renderizarPerguntaUnica();}const type=r.mimeType||'audio/webm';await vvUpload(i,e,new File(chunks,'Gravacao.'+(type.includes('mp4')?'m4a':'webm'),{type}));};r.start();timer=setTimeout(()=>{if(r.state==='recording')r.stop();},60000);}catch(err){cancelAnimationFrame(frame);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());dlg?.remove();vvRecording=null;alert('Microfone indisponível: '+err.message);}finally{vvStarting=false;}}
+async function vvRecord(i,e){if(vvRecording||vvStarting)return;if(perfilLogado==='tecnico'&&!vvMediaToken){alert('Entre novamente para habilitar a gravação.');return;}if(!confirm('Deseja gravar um áudio para esta pergunta?'))return;vvStarting=true;let stream,dlg,recognition,timer,ctx,frame;const map=e?editMidias:midiasPerguntas,notes=e?editNotasPerguntas:notasPerguntas;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});const r=new MediaRecorder(stream),chunks=[];vvRecording=r;let transcript='';dlg=document.createElement('dialog');dlg.className='vv-rec-dialog';dlg.innerHTML='<h3>Gravando áudio</h3><div class="vv-wave">'+Array.from({length:17},(_,j)=>'<i style="animation-delay:'+j*.08+'s"></i>').join('')+'</div><div class="vv-clock">00:00</div><p role="status">Gravação em andamento</p><div class="vv-rec-controls"><button type="button" class="btn vv-pause" aria-label="Pausar gravação" title="Pausar gravação"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button><button type="button" class="btn btn-danger-outline vv-stop" aria-label="Parar gravação" title="Parar gravação"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div>';document.body.append(dlg);dlg.showModal();let start=performance.now(),elapsed=0,paused=false,priorTranscript="";const bars=[...dlg.querySelectorAll('.vv-wave i')];let analyser, samples;try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();ctx.resume().catch(()=>{});analyser=ctx.createAnalyser();analyser.fftSize=256;ctx.createMediaStreamSource(stream).connect(analyser);samples=new Uint8Array(analyser.fftSize);}catch(_){}function animate(){if(!dlg.isConnected)return;const sec=Math.floor((elapsed+(paused?0:performance.now()-start))/1000);dlg.querySelector('.vv-clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');let rms=0;if(analyser&&!paused){analyser.getByteTimeDomainData(samples);rms=Math.sqrt(samples.reduce((a,x)=>a+((x-128)/128)**2,0)/samples.length);}bars.forEach((b,j)=>b.style.transform='scaleY('+Math.min(1,.12+rms*6*(.4+.6*Math.abs(Math.sin(j*.8+performance.now()/180))))+')');frame=requestAnimationFrame(animate);}animate();dlg.oncancel=x=>{x.preventDefault();if(r.state==='recording'||r.state==='paused')r.stop();};const pauseBtn=dlg.querySelector('.vv-pause'),stopBtn=dlg.querySelector('.vv-stop');stopBtn.onclick=()=>{pauseBtn.disabled=stopBtn.disabled=true;if(r.state==='recording'||r.state==='paused')r.stop();};function armLimit(){clearTimeout(timer);timer=setTimeout(()=>{if(r.state==='recording')r.stop();},Math.max(0,60000-elapsed));}pauseBtn.onclick=()=>{if(r.state==='recording'){r.pause();elapsed+=performance.now()-start;paused=true;clearTimeout(timer);try{recognition?.abort();}catch(_){}priorTranscript=transcript;dlg.querySelector('h3').textContent='Gravação pausada';dlg.querySelector('p').textContent='Toque para continuar';pauseBtn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg>';pauseBtn.title='Continuar gravação';}else if(r.state==='paused'){r.resume();start=performance.now();paused=false;try{recognition?.start();}catch(_){}armLimit();dlg.querySelector('h3').textContent='Gravando áudio';dlg.querySelector('p').textContent='Gravação em andamento';pauseBtn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';pauseBtn.title='Pausar gravação';}pauseBtn.setAttribute('aria-label',pauseBtn.title);};r.ondataavailable=x=>{if(x.data.size)chunks.push(x.data);};const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(R){try{recognition=new R();recognition.lang='pt-BR';recognition.continuous=true;recognition.onresult=x=>{if(paused)return;transcript=(priorTranscript+' '+Array.from(x.results).filter(y=>y.isFinal).map(y=>y[0].transcript).join(' ')).trim();};recognition.onerror=()=>{if(paused)return;dlg.querySelector('p').textContent='Ditado indisponível; áudio continua gravando.';};recognition.start();}catch(_){recognition=null;}}else dlg.querySelector('p').textContent='Ditado indisponível neste navegador.';r.onstop=async()=>{clearTimeout(timer);cancelAnimationFrame(frame);ctx?.close().catch(()=>{});try{recognition?.stop();}catch(_){}stream.getTracks().forEach(t=>t.stop());await new Promise(ok=>setTimeout(ok,700));dlg.remove();vvRecording=null;if(map!==(e?editMidias:midiasPerguntas))return;if(transcript.trim()){notes[i]=((notes[i]||'')+' '+transcript).trim();if(!e)notaAbertaPorPergunta[i]=true;if(e)renderizarItensEdicao();else renderizarPerguntaUnica();}const type=r.mimeType||'audio/webm';await vvUpload(i,e,new File(chunks,'Gravacao.'+(type.includes('mp4')?'m4a':'webm'),{type}));};r.start();start=performance.now();armLimit();}catch(err){cancelAnimationFrame(frame);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());dlg?.remove();vvRecording=null;alert('Microfone indisponível: '+err.message);}finally{vvStarting=false;}}
 async function vvUpload(i,e,f){if(f.size>8*1024*1024){alert('Limite de 8 MB por arquivo.');return;}const map=e?editMidias:midiasPerguntas;const d={nome:f.name,mime:f.type};if(perfilLogado==='gestor'){d.chave=prompt('Chave administrativa');if(!d.chave)return;}else{if(!vvMediaToken){alert('Sessão de mídia expirada. Entre novamente antes de enviar arquivos.');return;}d.token=vvMediaToken;}try{mostrarToast('Enviando mídia…');d.base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f);});const j=await api('midia_pergunta_upload',d);if(map!==(e?editMidias:midiasPerguntas)){alert('A tela mudou durante o envio. Arquivo salvo no Drive, mas não vinculado.');return;}map[i]=[...(map[i]||[]),j.midia];if(e){renderizarItensEdicao();mostrarToast('Mídia anexada. Salve a edição.');}else{renderizarPerguntaUnica();mostrarToast('Mídia anexada. Salve o checklist.');}}catch(err){alert('Falha no envio: '+err.message);}}
 </script>
-<style>#containerPerguntaAtual .item-tools button[aria-label=Foto],#containerPerguntaAtual .item-tools button[aria-label=Comentario]{display:none}.vv-menu:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.vv-attachment{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #ddd;border-radius:8px;margin:5px 0}.vv-attachment a{flex:1;overflow-wrap:anywhere}.vv-attachment button{width:32px;height:32px;color:#b9382c;background:transparent;border:0}.vv-attachment svg{width:17px;height:17px}.vv-media{margin-top:16px}</style><style>.vv-wave i{background:#34765a!important;animation:none!important;transition:transform 80ms linear}.vv-clock{font-size:24px;font-variant-numeric:tabular-nums;color:#34765a;font-weight:700}.vv-rec-dialog h3{color:#34765a}</style></html>
+<style>#containerPerguntaAtual .item-tools button[aria-label=Foto],#containerPerguntaAtual .item-tools button[aria-label=Comentario]{display:none}.vv-menu:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.vv-attachment{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #ddd;border-radius:8px;margin:5px 0}.vv-attachment a{flex:1;overflow-wrap:anywhere}.vv-attachment button{width:32px;height:32px;color:#b9382c;background:transparent;border:0}.vv-attachment svg{width:17px;height:17px}.vv-media{margin-top:16px}</style><style>.vv-wave i{background:#34765a!important;animation:none!important;transition:transform 80ms linear}.vv-clock{font-size:24px;font-variant-numeric:tabular-nums;color:#34765a;font-weight:700}.vv-rec-dialog h3{color:#34765a}</style>
+</html>

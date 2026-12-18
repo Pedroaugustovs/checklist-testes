@@ -2571,12 +2571,14 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     return Number.isFinite(num) && Math.abs(num) <= (ehLatitude ? 90 : 180) ? num.toFixed(6) : "";
   }
   function obterGpsFormatadoVisita(visita) {
-    const latRaw = visita?.latitude, lonRaw = visita?.longitude;
-    const pares = [[latRaw,lonRaw]];
-    for(const raw of [visita?.gps,visita?.coordenadas,latRaw,lonRaw]) {
-      if(typeof raw !== "string") continue;
-      const t=raw.trim();
-      for(const sep of [/;\s*/, /,\s+/, /\s+/, /,/]) {const p=t.split(sep);if(p.length===2)pares.push(p);}
+    const pares = [[visita?.latitude,visita?.longitude],[visita?.lat,visita?.lon ?? visita?.lng]];
+    for(const raw of [visita?.gps,visita?.coordenadas,visita?.latitude,visita?.longitude]) {
+      if(Array.isArray(raw)&&raw.length===2) pares.push(raw);
+      else if(raw && typeof raw === "object") pares.push([raw.latitude ?? raw.lat,raw.longitude ?? raw.lon ?? raw.lng]);
+      else if(typeof raw === "string") {
+        const t=raw.trim();
+        for(const sep of [/;\s*/, /,\s+/, /\s+/, /,/]) {const p=t.split(sep);if(p.length===2)pares.push(p);}
+      }
     }
     for(const [a,b] of pares){const lat=normalizarCoordenadaGps(a,true),lon=normalizarCoordenadaGps(b,false);if(lat&&lon)return {lat,lon,valido:true,texto:`${lat}, ${lon}`};}
     return {lat:"",lon:"",valido:false,texto:""};
@@ -4484,8 +4486,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       mesclado.motivo_exclusao = excInfo.motivo || mesclado.motivo_exclusao || "";
       mesclado.data_exclusao = excInfo.excluidaEm || mesclado.data_exclusao || "";
     }
-    const gpsFinal=obterGpsFormatadoVisita(mesclado);
-    if(!gpsFinal.valido){for(const origem of [visita,fallbackLocal]){const g=obterGpsFormatadoVisita(origem);if(g.valido){mesclado.latitude=g.lat;mesclado.longitude=g.lon;break;}}}
+    for(const origem of [visita, fallbackLocal, mesclado]) {const g=obterGpsFormatadoVisita(origem);if(g.valido){mesclado.latitude=g.lat;mesclado.longitude=g.lon;break;}}
     return mesclado;
   }
   function atualizarVisualEtapasSplash(progresso, modoEnvio = false) {
@@ -5820,15 +5821,8 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   let mapaCoordsSelecionadas = { lat: -20.9169, lon: -46.9836 };
 
   function extrairLatLonDeTexto(texto) {
-    const partes = String(texto || "").split(",").map(s => s.trim());
-    if (partes.length === 2 && normalizarCoordenadaGps(partes[0], true) && normalizarCoordenadaGps(partes[1], false)) {
-      const lat = Number(normalizarCoordenadaGps(partes[0], true));
-      const lon = Number(normalizarCoordenadaGps(partes[1], false));
-      if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-        return { lat, lon };
-      }
-    }
-    return null;
+    const g=obterGpsFormatadoVisita({gps:texto});
+    return g.valido ? {lat:Number(g.lat),lon:Number(g.lon)} : null;
   }
 
   function atualizarPreviewCoordenadasMapa(lat, lon) {
@@ -6018,7 +6012,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (!etapa1Completa()) { mostrarToast("Complete os dados da Etapa 1 primeiro."); return; }
     const just = (document.getElementById("justificativaNaoRealizada")?.value || "").trim();
     if (!just) { mostrarToast("Informe a justificativa obrigatoria."); return; }
-    const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), [lat, lon] = gps.split(",").map(s => s.trim()), fotos = fotoNaoRealizadaObj ? [fotoNaoRealizadaObj] : [];
+    const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), {lat,lon} = obterGpsFormatadoVisita({gps}), fotos = fotoNaoRealizadaObj ? [fotoNaoRealizadaObj] : [];
     const idVis = monitoriaId || "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
     const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
@@ -6045,7 +6039,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const campoComentario = document.getElementById("observacoes");
     if (!campoComentario.value.trim()) { irParaEtapaCampo(3); campoComentario.focus(); campoComentario.scrollIntoView({block:"center",behavior:"smooth"}); mostrarToast("Preencha o comentário obrigatório sobre a visita."); return; }
     if (!assinaturaDesenhada || !assinaturaTecnicoDataUrl) { mostrarToast("A assinatura do produtor e obrigatoria."); return; }
-    const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), [lat, lon] = gps.split(",").map(s => s.trim()), obs = document.getElementById("observacoes").value.trim(), calc = calcularPontuacaoChecklist(itens, respostas);
+    const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), {lat,lon} = obterGpsFormatadoVisita({gps}), obs = document.getElementById("observacoes").value.trim(), calc = calcularPontuacaoChecklist(itens, respostas);
     const listaResp = itens.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: it.peso, status: respostas[i], nota: notasPerguntas[i] || "", midias: midiasPerguntas[i] || [] }));
     const listaPlanos = itens.map((it, i) => String(planosAcao[i] || "").trim() ? { item: it.texto, acao: planosAcao[i].trim(), ...(planosMeta[i] || {}), situacao: "Aberto" } : null).filter(Boolean);
     const idVis = monitoriaId || "VIS-" + Date.now();

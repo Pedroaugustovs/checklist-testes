@@ -1370,7 +1370,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       </div>
 
       <div id="homeResumoCards" class="home-quick-grid">
-        <button type="button" class="home-stat-card" onclick="irParaCardHome(1)">
+        <button type="button" class="home-stat-card" onclick="irParaCardHome(1)" title="Abrir visitas pendentes ou agendamentos">
           <div id="homeStat1Val" class="home-stat-val" style="color:var(--primary);">0</div>
           <div id="homeStat1Lbl" class="home-stat-lbl">Agendamentos Pendentes</div>
         </button>
@@ -1800,7 +1800,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           <div><label>Nome do checklist *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div>
           <div>
             <label>Unidade do checklist *</label>
-            <input id="novoModeloFazenda" type="text" list="datalistFazendasModelo" placeholder="Selecione ou digite a unidade" required />
+            <select id="novoModeloFazenda" required aria-label="Unidade do checklist"><option value="">Selecione a unidade</option></select>
             <datalist id="datalistFazendasModelo"></datalist>
             <small style="color:var(--muted); font-size:0.74rem; display:block; margin-top:4px;">O checklist será vinculado à unidade e salvo automaticamente.</small>
           </div>
@@ -2183,7 +2183,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
   function irParaCardHome(idx) {
     if (perfilLogado === "gestor") {
-      if (idx === 1) { definirFiltro("Pendente"); mudarAba("gestor"); }
+      if (idx === 1) { mudarAba("gestor"); limparFiltrosGestor(); definirFiltro("Pendente"); }
       else if (idx === 2) mudarAba("agendamentos_gestor");
       else mudarAba("planos_gestor");
     } else {
@@ -3855,7 +3855,9 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       return;
     }
     const slugFazenda = nomeSeguroExportacao(visita.fazenda);
-    doc.save(`relatorio_${slugFazenda}_${nomeSeguroExportacao(codigoUnidade(visita.fazenda))}_${Date.now()}.pdf`);
+    const dataRelatorio = extrairIsoDataVisita(visita);
+    const mesAno = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(dataRelatorio) ? `${dataRelatorio.slice(5,7)}-${dataRelatorio.slice(0,4)}` : "Sem_data";
+    doc.save(`${slugFazenda} - ${nomeSeguroExportacao(codigoUnidade(visita.fazenda))} - ${mesAno}.pdf`);
     mostrarToast("PDF baixado com sucesso!");
   }
 
@@ -4032,8 +4034,6 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (st === "Excluida" || v?.motivo_exclusao) d.push({ tipo: "excluida", titulo: `Apagada pelo gestor (${gestorUsuarioAtivo || "gestor"})`, dataHora: formatarDataHoraCurta(v?.data_exclusao || ""), detalhe: v?.motivo_exclusao ? `Motivo: ${v.motivo_exclusao}` : "Removida da fila." });
     const eventos = Array.isArray(v?.historico_etapas) ? v.historico_etapas.filter(ev => !(ev?.tipo === "edicao_gestor" && ev?.detalhe === "Ajustes realizados na revisao.")) : [];
     const mesclado = mesclarHistoricosEtapas(d, eventos);
-    const gpsFinal=obterGpsFormatadoVisita(mesclado);
-    if(!gpsFinal.valido){for(const origem of [visita,fallbackLocal]){const g=obterGpsFormatadoVisita(origem);if(g.valido){mesclado.latitude=g.lat;mesclado.longitude=g.lon;break;}}}
     return mesclado;
   }
   function alternarEtapasPasta(k) {
@@ -4701,7 +4701,17 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
   function atualizarDatalistFazendasModelo() {
     const dl = document.getElementById("datalistFazendasModelo");
-    if (dl) dl.innerHTML = lerFazendasSalvas("").map(f => `<option value="${escapeHtml(f)}"></option>`).join("");
+    const unidades = lerFazendasSalvas("").slice().sort((a,b) => a.localeCompare(b,"pt-BR"));
+    if (dl) dl.innerHTML = unidades.map(f => `<option value="${escapeHtml(f)}"></option>`).join("");
+    const select = document.getElementById("novoModeloFazenda");
+    if (select) {
+      const anterior = select.value;
+      const valores = ["", ...unidades];
+      if (select.options.length !== valores.length || valores.some((v,i) => select.options[i]?.value !== v)) {
+        select.replaceChildren(new Option("Selecione a unidade", ""), ...unidades.map(f => new Option(f,f)));
+        select.value = unidades.includes(anterior) ? anterior : "";
+      }
+    }
   }
   function adicionarFazendaEmModelosGestor() {
     if (perfilLogado !== "gestor") return;

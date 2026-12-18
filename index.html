@@ -1115,11 +1115,11 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 @media(max-width:680px){#listaConfigTecnicos .tec-config-summary{padding:12px;gap:10px;min-height:80px}#listaConfigTecnicos .tec-avatar{width:42px;height:42px}#listaConfigTecnicos .tec-gear{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){#listaConfigTecnicos .tec-config-card{transition:none;transform:none!important}}
 </style><style id="monitoria-card-alertas-24h">
-#secMonitoria .mon-visit.mon-card-attention,#secMonitoria .mon-visit.mon-card-urgent{position:relative;isolation:isolate;--mon-card-alert:#d99a25;--mon-card-glow:#ffe1a0;}
-#secMonitoria .mon-visit.mon-card-urgent{--mon-card-alert:#c32638;--mon-card-glow:#ff9a9a;}
+#secMonitoria .mon-visit.mon-card-attention,#secMonitoria .mon-visit.mon-card-urgent{position:relative;isolation:isolate;--mon-card-alert:#e57373;--mon-card-glow:#ffd0d0;}
+#secMonitoria .mon-visit.mon-card-urgent{--mon-card-alert:#b91c1c;--mon-card-glow:#ff7777;}
 #secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after{content:"";position:absolute;inset:-1px -1px -1px -5px;border-radius:inherit;padding:3px;pointer-events:none;background:conic-gradient(from var(--mon-alert-angle),var(--mon-card-alert),transparent 20%,transparent 60%,var(--mon-card-alert) 85%,var(--mon-card-glow) 95%,var(--mon-card-alert));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:monAlertOrbit 3s linear infinite;}
 #secMonitoria .mon-visit.mon-card-urgent::after{animation-duration:1.8s;}
-#secMonitoria .mon-grid button.mon-alert-active[data-f="Atenção"]{color:#b77913!important;}
+#secMonitoria .mon-grid button.mon-alert-active[data-f="Atenção"]{color:#d65c5c!important;background:linear-gradient(#fff5f4,#fff5f4) padding-box,conic-gradient(from var(--mon-alert-angle),#e57373,transparent 35%,transparent 60%,#ffd0d0 85%,#e57373) border-box;animation-duration:3s;}
 @media(prefers-reduced-motion:reduce){#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after{animation:none!important;background:var(--mon-card-alert);}}
 </style>
 </head>
@@ -6648,13 +6648,27 @@ async function abrirVisitaDaMonitoria(id){
 const monListaAtalhos=document.getElementById("monLista");
 monListaAtalhos.addEventListener("click",e=>{const card=e.target.closest(".mon-visit[data-visita]");if(card)abrirVisitaDaMonitoria(card.dataset.visita);});
 monListaAtalhos.addEventListener("keydown",e=>{const card=e.target.closest(".mon-visit[data-visita]");if(card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();abrirVisitaDaMonitoria(card.dataset.visita);}});
+function horasUteisMonitoria(inicio, fim) {
+ const a=Number(inicio), b=Number(fim), dia=86400000, offset=10800000;
+ if(!Number.isFinite(a)||!Number.isFinite(b)||a<=0||b<=a)return 0;
+ // Horario de Brasilia (UTC-03), sem sabados e domingos.
+ let cursor=a, total=0;
+ while(cursor<b){
+  const local=new Date(cursor-offset);
+  const limite=(Math.floor((cursor-offset)/dia)+1)*dia+offset;
+  const ate=Math.min(b,limite);
+  if(local.getUTCDay()!==0&&local.getUTCDay()!==6)total+=ate-cursor;
+  cursor=ate;
+ }
+ return total/3600000;
+}
 function renderMonitoria(){
  const f=document.getElementById('monFiltro').value,q=document.getElementById('monBusca').value.toLowerCase();
- const cores={'Iniciadas':'#a87916','Em validação':'#286aa3','Em correção':'#b86a19','Aprovadas':'#258c86','Finalizadas':'#387659','Atenção':'#b77913','Urgentes':'#a51625'};
- const lista=monitoriaDados.map(r=>({...r,status:monitoriaStatusLocal.get(String(r.id))||r.status})).filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=Math.max(0,((r.entregue?Number(r.entregue)||Date.now():Date.now())-Number(r.inicio))/3600000)||0;const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':'Iniciadas';return {...r,h,fase,atencao:!r.entregue&&h>=24&&h<72,urg:!r.entregue&&h>=72};}).sort((a,b)=>{const prioridade=r=>r.entregue?3:r.urg?0:r.atencao?1:2;return prioridade(a)-prioridade(b)||(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
+ const cores={'Iniciadas':'#a87916','Em validação':'#286aa3','Em correção':'#b86a19','Aprovadas':'#258c86','Finalizadas':'#387659','Atenção':'#d65c5c','Urgentes':'#b91c1c'};
+ const lista=monitoriaDados.map(r=>({...r,status:monitoriaStatusLocal.get(String(r.id))||r.status})).filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=horasUteisMonitoria(r.inicio,r.entregue?Number(r.entregue)||Date.now():Date.now());const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':'Iniciadas';return {...r,h,fase,atencao:!r.entregue&&h>=24&&h<48,urg:!r.entregue&&h>=48};}).sort((a,b)=>{const prioridade=r=>r.entregue?3:r.urg?0:r.atencao?1:2;return prioridade(a)-prioridade(b)||(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
  const match=(r,t)=>t==='Todas'||(t==='Urgentes'?r.urg:t==='Atenção'?r.atencao:r.fase===t);
  const visivel=r=>(f!=='Todas'||!r.entregue)&&match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q);
- document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box ${((t==='Atenção'||t==='Urgentes')&&lista.some(r=>match(r,t)))?'mon-alert-active':''}" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(visivel).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue||r.fase==='Aprovadas'?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':r.urg?'mon-card-urgent':r.atencao?'mon-card-attention':''}" role="button" tabindex="0" data-visita="${escapeHtml(String(r.id||''))}" aria-label="Abrir detalhes da visita${r.urg?' - Urgente':r.atencao?' - Atenção':''}" style="border-left:5px solid ${cores[r.fase]}"><h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="--mon-stage-color:${['#a87916','#286aa3','#258c86','#387659'][i]};background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/72*100)}%;background:${cores[r.urg?'Urgentes':r.fase]}"></div></div></div>`}).join('')+'</div>'; if(!lista.some(visivel)){
+ document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box ${((t==='Atenção'||t==='Urgentes')&&lista.some(r=>match(r,t)))?'mon-alert-active':''}" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(visivel).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue||r.fase==='Aprovadas'?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':r.urg?'mon-card-urgent':r.atencao?'mon-card-attention':''}" role="button" tabindex="0" data-visita="${escapeHtml(String(r.id||''))}" aria-label="Abrir detalhes da visita${r.urg?' - Urgente':r.atencao?' - Atenção':''}" style="border-left:5px solid ${cores[r.fase]}"><h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="--mon-stage-color:${['#a87916','#286aa3','#258c86','#387659'][i]};background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/48*100)}%;background:${cores[r.urg?'Urgentes':r.fase]}"></div></div></div>`}).join('')+'</div>'; if(!lista.some(visivel)){
  const area=document.querySelector('#secMonitoria .mon-cards');
  area.classList.add('mon-empty-grid');
  const espera=f==='Todas'&&!q.trim();

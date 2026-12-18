@@ -1122,6 +1122,29 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #secMonitoria .mon-grid button.mon-alert-active[data-f="Atenção"]{color:#d65c5c!important;background:linear-gradient(#fff5f4,#fff5f4) padding-box,conic-gradient(from var(--mon-alert-angle),#e57373,transparent 35%,transparent 60%,#ffd0d0 85%,#e57373) border-box;animation-duration:3s;}
 @media(prefers-reduced-motion:reduce){#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after{animation:none!important;background:var(--mon-card-alert);}}
 </style>
+<style id="monitoria-alertas-pulsantes">
+#secMonitoria .mon-visit.mon-card-attention,#secMonitoria .mon-grid button.mon-alert-active[data-f="Atenção"]{--alert-low:#d95a5a;--alert-high:#ef4444;--alert-glow:#ef444455;--alert-speed:2.4s;}
+#secMonitoria .mon-visit.mon-card-urgent,#secMonitoria .mon-grid button.mon-alert-active[data-f="Urgentes"]{--alert-low:#b91c1c;--alert-high:#dc2626;--alert-glow:#dc262680;--alert-speed:1.5s;}
+#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after{inset:0;border:3px solid var(--alert-low);padding:0;background:none;-webkit-mask:none;mask:none;animation:monBorderPulse var(--alert-speed) ease-in-out infinite;}
+#secMonitoria .mon-grid button.mon-alert-active[data-f]{position:relative;border:2px solid var(--alert-low)!important;background:var(--surface-alt);animation:none;}
+#secMonitoria .mon-grid button.mon-alert-active[data-f]::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--alert-low);pointer-events:none;animation:monBorderPulse var(--alert-speed) ease-in-out infinite;}
+@keyframes monBorderPulse{0%,100%{border-color:var(--alert-low);box-shadow:inset 0 0 0 0 transparent;}50%{border-color:var(--alert-high);box-shadow:inset 0 0 12px 2px var(--alert-glow);}}
+@media(prefers-reduced-motion:reduce){#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after,#secMonitoria .mon-grid button.mon-alert-active[data-f]::after{animation:none!important;background:none!important;border-color:var(--alert-high);}}
+</style>
+<style id="monitoria-cursor-tv">
+@media (hover:hover) and (pointer:fine){
+#secMonitoria.mon-tv:not(.mon-mouse),#secMonitoria.mon-tv:not(.mon-mouse) *{cursor:none!important;}
+#secMonitoria.mon-tv:not(.mon-mouse) .mon-tv-controls{opacity:0;pointer-events:none;}
+#secMonitoria.mon-tv.mon-mouse .mon-tv-controls{opacity:1;pointer-events:auto;}
+}
+</style>
+<style id="assinatura-mobile-preview">
+.sig-mobile-hint{display:none}
+@media (max-width:680px), (hover:none) and (pointer:coarse){
+#canvasAssinatura{touch-action:pan-y!important;pointer-events:none;cursor:default}
+.sig-mobile-hint{display:block;font-size:.75rem;color:var(--muted);margin-top:6px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -1574,6 +1597,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
             <div class="assinatura-expand-header"><label>Assinatura *</label><button type="button" class="btn-secondary btn-sm assinatura-expand-btn" aria-label="Ampliar assinatura" title="Ampliar assinatura" onclick="abrirAssinaturaAmpliada()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
             <div class="sig-box">
               <canvas id="canvasAssinatura" class="sig-canvas"></canvas>
+              <div class="sig-mobile-hint">Amplie para assinar.</div>
               <div class="sig-legenda"><strong>Produtor/Entrevistado:</strong> <span id="legendaAssinaturaProdutor">Nao informado</span> - <strong>Cargo:</strong> <span id="legendaAssinaturaCargo">Nao informado</span></div>
               <div class="sig-footer">
                 <span id="statusAssinaturaLabel" style="font-size:0.78rem; color:var(--warn); font-weight:600;">Assine no quadro acima para liberar o envio.</span>
@@ -3544,6 +3568,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     ASSINATURAS_MEMORIA.set("__rascunho_atual__", estadoAnterior);
     desenharDataUrlNoCanvas(canvas, estadoAnterior, atualizarStatusAssinaturaUi);
   }
+  function assinaturaSomenteAmpliada() { return window.matchMedia("(max-width: 680px), (hover: none) and (pointer: coarse)").matches; }
   function inicializarCanvasAssinatura() {
     atualizarLegendaAssinaturaProdutor();
     const canvas = document.getElementById("canvasAssinatura");
@@ -3565,6 +3590,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       return { x: (((t ? t.clientX : evt.clientX) - r.left) / r.width) * canvas.width, y: (((t ? t.clientY : evt.clientY) - r.top) / r.height) * canvas.height };
     };
     const iniciar = (evt) => {
+      if (assinaturaSomenteAmpliada()) return;
       evt.preventDefault();
       historicoTracosAssinatura.push(assinaturaDesenhada ? canvas.toDataURL("image/png") : "");
       if (historicoTracosAssinatura.length > 25) historicoTracosAssinatura.shift();
@@ -3575,7 +3601,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       ctx.beginPath(); ctx.moveTo(ultimoX, ultimoY);
     };
     const mover = (evt) => {
-      if (!desenhando) return;
+      if (!desenhando || assinaturaSomenteAmpliada()) return;
       evt.preventDefault();
       const p = pos(evt);
       ctx.lineTo(p.x, p.y); ctx.stroke();
@@ -3612,7 +3638,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   function atualizarStatusAssinaturaUi() {
     const lbl = document.getElementById("statusAssinaturaLabel");
     if (!lbl) return;
-    lbl.textContent = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "Assinatura do produtor registrada." : "Assine no quadro acima para liberar o envio.";
+    lbl.textContent = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "Assinatura do produtor registrada." : (assinaturaSomenteAmpliada() ? "Amplie para assinar e liberar o envio." : "Assine no quadro acima para liberar o envio.");
     lbl.style.color = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "#15803d" : "var(--warn)";
   }
   function atualizarPreviewAssinaturaEdicao() {
@@ -6625,9 +6651,10 @@ function carregarMonitoria(){if(monitoriaConsultaAtiva)return monitoriaConsultaA
 async function consultarMonitoria(){const seq=++monitoriaRequisicao;try{const r=await fetch(API_URL+"?acao=monitoria&v="+Date.now());const j=await r.json();if(j.status!=="ok")throw Error();if(seq!==monitoriaRequisicao)return false;monitoriaDados=j.monitoria||[];for(const r of monitoriaDados){const k=String(r.id);if(monitoriaStatusLocal.get(k)===r.status)monitoriaStatusLocal.delete(k);}codigosUnidades=j.codigos||{};document.getElementById('monAtualizacao').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');if(perfilLogado==="gestor"&&abaAtiva==="monitoria")renderMonitoria();if(perfilLogado==="gestor"&&abaAtiva==="gestor"&&document.getElementById("filtroGestorCodigo")?.value)renderizarTabela();return true;}catch(e){if(seq!==monitoriaRequisicao)return false;document.getElementById('monAtualizacao').textContent='Sem sincronização • dados podem estar desatualizados';return false;}}
 async function mostrarCodigoModal(){const n=fazendaModalAtual, el=document.getElementById('codigoModalUnidade');el.textContent='Carregando código...';const ok=await carregarMonitoria();if(n!==fazendaModalAtual)return;el.innerHTML=`<label>Código da unidade</label><div class="mon-code"><input readonly value="${escapeHtml(codigoUnidade(n))}" data-unidade="${escapeHtml(n)}"><button class="btn btn-secondary" onclick="this.previousElementSibling.readOnly=false;this.previousElementSibling.focus();this.hidden=true;this.nextElementSibling.hidden=false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg> Editar</button><button hidden class="btn btn-primary" onclick="salvarCodigoUnidade(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-8h8v8"/></svg> Salvar</button></div>${ok?'':'<small>Sem conexão: código não confirmado.</small>'}`;}
 async function salvarCodigoUnidade(btn){const i=btn.parentElement.querySelector('input');if(!i.value.trim())return;btn.disabled=true;try{if(await enviarParaNuvem({acao:"codigo_unidade",unidade:i.dataset.unidade,codigo:i.value.trim()})){await mostrarCodigoModal();mostrarToast("Código salvo");}else mostrarToast("Não foi possível salvar o código.");}finally{btn.disabled=false;}}
-function alternarTV(){const el=document.getElementById('secMonitoria');if(document.fullscreenElement){document.exitFullscreen();return;}if(el.classList.contains('mon-tv')){el.classList.remove('mon-tv');return;}el.classList.add('mon-tv');if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('secMonitoria').classList.remove('mon-tv');});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('secMonitoria').classList.remove('mon-tv');});
+function sairTV(){const el=document.getElementById('secMonitoria');el.classList.remove('mon-tv','mon-mouse');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
+function alternarTV(){const el=document.getElementById('secMonitoria');if(el.classList.contains('mon-tv')){sairTV();return;}el.classList.add('mon-tv','mon-mouse');if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('secMonitoria').classList.remove('mon-tv','mon-mouse');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('secMonitoria').classList.contains('mon-tv')){sairTV();}});
 let monAbrindoVisita=false;
 async function abrirVisitaDaMonitoria(id){
  if(perfilLogado!=="gestor"||monAbrindoVisita||!id)return;
@@ -6730,7 +6757,7 @@ gerarCsvVisita=function(){abrirExportacaoCsv(modalDetalhesVisitaId)};
 
 </script>
 <script>
-(()=>{const el=document.getElementById('secMonitoria');document.getElementById('monLogo').src=document.querySelector('.header-viaverde-logo').src;let timer;el.addEventListener('pointermove',e=>{if(!el.classList.contains('mon-tv')||e.pointerType==='touch')return;el.classList.add('mon-mouse');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('mon-mouse'),850);});document.addEventListener('fullscreenchange',()=>{clearTimeout(timer);el.classList.remove('mon-mouse');document.getElementById('monTVBtn').blur();});document.getElementById('monTVBtn').addEventListener('click',e=>e.currentTarget.blur());})();
+(()=>{const el=document.getElementById('secMonitoria'),btn=document.getElementById('monTVBtn');document.getElementById('monLogo').src=document.querySelector('.header-viaverde-logo').src;let timer;function mostrar(){if(!el.classList.contains('mon-tv'))return;el.classList.add('mon-mouse');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('mon-mouse'),3000);}el.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')mostrar();});el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')mostrar();});document.addEventListener('fullscreenchange',()=>{clearTimeout(timer);btn.blur();mostrar();});btn.addEventListener('click',()=>{btn.blur();mostrar();});new MutationObserver(()=>{if(!el.classList.contains('mon-tv')){clearTimeout(timer);el.classList.remove('mon-mouse');}}).observe(el,{attributes:true,attributeFilter:['class']});})();
 </script><script>
 const lixeiraSelecao=new Set(), lixeiraMortos=new Set(); let lixeiraVisiveis=[], lixeiraOcupada=false;
 function limparLixeiraLocal(){todasVisitas=todasVisitas.filter(v=>!lixeiraMortos.has(String(v.id_visita||v.id)));const m=lerMapaVisitasExcluidas();for(const id of lixeiraMortos){delete m[id];lixeiraSelecao.delete(id);}salvarMapaVisitasExcluidas(m);salvarFila(lerFila().filter(v=>!lixeiraMortos.has(String(v.id_visita||v.id))));}

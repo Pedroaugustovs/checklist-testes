@@ -1251,7 +1251,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           </button>
         </div>
       </div>
-      <button type="button" class="btn btn-primary btn-full auth-submit-btn" onclick="fazerLoginTecnico()">Entrar como Tecnico →</button>
+      <label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="lembrarTec" style="width:auto"> Lembrar meu usuário</label><button type="button" class="btn btn-primary btn-full auth-submit-btn" onclick="fazerLoginTecnico()">Entrar como Tecnico →</button>
       <div class="auth-footer-note">Checklist Viaverde</div>
     </div>
     <div id="cardLoginGestor" class="card login-form-card hidden">
@@ -1838,7 +1838,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Iniciadas</option><option>Em validação</option><option>Em correção</option><option>Aprovadas</option><option>Finalizadas</option><option>Em atraso</option><option>Urgentes</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
     <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2>Configurações por técnico</h2><small style="color:var(--muted);">Abra as configurações de cada técnico para gerenciar permissões e unidades.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="salvarConfigTecnicosGestor()">✓ Salvar configurações</button></div>
+        <div class="card-header-flex"><div><h2>Configurações por técnico</h2><small style="color:var(--muted);">Abra as configurações de cada técnico para gerenciar permissões e unidades.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="abrirContaTecnico()">＋ Novo técnico</button></div>
         <div id="listaConfigTecnicos"></div>
       </div>
     </section>
@@ -2059,9 +2059,6 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     { usuario: "wesley", emailAutorizado: "wesley@empresa.com", senha: "123", role: "gestor", totpSecret: "KBSWY3DPEHPK3PXQ" }
   ];
   const TECNICOS_AUTORIZADOS = [
-    { usuario: "pedro", nome: "Pedro", senha: "123", fazendaFiltro: "", permitePlanoAcao: false, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] },
-    { usuario: "wesley", nome: "Wesley", senha: "123", fazendaFiltro: "", permitePlanoAcao: true, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] },
-    { usuario: "camila", nome: "Camila", senha: "123", fazendaFiltro: "", permitePlanoAcao: true, podeEncerrarNaoRealizada: true, fazendasPermitidas: [] }
   ];
   const MODELOS_PADRAO = [
     { id: "mod_pecuaria_planilha", nome: "Visita Tecnica - Pecuaria", padraoSistema: true, itens: [
@@ -3426,7 +3423,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const dialog = btn.closest(".tec-config-card").querySelector("dialog");
     if (!dialog.open) dialog.showModal();
   }
-  function renderizarConfigTecnicosGestor() {
+  function renderizarConfigTecnicosGestorLegado() {
     const el = document.getElementById("listaConfigTecnicos");
     if (!el) return;
     const cfg = lerConfigTecnicos();
@@ -4574,13 +4571,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (!log) { voltarEscolhaPerfil(); return; }
     iniciarSplashBoasVindas();
   }
-  function fazerLoginTecnico() {
-    const u = (document.getElementById("loginTecnicoUsuario").value || "").trim().toLowerCase(), s = (document.getElementById("loginTecnicoSenha").value || "").trim();
-    const conta = TECNICOS_AUTORIZADOS.find(t => t.usuario.toLowerCase() === u && t.senha === s);
-    if (!conta) { mostrarToast("Usuario ou senha invalidos."); return; }
-    modeloAtivoId = ""; perfilLogado = "tecnico"; tecnicoUsuarioLogin = conta.usuario; tecnicoUsuarioAtivo = conta.nome; tecnicoFazendaFixa = conta.fazendaFiltro || ""; abaAtiva = "inicio";
-    salvarSessaoAtual(); atualizarTravaCampoTecnico(); aplicarEstadoSessao();
-  }
+  async function fazerLoginTecnico(){if(window.tecLoginBusy)return;window.tecLoginBusy=true;const u=document.getElementById('loginTecnicoUsuario').value.trim(),s=document.getElementById('loginTecnicoSenha');try{const j=await api('tec_conta_login',{login:u,senha:s.value});await carregarContasTecnicos();const conta=j.conta;if(document.getElementById('lembrarTec').checked)localStorage.setItem('vv_login_lembrado',u);else localStorage.removeItem('vv_login_lembrado');s.value='';modeloAtivoId='';perfilLogado='tecnico';tecnicoUsuarioLogin=conta.usuario;tecnicoUsuarioAtivo=conta.nome;tecnicoFazendaFixa='';abaAtiva='inicio';await sincronizarConfigTecnicosDireto();atualizarTravaCampoTecnico();aplicarEstadoSessao();}catch(e){mostrarToast(e.message);}finally{window.tecLoginBusy=false;}}
   function obterGestorPorIdentificador(v) { const id = String(v || "").trim().toLowerCase(); return USUARIOS_AUTORIZADOS.find(u => u.usuario.toLowerCase() === id || u.emailAutorizado.toLowerCase() === id) || null; }
   async function fazerLoginGestor() {
     const id = (document.getElementById("loginIdentificadorGestor").value || "").trim(), s = (document.getElementById("loginSenha").value || "").trim(), cod = (document.getElementById("loginTotp").value || "").trim();
@@ -6557,8 +6548,8 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     atualizarDatalistFazendasModelo();
     onAlterarDadosEtapa1();
     atualizarContadorChecklist();
-    if (restaurarSessaoTecnico()) aplicarEstadoSessao();
-    else aplicarEstadoSessao();
+    localStorage.removeItem(SESSAO_KEY);
+    aplicarEstadoSessao();
     if (estaOnline()) {
       sincronizarConfigTecnicosDireto();
       sincronizarFazendasGlobaisNuvem(true);
@@ -6740,5 +6731,11 @@ function abrirExcluirUnidadeDefinitiva(nome){
  modal.innerHTML=`<div class="modal-card" style="max-width:440px"><h2 style="color:var(--danger)">Excluir unidade permanentemente</h2><p>${escapeHtml(nome)}</p><p>Esta ação não poderá ser desfeita. Relatórios históricos serão preservados.</p><label>Chave administrativa</label><input type="password" autocomplete="off"><p role="alert" style="color:var(--danger)"></p><div class="action-group"><button class="btn btn-secondary">Cancelar</button><button class="btn btn-danger-outline">Excluir definitivamente</button></div></div>`;
  document.body.append(modal);const input=modal.querySelector('input'),err=modal.querySelector('[role=alert]'),[cancel,ok]=modal.querySelectorAll('button');cancel.onclick=()=>modal.remove();input.focus();ok.onclick=async()=>{if(!input.value){err.textContent='Informe a chave.';return;}ok.disabled=cancel.disabled=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'excluir_unidade_permanente',nome,chave:input.value})});const d=await r.json();if(!d.ok)throw Error(d.mensagem||'Falha na exclusão');const m=lerFazendasExcluidas();m[nome.trim().toLowerCase()]=d.registro;salvarMapaFazendasExcluidas(m);salvarFazendasConsolidadasLocal(lerFazendasSalvas(''));atualizarSelectFazendas();atualizarDatalistFazendasModelo();renderizarFazendasGlobaisGestor();modal.remove();mostrarToast('Unidade excluída permanentemente.');}catch(e){err.textContent=e.message;ok.disabled=cancel.disabled=false;}};
 }
+</script><script>
+async function carregarContasTecnicos(){const j=await api('tec_conta_catalogo');TECNICOS_AUTORIZADOS.splice(0,TECNICOS_AUTORIZADOS.length,...j.contas);return j.contas;}
+let contaRenderSeq=0;
+async function renderizarConfigTecnicosGestor(){const seq=++contaRenderSeq;try{await carregarContasTecnicos();if(seq!==contaRenderSeq||perfilLogado!=='gestor')return;renderizarConfigTecnicosGestorLegado();document.querySelectorAll('#listaConfigTecnicos .tec-config-card').forEach(card=>{const t=TECNICOS_AUTORIZADOS.find(x=>x.usuario===card.dataset.tec);const btn=card.querySelector('.tec-open');btn.onclick=()=>abrirContaTecnico(t.usuario);const sm=btn.querySelector('.tec-ident small');sm.firstChild.textContent='@'+t.login+' · '+(t.ativo?'Ativo':'Desativado')+' · ';card.querySelector('dialog').remove();});}catch(e){mostrarToast(e.message);}}
+async function abrirContaTecnico(id){if(perfilLogado!=='gestor')return;const t=TECNICOS_AUTORIZADOS.find(x=>x.usuario===id),c=lerConfigTecnicos()[id]||{};const dlg=document.createElement('dialog');dlg.className='tec-config-dialog';dlg.innerHTML=`<form style="padding:18px;display:grid;gap:12px"><div class="tec-modal-head"><h2>${t?'Editar técnico':'Novo técnico'}</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Fechar">×</button></div><label>Nome<input name="nome" required></label><label>Usuário<input name="login" required pattern="[A-Za-z0-9_]{3,40}"></label><label>${t?'Nova senha (deixe vazia para manter)':'Senha inicial'}<input name="senha" type="password" minlength="8" autocomplete="new-password" ${t?'':'required'}></label><label><input style="width:auto" type="checkbox" name="ativo"> Acesso ativo</label><label><input style="width:auto" type="checkbox" name="plano"> Permitir plano de ação</label><label><input style="width:auto" type="checkbox" name="encerrar"> Permitir encerrar visita não realizada</label><details><summary>Unidades vinculadas</summary><small>Nenhuma marcada = todas liberadas (padrão atual).</small><div class="conta-unidades"></div></details><label>Chave administrativa<input name="chave" type="password" required autocomplete="off"></label><div role="alert" style="color:#a22"></div><button class="btn btn-primary" type="submit">Salvar técnico</button></form>`;document.body.append(dlg);const f=dlg.querySelector('form'),e=f.elements;e.nome.value=t?.nome||'';e.login.value=t?.login||'';e.ativo.checked=t?t.ativo:true;e.plano.checked=!!c.permitePlanoAcao;e.encerrar.checked=c.podeEncerrarNaoRealizada!==false;for(const u of lerFazendasSalvas('')){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.name='unidade';i.value=u;i.style.width='auto';i.checked=(c.fazendasPermitidas||[]).includes(u);l.style.display='block';l.append(i,document.createTextNode(' '+u));dlg.querySelector('.conta-unidades').append(l);}dlg.querySelector('.btn-fechar-x-redondo').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();f.onsubmit=async ev=>{ev.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;try{const j=await api('tec_conta_salvar',{id:id||'',nome:e.nome.value,login:e.login.value,senha:e.senha.value,ativo:e.ativo.checked,plano:e.plano.checked,encerrar:e.encerrar.checked,unidades:Array.from(f.querySelectorAll('[name=unidade]:checked')).map(x=>x.value),chave:e.chave.value});localStorage.setItem(CONFIG_TECNICOS_KEY,JSON.stringify(j.config));dlg.close();await renderizarConfigTecnicosGestor();mostrarToast('Técnico salvo.');}catch(err){f.querySelector('[role=alert]').textContent=err.message;btn.disabled=false;}};dlg.showModal();}
+const lembradoTec=localStorage.getItem('vv_login_lembrado');if(lembradoTec){document.getElementById('loginTecnicoUsuario').value=lembradoTec;document.getElementById('lembrarTec').checked=true;}carregarContasTecnicos().catch(()=>{});
 </script></body>
 </html>

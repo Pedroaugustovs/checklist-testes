@@ -989,8 +989,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #modalVerVisita #modalTituloVisita{font-size:clamp(1.05rem,2vw,1.4rem);line-height:1.25;overflow-wrap:anywhere}
 #modalVerVisita #modalCorpoVisita{overflow-y:auto;min-height:0;padding:14px 18px 18px;overscroll-behavior:contain}
 #modalVerVisita .modal-detalhes-acoes{display:flex;gap:7px;flex-wrap:wrap}
-#modalVerVisita .modal-detalhes-acoes button{flex:0 1 auto;min-width:76px;min-height:54px;padding:7px 10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.74rem;border-radius:10px}
-#modalVerVisita .modal-detalhes-acoes svg{width:19px;height:19px;flex:none}
+#modalVerVisita .modal-detalhes-acoes button{flex:0 1 auto;min-width:62px;min-height:44px;padding:5px 8px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.72rem;border-radius:8px}
+#modalVerVisita .modal-detalhes-acoes svg{width:16px;height:16px;flex:none}
 #modalVerVisita .detalhe-item{padding:12px;margin-bottom:9px;font-size:.88rem;line-height:1.5;overflow-wrap:anywhere}
 #modalVerVisita .detalhe-item img{max-width:100%}
 #modalVerVisita .dv-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
@@ -998,7 +998,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #modalVerVisita .dv-resposta{display:block;margin-top:5px;font-size:.83rem;color:var(--text-soft)}
 #modalVerVisita .dv-ok{color:var(--primary)}#modalVerVisita .dv-nc{color:var(--danger)}
 #modalVerVisita .dv-section{font-size:.85rem;margin:14px 0 8px;color:var(--muted)}
-@media(max-width:680px){#modalVerVisita>.modal-card{width:100%;max-height:84dvh;padding:0}#modalVerVisita .modal-detalhes-header{padding:12px;gap:8px}#modalVerVisita #modalCorpoVisita{padding:10px 12px}#modalVerVisita .modal-detalhes-acoes{gap:5px}#modalVerVisita .modal-detalhes-acoes button{min-width:48px;flex:1 1 48px;padding:6px 3px;font-size:.65rem}#modalVerVisita .dv-meta{grid-template-columns:1fr;gap:5px}#modalVerVisita .detalhe-item{font-size:.83rem;padding:10px}}
+@media(max-width:680px){#modalVerVisita>.modal-card{width:100%;max-height:84dvh;padding:0}#modalVerVisita .modal-detalhes-header{padding:12px;gap:8px}#modalVerVisita #modalCorpoVisita{padding:10px 12px}#modalVerVisita .modal-detalhes-acoes{gap:5px}#modalVerVisita .modal-detalhes-acoes button{min-width:48px;flex:0 1 auto;padding:5px 6px;font-size:.65rem}#modalVerVisita .dv-meta{grid-template-columns:1fr;gap:5px}#modalVerVisita .detalhe-item{font-size:.83rem;padding:10px}}
 </style>
 <style id="detalhes-inferiores">
 #modalVerVisita .dv-bottom-title{display:flex;align-items:center;gap:8px;font-size:.91rem;color:var(--text-soft);margin:0 0 10px;font-weight:800}
@@ -1102,7 +1102,19 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 @keyframes monAlertOrbit { to { --mon-alert-angle:360deg; } }
 @media(prefers-reduced-motion:reduce){#secMonitoria .mon-grid button.mon-alert-active{animation:none!important;border-color:currentColor!important;}}
 </style>
-</head>
+<style id="tec-visual-premium">
+#listaConfigTecnicos .tec-config-card{border:1px solid var(--border-soft);border-radius:14px;background:var(--surface);margin-bottom:12px;transition:border-color .18s,box-shadow .18s,transform .18s}
+#listaConfigTecnicos .tec-config-card:hover{border-color:#8ab7a3;box-shadow:0 4px 14px #245a3d12;transform:translateY(-1px)}
+#listaConfigTecnicos .tec-config-summary{padding:16px;gap:14px;min-height:88px;background:transparent}
+#listaConfigTecnicos .tec-avatar{width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,#397c60,#24553f);color:white;font-size:17px;box-shadow:0 3px 8px #24553f20}
+#listaConfigTecnicos .tec-ident strong{font-size:16px;line-height:1.3}
+#listaConfigTecnicos .tec-ident small{font-size:12px;line-height:1.5}
+#listaConfigTecnicos .tec-total{display:block;color:#34745a;font-weight:600;margin-top:2px}
+#listaConfigTecnicos .tec-gear{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #cce0d5;border-radius:11px;background:#e7f2ec;color:#2d6a4f;transition:background .18s}
+#listaConfigTecnicos .tec-open:hover .tec-gear{background:#d5e9df}
+@media(max-width:680px){#listaConfigTecnicos .tec-config-summary{padding:12px;gap:10px;min-height:80px}#listaConfigTecnicos .tec-avatar{width:42px;height:42px}#listaConfigTecnicos .tec-gear{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){#listaConfigTecnicos .tec-config-card{transition:none;transform:none!important}}
+</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1354,7 +1366,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       <button type="button" class="mobile-tab-arrow" aria-label="Proxima aba" onclick="ciclarAbaMobile(1)">›</button>
     </div>
   </aside>
-  <main class="main-content"><section id="secConfiguracoes" class="hidden"><div class="card"><h2>Configurações</h2><p class="settings-sub">Gerencie os cadastros e permissões do sistema.</p><div class="settings-grid"><button type="button" class="settings-card" onclick="mudarAba('fazendas_globais')"><strong>Unidades <span class="badge online" id="badgeQtdFazendasGlobais">0</span></strong><small>Cadastros, códigos, vínculos e backup.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('modelos')"><strong>Abas / Modelos </strong><small>Crie e edite perguntas e pontuações.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('clientes')"><strong>Clientes </strong><small>Cadastre clientes e gerencie acessos.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('config_tecnicos')"><strong>Config. Técnicos </strong><small>Permissões e unidades autorizadas.</small><span aria-hidden="true">→</span></button></div></div></section><div id="settingsBack" class="hidden" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" onclick="mudarAba('configuracoes')">← Configurações</button></div>
+  <main class="main-content"><section id="secConfiguracoes" class="hidden"><div class="card"><h2>Configurações</h2><p class="settings-sub">Gerencie os cadastros e permissões do sistema.</p><div class="settings-grid"><button type="button" class="settings-card" onclick="mudarAba('fazendas_globais')"><strong>Unidades <span class="badge online" id="badgeQtdFazendasGlobais">0</span></strong><small>Cadastros, códigos, vínculos e backup.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('clientes')"><strong>Clientes </strong><small>Cadastre clientes e gerencie acessos.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('config_tecnicos')"><strong>Config. Técnicos </strong><small>Permissões e unidades autorizadas.</small><span aria-hidden="true">→</span></button></div></div></section><div id="settingsBack" class="hidden" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" onclick="mudarAba('configuracoes')">← Configurações</button></div>
     <section id="secInicio" class="hidden">
       <div class="home-hero-banner" style="margin-bottom:6px;">
         <img class="home-hero-brand" alt="" aria-hidden="true" src="data:image/png;base64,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" />
@@ -1795,7 +1807,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     </section>
     <section id="secModelos" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Criar checklist</h2><small style="color:var(--muted);">Configure o modelo e suas perguntas. Pontuação de 0 a 100 pontos.</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarParaTelaPrincipalPerfil()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Voltar ao painel</button></div>
+        <div class="card-header-flex"><div><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Criar checklist</h2><small style="color:var(--muted);">Configure o modelo e suas perguntas. Pontuação de 0 a 100 pontos.</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarCriacaoUnidade()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Voltar à unidade</button></div>
         <h3 class="modelo-section-title"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg> Dados do checklist</h3><div class="grid-3 modelo-dados" style="margin-bottom:14px;">
           <div><label>Nome do checklist *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div>
           <div>
@@ -1821,7 +1833,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         <div id="listaPerguntasConstrutor" class="file-list" style="margin-bottom:12px;"></div>
         <div class="action-group"><button type="button" class="btn btn-primary" onclick="salvarNovoModeloPersonalizado()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Salvar checklist</button><button type="button" class="btn btn-secondary" onclick="limparConstrutorModelo()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Limpar</button></div>
       </div>
-      <div class="card"><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Modelos disponíveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
+      <div class="card hidden" style="display:none"><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Modelos disponíveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
     </section>
     <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Iniciadas</option><option>Em validação</option><option>Em correção</option><option>Aprovadas</option><option>Finalizadas</option><option>Em atraso</option><option>Urgentes</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
     <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
@@ -1958,17 +1970,17 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <div class="filter-collapse-bar" style="margin-bottom:10px;">
       <button type="button" class="filter-collapse-btn" onclick="alternarVincularModeloFazenda()" aria-expanded="false" aria-controls="painelVincularModeloFazenda">
         <span id="setaVincularModeloFazenda">▸</span>
-        <span class="unidade-inline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Vincular modelo existente</span>
+        <span class="unidade-inline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Utilizar checklist existente</span>
       </button>
     </div>
     <div id="painelVincularModeloFazenda" class="subcard-box hidden" style="margin-top:0; margin-bottom:12px;">
       <div class="fazenda-picker-row" style="margin-top:0;">
         <select id="selectVincularModeloFazenda"></select>
-        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Vincular</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Copiar para unidade</button>
       </div>
     </div>
 
-    <div id="listaChecklistsFazendaModal" class="file-list"></div>
+    <div id="listaChecklistsFazendaModal" class="file-list"></div><button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" onclick="criarChecklistNaUnidade()">＋ Criar checklist nesta unidade</button>
 
     <div id="visualizadorModeloFazendaBox" class="subcard-box hidden" style="margin-top:14px; background:#fff; border-color:var(--border);">
       <div class="card-header-flex" style="margin-bottom:8px;">
@@ -3431,7 +3443,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         : `<small style="color:var(--muted);">Cadastre unidades na aba "Unidades Globais" para selecionar aqui.</small>`;
 
       return `<div class="tec-config-card" data-tec="${k}">
-        <button type="button" class="tec-config-summary tec-open" onclick="abrirConfigTecnicoModal(this)"><span class="tec-avatar">${escapeHtml(t.nome.slice(0,2).toUpperCase())}</span><span class="tec-ident"><strong>${escapeHtml(t.nome)}</strong><small>@${escapeHtml(t.usuario)} · <span class="tec-total">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length || 'Todas as'} unidades${permitidasLower.length ? ' vinculadas' : ' liberadas'}</span></small></span><span class="tec-gear" aria-hidden="true">⚙</span></button><dialog class="tec-config-dialog" onclose="this.closest('.tec-config-card').querySelector('.tec-open').focus()"><div class="tec-modal-head"><div><h2>${escapeHtml(t.nome)}</h2><small>@${escapeHtml(t.usuario)}</small></div><button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" onclick="this.closest('dialog').close()">✕</button></div><div class="tec-config-body"><h3>Permissões</h3>
+        <button type="button" class="tec-config-summary tec-open" onclick="abrirConfigTecnicoModal(this)"><span class="tec-avatar">${escapeHtml(t.nome.slice(0,2).toUpperCase())}</span><span class="tec-ident"><strong>${escapeHtml(t.nome)}</strong><small>@${escapeHtml(t.usuario)} · <span class="tec-total">${todasFazendas.filter(f => permitidasLower.includes(f.toLowerCase())).length || 'Todas as'} unidades${permitidasLower.length ? ' vinculadas' : ' liberadas'}</span></small></span><span class="tec-gear" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2h2l.6 3 2 .9 2.6-1.6 2.5 2.5-1.6 2.6.9 2 3 .6v2l-3 .6-.9 2 1.6 2.6-2.5 2.5-2.6-1.6-2 .9-.6 3h-4l-.6-3-2-.9-2.6 1.6-2.5-2.5 1.6-2.6-.9-2L0 14v-2l3-.6.9-2-1.6-2.6 2.5-2.5 2.6 1.6 2-.9L10 2z" transform="translate(2 1) scale(.83)"/><circle cx="12" cy="12" r="3"/></svg></span></button><dialog class="tec-config-dialog" onclose="this.closest('.tec-config-card').querySelector('.tec-open').focus()"><div class="tec-modal-head"><div><h2>${escapeHtml(t.nome)}</h2><small>@${escapeHtml(t.usuario)}</small></div><button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" onclick="this.closest('dialog').close()">✕</button></div><div class="tec-config-body"><h3>Permissões</h3>
         <div class="grid-2" style="margin-bottom:8px;">
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-plano" style="width:auto;" ${c.permitePlanoAcao ? "checked" : ""} /><span>Permitir plano de ação</span></label>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cfg-encerrar" style="width:auto;" ${c.podeEncerrarNaoRealizada ? "checked" : ""} /><span>Permitir encerrar visita não realizada</span></label>
@@ -4196,6 +4208,15 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
 
   /* CONSTRUTOR DE MODELOS */
+  let unidadeCriacaoChecklist = "";
+  function criarChecklistNaUnidade(){
+    if(perfilLogado!=="gestor" || !fazendaModalAtual)return;
+    unidadeCriacaoChecklist=fazendaModalAtual;
+    fecharModalChecklistsFazenda(); limparConstrutorModelo(); mudarAba("modelos");
+    const el=document.getElementById("novoModeloFazenda"); el.value=unidadeCriacaoChecklist; el.disabled=true;
+    document.getElementById("novoModeloNome").focus();
+  }
+  function voltarCriacaoUnidade(){const u=unidadeCriacaoChecklist; unidadeCriacaoChecklist=""; mudarAba("fazendas_globais"); if(u)abrirModalChecklistsFazenda(u);}
   function adicionarPerguntaNoConstrutor() {
     if (perfilLogado !== "gestor") return;
     const texto = (document.getElementById("novaPerguntaTexto").value || "").trim();
@@ -4218,7 +4239,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   function removerPerguntaConstrutor(i) { if (perfilLogado === "gestor") { perguntasConstrutorTemp.splice(i, 1); renderizarConstrutorModelo(); } }
   function limparConstrutorModelo() {
     document.getElementById("novoModeloNome").value = "";
-    if (document.getElementById("novoModeloFazenda")) document.getElementById("novoModeloFazenda").value = "";
+    if (document.getElementById("novoModeloFazenda")) document.getElementById("novoModeloFazenda").value = unidadeCriacaoChecklist || "";
     perguntasConstrutorTemp = [];
     renderizarConstrutorModelo();
   }
@@ -4231,7 +4252,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   function salvarNovoModeloPersonalizado() {
     if (perfilLogado !== "gestor") return;
     const nome = (document.getElementById("novoModeloNome").value || "").trim();
-    const fazendaVinculada = (document.getElementById("novoModeloFazenda")?.value || "").trim();
+    const fazendaVinculada = unidadeCriacaoChecklist || (document.getElementById("novoModeloFazenda")?.value || "").trim();
     if (!nome || !perguntasConstrutorTemp.length) { mostrarToast("Informe o nome e ao menos 1 pergunta."); return; }
     if (!fazendaVinculada) { mostrarToast("Vincule o checklist a uma unidade / produtor."); return; }
     registrarFazenda(fazendaVinculada, "", true);
@@ -4251,7 +4272,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
     publicarAlteracaoChecklists();
-    mostrarToast(`Aba "${nome}" vinculada a "${fazendaVinculada}"!`);
+    mostrarToast(`Checklist "${nome}" criado!`); voltarCriacaoUnidade();
   }
   function excluirModeloPersonalizado(id) {
     if (perfilLogado !== "gestor") return;
@@ -4829,17 +4850,15 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const sel = document.getElementById("selectVincularModeloFazenda");
     const modeloId = String(sel?.value || "").trim();
     if (!modeloId) { mostrarToast("Selecione um modelo para vincular."); return; }
-    const chave = fazendaModalAtual.toLowerCase();
-    const mapa = lerVinculosFazendaModelos();
-    const atual = Array.isArray(mapa[chave]) ? mapa[chave].map(String) : [];
-    if (!atual.includes(modeloId)) atual.push(modeloId);
-    mapa[chave] = atual;
-    salvarVinculosFazendaModelos(mapa);
+    const origem=obterTodosModelos().find(m=>String(m.id)===modeloId); if(!origem)return;
+    let custom=JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY)||"[]");
+    custom.push({...JSON.parse(JSON.stringify(origem)),id:"mod_custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),fazendaVinculada:fazendaModalAtual,padraoSistema:false});
+    localStorage.setItem(MODELOS_CUSTOM_KEY,JSON.stringify(custom));
     popularSelectVincularModeloFazenda();
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
     publicarAlteracaoChecklists();
-    mostrarToast("Modelo vinculado à unidade!");
+    mostrarToast("Cópia independente criada na unidade!");
   }
   function desvincularModeloFazenda(modeloId) {
     if (perfilLogado !== "gestor" || !fazendaModalAtual) return;
@@ -4880,6 +4899,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
           </div>
           <div class="action-group">
             <button type="button" class="btn-acao-detalhes btn-sm" onclick="visualizarModeloFazenda('${escapeAttrJs(m.id)}')" title="Ver" aria-label="Ver"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" class="btn-sm btn-secondary" onclick="abrirEditorModeloFazenda('${escapeAttrJs(m.id)}')" title="Editar checklist" aria-label="Editar checklist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button>
             <button type="button" class="btn-danger-outline btn-sm" onclick="desvincularModeloFazenda('${escapeAttrJs(m.id)}')" title="Desvincular" aria-label="Desvincular"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6M7 17l-2 2a4 4 0 0 1-5-5l4-4m13-3 2-2a4 4 0 0 1 5 5l-4 4M3 3l18 18"/></svg></button>
           </div>
         </div>
@@ -4941,7 +4961,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const inpNome = document.getElementById("editModeloNomeInput");
     const inpFaz = document.getElementById("editModeloFazendaInput");
     if (inpNome) inpNome.value = modelo.nome || "";
-    if (inpFaz) inpFaz.value = modelo.fazendaVinculada || fazendaModalAtual || "";
+    if (inpFaz) { inpFaz.value = fazendaModalAtual || modelo.fazendaVinculada || ""; inpFaz.readOnly=!!fazendaModalAtual; }
     renderizarPerguntasEdicaoModelo();
     document.getElementById("editorModeloFazendaBox")?.classList.remove("hidden");
   }
@@ -5007,10 +5027,12 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
       peso: Math.max(0, Math.min(100, Number(p.peso || 0)))
     }));
 
-    if (idxCustom >= 0) {
+    const compartilhado = !!fazendaModalAtual && (lerFazendasSalvas("").some(u=>u.toLowerCase()!==fazendaModalAtual.toLowerCase() && obterModelosDaFazenda(u).some(m=>String(m.id)===modeloEditandoId)));
+    if (idxCustom >= 0 && !compartilhado) {
       custom[idxCustom] = { ...custom[idxCustom], nome, fazendaVinculada, itens: itensLimpos };
     } else {
       const novoId = "mod_custom_" + Date.now();
+      if(idxCustom>=0 && compartilhado && String(custom[idxCustom].fazendaVinculada||"").toLowerCase()===fazendaModalAtual.toLowerCase()) custom[idxCustom].fazendaVinculada="";
       custom.push({ id: novoId, nome, fazendaVinculada, padraoSistema: false, itens: itensLimpos });
       const chave = (fazendaVinculada || fazendaModalAtual).toLowerCase();
       if (chave) {

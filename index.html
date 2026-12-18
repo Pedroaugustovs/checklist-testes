@@ -3399,7 +3399,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (estadoInicial?.pendente && perfilLogado === "gestor") return false;
     consultaConfigTecnicos = (async () => {
       try {
-        const r = await fetch(`${API_URL}?acao=listar_config_tecnicos&v=${Date.now()}`, {cache:"no-store"});
+        const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 20000);
+        let r; try { r = await fetch(`${API_URL}?acao=listar_config_tecnicos&v=${Date.now()}`, {cache:"no-store",signal:ctrl.signal}); } finally { clearTimeout(timer); }
         const j = await r.json();
         if (!r.ok || j.status !== "ok" || !j.config || typeof j.config !== "object" || Array.isArray(j.config)) return false;
         const atual = lerEstadoConfigTecnicos();
@@ -4471,7 +4472,13 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     }
   }
 
-  function iniciarSplashBoasVindas() {
+  let loginEmCurso = false, splashInicio = 0;
+  function pintarSplash(p) {
+    document.getElementById("splashBarra").style.width = `${p}%`;
+    document.getElementById("splashPercentual").textContent = `${p}%`;
+    atualizarVisualEtapasSplash(p, false);
+  }
+  function iniciarSplashBoasVindas(aguardando = false) {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = false;
     document.querySelector("#telaCarregamento .splash-card")?.classList.remove("modo-envio");
     document.getElementById("telaInicialLogin").classList.add("hidden");
@@ -4480,18 +4487,41 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     document.getElementById("splashNotaFinal").classList.add("hidden");
     document.getElementById("splashBotoesEnvio").classList.add("hidden");
     document.getElementById("splashStatusTexto").textContent = "";
-    document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Ola, ${obterNomeTecnicoConectado()}` : `Ola, ${gestorUsuarioAtivo}`;
-    let p = 10;
-    document.getElementById("splashBarra").style.width = `${p}%`;
-    document.getElementById("splashPercentual").textContent = `${p}%`;
-    atualizarVisualEtapasSplash(p, false);
+    document.getElementById("splashBoasVindas").textContent = aguardando ? "Validando acesso..." : perfilLogado === "tecnico" ? `Ola, ${obterNomeTecnicoConectado()}` : `Ola, ${gestorUsuarioAtivo}`;
+    splashInicio = Date.now();
+    pintarSplash(10);
     splashTimer = setInterval(() => {
-      p = Math.min(100, p + 45);
-      document.getElementById("splashBarra").style.width = `${p}%`;
-      document.getElementById("splashPercentual").textContent = `${p}%`;
-      atualizarVisualEtapasSplash(p, false);
-      if (p >= 100) { clearInterval(splashTimer); splashRetornoTimer = setTimeout(concluirCarregamentoAgora, 100); }
-    }, 100);
+      pintarSplash(Math.min(90, 10 + Math.floor((Date.now()-splashInicio)/340)*9));
+    }, 340);
+    if (!aguardando) finalizarSplashLogin();
+  }
+  async function finalizarSplashLogin() {
+    const inicio = splashInicio;
+    await new Promise(r => setTimeout(r, Math.max(0,3400-(Date.now()-inicio))));
+    if (!perfilLogado || splashInicio !== inicio) return;
+    clearInterval(splashTimer);
+    document.getElementById("splashBoasVindas").textContent = `Olá, ${perfilLogado === "tecnico" ? obterNomeTecnicoConectado() : gestorUsuarioAtivo}`;
+    pintarSplash(100);
+    await new Promise(r => setTimeout(r,650));
+    if (perfilLogado && splashInicio === inicio) concluirCarregamentoAgora();
+  }
+  function falhaSplashLogin(e) {
+    perfilLogado = "";
+    clearInterval(splashTimer); clearTimeout(splashRetornoTimer);
+    document.getElementById("telaCarregamento").classList.add("hidden");
+    document.getElementById("telaInicialLogin").classList.remove("hidden");
+    document.getElementById("appPrincipal").classList.add("hidden");
+    document.getElementById("btnTrocarConta").classList.add("hidden");
+    mostrarToast(e.message || "Falha ao entrar. Tente novamente.");
+  }
+  function prepararLoginVisual() {
+    document.activeElement?.blur();
+    iniciarSplashBoasVindas(true);
+    return new Promise(r => requestAnimationFrame(() => setTimeout(r,0)));
+  }
+  function prepararSessaoLogin() {
+    document.getElementById("btnTrocarConta").classList.remove("hidden");
+    document.getElementById("tabMonitoria").classList.toggle("hidden", perfilLogado !== "gestor");
   }
   function mostrarTelaEnvioVisita(f, q) {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = true;
@@ -4550,7 +4580,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const perfilInicial = perfilLogado;
     requestAnimationFrame(() => setTimeout(() => {
       if (perfilLogado === perfilInicial && estaOnline()) void sincronizarVisitasAutomaticamente().catch(console.warn);
-    }, 100));
+    }, 350));
   }
   function selecionarTipoLogin(t) {
     document.getElementById("cardEscolhaPerfil").classList.add("hidden");
@@ -4603,17 +4633,23 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (!log) { voltarEscolhaPerfil(); return; }
     iniciarSplashBoasVindas();
   }
-  async function fazerLoginTecnico(){if(window.tecLoginBusy)return;window.tecLoginBusy=true;const u=document.getElementById('loginTecnicoUsuario').value.trim(),s=document.getElementById('loginTecnicoSenha');try{const j=await api('tec_conta_login',{login:u,senha:s.value});const conta=j.conta;const idx=TECNICOS_AUTORIZADOS.findIndex(t=>t.usuario===conta.usuario);if(idx<0)TECNICOS_AUTORIZADOS.push(conta);else TECNICOS_AUTORIZADOS[idx]=conta;if(document.getElementById('lembrarTec').checked)localStorage.setItem('vv_login_lembrado',u);else localStorage.removeItem('vv_login_lembrado');s.value='';modeloAtivoId='';perfilLogado='tecnico';tecnicoUsuarioLogin=conta.usuario;tecnicoUsuarioAtivo=conta.nome;tecnicoFazendaFixa='';abaAtiva='inicio';await sincronizarConfigTecnicosDireto();atualizarTravaCampoTecnico();aplicarEstadoSessao();}catch(e){mostrarToast(e.message);}finally{window.tecLoginBusy=false;}}
+  async function fazerLoginTecnico(){if(loginEmCurso)return;loginEmCurso=true;const u=document.getElementById('loginTecnicoUsuario').value.trim(),s=document.getElementById('loginTecnicoSenha');try{await prepararLoginVisual();const j=await api('tec_conta_login',{login:u,senha:s.value});const conta=j.conta;const idx=TECNICOS_AUTORIZADOS.findIndex(t=>t.usuario===conta.usuario);if(idx<0)TECNICOS_AUTORIZADOS.push(conta);else TECNICOS_AUTORIZADOS[idx]=conta;if(document.getElementById('lembrarTec').checked)localStorage.setItem('vv_login_lembrado',u);else localStorage.removeItem('vv_login_lembrado');s.value='';modeloAtivoId='';perfilLogado='tecnico';tecnicoUsuarioLogin=conta.usuario;tecnicoUsuarioAtivo=conta.nome;tecnicoFazendaFixa='';abaAtiva='inicio';await sincronizarConfigTecnicosDireto();atualizarTravaCampoTecnico();prepararSessaoLogin();await finalizarSplashLogin();}catch(e){falhaSplashLogin(e);}finally{loginEmCurso=false;}}
   function obterGestorPorIdentificador(v) { const id = String(v || "").trim().toLowerCase(); return USUARIOS_AUTORIZADOS.find(u => u.usuario.toLowerCase() === id || u.emailAutorizado.toLowerCase() === id) || null; }
   async function fazerLoginGestor() {
-    const id = (document.getElementById("loginIdentificadorGestor").value || "").trim(), s = (document.getElementById("loginSenha").value || "").trim(), cod = (document.getElementById("loginTotp").value || "").trim();
-    const g = obterGestorPorIdentificador(id);
-    if (!g || s !== g.senha) { mostrarToast("Credenciais invalidas."); return; }
-    if (!await validarCodigoAuthenticator(cod, g.totpSecret)) { mostrarToast("Codigo Authenticator invalido."); return; }
-    perfilLogado = "gestor"; gestorUsuarioAtivo = g.usuario; abaAtiva = "inicio";
-    aplicarEstadoSessao();
+    if (loginEmCurso) return;
+    const id = document.getElementById("loginIdentificadorGestor").value.trim(), senha = document.getElementById("loginSenha").value.trim(), cod = document.getElementById("loginTotp").value.trim();
+    loginEmCurso = true;
+    try {
+      await prepararLoginVisual();
+      const g = obterGestorPorIdentificador(id);
+      if (!g || senha !== g.senha) throw Error("Credenciais invalidas.");
+      if (!await validarCodigoAuthenticator(cod,g.totpSecret)) throw Error("Codigo Authenticator invalido.");
+      perfilLogado = "gestor"; gestorUsuarioAtivo = g.usuario; abaAtiva = "inicio";
+      prepararSessaoLogin(); await finalizarSplashLogin();
+    } catch(e) { falhaSplashLogin(e); } finally { loginEmCurso = false; }
   }
   function sairGeral() {
+    if (loginEmCurso) return;
     agTecListaAberta = false;
     alternarFiltroAgTec(false);
     document.getElementById("badgeFiltroAgTec").classList.add("hidden");
@@ -6549,7 +6585,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
 
   let cicloSyncVisitasAtivo = false;
   async function sincronizarVisitasAutomaticamente() {
-    if (!perfilLogado || !estaOnline() || cicloSyncVisitasAtivo) return;
+    if (!perfilLogado || !estaOnline() || cicloSyncVisitasAtivo || loginEmCurso) return;
     cicloSyncVisitasAtivo = true;
     try {
       await publicarConfigTecnicosPendente();
@@ -6582,12 +6618,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     atualizarContadorChecklist();
     localStorage.removeItem(SESSAO_KEY);
     aplicarEstadoSessao();
-    if (estaOnline()) {
-      sincronizarConfigTecnicosDireto();
-      sincronizarFazendasGlobaisNuvem(true);
-      sincronizarAgendamentosNuvem(true);
-      carregarVisitasNuvem(true);
-    }
+
     setInterval(() => { if (!document.hidden) void sincronizarVisitasAutomaticamente().catch(console.warn); }, INTERVALO_AUTO_MS);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { void sincronizarVisitasAutomaticamente().catch(console.warn); if (perfilLogado === "gestor" && abaAtiva === "monitoria") void carregarMonitoria(); } });
   });
@@ -6779,11 +6810,11 @@ function abrirExcluirUnidadeDefinitiva(nome){
  document.body.append(modal);const input=modal.querySelector('input'),err=modal.querySelector('[role=alert]'),[cancel,ok]=modal.querySelectorAll('button');cancel.onclick=()=>modal.remove();input.focus();ok.onclick=async()=>{if(!input.value){err.textContent='Informe a chave.';return;}ok.disabled=cancel.disabled=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'excluir_unidade_permanente',nome,chave:input.value})});const d=await r.json();if(!d.ok)throw Error(d.mensagem||'Falha na exclusão');const m=lerFazendasExcluidas();m[nome.trim().toLowerCase()]=d.registro;salvarMapaFazendasExcluidas(m);salvarFazendasConsolidadasLocal(lerFazendasSalvas(''));atualizarSelectFazendas();atualizarDatalistFazendasModelo();renderizarFazendasGlobaisGestor();modal.remove();mostrarToast('Unidade excluída permanentemente.');}catch(e){err.textContent=e.message;ok.disabled=cancel.disabled=false;}};
 }
 </script><script>
-async function api(acao,d={}){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,...d})});const j=await r.json();if(j.status!=='ok')throw Error(j.mensagem||'Falha na API');return j;}
+async function api(acao,d={}){const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),25000);try{const r=await fetch(API_URL,{signal:ctrl.signal,method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,...d})});const j=await r.json();if(j.status!=='ok')throw Error(j.mensagem||'Falha na API');return j;}catch(e){if(e.name==='AbortError')throw Error('Servidor demorou a responder. Tente novamente.');throw e;}finally{clearTimeout(timer);}}
 async function carregarContasTecnicos(){const j=await api('tec_conta_catalogo');TECNICOS_AUTORIZADOS.splice(0,TECNICOS_AUTORIZADOS.length,...j.contas);return j.contas;}
 let contaRenderSeq=0;
 async function renderizarConfigTecnicosGestor(){const seq=++contaRenderSeq;try{await carregarContasTecnicos();if(seq!==contaRenderSeq||perfilLogado!=='gestor')return;renderizarConfigTecnicosGestorLegado();document.querySelectorAll('#listaConfigTecnicos .tec-config-card').forEach(card=>{const t=TECNICOS_AUTORIZADOS.find(x=>x.usuario===card.dataset.tec);const btn=card.querySelector('.tec-open');btn.onclick=()=>abrirContaTecnico(t.usuario);const sm=btn.querySelector('.tec-ident small');sm.firstChild.textContent='@'+t.login+' · '+(t.ativo?'Ativo':'Desativado')+' · ';card.querySelector('dialog').remove();});}catch(e){mostrarToast(e.message);}}
 async function abrirContaTecnico(id){if(perfilLogado!=='gestor')return;const t=TECNICOS_AUTORIZADOS.find(x=>x.usuario===id),c=lerConfigTecnicos()[id]||{};const dlg=document.createElement('dialog');dlg.className='tec-config-dialog';dlg.innerHTML=`<form style="padding:18px;display:grid;gap:12px"><div class="tec-modal-head"><h2>${t?'Editar técnico':'Novo técnico'}</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Fechar">×</button></div><label>Nome<input name="nome" required></label><label>Usuário<input name="login" required pattern="[A-Za-z0-9_]{3,40}"></label><label>${t?'Nova senha (deixe vazia para manter)':'Senha inicial'}<input name="senha" type="password" minlength="8" autocomplete="new-password" ${t?'':'required'}></label><label><input style="width:auto" type="checkbox" name="ativo"> Acesso ativo</label><label><input style="width:auto" type="checkbox" name="plano"> Permitir plano de ação</label><label><input style="width:auto" type="checkbox" name="encerrar"> Permitir encerrar visita não realizada</label><details><summary>Unidades vinculadas</summary><small>Nenhuma marcada = todas liberadas (padrão atual).</small><div class="conta-unidades"></div></details><label>Chave administrativa<input name="chave" type="password" required autocomplete="off"></label><div role="alert" style="color:#a22"></div><div class="tec-conta-actions"><button class="btn btn-primary" type="submit">Salvar técnico</button>${t?'<button type="button" class="tec-excluir-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg> Excluir técnico</button>':''}</div></form>`;document.body.append(dlg);const f=dlg.querySelector('form'),e=f.elements;e.nome.value=t?.nome||'';e.login.value=t?.login||'';e.ativo.checked=t?t.ativo:true;e.plano.checked=!!c.permitePlanoAcao;e.encerrar.checked=c.podeEncerrarNaoRealizada!==false;for(const u of lerFazendasSalvas('')){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.name='unidade';i.value=u;i.style.width='auto';i.checked=(c.fazendasPermitidas||[]).includes(u);l.style.display='block';l.append(i,document.createTextNode(' '+u));dlg.querySelector('.conta-unidades').append(l);}const close=dlg.querySelector('.btn-fechar-x-redondo');close.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();const del=dlg.querySelector('.tec-excluir-btn');if(del)del.onclick=()=>{const confirm=document.createElement('dialog');confirm.className='tec-config-dialog tec-excluir-dialog';confirm.innerHTML='<form style="padding:20px;display:grid;gap:12px"><h2>Excluir técnico</h2><p></p><label>Chave administrativa<input type="password" required autocomplete="off"></label><div role="alert" style="color:#a22"></div><div class="tec-conta-actions"><button type="button" class="btn btn-secondary">Cancelar</button><button type="submit" class="tec-excluir-btn">Excluir técnico</button></div></form>';document.body.append(confirm);confirm.querySelector('p').textContent='Excluir '+t.nome+'? O acesso será removido. Visitas e relatórios históricos serão preservados.';confirm.onclose=()=>confirm.remove();confirm.querySelector('[type=button]').onclick=()=>confirm.close();confirm.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const b=confirm.querySelector('[type=submit]');b.disabled=true;try{await api('tec_conta_excluir',{id:t.usuario,chave:confirm.querySelector('input').value});confirm.close();dlg.close();await renderizarConfigTecnicosGestor();mostrarToast('Técnico excluído.');}catch(err){confirm.querySelector('[role=alert]').textContent=err.message;b.disabled=false;}};confirm.showModal();};f.onsubmit=async ev=>{ev.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;try{const j=await api('tec_conta_salvar',{id:id||'',nome:e.nome.value,login:e.login.value,senha:e.senha.value,ativo:e.ativo.checked,plano:e.plano.checked,encerrar:e.encerrar.checked,unidades:Array.from(f.querySelectorAll('[name=unidade]:checked')).map(x=>x.value),chave:e.chave.value});localStorage.setItem(CONFIG_TECNICOS_KEY,JSON.stringify(j.config));dlg.close();await renderizarConfigTecnicosGestor();mostrarToast('Técnico salvo.');}catch(err){f.querySelector('[role=alert]').textContent=err.message;btn.disabled=false;}};dlg.showModal();}
-const lembradoTec=localStorage.getItem('vv_login_lembrado');if(lembradoTec){document.getElementById('loginTecnicoUsuario').value=lembradoTec;document.getElementById('lembrarTec').checked=true;}carregarContasTecnicos().catch(()=>{});
+const lembradoTec=localStorage.getItem('vv_login_lembrado');if(lembradoTec){document.getElementById('loginTecnicoUsuario').value=lembradoTec;document.getElementById('lembrarTec').checked=true;}
 </script><style>.tec-config-dialog .tec-modal-head .btn-fechar-x-redondo{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;line-height:1!important;border-radius:50%!important;flex:0 0 36px!important}.tec-config-dialog .btn-fechar-x-redondo svg{display:block;flex:none;margin:0}.tec-conta-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tec-excluir-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fbeae8;color:#a52d29;border:1px solid #e5b6b1;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}.tec-excluir-dialog{width:min(440px,calc(100% - 24px))}.tec-excluir-dialog::backdrop{background:#0008}</style></body>
 </html>

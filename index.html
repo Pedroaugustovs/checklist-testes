@@ -1123,13 +1123,13 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 @media(prefers-reduced-motion:reduce){#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after{animation:none!important;background:var(--mon-card-alert);}}
 </style>
 <style id="monitoria-alertas-pulsantes">
-#secMonitoria .mon-visit.mon-card-attention,#secMonitoria .mon-grid button.mon-alert-active[data-f="Atenção"]{--alert-low:#d95a5a;--alert-high:#ef4444;--alert-glow:#ef444455;--alert-speed:2.4s;}
-#secMonitoria .mon-visit.mon-card-urgent,#secMonitoria .mon-grid button.mon-alert-active[data-f="Urgentes"]{--alert-low:#b91c1c;--alert-high:#dc2626;--alert-glow:#dc262680;--alert-speed:1.5s;}
-#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after{inset:0;border:3px solid var(--alert-low);padding:0;background:none;-webkit-mask:none;mask:none;animation:monBorderPulse var(--alert-speed) ease-in-out infinite;}
-#secMonitoria .mon-grid button.mon-alert-active[data-f]{position:relative;border:2px solid var(--alert-low)!important;background:var(--surface-alt);animation:none;}
-#secMonitoria .mon-grid button.mon-alert-active[data-f]::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--alert-low);pointer-events:none;animation:monBorderPulse var(--alert-speed) ease-in-out infinite;}
-@keyframes monBorderPulse{0%,100%{border-color:var(--alert-low);box-shadow:inset 0 0 0 0 transparent;}50%{border-color:var(--alert-high);box-shadow:inset 0 0 12px 2px var(--alert-glow);}}
-@media(prefers-reduced-motion:reduce){#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after,#secMonitoria .mon-grid button.mon-alert-active[data-f]::after{animation:none!important;background:none!important;border-color:var(--alert-high);}}
+#secMonitoria .mon-visit.mon-card-attention,#secMonitoria .mon-grid button.mon-alert-active[data-f="Atenção"]{--alert-low:#d95a5a;--alert-high:#ef4444;--alert-speed:2.4s;}
+#secMonitoria .mon-visit.mon-card-urgent,#secMonitoria .mon-grid button.mon-alert-active[data-f="Urgentes"]{--alert-low:#b91c1c;--alert-high:#dc2626;--alert-speed:1.5s;}
+#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after{inset:0;border:3px solid var(--alert-low);border-left:0;border-top-left-radius:0;border-bottom-left-radius:0;padding:0;background:none;-webkit-mask:none;mask:none;animation:monThreeSidesPulse var(--alert-speed) ease-in-out infinite;}
+#secMonitoria .mon-grid button.mon-alert-active[data-f]{position:relative;border:2px solid transparent!important;background:linear-gradient(var(--surface-alt),var(--surface-alt)) padding-box,conic-gradient(from var(--mon-alert-angle),var(--alert-low),transparent 30%,transparent 55%,var(--alert-high) 85%,var(--alert-low)) border-box;animation:monAlertOrbit 2.6s linear infinite;}
+#secMonitoria .mon-grid button.mon-alert-active[data-f="Urgentes"]{animation-duration:1.5s;}
+@keyframes monThreeSidesPulse{0%,100%{border-color:var(--alert-low);opacity:.65;}50%{border-color:var(--alert-high);opacity:1;}}
+@media(prefers-reduced-motion:reduce){#secMonitoria .mon-visit.mon-card-attention::after,#secMonitoria .mon-visit.mon-card-urgent::after{animation:none!important;background:none!important;border-color:var(--alert-high);opacity:1;}#secMonitoria .mon-grid button.mon-alert-active[data-f]{animation:none!important;border-color:var(--alert-high)!important;}}
 </style>
 <style id="monitoria-cursor-tv">
 @media (hover:hover) and (pointer:fine){
@@ -4481,23 +4481,17 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     document.getElementById("splashBotoesEnvio").classList.add("hidden");
     document.getElementById("splashStatusTexto").textContent = "";
     document.getElementById("splashBoasVindas").textContent = perfilLogado === "tecnico" ? `Ola, ${obterNomeTecnicoConectado()}` : `Ola, ${gestorUsuarioAtivo}`;
-    if (estaOnline()) {
-      sincronizarConfigTecnicosDireto();
-      sincronizarFazendasGlobaisNuvem(true);
-      sincronizarAgendamentosNuvem(true);
-      if (perfilLogado === "tecnico") sincronizarRascunhosNuvem(true);
-    }
     let p = 10;
     document.getElementById("splashBarra").style.width = `${p}%`;
     document.getElementById("splashPercentual").textContent = `${p}%`;
     atualizarVisualEtapasSplash(p, false);
     splashTimer = setInterval(() => {
-      p = Math.min(100, p + 9);
+      p = Math.min(100, p + 45);
       document.getElementById("splashBarra").style.width = `${p}%`;
       document.getElementById("splashPercentual").textContent = `${p}%`;
       atualizarVisualEtapasSplash(p, false);
-      if (p >= 100) { clearInterval(splashTimer); splashRetornoTimer = setTimeout(concluirCarregamentoAgora, 650); }
-    }, 340);
+      if (p >= 100) { clearInterval(splashTimer); splashRetornoTimer = setTimeout(concluirCarregamentoAgora, 100); }
+    }, 100);
   }
   function mostrarTelaEnvioVisita(f, q) {
     clearInterval(splashTimer); clearTimeout(splashRetornoTimer); telaEnvioTravada = true;
@@ -4553,6 +4547,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       atualizarBadgeAgendamentosTecnico();
       mudarAba("inicio");
     }
+    const perfilInicial = perfilLogado;
+    requestAnimationFrame(() => setTimeout(() => {
+      if (perfilLogado === perfilInicial && estaOnline()) void sincronizarVisitasAutomaticamente().catch(console.warn);
+    }, 100));
   }
   function selecionarTipoLogin(t) {
     document.getElementById("cardEscolhaPerfil").classList.add("hidden");
@@ -4605,7 +4603,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (!log) { voltarEscolhaPerfil(); return; }
     iniciarSplashBoasVindas();
   }
-  async function fazerLoginTecnico(){if(window.tecLoginBusy)return;window.tecLoginBusy=true;const u=document.getElementById('loginTecnicoUsuario').value.trim(),s=document.getElementById('loginTecnicoSenha');try{const j=await api('tec_conta_login',{login:u,senha:s.value});await carregarContasTecnicos();const conta=j.conta;if(document.getElementById('lembrarTec').checked)localStorage.setItem('vv_login_lembrado',u);else localStorage.removeItem('vv_login_lembrado');s.value='';modeloAtivoId='';perfilLogado='tecnico';tecnicoUsuarioLogin=conta.usuario;tecnicoUsuarioAtivo=conta.nome;tecnicoFazendaFixa='';abaAtiva='inicio';await sincronizarConfigTecnicosDireto();atualizarTravaCampoTecnico();aplicarEstadoSessao();}catch(e){mostrarToast(e.message);}finally{window.tecLoginBusy=false;}}
+  async function fazerLoginTecnico(){if(window.tecLoginBusy)return;window.tecLoginBusy=true;const u=document.getElementById('loginTecnicoUsuario').value.trim(),s=document.getElementById('loginTecnicoSenha');try{const j=await api('tec_conta_login',{login:u,senha:s.value});const conta=j.conta;const idx=TECNICOS_AUTORIZADOS.findIndex(t=>t.usuario===conta.usuario);if(idx<0)TECNICOS_AUTORIZADOS.push(conta);else TECNICOS_AUTORIZADOS[idx]=conta;if(document.getElementById('lembrarTec').checked)localStorage.setItem('vv_login_lembrado',u);else localStorage.removeItem('vv_login_lembrado');s.value='';modeloAtivoId='';perfilLogado='tecnico';tecnicoUsuarioLogin=conta.usuario;tecnicoUsuarioAtivo=conta.nome;tecnicoFazendaFixa='';abaAtiva='inicio';await sincronizarConfigTecnicosDireto();atualizarTravaCampoTecnico();aplicarEstadoSessao();}catch(e){mostrarToast(e.message);}finally{window.tecLoginBusy=false;}}
   function obterGestorPorIdentificador(v) { const id = String(v || "").trim().toLowerCase(); return USUARIOS_AUTORIZADOS.find(u => u.usuario.toLowerCase() === id || u.emailAutorizado.toLowerCase() === id) || null; }
   async function fazerLoginGestor() {
     const id = (document.getElementById("loginIdentificadorGestor").value || "").trim(), s = (document.getElementById("loginSenha").value || "").trim(), cod = (document.getElementById("loginTotp").value || "").trim();

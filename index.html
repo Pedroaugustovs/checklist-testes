@@ -6323,7 +6323,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     renderizarVisaoAcompanhamento();
     if (abaAtiva === "planos_gestor") renderizarPlanosAcaoGestor();
   }
-  function pedirConfirmacaoConclusao(id, f) { const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id)); if(v && (rvTemRascunho(v)||!rvPronta(v))){abrirModalVisita(id);mostrarToast("Valide e salve todas as perguntas antes de concluir.");return;}  pendenciaConclusao = { id, fazenda: f }; document.getElementById("observacaoConclusaoGestor").value = ""; document.getElementById("textoConfirmarConclusao").textContent = `Deseja concluir a visita de "${f}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); }
+  async function pedirConfirmacaoConclusao(id, f) { if(!await rvAntesFinalizar(id))return; const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id)); if(v && (rvTemRascunho(v)||!rvPronta(v))){abrirModalVisita(id);mostrarToast("Valide e salve todas as perguntas antes de concluir.");return;}  pendenciaConclusao = { id, fazenda: f }; document.getElementById("observacaoConclusaoGestor").value = ""; document.getElementById("textoConfirmarConclusao").textContent = `Deseja concluir a visita de "${f}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); }
   function cancelarConfirmacaoConclusao() { pendenciaConclusao = null; document.getElementById("modalConfirmarConclusao").classList.add("hidden"); }
   async function confirmarConclusaoDefinitiva() {
     if (!pendenciaConclusao) return;
@@ -6332,13 +6332,14 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     cancelarConfirmacaoConclusao();
     const agora = formatarDataHoraCurta(new Date().toISOString()), a = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: observacaoGestor ? "Visita aprovada e encerrada. Observações do gestor: " + observacaoGestor : "Visita aprovada e encerrada." }]);
+    try { await api("atualizar_status", {id,id_visita:id,status:"Concluido",data_conclusao: agora,historico_etapas:h}); } catch(e) { mostrarToast(e.message); return; }
     if (a) { a.status = "Concluido"; a.data_conclusao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
     atualizarFaseMonitoria(id,"Concluido");
     renderizarTabela();
     mostrarToast("Visita concluida!");
     publicarSyncVisitaGlobal(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
-    await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Concluido", data_conclusao: agora, historico_etapas: h });
+
   }
   async function confirmarCorrecao(id, motivoOpcional) { const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id)); if(v && (rvTemRascunho(v)||!rvCorrecoes(v))){abrirModalVisita(id);mostrarToast("Salve a validação individual e indique as correções.");return;} motivoOpcional=rvCorrecoes(v);
     const m = String(motivoOpcional ?? document.getElementById(`motivoCorr_${id}`)?.value ?? "").trim();
@@ -6346,13 +6347,14 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     correcaoAbertaId = null;
     const agora = formatarDataHoraCurta(new Date().toISOString()), a = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: m }]);
+    try { await api("atualizar_status", {id,id_visita:id,status:"Em Correcao",motivo_correcao: m, data_correcao: agora,historico_etapas:h}); } catch(e) { mostrarToast(e.message); return; }
     if (a) { a.status = "Em Correcao"; a.motivo_correcao = m; a.data_correcao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
     atualizarFaseMonitoria(id,"Em Correcao");
     renderizarTabela();
     mostrarToast("Devolvida para correcao!");
     publicarSyncVisitaGlobal(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
-    await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
+
   }
   function renderizarPlanosAcaoGestor() {
     const tb = document.getElementById("tabelaPlanosGestor"), bd = document.getElementById("badgeQtdPlanosGestor");
@@ -6479,7 +6481,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   function rvClear(id){const k=rvKey(id);rvMem.delete(k);try{localStorage.removeItem(k);}catch(e){}}
   let rvStatusTimer;
   function rvStatus(t){const el=document.getElementById('rvDraftStatus');if(!el)return;clearTimeout(rvStatusTimer);el.textContent=t==='Rascunho salvo neste dispositivo'?'Rascunho salvo':t; if(!t.includes('memória'))rvStatusTimer=setTimeout(()=>{if(document.getElementById('rvDraftStatus')===el)el.textContent='';},10000);}
-  function rvPersist(){rvAtualizaTudo();if(!rvEditando())return;const id=modalDetalhesVisitaId,v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v||v.status!=='Pendente')return;const k=rvKey(id),d={base:rvOpenBase,revisoes:JSON.parse(JSON.stringify(rvDraft))};rvMem.set(k,d);try{localStorage.setItem(k,JSON.stringify(d));rvStatus('Rascunho salvo neste dispositivo');}catch(e){rvStatus('Rascunho em memória — salve antes de sair');}}
+  function rvPersist(){document.querySelectorAll("[id^=rv_saved_]").forEach(e=>e.textContent="");rvAtualizaTudo();if(!rvEditando())return;const id=modalDetalhesVisitaId,v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v||v.status!=='Pendente')return;const k=rvKey(id),d={base:rvOpenBase,revisoes:JSON.parse(JSON.stringify(rvDraft))};rvMem.set(k,d);try{localStorage.setItem(k,JSON.stringify(d));rvStatus('Rascunho salvo neste dispositivo');}catch(e){rvStatus('Rascunho em memória — salve antes de sair');}}
   let rvOpenBase='';
   function rvTemRascunho(v){const d=rvRead(v.id_visita||v.id);return !!d&&d.base===rvBase(v);}
 
@@ -6489,13 +6491,37 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   function rvPronta(v){const a=rvItens(v);return a.length>0&&a.every(r=>r.revisao?.estado==="ok");}
   function rvCorrecoes(v){const a=rvItens(v);return a.length&&a.every(r=>r.revisao?.estado==="ok"||(r.revisao?.estado==="fix"&&String(r.revisao.motivo||"").trim()))&&a.some(r=>r.revisao.estado==="fix")?a.map((r,i)=>r.revisao.estado==="fix"?`${i+1}. ${r.pergunta}: ${r.revisao.motivo}`:"").filter(Boolean).join("\n"):"";}
   const rvSugestoes=["Corrigir resposta para Conforme.","Corrigir resposta para Não Conforme.","Corrigir resposta para N/A.","Complementar o comentário.","Anexar evidência fotográfica.","Revisar o plano de ação."];
-  function revisaoHtml(r,i,edit){const x=edit?(rvDraft[i]||{}):(r.revisao||{});return `<div class="rv-item rv-${x.estado||"pending"}" ${edit?`id="rv_${i}"`:""}><small style="color:${x.estado==="ok"?"#28664e":x.estado==="fix"?"#b56b25":"#777"}">${x.estado==="ok"?"✓ Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}</small>${edit?`<div class="rv-toolbar"><button type="button" title="${x.estado==="ok"?"Desmarcar aprovação":"Aprovar"}" aria-label="Aprovar" aria-pressed="${x.estado==="ok"}" onclick="rvMarcar(${i},'ok')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" title="Corrigir" aria-label="Corrigir" aria-expanded="${x.estado==="fix"}" onclick="rvMarcar(${i},'fix')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button></div>${x.estado==="fix"?`<label for="rv_motivo_${i}">Motivo obrigatório</label><select aria-label="Sugestões de correção" class="rv-sugestao" onchange="rvSugestao(${i},this)"><option value="">Selecionar motivo pronto...</option>${rvSugestoes.map((t,j)=>`<option value="${j}">${escapeHtml(t)}</option>`).join("")}</select><textarea id="rv_motivo_${i}" placeholder="Motivo obrigatório" oninput="rvDraft[${i}].motivo=this.value;rvPersist()">${escapeHtml(x.motivo||"")}</textarea>`:""}`:x.motivo?`<p>${escapeHtml(x.motivo)}</p>`:""}</div>`;}
+  function revisaoHtml(r,i,edit){const x=edit?(rvDraft[i]||{}):(r.revisao||{});return `<div class="rv-item rv-${x.estado||"pending"}" ${edit?`id="rv_${i}"`:""}><small style="color:${x.estado==="ok"?"#28664e":x.estado==="fix"?"#b56b25":"#777"}">${x.estado==="ok"?"✓ Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}</small>${edit?`<div class="rv-toolbar"><button type="button" title="${x.estado==="ok"?"Desmarcar aprovação":"Aprovar"}" aria-label="Aprovar" aria-pressed="${x.estado==="ok"}" onclick="rvMarcar(${i},'ok')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" title="Corrigir" aria-label="Corrigir" aria-expanded="${x.estado==="fix"}" onclick="rvMarcar(${i},'fix')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button><button type="button" title="Salvar item" aria-label="Salvar item" onclick="rvSalvarItem(${i})">&#128190;</button><small id="rv_saved_${i}" aria-live="polite"></small></div>${x.estado==="fix"?`<label for="rv_motivo_${i}">Motivo obrigatório</label><select aria-label="Sugestões de correção" class="rv-sugestao" onchange="rvSugestao(${i},this)"><option value="">Selecionar motivo pronto...</option>${rvSugestoes.map((t,j)=>`<option value="${j}">${escapeHtml(t)}</option>`).join("")}</select><textarea id="rv_motivo_${i}" placeholder="Motivo obrigatório" oninput="rvDraft[${i}].motivo=this.value;rvPersist()">${escapeHtml(x.motivo||"")}</textarea>`:""}`:x.motivo?`<p>${escapeHtml(x.motivo)}</p>`:""}</div>`;}
   function rvSugestao(i,select){if(select.value==="")return;const t=rvSugestoes[Number(select.value)];if(!t)return;const el=document.getElementById("rv_motivo_"+i);if(!el)return;const atual=el.value.trim();if(!atual.includes(t))el.value=atual?atual+"\n"+t:t;rvDraft[i].motivo=el.value;select.value="";rvPersist();el.focus();}
   function rvMarcar(i,estado){const anterior=rvDraft[i]||{};if((estado==="ok"||estado==="fix")&&anterior.estado===estado){rvDraft[i]={estado:"pending",motivo:""};}else{rvDraft[i]={...anterior,estado,motivo:estado==="ok"?"":anterior.motivo||""};}const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);rvPersist();}
   function rvAtualizaTudo(){const b=document.getElementById("rvTudo");if(b){const ok=rvDraft.length>0&&rvDraft.every(r=>r.estado==="ok");b.textContent=ok?"✓ Desmarcar tudo":"✓ Aprovar tudo";b.setAttribute("aria-pressed",String(ok));}}
   function rvTodas(){const estado=rvDraft.every(r=>r.estado==="ok")?"pending":"ok";rvDraft=rvDraft.map(()=>({estado,motivo:""}));rvDraft.forEach((_,i)=>{const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);});rvPersist();rvAtualizaTudo();}
   let rvBusy=false;
   async function rvSalvar(){if(rvBusy||perfilLogado!=="gestor")return;const id=modalDetalhesVisitaId;const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v)return;if(rvBase(v)!==rvOpenBase){mostrarToast("Visita alterada. Reabra os detalhes.");return;}if(rvDraft.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe os motivos de correção.");return;}if(!rvGestorToken){mostrarToast("Sessão expirada. Entre novamente.");return;}const dlg=document.getElementById("rvSaveDialog");if(dlg.open)return;document.getElementById("rvSaveApproved").textContent=rvDraft.filter(r=>r.estado==="ok").length;document.getElementById("rvSaveFix").textContent=rvDraft.filter(r=>r.estado==="fix").length;dlg.returnValue="cancel";dlg.showModal();const confirmado=await new Promise(resolve=>dlg.addEventListener("close",()=>resolve(dlg.returnValue==="save"),{once:true}));if(!confirmado||modalDetalhesVisitaId!==id||rvBase(v)!==rvOpenBase)return;rvBusy=true;const snapshot=JSON.stringify(rvDraft);try{const result=await api("validar_perguntas",{id,token:rvGestorToken,revisoes:JSON.parse(snapshot),base:rvPerguntas(v).map(r=>[r.pergunta,r.status,r.nota||""])});v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;if(modalDetalhesVisitaId===id&&JSON.stringify(rvDraft)!==snapshot){rvOpenBase=rvBase(v);rvPersist();}else{rvClear(id);if(modalDetalhesVisitaId===id)abrirModalVisita(id);}mostrarToast("Validação salva.");}catch(e){mostrarToast(e.message);}finally{rvBusy=false;}}
+  async function rvSalvarItem(i){return rvGravarDireto(i);}
+  async function rvGravarDireto(i=null){
+    if(rvBusy||perfilLogado!=="gestor"||!rvGestorToken)return false;
+    const id=modalDetalhesVisitaId,v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));
+    if(!v||rvBase(v)!==rvOpenBase){mostrarToast("Visita alterada. Reabra os detalhes.");return false;}
+    const snapshot=JSON.parse(JSON.stringify(rvDraft));
+    const payload=i===null?snapshot:rvItens(v).map((r,j)=>j===i?snapshot[j]:({estado:r.revisao?.estado||"pending",motivo:r.revisao?.motivo||""}));
+    if(payload.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe o motivo de correção.");return false;}
+    rvBusy=true;
+    try{const result=await api("validar_perguntas",{id,token:rvGestorToken,revisoes:payload,base:rvPerguntas(v).map(r=>[r.pergunta,r.status,r.nota||""])});
+      v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;rvOpenBase=rvBase(v);
+      const norm=a=>JSON.stringify(a.map(r=>[r.estado||"pending",r.estado==="fix"?String(r.motivo||"").trim():""]));
+      if(norm(rvDraft)===norm(rvItens(v).map(r=>r.revisao||{})))rvClear(id);else rvPersist();
+      if(i!==null){const el=document.getElementById("rv_saved_"+i);if(el)el.textContent="Salvo";}
+      return true;
+    }catch(e){mostrarToast(e.message);return false;}finally{rvBusy=false;}
+  }
+  async function rvAntesFinalizar(id){
+    if(rvBusy)return false;
+    const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v)return false;
+    if(!rvTemRascunho(v))return true;
+    if(String(modalDetalhesVisitaId)!==String(id))abrirModalVisita(id);
+    return await rvGravarDireto();
+  }
   function abrirModalVisita(id) {
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v) return;
@@ -6558,19 +6584,18 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     document.getElementById("modalVerVisita").classList.toggle("dv-history-open", abrir);
   }
   function fecharModalVisita() { if(rvBusy)return; alternarHistoricoDetalhes(false); modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
-  function abrirCorrecaoDosDetalhes() {
+  async function abrirCorrecaoDosDetalhes() {
     if (perfilLogado !== "gestor" || !modalDetalhesVisitaId) return;
     const id = modalDetalhesVisitaId;
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v || (v.status || "Pendente") !== "Pendente" || visitaFoiExcluida(id)) { mostrarToast("Esta visita não está pendente."); return; }
-    const motivo=rvTemRascunho(v)?null:rvCorrecoes(v); if(!motivo){mostrarToast("Salve todas as marcações e os motivos de correção.");return;} if(confirm("Enviar as correções ao técnico?")){fecharModalVisita();void confirmarCorrecao(id,motivo);}
+    if(!await rvAntesFinalizar(id))return; const motivo=rvTemRascunho(v)?null:rvCorrecoes(v); if(!motivo){mostrarToast("Salve todas as marcações e os motivos de correção.");return;} if(confirm("Enviar as correções ao técnico?")){fecharModalVisita();void confirmarCorrecao(id,motivo);}
   }
   function concluirVisitaDosDetalhes() {
     if (perfilLogado !== "gestor" || !modalDetalhesVisitaId) return;
     const id = modalDetalhesVisitaId;
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v || (v.status || "Pendente") !== "Pendente" || visitaFoiExcluida(id)) { mostrarToast("Esta visita não está pendente."); return; }
-    fecharModalVisita();
     pedirConfirmacaoConclusao(id, v.fazenda || "");
   }
   function abrirEdicaoGestorDoModal() { if (!modalDetalhesVisitaId) return; const id = modalDetalhesVisitaId; fecharModalVisita(); abrirModalEdicaoUnificada(id, "gestor"); }

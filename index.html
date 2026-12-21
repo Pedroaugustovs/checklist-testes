@@ -1161,7 +1161,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #secMonitoria .mon-head .mon-tv-controls,#secMonitoria.mon-tv .mon-head .mon-tv-controls{position:absolute;top:50%;bottom:auto;right:10px;transform:translateY(-50%);margin:0;padding:0;display:flex;align-items:center;justify-content:center}
 #secMonitoria .mon-head #monTVBtn{margin:0;vertical-align:middle}
 </style>
-</head>
+<style id="monitoria-compact-filter">#secMonitoria .mon-update-row{justify-content:flex-start;gap:6px;align-items:center}#secMonitoria #monFilterToggle{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center}#secMonitoria #monFilterToggle svg{width:13px;height:13px}</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -5471,6 +5471,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   }
   function mudarAba(aba) {
     if (perfilLogado !== "gestor" && (aba === "configuracoes" || aba === "clientes" || aba === "monitoria" || aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais" || aba === "agendamentos_gestor")) aba = "inicio";
+    if (aba === "monitoria" && abaAtiva !== "monitoria") monCollapsed.clear();
     abaAtiva = aba;
     salvarSessaoAtual();
     const mapa = {
@@ -6899,15 +6900,15 @@ function renderMonitoria(){
  const groups=new Map();visible.forEach(r=>{const k=String(r.unidade||'Sem unidade');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)});
  const active=ids.filter(id=>document.getElementById(id).value).length+Number(f!=='Todas')+Number(!!q);
  const toggle=document.getElementById('monFilterToggle');toggle.title=active?`Filtros (${active} ativos)`:'Abrir filtros';toggle.setAttribute('aria-label',toggle.title);toggle.classList.toggle('mon-filter-active',active>0);
- root.innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button type="button" class="mon-stat" aria-pressed="${f===t}" data-f="${t}" style="--stage:${cores[t]}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><i></i>${t} <strong>${base.filter(r=>match(r,t)).length}</strong></button>`).join('')+'</div>'+`<div class="mon-list-head"><span>${groups.size} unidades · ${visible.length} visitas</span><button id="monToggleAll" type="button" class="btn-secondary btn-sm mon-icon-action" aria-label="Expandir todas" title="Expandir todas" onclick="monToggleAllUnits()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6 6-6 M6 12l6 6 6-6"/></svg></button></div><div class="mon-cards mon-lines">`+[...groups].map(([name,rs])=>`<details class="mon-unit" data-unit="${escapeHtml(name)}" ${monExpanded.has(name)?'open':''}><summary><strong>${escapeHtml(name)}</strong><span>${rs.length} visitas</span><span class="mon-dots">${Object.keys(cores).filter(t=>rs.some(r=>match(r,t))).map(t=>`<span title="${t}" style="--stage:${cores[t]}"><i></i>${rs.filter(r=>match(r,t)).length}</span>`).join('')}</span></summary><div class="mon-rows"><div class="mon-row mon-column-head"><span>Checklist</span><span>Técnico</span><span>Etapa atual</span><span>Tempo útil</span></div>${rs.map(r=>`<div class="mon-row mon-visit" role="button" tabindex="0" data-visita="${escapeHtml(String(r.id||''))}" title="Abrir detalhes da visita" aria-label="Abrir detalhes da visita"><span>${escapeHtml(r.modelo||'—')}</span><span>${escapeHtml(r.tecnico||'—')}</span><span class="mon-stage" style="--stage:${cores[r.fase]}"><i></i>${r.fase}</span><strong style="color:${r.urg?cores.Urgentes:r.atencao?cores['Atenção']:'var(--text-soft)'}">${r.h<1?Math.floor(r.h*60)+' min':Math.floor(r.h)+' h'}${r.urg?' · Urgente':r.atencao?' · Atenção':''}</strong></div>`).join('')}</div></details>`).join('')+(visible.length?'':'<p class="mon-empty">Nenhuma visita neste filtro.</p>')+'</div>';
- root.querySelectorAll('.mon-unit').forEach(el=>el.addEventListener('toggle',()=>{if(el.open)monExpanded.add(el.dataset.unit);else monExpanded.delete(el.dataset.unit);monUpdateToggle()}));
+ root.innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button type="button" class="mon-stat" aria-pressed="${f===t}" data-f="${t}" style="--stage:${cores[t]}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><i></i>${t} <strong>${base.filter(r=>match(r,t)).length}</strong></button>`).join('')+'</div>'+`<div class="mon-list-head"><span>${groups.size} unidades · ${visible.length} visitas</span><button id="monToggleAll" type="button" class="btn-secondary btn-sm mon-icon-action" aria-label="Expandir todas" title="Expandir todas" onclick="monToggleAllUnits()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6 6-6 M6 12l6 6 6-6"/></svg></button></div><div class="mon-cards mon-lines">`+[...groups].map(([name,rs])=>`<details class="mon-unit" data-unit="${escapeHtml(name)}" ${!monCollapsed.has(name)?'open':''}><summary><strong>${escapeHtml(name)}</strong><span>${rs.length} visitas</span><span class="mon-dots">${Object.keys(cores).filter(t=>rs.some(r=>match(r,t))).map(t=>`<span title="${t}" style="--stage:${cores[t]}"><i></i>${rs.filter(r=>match(r,t)).length}</span>`).join('')}</span></summary><div class="mon-rows"><div class="mon-row mon-column-head"><span>Checklist</span><span>Técnico</span><span>Etapa atual</span><span>Tempo útil</span></div>${rs.map(r=>`<div class="mon-row mon-visit" role="button" tabindex="0" data-visita="${escapeHtml(String(r.id||''))}" title="Abrir detalhes da visita" aria-label="Abrir detalhes da visita"><span>${escapeHtml(r.modelo||'—')}</span><span>${escapeHtml(r.tecnico||'—')}</span><span class="mon-stage" style="--stage:${cores[r.fase]}"><i></i>${r.fase}</span><strong style="color:${r.urg?cores.Urgentes:r.atencao?cores['Atenção']:'var(--text-soft)'}">${r.h<1?Math.floor(r.h*60)+' min':Math.floor(r.h)+' h'}${r.urg?' · Urgente':r.atencao?' · Atenção':''}</strong></div>`).join('')}</div></details>`).join('')+(visible.length?'':'<p class="mon-empty">Nenhuma visita neste filtro.</p>')+'</div>';
+ root.querySelectorAll('.mon-unit').forEach(el=>el.addEventListener('toggle',()=>{if(!el.isConnected)return;if(el.open)monCollapsed.delete(el.dataset.unit);else monCollapsed.add(el.dataset.unit);monUpdateToggle()}));
  monUpdateToggle();
  root.querySelector('.mon-cards').scrollTop=scroll;
  monPrefs=Object.fromEntries([...ids,'monFiltro','monBusca'].map(id=>[id,document.getElementById(id).value]));try{localStorage.setItem('vvMonitoriaFiltros',JSON.stringify(monPrefs))}catch(e){}
 }
-var monExpanded=new Set(),monPrefs={};try{monPrefs=JSON.parse(localStorage.getItem('vvMonitoriaFiltros')||'{}')||{}}catch(e){}
+var monCollapsed=new Set(),monPrefs={};try{monPrefs=JSON.parse(localStorage.getItem('vvMonitoriaFiltros')||'{}')||{}}catch(e){}
 for(const id of ['monFiltro','monBusca'])if(monPrefs[id])document.getElementById(id).value=monPrefs[id];
-function monExpandAll(open){document.querySelectorAll('#monLista .mon-unit').forEach(el=>{el.open=open;if(open)monExpanded.add(el.dataset.unit);else monExpanded.delete(el.dataset.unit)})}
+function monExpandAll(open){document.querySelectorAll('#monLista .mon-unit').forEach(el=>{el.open=open;if(open)monCollapsed.delete(el.dataset.unit);else monCollapsed.add(el.dataset.unit)})}
 function monUpdateToggle(){const b=document.getElementById('monToggleAll');if(!b)return;const units=[...document.querySelectorAll('#monLista .mon-unit')],all=units.length>0&&units.every(el=>el.open);b.disabled=!units.length;b.title=all?'Recolher todas':'Expandir todas';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(all));b.querySelector('path').setAttribute('d',all?'m6 12 6-6 6 6 M6 18l6-6 6 6':'m6 6 6 6 6-6 M6 12l6 6 6-6');}
 function monToggleAllUnits(){const units=[...document.querySelectorAll('#monLista .mon-unit')];monExpandAll(!units.every(el=>el.open));monUpdateToggle();}
 function monClear(){monPrefs={};for(const id of ['monUnidade','monModelo','monTecnico','monBusca'])document.getElementById(id).value='';document.getElementById('monFiltro').value='Todas';renderMonitoria()}
@@ -7105,4 +7106,16 @@ async function vvUpload(i,e,f){if(!f.size){mostrarToast('Arquivo vazio. Grave no
 #secMonitoria .mon-row.mon-visit:hover>span:first-child,#secMonitoria .mon-row.mon-visit:focus-visible>span:first-child{color:#24563e;text-decoration:underline;text-underline-offset:3px}
 #secMonitoria .mon-column-head{padding-right:30px}
 @media(prefers-reduced-motion:reduce){#secMonitoria .mon-row.mon-visit{transition:none}}
+</style>
+
+<style id="vv-monitoria-hover-fullscreen">
+#secMonitoria .mon-head .mon-tv-controls{transition:opacity .18s ease}
+@media (hover:hover) and (pointer:fine){
+#secMonitoria .mon-head .mon-tv-controls{opacity:0!important;pointer-events:none!important}
+#secMonitoria .mon-head:hover .mon-tv-controls,#secMonitoria .mon-head .mon-tv-controls:focus-within{opacity:1!important;pointer-events:auto!important}
+#secMonitoria.mon-tv .mon-head:hover,#secMonitoria.mon-tv .mon-head:hover *{cursor:auto!important}
+#secMonitoria.mon-tv .mon-head:hover #monTVBtn,#secMonitoria.mon-tv .mon-head:hover #monTVBtn *{cursor:pointer!important}
+}
+@media (hover:none), (pointer:coarse){#secMonitoria .mon-head .mon-tv-controls{opacity:1!important;pointer-events:auto!important}}
+@media (prefers-reduced-motion:reduce){#secMonitoria .mon-head .mon-tv-controls{transition:none}}
 </style>

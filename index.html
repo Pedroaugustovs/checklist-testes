@@ -1161,7 +1161,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #secMonitoria .mon-head .mon-tv-controls,#secMonitoria.mon-tv .mon-head .mon-tv-controls{position:absolute;top:50%;bottom:auto;right:10px;transform:translateY(-50%);margin:0;padding:0;display:flex;align-items:center;justify-content:center}
 #secMonitoria .mon-head #monTVBtn{margin:0;vertical-align:middle}
 </style>
-<style id="monitoria-compact-filter">#secMonitoria .mon-update-row{justify-content:flex-start;gap:6px;align-items:center}#secMonitoria #monFilterToggle{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center}#secMonitoria #monFilterToggle svg{width:13px;height:13px}</style></head>
+<style id="monitoria-compact-filter">#secMonitoria .mon-update-row{justify-content:flex-start;gap:6px;align-items:center}#secMonitoria #monFilterToggle{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center}#secMonitoria #monFilterToggle svg{width:13px;height:13px}</style><style>.vv-question-media{display:flex;flex-wrap:wrap;gap:10px}.vv-question-media figure{margin:4px 0;width:150px;max-width:100%}.vv-question-media img{width:100%;height:110px;object-fit:contain;background:#f1f4f1;border-radius:8px;border:1px solid #dce5df}.vv-question-media img[hidden]{display:none}.vv-question-media figcaption{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}.vv-question-media a:hover img{outline:2px solid #34765a}</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -3800,11 +3800,11 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       img.onload = () => {
         clearTimeout(timer);
         try {
-          const r = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+          const r = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
           const c = document.createElement("canvas");
           c.width = Math.max(1, Math.round(img.naturalWidth*r)); c.height = Math.max(1, Math.round(img.naturalHeight*r));
           const ctx = c.getContext("2d"); ctx.fillStyle = "white"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
-          const dataUrl = c.toDataURL("image/jpeg",0.86);
+          const dataUrl = c.toDataURL("image/jpeg",0.95);
           resolve({dataUrl,width:c.width,height:c.height});
           c.width=c.height=1;
         } catch(e) { resolve(null); }
@@ -3841,6 +3841,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis
       .filter(r => r && String(r.pergunta || "").trim() && !String(r.pergunta || "").trim().startsWith("__"));
     const imagens = extrairImagensVisita(visita);
+    listaResp.forEach((r,i)=>(r.midias||[]).filter(vvIsPhoto).forEach(m=>{const src=converterLinkImagemParaExibicao(m.url);if(!imagens.some(x=>x.src===src))imagens.push({src,original:m.url,pergunta:r.pergunta,perguntaIdx:i,legenda:m.legenda||m.caption||"",baseRotulo:m.nome});}));
     const assUrl = obterAssinaturaVisita(visita);
 
     const verde = [38, 143, 94];
@@ -3903,7 +3904,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(40,40,40);
           if(q.length)doc.text(q,x+2,y+3);
           doc.setFillColor(230,230,230);doc.roundedRect(x,top,cw,ih,1.5,1.5,"F");
-          if(!png?.dataUrl || !png.width || !png.height){doc.text("Imagem indisponível",x+3,top+10);extras.push([i+j+1,im.legenda]);return;}
+          if(!png?.dataUrl || !png.width || !png.height){doc.text("Imagem indisponível",x+3,top+10);extras.push([i+j+1,[im.legenda,im.original].filter(Boolean).join(" — ")]);return;}
           const r=Math.min(cw/png.width,ih/png.height),w=png.width*r,h=png.height*r,px=x+(cw-w)/2,py=top+(ih-h)/2;
           doc.addImage(png.dataUrl,"JPEG",px,py,w,h);
           doc.setFont("helvetica","bold");doc.setFontSize(8);
@@ -3928,7 +3929,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     for (let i=0;i<listaResp.length;i++) {
       const r=listaResp[i];
       bloco(r.pergunta || `Item ${i+1}`,String(r.status ?? "-"));
-      if(r.nota) bloco("Observação",r.nota); for(const m of (r.midias||[])) if(!vvIsAudio(m)&&vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
+      if(r.nota) bloco("Observação",r.nota); for(const m of (r.midias||[])) if(!vvIsAudio(m)&&!vvIsPhoto(m)&&vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
       listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
       if(incluirMidias && fotosPorItem[i].length) await fotosPdf(fotosPorItem[i]);
     }
@@ -6385,6 +6386,8 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     salvarCacheStatusVisita(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
     atualizarFaseMonitoria(id,"Concluido");
     renderizarTabela();
+    if(String(modalDetalhesVisitaId)===String(id)) abrirModalVisita(id);
+    if(perfilLogado==="gestor"&&abaAtiva==="monitoria"){renderMonitoria();void carregarMonitoria();}
     mostrarToast("Visita concluida!");
     publicarSyncVisitaGlobal(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
 
@@ -7006,7 +7009,9 @@ function vvMediaUrl(u){return /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/v
 function vvIsAudio(m){return /^audio\//i.test(m?.mime||m?.type||m?.mimeType||'')||/\.(m4a|mp3|wav|ogg|opus|aac|webm)$/i.test(m?.nome||'')&&!/^video\//i.test(m?.mime||m?.type||'');}
 function vvAudioFinal(map,e){return Object.entries(map).map(([i,arr])=>arr.map((m,j)=>vvIsAudio(m)&&vvMediaUrl(m.url)?`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">Pergunta ${Number(i)+1} · ${escapeHtml(m.nome)}</a>${vvButton('trash','Remover áudio',`vvRemove(${i},${e},${j})`)}</div>`:'').join('')).join('');}
 function vvRenderAudioFinal(){const el=document.getElementById('vvAudioFinal');if(el){const html=vvAudioFinal(midiasPerguntas,false);el.hidden=!html;el.innerHTML=html?'<label>Áudios da visita</label>'+html:'';}}
-function vvMediaLinks(a){return '<div class="vv-media-links">'+(Array.isArray(a)?a:[]).filter(m=>!vvIsAudio(m)&&vvMediaUrl(m.url)).map(m=>`<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>`).join('')+'</div>';}
+function vvIsPhoto(m){return vvMediaUrl(m?.url)&&(/^image\//i.test(m.mime||m.type||m.mimeType||'')||/\.(jpe?g|png|webp|gif|bmp)$/i.test(m.nome||''));}
+function vvMediaLinks(a){return '<div class="vv-media-links vv-question-media">'+(Array.isArray(a)?a:[]).filter(m=>!vvIsAudio(m)&&vvMediaUrl(m.url)).map(m=>vvIsPhoto(m)?`<figure><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" title="Ampliar foto"><img loading="lazy" src="${escapeHtml(converterLinkImagemParaExibicao(m.url))}" alt="Foto da pergunta" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Imagem indisponível — abrir no Drive</span></a><figcaption>${escapeHtml(m.legenda||m.caption||'Sem legenda informada')}</figcaption></figure>`:`<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>`).join('')+'</div>';}
+
 const vvUndoStore=new WeakMap();
 const vvIcons={camera:'<rect x="3" y="6" width="18" height="15" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',clip:'<path d="M8 13l8-8a4 4 0 0 1 6 6L11 22a6 6 0 0 1-8-8L14 3"/>',comment:'<path d="M3 4h18v13H9l-6 4z"/>',undo:'<path d="M9 5l-6 6 6 6M3 11h11a6 6 0 0 1 6 6"/>',spark:'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>'};
 function vvIcon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+vvIcons[k]+'</svg>';}

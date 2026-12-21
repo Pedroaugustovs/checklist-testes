@@ -2589,6 +2589,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
   function calcularPontuacaoChecklist(itens, mapaRespostas) {
     if (!Array.isArray(itens) || itens.length === 0) return { nota100: 100, pontosObtidos: 100, pontosPossiveis: 100, pesoPorItem: 0 };
+    if(itens.some(it=>it.tipo==='selecao')){let total=0,obtidos=0;itens.forEach((it,i)=>{const v=mapaRespostas[i],p=Number(it.peso)||0;if(v==='N/A')return;total+=p;if(v==='Sim')obtidos+=p;});return {nota100:total?Math.round(1000*obtidos/total)/10:0,pontosObtidos:obtidos,pontosPossiveis:total,pesoPorItem:0};}
     const pesos = itens.map(it => { const p = Number(it && it.peso !== undefined ? it.peso : 1); return Number.isFinite(p) && p > 0 ? p : 1; });
     const somaTotal = pesos.reduce((a, b) => a + b, 0) || 1;
     let descontos = 0;
@@ -5559,6 +5560,9 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (!it) return false;
     const v = String(respostas[idx] || "").trim();
     if (!v) return false;
+    if(it.tipo==='selecao'&&!it.opcoes.includes(v))return false;
+    if(it.tipo==='data'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+    if(it.tipo==='gps'&&!/^[-\d.]+;[-\d.]+$/.test(v))return false;
     if (v === "Nao Conforme" && !String(notasPerguntas[idx] || "").trim()) return false;
     if (fotosPerguntas[idx] && !String(fotosPerguntas[idx].legenda || "").trim()) return false;
     const cfg = obterConfigTecnicoAtual();
@@ -5599,7 +5603,13 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const val = respostas[perguntaAtualIdx] || "", infoAb = Boolean(infoAbertaPorPergunta[perguntaAtualIdx]), notaAb = notaAbertaPorPergunta[perguntaAtualIdx] ?? (val === "Nao Conforme" || Boolean(notasPerguntas[perguntaAtualIdx]));
     const fotoItem = fotosPerguntas[perguntaAtualIdx];
     let campoResp = "";
-    if (it.tipo === "conformidade") {
+    if (it.tipo === "selecao") {
+      campoResp = `<div class="opt-group">${(it.opcoes||[]).map((o,j)=>`<button type="button" class="opt-btn ${val===o?'sel-ok':''}" onclick="selecionarResposta(${perguntaAtualIdx},obterItensAtivos()[${perguntaAtualIdx}].opcoes[${j}])">${escapeHtml(o==='Nao'?'Não':o)}</button>`).join('')}</div>`;
+    } else if (it.tipo === "data") {
+      campoResp = `<input type="date" value="${escapeHtml(val)}" oninput="atualizarRespostaTexto(${perguntaAtualIdx},this.value)">`;
+    } else if (it.tipo === "gps") {
+      campoResp = `<button type="button" class="btn btn-secondary" onclick="navigator.geolocation.getCurrentPosition(p=>{respostas[${perguntaAtualIdx}]=p.coords.latitude+';'+p.coords.longitude;renderizarPerguntaUnica()},()=>mostrarToast('GPS indisponível'),{enableHighAccuracy:true,maximumAge:0,timeout:60000})">Capturar GPS</button><p>${escapeHtml(val)}</p>`;
+    } else if (it.tipo === "conformidade") {
       campoResp = `<div class="opt-group"><button type="button" class="opt-btn ${val === "Conforme" ? "sel-ok" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Conforme')">Conforme</button><button type="button" class="opt-btn ${val === "Nao Conforme" ? "sel-nc" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Nao Conforme')">Nao Conforme</button><button type="button" class="opt-btn ${val === "N/A" ? "sel-na" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'N/A')">N/A</button></div>`;
     } else if (it.tipo === "sim_nao") {
       campoResp = `<div class="opt-group two-cols"><button type="button" class="opt-btn ${val === "Sim" ? "sel-ok" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Sim')">Sim</button><button type="button" class="opt-btn ${val === "Nao" ? "sel-nc" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Nao')">Nao</button></div>`;

@@ -3800,16 +3800,21 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       img.onload = () => {
         clearTimeout(timer);
         try {
-          const r = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+          const r = Math.min(1, 4096 / Math.max(img.naturalWidth, img.naturalHeight));
           const c = document.createElement("canvas");
           c.width = Math.max(1, Math.round(img.naturalWidth*r)); c.height = Math.max(1, Math.round(img.naturalHeight*r));
           const ctx = c.getContext("2d"); ctx.fillStyle = "white"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
-          const dataUrl = c.toDataURL("image/jpeg",0.95);
+          const dataUrl = c.toDataURL("image/jpeg",0.99);
           resolve({dataUrl,width:c.width,height:c.height});
           c.width=c.height=1;
         } catch(e) { resolve(null); }
       };
-      img.src=src;
+      const original = String(src);
+      const drive = original.match(/^https:\/\/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)(?:[=?].*)?$/);
+      if (drive) {
+        img.onerror = () => { img.onerror = () => { clearTimeout(timer); resolve(null); }; img.src = original; };
+        img.src = `https://lh3.googleusercontent.com/d/${drive[1]}=s0`;
+      } else img.src = original;
     });
   }
 
@@ -3906,7 +3911,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           doc.setFillColor(230,230,230);doc.roundedRect(x,top,cw,ih,1.5,1.5,"F");
           if(!png?.dataUrl || !png.width || !png.height){doc.text("Imagem indisponível",x+3,top+10);extras.push([i+j+1,[im.legenda,im.original].filter(Boolean).join(" — ")]);return;}
           const r=Math.min(cw/png.width,ih/png.height),w=png.width*r,h=png.height*r,px=x+(cw-w)/2,py=top+(ih-h)/2;
-          doc.addImage(png.dataUrl,"JPEG",px,py,w,h);
+          doc.addImage(png.dataUrl,"JPEG",px,py,w,h,undefined,"NONE");
           doc.setFont("helvetica","bold");doc.setFontSize(8);
           const linhas=doc.splitTextToSize(String(im.legenda||"Sem legenda informada"),Math.max(5,w-4));
           const n=Math.min(linhas.length,Math.max(0,Math.floor((h-4)/3.5)),4), parte=linhas.slice(0,n);
@@ -6896,7 +6901,7 @@ function horasUteisMonitoria(inicio, fim) {
 }
 function renderMonitoria(){
  const filtro=document.getElementById('monFiltro');if(!filtro.value)filtro.value='Todas';const f=filtro.value,q=document.getElementById('monBusca').value.toLowerCase();
- const cores={'Em validação':'#286aa3','Aprovadas':'#258c86','Finalizadas':'#387659','Em correção':'#b86a19'};
+ const cores={'Em validação':'#CA8A04','Aprovadas':'#258c86','Finalizadas':'#387659','Em correção':'#9333EA'};
  const lista=monitoriaDados.map(r=>({...r,status:monitoriaStatusLocal.get(String(r.id))||r.status})).filter(r=>['pendente','em correcao','concluido'].includes(String(r.status||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))).filter((r,i,a)=>a.findIndex(x=>String(x.id)===String(r.id))===i).map(r=>{const h=horasUteisMonitoria(r.inicio,r.entregue?Number(r.entregue)||Date.now():Date.now());const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':'Iniciadas';return {...r,h,fase};}).sort((a,b)=>{(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
  const match=(r,t)=>t==='Todas'||r.fase===t;
  const ids=['monUnidade','monModelo','monTecnico'];

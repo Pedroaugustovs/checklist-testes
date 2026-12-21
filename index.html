@@ -3897,8 +3897,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const respondidos=listaResp.filter(r=>String(r.status ?? "").trim()).length;
     bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
     secao("Itens");
-    async function fotosPdf(lista, titulo = "") {
-      const gap=3, cw=(contentW-gap)/2, ih=cw*0.94;
+    async function fotosPdf(lista, titulo = "", compacta = false) {
+      const gap=3, coluna=(contentW-gap)/2, cw=coluna*(compacta?0.78:1), ih=cw*0.94;
       for(let i=0;i<lista.length;i+=2){
         const par=await Promise.all(lista.slice(i,i+2).map(async im=>{
           let png=null; try { png=await fotoCompactaPdf(im.src); } catch(e) {}
@@ -3908,15 +3908,17 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           return {im,png,q};
         }));
         const qh=Math.max(...par.map(p=>p.q.length))*4+ (par.some(p=>p.q.length)?3:0);
-        garantirEspaco(qh+ih+gap+(i===0 && titulo?16:0)); if(i===0 && titulo) secao(titulo);
+        const cab = i===0 && titulo;
+        garantirEspaco(qh+ih+gap+(cab?(compacta?8:16):0));
+        if(cab){if(compacta){doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(...verde);doc.text(titulo,margin,y+4);y+=8;}else secao(titulo);}
         const extras=[];
         par.forEach(({im,png,q},j)=>{
-          const x=margin+j*(cw+gap), top=y+qh;
+          const x=margin+j*(compacta?cw+gap:coluna+gap), top=y+qh;
           doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(40,40,40);
           if(q.length)doc.text(q,x+2,y+3);
           
           if(!png?.dataUrl || !png.width || !png.height){doc.text("Imagem indisponível",x+3,top+10);extras.push([i+j+1,[im.legenda,im.original].filter(Boolean).join(" — ")]);return;}
-          const r=Math.min(cw/png.width,ih/png.height),w=png.width*r,h=png.height*r,px=x+(cw-w)/2,py=top+(ih-h)/2;
+          const r=Math.min(cw/png.width,ih/png.height),w=png.width*r,h=png.height*r,px=x+(compacta?0:(cw-w)/2),py=top+(ih-h)/2;
           doc.addImage(png.dataUrl,png.format||"PNG",px,py,w,h,undefined,"NONE");
           doc.setFont("helvetica","bold");doc.setFontSize(8);
           const linhas=doc.splitTextToSize(String(im.legenda||"Sem legenda informada"),Math.max(5,w-4));
@@ -3939,17 +3941,25 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     }
     for (let i=0;i<listaResp.length;i++) {
       const r=listaResp[i];
+      const temFotos=incluirMidias && fotosPorItem[i].length;
+      if(temFotos){
+        doc.setFont("helvetica","bold");doc.setFontSize(10);
+        const q=doc.splitTextToSize(String(r.pergunta||`Item ${i+1}`),contentW-6);
+        doc.setFont("helvetica","normal");doc.setFontSize(9.5);
+        const linhas=doc.splitTextToSize(String(r.status ?? "-")||"-",contentW-8);
+        const altura=q.length*4.5+linhas.length*4.5+12+8+((contentW-3)/2)*0.78*0.94+3;
+        if(altura<=pageH-28) garantirEspaco(altura);
+      }
       bloco(r.pergunta || `Item ${i+1}`,String(r.status ?? "-"));
-      if(r.nota) bloco("Observação",r.nota); for(const m of (r.midias||[])) if(!vvIsAudio(m)&&!vvIsPhoto(m)&&vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
+      if(temFotos) await fotosPdf(fotosPorItem[i],`Fotos registradas (${fotosPorItem[i].length})`,true);
+      if(String(r.nota||"").trim()) bloco("Observações",r.nota); for(const m of (r.midias||[])) if(!vvIsAudio(m)&&!vvIsPhoto(m)&&vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
       listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
-      if(incluirMidias && fotosPorItem[i].length) await fotosPdf(fotosPorItem[i]);
     }
     if(incluirMidias) {
       if(fotosGerais.length) await fotosPdf(fotosGerais, "Fotos da visita");
-      else { garantirEspaco(32); secao("Fotos da visita"); bloco("Evidências fotográficas", imagens.length ? "As fotos desta visita estão anexadas às respectivas perguntas." : "Nenhuma foto registrada nesta visita."); }
+
     } else bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
-    garantirEspaco(26); y+=6;
-    secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
+    if(String(visita.observacoes||"").trim()){garantirEspaco(32); y+=6; secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes);}
     garantirEspaco(61); secao("Geral"); y+=6;
     if(assUrl){const png=await converterDataUrlParaPng(assUrl);if(png?.dataUrl){const r=Math.min(85/png.width,25/png.height);doc.addImage(png.dataUrl,"PNG",margin,y,png.width*r,png.height*r);}}
     y+=29; doc.setDrawColor(180,180,180);doc.line(margin,y,margin+85,y);y+=2;

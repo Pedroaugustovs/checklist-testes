@@ -1145,7 +1145,15 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 .sig-mobile-hint{display:block;font-size:.75rem;color:var(--muted);margin-top:6px}
 }
 </style>
-<style>.rv-item{margin-top:8px;border-top:1px solid #ddd;padding-top:8px}.rv-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.rv-toolbar button{padding:7px 12px;border:1px solid #b8c8bd;border-radius:7px;background:#eef4ef;color:#285e48}.rv-item textarea{width:100%;min-height:65px}</style></head>
+<style>.rv-item{margin-top:8px;border-top:1px solid #ddd;padding-top:8px}.rv-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.rv-toolbar button{padding:7px 12px;border:1px solid #b8c8bd;border-radius:7px;background:#eef4ef;color:#285e48}.rv-item textarea{width:100%;min-height:65px}</style><style>.vv-rec-controls{display:flex;justify-content:center;gap:16px}.vv-rec-controls button{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:12px}.vv-pause{color:#34765a;background:#e6f1eb;border:1px solid #a9c8b7}</style><style>#modalChecklistsFazenda.modo-editor-lista #codigoModalUnidade,#modalChecklistsFazenda.modo-editor-lista #renomearUnidadeBox,#modalChecklistsFazenda.modo-editor-lista [onclick="abrirRenomearUnidade()"]{display:none!important}</style><style>
+.gps-capturing {position:relative!important; isolation:isolate; color:#287354!important; background:#e6f1eb!important; opacity:1!important; overflow:hidden;}
+.gps-capturing::after {content:""; position:absolute; width:26px;height:26px;left:50%;top:50%;margin:-13px 0 0 -13px;border:2px solid #34765a;border-radius:50%;pointer-events:none;animation:vvGpsRadar 1.5s ease-out infinite;}
+@keyframes vvGpsRadar {from{transform:scale(.45);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.gps-captured {color:#287354!important;background:#e6f1eb!important;}
+@media(prefers-reduced-motion:reduce){.gps-capturing::after{animation:none;opacity:.6}}
+</style>
+<style>.rv-sugestao{display:block;width:100%;margin:6px 0 8px;padding:9px;border:1px solid #cbd8cf;border-radius:8px;background:#fff;color:#285e48;font-size:14px}.rv-item label{display:block;font-size:13px;font-weight:600;color:#b9382c}</style><style>.detalhe-item:has(> .rv-ok){border:2px solid #34835d!important}.detalhe-item:has(> .rv-fix){border:2px solid #d88a38!important}.rv-toolbar button[aria-label]{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}.rv-toolbar button[aria-label="Corrigir"]{color:#a85c20}.rv-toolbar button[aria-label="Aprovar"]{color:#28664e}</style><style>#rvTudo{background:#fff;color:#285e48;border-color:#c9d5cd}#rvTudo[aria-pressed="true"]{background:#34765a;color:#fff;border-color:#34765a}.rv-toolbar .rv-save-icon{width:40px;height:40px;padding:0;background:#fff}.rv-save-icon svg{display:block;width:19px;height:19px}#rvDraftStatus{margin-left:auto;font-size:10px;line-height:1.3;text-align:right;max-width:150px}</style><style>@keyframes vvPendingPulse{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}.vv-pending-dots{display:flex;gap:5px;padding:13px 17px}.vv-pending-dots i{width:6px;height:6px;border-radius:50%;background:#34765a;animation:vvPendingPulse 1.2s infinite}.vv-pending-dots i:nth-child(2){animation-delay:.15s}.vv-pending-dots i:nth-child(3){animation-delay:.3s}@media(prefers-reduced-motion:reduce){.vv-pending-dots i{animation:none}}</style><style>.vv-speech-notice{font-size:11px;color:#795a32;max-width:90%;padding:6px 10px;align-self:flex-end}</style><style>.vv-cooldown-number{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}button[data-vv-cooldown]{opacity:.65;cursor:wait}</style>
+</head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1153,8 +1161,9 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <img class="header-viaverde-logo" alt="Viaverde" src="data:image/png;base64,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" />
   </div>
   <div class="header-actions">
+<span id="vvHeaderSync" data-state="idle" role="status" aria-live="polite" aria-label="" title="" ><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></svg><svg class="vv-sync-coffee" viewBox="0 0 28 32" width="24" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="vv-steam"><path d="M9 10Q6 7 9 4"/></g><g class="vv-steam vv-steam2"><path d="M15 10Q12 7 15 4"/></g><path d="M4 13H21V20Q21 26 12.5 26Q4 26 4 20Z M21 14H23Q29 14 25 20H21 M2 29H24"/></svg></span>
     <button id="syncBtn" type="button" class="btn-secondary btn-sm hidden" onclick="sincronizarFila(false)">Sincronizar (0)</button>
-    <button id="clearQueueBtn" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparFilaLocal()">Limpar Fila</button>
+    
     <button id="tabMonitoria" type="button" class="btn-sair-header hidden" onclick="mudarAba('monitoria')" title="Monitoria de visitas" aria-label="Monitoria de visitas"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M6 12l4-4 3 3 5-5"/></svg></button>
     <button id="btnTrocarConta" type="button" class="btn-sair-header hidden" onclick="sairGeral()" title="Encerrar sessao atual">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1397,7 +1406,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       <button type="button" class="mobile-tab-arrow" aria-label="Proxima aba" onclick="ciclarAbaMobile(1)">›</button>
     </div>
   </aside>
-  <main class="main-content"><section id="secConfiguracoes" class="hidden"><div class="card"><h2>Configurações</h2><p class="settings-sub">Gerencie os cadastros e permissões do sistema.</p><div class="settings-grid"><button type="button" class="settings-card" onclick="mudarAba('fazendas_globais')"><strong>Unidades <span class="badge online" id="badgeQtdFazendasGlobais">0</span></strong><small>Cadastros, códigos, vínculos e backup.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('clientes')"><strong>Clientes </strong><small>Cadastre clientes e gerencie acessos.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('config_tecnicos')"><strong>Config. Técnicos </strong><small>Permissões e unidades autorizadas.</small><span aria-hidden="true">→</span></button></div></div></section><div id="settingsBack" class="hidden" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" onclick="mudarAba('configuracoes')">← Configurações</button></div>
+  <main class="main-content"><section id="secConfiguracoes" class="hidden"><div class="card"><h2>Configurações</h2><p class="settings-sub">Gerencie os cadastros e permissões do sistema.</p><div class="settings-grid"><button type="button" class="settings-card" onclick="mudarAba('modelos')"><strong>Modelos de checklists</strong><small>Crie e edite modelos independentemente das unidades.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('fazendas_globais')"><strong>Unidades <span class="badge online" id="badgeQtdFazendasGlobais">0</span></strong><small>Cadastros, códigos, vínculos e backup.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('clientes')"><strong>Clientes </strong><small>Cadastre clientes e gerencie acessos.</small><span aria-hidden="true">→</span></button><button type="button" class="settings-card" onclick="mudarAba('config_tecnicos')"><strong>Config. Técnicos </strong><small>Permissões e unidades autorizadas.</small><span aria-hidden="true">→</span></button></div></div></section><div id="settingsBack" class="hidden" style="margin-bottom:10px"><button class="btn btn-secondary btn-sm" onclick="mudarAba('configuracoes')">← Configurações</button></div>
     <section id="secInicio" class="hidden">
       <div class="home-hero-banner" style="margin-bottom:6px;">
         <img class="home-hero-brand" alt="" aria-hidden="true" src="data:image/png;base64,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" />
@@ -1591,7 +1600,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           <input id="fotoCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="adicionarArquivosFoto(this.files, 'camera')" />
           <input id="fotoGaleriaInput" type="file" accept="image/*" multiple class="hidden" onchange="adicionarArquivosFoto(this.files, 'galeria')" />
           <input id="fotoPerguntaInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="adicionarFotoPergunta(this.files)" />
-          <div id="previewFotosGrid" class="file-list"></div>
+          <div id="previewFotosGrid" class="file-list"></div><div id="vvAudioFinal" hidden style="margin-top:16px"></div>
           <div class="campo-field-block" style="margin-top:12px;"><label for="observacoes">Comentário sobre a visita *</label><textarea id="observacoes" required rows="3" placeholder="Descreva a visita realizada e as recomendações..."></textarea></div>
           <div class="campo-field-block" style="margin-top:12px;">
             <div class="assinatura-expand-header"><label>Assinatura *</label><button type="button" class="btn-secondary btn-sm assinatura-expand-btn" aria-label="Ampliar assinatura" title="Ampliar assinatura" onclick="abrirAssinaturaAmpliada()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
@@ -1839,12 +1848,12 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     </section>
     <section id="secModelos" class="hidden">
       <div class="card">
-        <div class="card-header-flex"><div><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Criar checklist</h2><small style="color:var(--muted);">Configure o modelo e suas perguntas. Pontuação de 0 a 100 pontos.</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarCriacaoUnidade()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Voltar à unidade</button></div>
+        <div class="card-header-flex"><div><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Criar checklist</h2><small style="color:var(--muted);">Configure o modelo e suas perguntas. Pontuação de 0 a 100 pontos.</small></div><button type="button" class="btn-secondary btn-sm" onclick="voltarCriacaoUnidade()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Voltar às configurações</button></div>
         <h3 class="modelo-section-title"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg> Dados do checklist</h3><div class="grid-3 modelo-dados" style="margin-bottom:14px;">
           <div><label>Nome do checklist *</label><input id="novoModeloNome" type="text" placeholder="Ex.: Checklist Ordenha &amp; Qualidade do Leite" /></div>
-          <div>
-            <label>Unidade do checklist *</label>
-            <select id="novoModeloFazenda" required aria-label="Unidade do checklist"><option value="">Selecione a unidade</option></select>
+          <div hidden style="display:none">
+            <label>Unidade do checklist</label>
+            <select id="novoModeloFazenda" aria-label="Unidade do checklist"><option value="">Selecione a unidade</option></select>
             <datalist id="datalistFazendasModelo"></datalist>
             <small style="color:var(--muted); font-size:0.74rem; display:block; margin-top:4px;">O checklist será vinculado à unidade e salvo automaticamente.</small>
           </div>
@@ -1865,7 +1874,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         <div id="listaPerguntasConstrutor" class="file-list" style="margin-bottom:12px;"></div>
         <div class="action-group"><button type="button" class="btn btn-primary" onclick="salvarNovoModeloPersonalizado()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Salvar checklist</button><button type="button" class="btn btn-secondary" onclick="limparConstrutorModelo()"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Limpar</button></div>
       </div>
-      <div class="card hidden" style="display:none"><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Modelos disponíveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
+      <div class="card"><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Modelos disponíveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
     </section>
     <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Iniciadas</option><option>Em validação</option><option>Em correção</option><option>Aprovadas</option><option>Finalizadas</option><option>Atenção</option><option>Urgentes</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
     <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
@@ -1876,7 +1885,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     </section>
   </main>
 </div>
-<div id="modalVerVisita" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalVisita()">
+<div id="modalVerVisita" class="modal-backdrop hidden" onclick="if(event.target===this && !rvEditando()) fecharModalVisita()">
   <div class="modal-card">
     <div class="modal-detalhes-header">
       <div class="modal-detalhes-top">
@@ -1913,7 +1922,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       <div class="photo-actions"><button type="button" class="photo-btn" onclick="abrirSeletorFoto('edit_camera')">Camera</button><button type="button" class="photo-btn" onclick="abrirSeletorFoto('edit_galeria')">Galeria</button></div>
       <input id="editFotoCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="adicionarFotosEdicao(this.files)" />
       <input id="editFotoGaleriaInput" type="file" accept="image/*" multiple class="hidden" onchange="adicionarFotosEdicao(this.files)" />
-      <div id="editPreviewFotosGrid" class="file-list"></div>
+      <div id="editPreviewFotosGrid" class="file-list"></div><div id="vvEditAudioFinal" style="margin-top:12px"></div>
     </div>
     <div style="margin-top:10px;"><label>Comentario / Observacoes Gerais</label><textarea id="editObservacoes" rows="3"></textarea></div>
     <div style="margin-top:12px;">
@@ -2008,11 +2017,11 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <div id="painelVincularModeloFazenda" class="subcard-box hidden" style="margin-top:0; margin-bottom:12px;">
       <div class="fazenda-picker-row" style="margin-top:0;">
         <select id="selectVincularModeloFazenda"></select>
-        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Copiar para unidade</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="vincularModeloExistenteFazenda()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg> Vincular à unidade</button>
       </div>
     </div>
 
-    <div id="listaChecklistsFazendaModal" class="file-list"></div><button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" onclick="criarChecklistNaUnidade()">＋ Criar checklist nesta unidade</button>
+    <div id="listaChecklistsFazendaModal" class="file-list"></div>
 
     <div id="visualizadorModeloFazendaBox" class="subcard-box hidden" style="margin-top:14px; background:#fff; border-color:var(--border);">
       <div class="card-header-flex" style="margin-bottom:8px;">
@@ -2035,7 +2044,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
         <div><label>Nome do Checklist *</label><input id="editModeloNomeInput" type="text" /></div>
-        <div><label>Unidade / Produtor Vinculado</label><input id="editModeloFazendaInput" type="text" list="datalistFazendasModelo" /></div>
+        <div hidden style="display:none"><label>Unidade / Produtor Vinculado</label><input id="editModeloFazendaInput" type="text" list="datalistFazendasModelo" /></div>
       </div>
       <div id="listaPerguntasEdicaoModelo" class="file-list" style="margin-bottom:10px;"></div>
       <div class="subcard-box" style="margin-top:0; margin-bottom:10px;">
@@ -2061,8 +2070,25 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbziB5DOzcGyU1pu5xwanNUbdPiP_CXG-KAXPPcBQgV6SjEa4ATQBiIJvlTs6WbpGmIb/exec";
+<style>
+#vvHeaderSync{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 28px;color:#34765a;visibility:hidden;pointer-events:none}
+#vvHeaderSync[data-state="busy"],#vvHeaderSync[data-state="ok"],#vvHeaderSync[data-state="error"]{visibility:visible}
+#vvHeaderSync[data-state="busy"] svg{animation:vvHeaderSpin 1.3s linear infinite}
+#vvHeaderSync[data-state="error"]{color:#b87832}
+@keyframes vvHeaderSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#vvHeaderSync svg{animation:none!important}}
+</style><script>
+(function(){
+ const original=window.fetch; let pending=0,failed=false,timer;
+ const paths={busy:'M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3',ok:'M5 12l4 4L19 6',error:'M12 3L2 20h20L12 3zM12 9v4m0 3v.1'};
+ function show(state){const el=document.getElementById('vvHeaderSync');if(!el)return;el.dataset.state=state;const label={busy:'Sincronizando informações',ok:'Consulta concluída',error:'Falha na comunicação com o servidor',idle:''}[state];el.title=label;el.setAttribute('aria-label',label);if(paths[state])el.querySelector('path').setAttribute('d',paths[state]);}
+ window.fetch=async function(input,init){let tracked=false;try{const url=new URL(typeof input==='string'||input instanceof URL?input:input.url,location.href);const api=new URL(API_URL);tracked=url.origin===api.origin&&url.pathname===api.pathname;}catch(e){}if(!tracked)return original.apply(this,arguments);
+ if(!pending){failed=false;clearTimeout(timer);show('busy');}pending++;
+ try{const response=await original.apply(this,arguments);if(!response.ok)failed=true;return response;}catch(e){failed=true;throw e;}finally{if(--pending===0){show(failed?'error':'ok');timer=setTimeout(()=>show('idle'),failed?6000:1800);}}
+ };
+})();
+</script><script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbywA6L3N69n3KOSmmSoS4e6aCgtqJaoJlYHEVnsTxn5q_Tyi_dzIBiPbnINTNhOLFho/exec";
   const FILA_KEY = "checklist_visitas_fila_v5", STATUS_CACHE_KEY = "checklist_status_cache_v5", FAZENDAS_KEY = "checklist_fazendas_cadastradas_v5";
   const FAZENDAS_BACKUP_KEY = "checklist_fazendas_backup_permanente_v5", FAZENDAS_POR_TECNICO_KEY = "checklist_fazendas_por_tecnico_v5";
   const FAZENDAS_EXCLUIDAS_KEY = "checklist_fazendas_excluidas_v5", VISITAS_EXCLUIDAS_KEY = "checklist_visitas_excluidas_v5";
@@ -2087,8 +2113,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   ];
 
   const USUARIOS_AUTORIZADOS = [
-    { usuario: "admin", emailAutorizado: "admin@empresa.com", senha: "123", role: "gestor", totpSecret: "JBSWY3DPEHPK3PXP" },
-    { usuario: "wesley", emailAutorizado: "wesley@empresa.com", senha: "123", role: "gestor", totpSecret: "KBSWY3DPEHPK3PXQ" }
+    { usuario: "admin", emailAutorizado: "admin@empresa.com", role: "gestor" },
+    { usuario: "wesley", emailAutorizado: "wesley@empresa.com", role: "gestor" }
   ];
   const TECNICOS_AUTORIZADOS = [
   ];
@@ -2546,12 +2572,14 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     return Number.isFinite(num) && Math.abs(num) <= (ehLatitude ? 90 : 180) ? num.toFixed(6) : "";
   }
   function obterGpsFormatadoVisita(visita) {
-    const latRaw = visita?.latitude, lonRaw = visita?.longitude;
-    const pares = [[latRaw,lonRaw]];
-    for(const raw of [visita?.gps,visita?.coordenadas,latRaw,lonRaw]) {
-      if(typeof raw !== "string") continue;
-      const t=raw.trim();
-      for(const sep of [/;\s*/, /,\s+/, /\s+/, /,/]) {const p=t.split(sep);if(p.length===2)pares.push(p);}
+    const pares = [[visita?.latitude,visita?.longitude],[visita?.lat,visita?.lon ?? visita?.lng]];
+    for(const raw of [visita?.gps,visita?.coordenadas,visita?.latitude,visita?.longitude]) {
+      if(Array.isArray(raw)&&raw.length===2) pares.push(raw);
+      else if(raw && typeof raw === "object") pares.push([raw.latitude ?? raw.lat,raw.longitude ?? raw.lon ?? raw.lng]);
+      else if(typeof raw === "string") {
+        const t=raw.trim();
+        for(const sep of [/;\s*/, /,\s+/, /\s+/, /,/]) {const p=t.split(sep);if(p.length===2)pares.push(p);}
+      }
     }
     for(const [a,b] of pares){const lat=normalizarCoordenadaGps(a,true),lon=normalizarCoordenadaGps(b,false);if(lat&&lon)return {lat,lon,valido:true,texto:`${lat}, ${lon}`};}
     return {lat:"",lon:"",valido:false,texto:""};
@@ -2561,6 +2589,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
   function calcularPontuacaoChecklist(itens, mapaRespostas) {
     if (!Array.isArray(itens) || itens.length === 0) return { nota100: 100, pontosObtidos: 100, pontosPossiveis: 100, pesoPorItem: 0 };
+    if(itens.some(it=>it.tipo==='selecao')){let total=0,obtidos=0;itens.forEach((it,i)=>{const v=mapaRespostas[i],p=Number(it.peso)||0;if(v==='N/A')return;total+=p;if(v==='Sim')obtidos+=p;});return {nota100:total?Math.round(1000*obtidos/total)/10:0,pontosObtidos:obtidos,pontosPossiveis:total,pesoPorItem:0};}
     const pesos = itens.map(it => { const p = Number(it && it.peso !== undefined ? it.peso : 1); return Number.isFinite(p) && p > 0 ? p : 1; });
     const somaTotal = pesos.reduce((a, b) => a + b, 0) || 1;
     let descontos = 0;
@@ -3754,9 +3783,31 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     });
   }
 
+  let vvExportandoArquivo = false;
+  function fotoCompactaPdf(src) {
+    return new Promise(resolve => {
+      if (!src) return resolve(null);
+      const img = new Image(); img.crossOrigin = "anonymous";
+      const timer = setTimeout(() => { img.onload = img.onerror = null; resolve(null); }, 20000);
+      img.onerror = () => { clearTimeout(timer); resolve(null); };
+      img.onload = () => {
+        clearTimeout(timer);
+        try {
+          const r = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.naturalWidth*r)); c.height = Math.max(1, Math.round(img.naturalHeight*r));
+          const ctx = c.getContext("2d"); ctx.fillStyle = "white"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
+          const dataUrl = c.toDataURL("image/jpeg",0.86);
+          resolve({dataUrl,width:c.width,height:c.height});
+          c.width=c.height=1;
+        } catch(e) { resolve(null); }
+      };
+      img.src=src;
+    });
+  }
+
   async function construirDocumentoPdfVisita(visita, incluirMidias = true) {
     if (!visita || !window.jspdf || !window.jspdf.jsPDF) return null;
-    await carregarMonitoria();
     const codigoRelatorio = codigoUnidade(visita.fazenda);
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -3827,18 +3878,18 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const respondidos=listaResp.filter(r=>String(r.status ?? "").trim()).length;
     bloco("Itens respondidos / Pontuação / Fotos",`${respondidos} de ${listaResp.length}     |     ${nota} / 100 pts     |     ${imagens.length} foto(s)`);
     secao("Itens");
-    async function fotosPdf(lista) {
+    async function fotosPdf(lista, titulo = "") {
       const gap=3, cw=(contentW-gap)/2, ih=cw*0.94;
       for(let i=0;i<lista.length;i+=2){
         const par=await Promise.all(lista.slice(i,i+2).map(async im=>{
-          let png=null; try { png=await converterDataUrlParaPng(im.src); } catch(e) {}
+          let png=null; try { png=await fotoCompactaPdf(im.src); } catch(e) {}
           doc.setFont("helvetica","bold"); doc.setFontSize(9);
-          const pergunta=String(im.pergunta || (im.perguntaIdx != null && String(im.perguntaIdx).trim()!=="" ? listaResp[Number(im.perguntaIdx)]?.pergunta || "" : ""));
+          const pergunta="";
           const q=pergunta?doc.splitTextToSize(pergunta,cw-4):[];
           return {im,png,q};
         }));
         const qh=Math.max(...par.map(p=>p.q.length))*4+ (par.some(p=>p.q.length)?3:0);
-        garantirEspaco(qh+ih+gap+(i===0?16:0)); if(i===0) secao("Fotos da visita");
+        garantirEspaco(qh+ih+gap+(i===0 && titulo?16:0)); if(i===0 && titulo) secao(titulo);
         const extras=[];
         par.forEach(({im,png,q},j)=>{
           const x=margin+j*(cw+gap), top=y+qh;
@@ -3847,7 +3898,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           doc.setFillColor(230,230,230);doc.roundedRect(x,top,cw,ih,1.5,1.5,"F");
           if(!png?.dataUrl || !png.width || !png.height){doc.text("Imagem indisponível",x+3,top+10);extras.push([i+j+1,im.legenda]);return;}
           const r=Math.min(cw/png.width,ih/png.height),w=png.width*r,h=png.height*r,px=x+(cw-w)/2,py=top+(ih-h)/2;
-          doc.addImage(png.dataUrl,"PNG",px,py,w,h);
+          doc.addImage(png.dataUrl,"JPEG",px,py,w,h);
           doc.setFont("helvetica","bold");doc.setFontSize(8);
           const linhas=doc.splitTextToSize(String(im.legenda||"Sem legenda informada"),Math.max(5,w-4));
           const n=Math.min(linhas.length,Math.max(0,Math.floor((h-4)/3.5)),4), parte=linhas.slice(0,n);
@@ -3858,15 +3909,25 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         extras.forEach(([n,t])=>bloco("Legenda — Foto "+n,t||"Sem legenda informada"));
       }
     }
+    const fotosPorItem = listaResp.map(() => []), fotosGerais = [];
+    for (const im of imagens) {
+      const nome = String(im.pergunta || "").trim();
+      const idx = im.perguntaIdx == null || String(im.perguntaIdx).trim() === "" ? -1 : Number(im.perguntaIdx);
+      const valido = Number.isInteger(idx) && idx >= 0 && idx < listaResp.length;
+      const porNome = nome ? listaResp.findIndex(r => String(r.pergunta || "").trim() === nome) : -1;
+      const alvo = valido && (!nome || String(listaResp[idx].pergunta || "").trim() === nome) ? idx : porNome;
+      if (alvo >= 0) fotosPorItem[alvo].push(im); else fotosGerais.push(im);
+    }
     for (let i=0;i<listaResp.length;i++) {
       const r=listaResp[i];
       bloco(r.pergunta || `Item ${i+1}`,String(r.status ?? "-"));
-      if(r.nota) bloco("Observação",r.nota); for(const m of (r.midias||[])) if(vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
+      if(r.nota) bloco("Observação",r.nota); for(const m of (r.midias||[])) if(!vvIsAudio(m)&&vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
       listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
-
+      if(incluirMidias && fotosPorItem[i].length) await fotosPdf(fotosPorItem[i]);
     }
     if(incluirMidias) {
-      if(imagens.length) await fotosPdf(imagens);
+      if(fotosGerais.length) await fotosPdf(fotosGerais, "Fotos da visita");
+      else { garantirEspaco(32); secao("Fotos da visita"); bloco("Evidências fotográficas", imagens.length ? "As fotos desta visita estão anexadas às respectivas perguntas." : "Nenhuma foto registrada nesta visita."); }
     } else bloco("Fotos", "Evidências fotográficas disponíveis na pasta Fotos do ZIP.");
     garantirEspaco(26); y+=6;
     secao("Observações gerais"); bloco("Comentário sobre a visita",visita.observacoes || "Sem observações registradas.");
@@ -3893,6 +3954,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const visita = todasVisitas.find(x => String(x.id_visita || x.id) === String(modalDetalhesVisitaId));
     if (!visita) return;
     if (perfilLogado !== "gestor" || visita.status !== "Concluido") return mostrarToast("Exportacao disponivel somente para visitas concluidas.");
+    if (vvExportandoArquivo) return mostrarToast("Aguarde a exportação atual.");
+    vvExportandoArquivo = true;
+    try {
+    await new Promise(resolve => setTimeout(resolve, 40));
     mostrarToast("Gerando arquivo PDF...");
     const doc = await construirDocumentoPdfVisita(visita, !ocultarMidias);
     if (!doc) {
@@ -3904,6 +3969,8 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const mesAno = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(dataRelatorio) ? `${dataRelatorio.slice(5,7)}-${dataRelatorio.slice(0,4)}` : "Sem_data";
     doc.save(`${slugFazenda} - ${nomeSeguroExportacao(codigoUnidade(visita.fazenda))} - ${mesAno}.pdf`);
     mostrarToast("PDF baixado com sucesso!");
+    } catch(e) { console.error(e); mostrarToast("Não foi possível exportar o arquivo."); }
+    finally { vvExportandoArquivo = false; }
   }
 
   function gerarCsvVisita() {
@@ -3939,6 +4006,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     if (!modalDetalhesVisitaId || !visita) return;
     if (perfilLogado !== "gestor" || visita.status !== "Concluido") return mostrarToast("Exportacao disponivel somente para visitas concluidas.");
     if (typeof JSZip === "undefined") return mostrarToast("Biblioteca ZIP indisponível.");
+    if (vvExportandoArquivo) return mostrarToast("Aguarde a exportação atual.");
+    vvExportandoArquivo = true;
+    try {
+    await new Promise(resolve => setTimeout(resolve, 40));
     mostrarToast("Preparando PDF e fotos PNG...");
     try {
       const zip = new JSZip(), pasta = zip.folder("Fotos"), imagens = extrairImagensVisita(visita), manifesto = [];
@@ -3949,18 +4020,20 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
         const base=`${nomeSeguroExportacao(String(im.legenda || "").trim() || "Foto")} - ${nomeSeguroExportacao(visita.fazenda)}`;
         let nome=base+".png", repeticao=1;
         while (nomesUsados.has(nome.toLowerCase())) nome=`${base} (${repeticao++}).png`;
-        const png=await converterDataUrlParaPng(im.src);
+        const png=typeof im.src === "string" && im.src.startsWith("data:image/png;base64,iVBORw0KGgo") ? {dataUrl:im.src,base64:im.src.split(",")[1]} : await converterDataUrlParaPng(im.src);
         if (png?.dataUrl?.startsWith("data:image/png;base64,") && png.base64?.startsWith("iVBORw0KGgo")) {
           pasta.file(nome,png.base64,{base64:true}); nomesUsados.add(nome.toLowerCase()); total++;
           manifesto.push(`${nome} - ${im.legenda || "Sem legenda"}`);
         } else manifesto.push(`${nome} - NÃO EXPORTADA (imagem indisponível) - ${im.legenda || ""}`);
       }
-      const pdf=await construirDocumentoPdfVisita(visita,true);
+      const pdf=await construirDocumentoPdfVisita(visita,false);
       if (!pdf) throw new Error("PDF indisponível");
-      zip.file("Relatorio_Completo.pdf",pdf.output("arraybuffer"));
+      zip.file("Relatorio.pdf",pdf.output("arraybuffer"));
       baixarExportacaoVisita(await zip.generateAsync({type:"blob"}),`${nomeSeguroExportacao(visita.fazenda)} - (${nomeSeguroExportacao(codigoUnidade(visita.fazenda))}).zip`);
       mostrarToast(total===imagens.length ? "ZIP exportado com sucesso!" : `ZIP exportado: ${total}/${imagens.length} fotos disponíveis.`);
     } catch(e) { console.error(e); mostrarToast("Não foi possível gerar o ZIP. Tente novamente."); }
+    } catch(e) { console.error(e); mostrarToast("Não foi possível exportar o arquivo."); }
+    finally { vvExportandoArquivo = false; }
   }
 
   /* CARGOS, MODELOS E HISTORICO */
@@ -4249,7 +4322,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const el=document.getElementById("novoModeloFazenda"); el.value=unidadeCriacaoChecklist; el.disabled=true;
     document.getElementById("novoModeloNome").focus();
   }
-  function voltarCriacaoUnidade(){const u=unidadeCriacaoChecklist; unidadeCriacaoChecklist=""; mudarAba("fazendas_globais"); if(u)abrirModalChecklistsFazenda(u);}
+  function voltarCriacaoUnidade(){unidadeCriacaoChecklist=""; mudarAba("configuracoes");}
   function adicionarPerguntaNoConstrutor() {
     if (perfilLogado !== "gestor") return;
     const texto = (document.getElementById("novaPerguntaTexto").value || "").trim();
@@ -4285,10 +4358,9 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   function salvarNovoModeloPersonalizado() {
     if (perfilLogado !== "gestor") return;
     const nome = (document.getElementById("novoModeloNome").value || "").trim();
-    const fazendaVinculada = unidadeCriacaoChecklist || (document.getElementById("novoModeloFazenda")?.value || "").trim();
+    const fazendaVinculada = "";
     if (!nome || !perguntasConstrutorTemp.length) { mostrarToast("Informe o nome e ao menos 1 pergunta."); return; }
-    if (!fazendaVinculada) { mostrarToast("Vincule o checklist a uma unidade / produtor."); return; }
-    registrarFazenda(fazendaVinculada, "", true);
+
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
     const novo = {
@@ -4305,10 +4377,12 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     renderizarAbasModelos();
     renderizarListaModelosExistentes();
     publicarAlteracaoChecklists();
-    mostrarToast(`Checklist "${nome}" criado!`); voltarCriacaoUnidade();
+    mostrarToast(`Checklist "${nome}" criado!`);
   }
   function excluirModeloPersonalizado(id) {
     if (perfilLogado !== "gestor") return;
+    if (obterTodosModelos().some(m=>String(m.id)===String(id)&&m.fazendaVinculada) || Object.values(lerVinculosFazendaModelos()).some(ids=>Array.isArray(ids)&&ids.map(String).includes(String(id)))) { mostrarToast("Desvincule o modelo das unidades antes de excluir."); return; }
+    if (!confirm("Excluir este modelo?")) return;
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
     localStorage.setItem(MODELOS_CUSTOM_KEY, JSON.stringify(custom.filter(m => m.id !== id)));
@@ -4325,7 +4399,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       const nomeLimpo = fazVinculada
         ? String(m.nome || "").replace(new RegExp(`\\s*[•\\-]\\s*${fazVinculada.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i"), "").trim() || m.nome
         : m.nome;
-      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(nomeLimpo)}</div></div></div>${perfilLogado === "gestor" ? `<button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloLista('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg> Editar</button>` : ""}${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`;
+      return `<div class="file-chip"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">${(m.itens || []).length} itens</span><div class="file-chip-text"><div class="file-chip-name">${escapeHtml(nomeLimpo)}</div><div class="file-chip-size">${fazVinculada ? "Vínculo anterior: " + escapeHtml(fazVinculada) : "Modelo independente"}</div></div></div>${perfilLogado === "gestor" ? `<button type="button" class="btn-modal-editar btn-sm" onclick="abrirEditorModeloLista('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg> Editar</button>` : ""}${!m.padraoSistema && perfilLogado === "gestor" ? `<button type="button" class="btn-danger-outline btn-sm" onclick="excluirModeloPersonalizado('${escapeAttrJs(m.id)}')"><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Excluir</button>` : `<span style="color:var(--muted);font-size:0.74rem;">Padrao</span>`}</div></div>`;
     }).join("");
   }
   function voltarParaTelaPrincipalPerfil() { mudarAba(perfilLogado === "gestor" ? "gestor" : "campo"); }
@@ -4414,8 +4488,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       mesclado.motivo_exclusao = excInfo.motivo || mesclado.motivo_exclusao || "";
       mesclado.data_exclusao = excInfo.excluidaEm || mesclado.data_exclusao || "";
     }
-    const gpsFinal=obterGpsFormatadoVisita(mesclado);
-    if(!gpsFinal.valido){for(const origem of [visita,fallbackLocal]){const g=obterGpsFormatadoVisita(origem);if(g.valido){mesclado.latitude=g.lat;mesclado.longitude=g.lon;break;}}}
+    for(const origem of [visita, fallbackLocal, mesclado]) {const g=obterGpsFormatadoVisita(origem);if(g.valido){mesclado.latitude=g.lat;mesclado.longitude=g.lon;break;}}
     return mesclado;
   }
   function atualizarVisualEtapasSplash(progresso, modoEnvio = false) {
@@ -4636,6 +4709,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
   async function fazerLoginTecnico(){if(loginEmCurso)return;loginEmCurso=true;const u=document.getElementById('loginTecnicoUsuario').value.trim(),s=document.getElementById('loginTecnicoSenha');try{await prepararLoginVisual();const j=await api('tec_conta_login',{login:u,senha:s.value});vvMediaToken=j.midiaToken||"";const conta=j.conta;const idx=TECNICOS_AUTORIZADOS.findIndex(t=>t.usuario===conta.usuario);if(idx<0)TECNICOS_AUTORIZADOS.push(conta);else TECNICOS_AUTORIZADOS[idx]=conta;if(document.getElementById('lembrarTec').checked)localStorage.setItem('vv_login_lembrado',u);else localStorage.removeItem('vv_login_lembrado');s.value='';modeloAtivoId='';perfilLogado='tecnico';tecnicoUsuarioLogin=conta.usuario;tecnicoUsuarioAtivo=conta.nome;tecnicoFazendaFixa='';abaAtiva='inicio';await sincronizarConfigTecnicosDireto();atualizarTravaCampoTecnico();prepararSessaoLogin();await finalizarSplashLogin();}catch(e){falhaSplashLogin(e);}finally{loginEmCurso=false;}}
   function obterGestorPorIdentificador(v) { const id = String(v || "").trim().toLowerCase(); return USUARIOS_AUTORIZADOS.find(u => u.usuario.toLowerCase() === id || u.emailAutorizado.toLowerCase() === id) || null; }
+  let rvGestorToken="";
   async function fazerLoginGestor() {
     if (loginEmCurso) return;
     const id = document.getElementById("loginIdentificadorGestor").value.trim(), senha = document.getElementById("loginSenha").value.trim(), cod = document.getElementById("loginTotp").value.trim();
@@ -4643,13 +4717,14 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     try {
       await prepararLoginVisual();
       const g = obterGestorPorIdentificador(id);
-      if (!g || senha !== g.senha) throw Error("Credenciais invalidas.");
-      if (!await validarCodigoAuthenticator(cod,g.totpSecret)) throw Error("Codigo Authenticator invalido.");
+      if (!g) throw Error("Credenciais invalidas.");
+      const sessao=await api("gestor_sessao_login",{usuario:g.usuario,senha,cod}); rvGestorToken=sessao.token;
       perfilLogado = "gestor"; gestorUsuarioAtivo = g.usuario; abaAtiva = "inicio";
       prepararSessaoLogin(); await finalizarSplashLogin();
     } catch(e) { falhaSplashLogin(e); } finally { loginEmCurso = false; }
   }
   function sairGeral() {
+    rvGestorToken="";
     vvMediaToken="";
     if (loginEmCurso) return;
     agTecListaAberta = false;
@@ -4671,9 +4746,9 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     p.classList.toggle("hidden", !abr); l.classList.toggle("single-col", !abr);
     if (abr) {
       const g = obterGestorPorIdentificador(document.getElementById("loginIdentificadorGestor").value) || USUARIOS_AUTORIZADOS[0];
-      document.getElementById("qrSecretLabel").textContent = g.totpSecret;
+      document.getElementById("qrSecretLabel").textContent = "Solicite a configuração do Authenticator ao administrador.";
       const box = document.getElementById("qrcodeContainer"); box.innerHTML = "";
-      new QRCode(box, { text: `otpauth://totp/${encodeURIComponent("Checklist Testes:" + g.usuario)}?secret=${g.totpSecret}&issuer=Checklist%20Testes&digits=6&period=30`, width: 170, height: 170 });
+      
     }
   }
 
@@ -4900,7 +4975,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (!sel) return;
     const vinculadosIds = new Set(obterModelosDaFazenda(fazendaModalAtual).map(m => String(m.id)));
     const disponiveis = obterTodosModelos()
-      .filter(m => !vinculadosIds.has(String(m.id)))
+      .filter(m => !m.fazendaVinculada && !vinculadosIds.has(String(m.id)))
       .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
     sel.innerHTML = disponiveis.length
       ? `<option value="">Selecione um modelo para vincular...</option>` + disponiveis.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)} (${(m.itens || []).length} itens)</option>`).join("")
@@ -4911,15 +4986,15 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const sel = document.getElementById("selectVincularModeloFazenda");
     const modeloId = String(sel?.value || "").trim();
     if (!modeloId) { mostrarToast("Selecione um modelo para vincular."); return; }
-    const origem=obterTodosModelos().find(m=>String(m.id)===modeloId); if(!origem)return;
-    let custom=JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY)||"[]");
-    custom.push({...JSON.parse(JSON.stringify(origem)),id:"mod_custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),fazendaVinculada:fazendaModalAtual,padraoSistema:false});
-    localStorage.setItem(MODELOS_CUSTOM_KEY,JSON.stringify(custom));
+    const origem=obterTodosModelos().find(m=>String(m.id)===modeloId && !m.fazendaVinculada); if(!origem)return;
+    const mapa=lerVinculosFazendaModelos(), chave=fazendaModalAtual.toLowerCase();
+    mapa[chave]=Array.from(new Set([...(Array.isArray(mapa[chave])?mapa[chave]:[]),modeloId]));
+    salvarVinculosFazendaModelos(mapa);
     popularSelectVincularModeloFazenda();
     renderizarListaChecklistsFazendaModal();
     if (abaAtiva === "fazendas_globais") renderizarFazendasGlobaisGestor();
     publicarAlteracaoChecklists();
-    mostrarToast("Cópia independente criada na unidade!");
+    mostrarToast("Modelo vinculado à unidade!");
   }
   function desvincularModeloFazenda(modeloId) {
     if (perfilLogado !== "gestor" || !fazendaModalAtual) return;
@@ -4960,7 +5035,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
           </div>
           <div class="action-group">
             <button type="button" class="btn-acao-detalhes btn-sm" onclick="visualizarModeloFazenda('${escapeAttrJs(m.id)}')" title="Ver" aria-label="Ver"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-            <button type="button" class="btn-sm btn-secondary" onclick="abrirEditorModeloFazenda('${escapeAttrJs(m.id)}')" title="Editar checklist" aria-label="Editar checklist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button>
+            
             <button type="button" class="btn-danger-outline btn-sm" onclick="desvincularModeloFazenda('${escapeAttrJs(m.id)}')" title="Desvincular" aria-label="Desvincular"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6M7 17l-2 2a4 4 0 0 1-5-5l4-4m13-3 2-2a4 4 0 0 1 5 5l-4 4M3 3l18 18"/></svg></button>
           </div>
         </div>
@@ -5007,7 +5082,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     fazendaModalAtual = "";
     const modal = document.getElementById("modalChecklistsFazenda");
     document.getElementById("tituloModalFazendaChecklists").textContent = "Editar Checklist";
-    document.getElementById("subtituloModalFazendaChecklists").textContent = modelo.padraoSistema ? "Modelo padrao: salvar cria uma copia vinculada a unidade informada." : "Altere as perguntas e seus pesos.";
+    document.getElementById("subtituloModalFazendaChecklists").textContent = modelo.padraoSistema ? "Modelo padrão: salvar cria um novo modelo independente." : "Altere as perguntas e seus pesos.";
     modal.classList.add("modo-editor-lista");
     modal.classList.remove("hidden");
     abrirEditorModeloFazenda(modeloId);
@@ -5077,7 +5152,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (!nome) { mostrarToast("Informe o nome do checklist."); return; }
     if (!perguntasEdicaoModeloTemp.length) { mostrarToast("Mantenha ao menos 1 pergunta."); return; }
     if (perguntasEdicaoModeloTemp.some(p => !String(p.texto || "").trim() || !Number.isFinite(Number(p.peso)) || Number(p.peso) < 0 || Number(p.peso) > 100)) { mostrarToast("Preencha as perguntas e informe pesos de 0 a 100."); return; }
-    if (MODELOS_PADRAO.some(m => m.id === modeloEditandoId) && !fazendaVinculada && !fazendaModalAtual) { mostrarToast("Informe a unidade para salvar uma copia do modelo padrao."); return; }
+
 
     let custom = [];
     try { custom = JSON.parse(localStorage.getItem(MODELOS_CUSTOM_KEY) || "[]"); } catch {}
@@ -5485,6 +5560,9 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (!it) return false;
     const v = String(respostas[idx] || "").trim();
     if (!v) return false;
+    if(it.tipo==='selecao'&&!it.opcoes.includes(v))return false;
+    if(it.tipo==='data'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+    if(it.tipo==='gps'&&!/^[-\d.]+;[-\d.]+$/.test(v))return false;
     if (v === "Nao Conforme" && !String(notasPerguntas[idx] || "").trim()) return false;
     if (fotosPerguntas[idx] && !String(fotosPerguntas[idx].legenda || "").trim()) return false;
     const cfg = obterConfigTecnicoAtual();
@@ -5525,7 +5603,13 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const val = respostas[perguntaAtualIdx] || "", infoAb = Boolean(infoAbertaPorPergunta[perguntaAtualIdx]), notaAb = notaAbertaPorPergunta[perguntaAtualIdx] ?? (val === "Nao Conforme" || Boolean(notasPerguntas[perguntaAtualIdx]));
     const fotoItem = fotosPerguntas[perguntaAtualIdx];
     let campoResp = "";
-    if (it.tipo === "conformidade") {
+    if (it.tipo === "selecao") {
+      campoResp = `<div class="opt-group">${(it.opcoes||[]).map((o,j)=>`<button type="button" class="opt-btn ${val===o?'sel-ok':''}" onclick="selecionarResposta(${perguntaAtualIdx},obterItensAtivos()[${perguntaAtualIdx}].opcoes[${j}])">${escapeHtml(o==='Nao'?'Não':o)}</button>`).join('')}</div>`;
+    } else if (it.tipo === "data") {
+      campoResp = `<input type="date" value="${escapeHtml(val)}" oninput="atualizarRespostaTexto(${perguntaAtualIdx},this.value)">`;
+    } else if (it.tipo === "gps") {
+      campoResp = `<button type="button" class="btn btn-secondary" onclick="navigator.geolocation.getCurrentPosition(p=>{respostas[${perguntaAtualIdx}]=p.coords.latitude+';'+p.coords.longitude;renderizarPerguntaUnica()},()=>mostrarToast('GPS indisponível'),{enableHighAccuracy:true,maximumAge:0,timeout:60000})">Capturar GPS</button><p>${escapeHtml(val)}</p>`;
+    } else if (it.tipo === "conformidade") {
       campoResp = `<div class="opt-group"><button type="button" class="opt-btn ${val === "Conforme" ? "sel-ok" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Conforme')">Conforme</button><button type="button" class="opt-btn ${val === "Nao Conforme" ? "sel-nc" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Nao Conforme')">Nao Conforme</button><button type="button" class="opt-btn ${val === "N/A" ? "sel-na" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'N/A')">N/A</button></div>`;
     } else if (it.tipo === "sim_nao") {
       campoResp = `<div class="opt-group two-cols"><button type="button" class="opt-btn ${val === "Sim" ? "sel-ok" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Sim')">Sim</button><button type="button" class="opt-btn ${val === "Nao" ? "sel-nc" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Nao')">Nao</button></div>`;
@@ -5587,7 +5671,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     perguntaAtualIdx = Math.max(0, Math.min(itens.length - 1, perguntaAtualIdx + d));
     renderizarPerguntaUnica();
   }
-  function selecionarResposta(i, v) { respostas[i] = v; renderizarPerguntaUnica(); }
+  function selecionarResposta(i, v) { respostas[i] = respostas[i] === v ? "" : v; renderizarPerguntaUnica(); }
   function atualizarRespostaTexto(i, v) {
     respostas[i] = v;
     const cnt = document.getElementById("contadorCharsPerguntaAtual");
@@ -5615,7 +5699,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const qtdPlanos = Object.values(planosAcao).filter(v => String(v || "").trim() !== "").length;
     if (document.getElementById("resumoNotaEtapa3")) document.getElementById("resumoNotaEtapa3").textContent = `${calc.nota100} / 100 pts`;
     if (document.getElementById("resumoPlanosEtapa3")) document.getElementById("resumoPlanosEtapa3").textContent = `${qtdPlanos} plano(s)`;
-    renderizarPreviewFotos();
+    renderizarPreviewFotos(); vvRenderAudioFinal();
   }
 
   /* FOTOS */
@@ -5706,20 +5790,22 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const anterior = campo.value;
     const contexto = id === "editGps" ? editVisitaId : monitoriaId;
     const botao = campo.parentElement.querySelector('button[onclick*="capturar"]');
+    if(botao) {if(botao.vvGpsRestore) botao.vvGpsRestore(); botao.classList.remove("gps-captured"); botao.classList.add("gps-capturing"); botao.setAttribute("aria-busy","true");}
     let melhor = null, watch = null, timer = null, ativo = true;
     const status = document.createElement("small");
     status.setAttribute("role", "status"); status.style.cssText = "display:block;color:var(--muted);margin-top:6px";
     campo.parentElement.parentElement.querySelectorAll(".gps-precisao").forEach(e=>e.remove());
     status.className = "gps-precisao"; campo.parentElement.after(status);
-    function encerrar() { ativo=false; if(watch!==null) navigator.geolocation.clearWatch(watch); clearTimeout(timer); if(botao) botao.disabled=false; capturasGps.delete(id); }
+    function encerrar() { ativo=false; if(watch!==null) navigator.geolocation.clearWatch(watch); clearTimeout(timer); if(botao) {botao.disabled=false;botao.classList.remove("gps-capturing");botao.removeAttribute("aria-busy");} capturasGps.delete(id); }
     function concluir(erro) {
       if(!ativo) return;
       encerrar();
       if(campo.value!==anterior || contexto !== (id === "editGps" ? editVisitaId : monitoriaId)) {status.remove();return;}
       if(!melhor || melhor.accuracy>50) {status.textContent=erro || "Precisão insuficiente. Vá para um local aberto e tente novamente."; mostrarToast(status.textContent);return;}
       campo.value=`${melhor.latitude.toFixed(6)}, ${melhor.longitude.toFixed(6)}`;
+      if(botao) {botao.classList.add("gps-captured"); const original=botao.innerHTML; botao.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'; const restore=()=>{clearTimeout(t);botao.innerHTML=original;botao.classList.remove("gps-captured");delete botao.vvGpsRestore;};const t=setTimeout(restore,1800);botao.vvGpsRestore=restore;}
       status.textContent=`Localização capturada • precisão estimada: ±${Math.ceil(melhor.accuracy)} m`;
-      if(id==="gps") onAlterarDadosEtapa1(); mostrarToast(status.textContent);
+      if(id==="gps") onAlterarDadosEtapa1();
     }
     capturasGps.set(id,()=>{encerrar();status.remove();});
     if(botao) botao.disabled=true;
@@ -5746,15 +5832,8 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   let mapaCoordsSelecionadas = { lat: -20.9169, lon: -46.9836 };
 
   function extrairLatLonDeTexto(texto) {
-    const partes = String(texto || "").split(",").map(s => s.trim());
-    if (partes.length === 2 && normalizarCoordenadaGps(partes[0], true) && normalizarCoordenadaGps(partes[1], false)) {
-      const lat = Number(normalizarCoordenadaGps(partes[0], true));
-      const lon = Number(normalizarCoordenadaGps(partes[1], false));
-      if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-        return { lat, lon };
-      }
-    }
-    return null;
+    const g=obterGpsFormatadoVisita({gps:texto});
+    return g.valido ? {lat:Number(g.lat),lon:Number(g.lon)} : null;
   }
 
   function atualizarPreviewCoordenadasMapa(lat, lon) {
@@ -5935,7 +6014,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
       nb.className = `status-pill dot-only ${on ? "online" : "offline"}`;
     }
     if (sb) sb.classList.add("hidden");
-    if (cb) cb.classList.toggle("hidden", fila.length === 0);
+    if (cb) cb.classList.add("hidden");
   }
   window.addEventListener("online", () => { atualizarStatusRede(); sincronizarVisitasAutomaticamente(); });
   window.addEventListener("offline", atualizarStatusRede);
@@ -5944,7 +6023,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (!etapa1Completa()) { mostrarToast("Complete os dados da Etapa 1 primeiro."); return; }
     const just = (document.getElementById("justificativaNaoRealizada")?.value || "").trim();
     if (!just) { mostrarToast("Informe a justificativa obrigatoria."); return; }
-    const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), [lat, lon] = gps.split(",").map(s => s.trim()), fotos = fotoNaoRealizadaObj ? [fotoNaoRealizadaObj] : [];
+    const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), {lat,lon} = obterGpsFormatadoVisita({gps}), fotos = fotoNaoRealizadaObj ? [fotoNaoRealizadaObj] : [];
     const idVis = monitoriaId || "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
     const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
@@ -5971,7 +6050,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const campoComentario = document.getElementById("observacoes");
     if (!campoComentario.value.trim()) { irParaEtapaCampo(3); campoComentario.focus(); campoComentario.scrollIntoView({block:"center",behavior:"smooth"}); mostrarToast("Preencha o comentário obrigatório sobre a visita."); return; }
     if (!assinaturaDesenhada || !assinaturaTecnicoDataUrl) { mostrarToast("A assinatura do produtor e obrigatoria."); return; }
-    const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), [lat, lon] = gps.split(",").map(s => s.trim()), obs = document.getElementById("observacoes").value.trim(), calc = calcularPontuacaoChecklist(itens, respostas);
+    const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), {lat,lon} = obterGpsFormatadoVisita({gps}), obs = document.getElementById("observacoes").value.trim(), calc = calcularPontuacaoChecklist(itens, respostas);
     const listaResp = itens.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: it.peso, status: respostas[i], nota: notasPerguntas[i] || "", midias: midiasPerguntas[i] || [] }));
     const listaPlanos = itens.map((it, i) => String(planosAcao[i] || "").trim() ? { item: it.texto, acao: planosAcao[i].trim(), ...(planosMeta[i] || {}), situacao: "Aberto" } : null).filter(Boolean);
     const idVis = monitoriaId || "VIS-" + Date.now();
@@ -6237,7 +6316,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
       if (st === "Excluida") {
         acoesHtml = `<div class="action-group"><button class="btn-acao-apagar btn-sm" onclick="excluirPermanente(['${escapeAttrJs(id)}'])" title="Excluir permanentemente" aria-label="Excluir permanentemente"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8-11 4 5m0-5-4 5"/></svg></button><button type="button" class="btn-acao-reverter btn-sm" onclick="reverterExclusaoVisitaGestor('${escapeAttrJs(id)}')" title="Reverter exclusão" aria-label="Reverter exclusão"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-5 5 5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')" title="Visualizar detalhes" aria-label="Visualizar detalhes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`;
       } else {
-        acoesHtml = `<div class="action-group">${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')" title="Concluir visita" aria-label="Concluir visita"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>` : ""}${st !== "Concluido" ? `<button type="button" class="btn-acao-correcao btn-sm" onclick="correcaoAbertaId='${escapeAttrJs(id)}';renderizarTabela();" title="Enviar para correção" aria-label="Enviar para correção"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-5 5 5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button>` : ""}<button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')" title="Visualizar detalhes" aria-label="Visualizar detalhes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')" title="Excluir visita" aria-label="Excluir visita"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div>${boxCorr}`;
+        acoesHtml = `<div class="action-group"><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')" title="Visualizar detalhes" aria-label="Visualizar detalhes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')" title="Concluir visita" aria-label="Concluir visita"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>` : ""}<button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')" title="Excluir visita" aria-label="Excluir visita"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div>`;
       }
       return `<tr>
         <td class="data-hora-cell">${st === "Excluida" ? `<div class="lixeira-data"><input class="lixeira-check" type="checkbox" aria-label="Selecionar visita" title="Selecionar visita" data-id="${escapeHtml(id)}" ${lixeiraSelecao.has(id)?"checked":""} onchange="selecionarLixeira(this)"><span>${formatarDataHoraDuasLinhas(v.data_hora_visita)}</span></div>` : formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
@@ -6254,7 +6333,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     renderizarVisaoAcompanhamento();
     if (abaAtiva === "planos_gestor") renderizarPlanosAcaoGestor();
   }
-  function pedirConfirmacaoConclusao(id, f) { const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id)); if(v && !rvPronta(v)){abrirModalVisita(id);mostrarToast("Valide e salve todas as perguntas antes de concluir.");return;}  pendenciaConclusao = { id, fazenda: f }; document.getElementById("observacaoConclusaoGestor").value = ""; document.getElementById("textoConfirmarConclusao").textContent = `Deseja concluir a visita de "${f}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); }
+  async function pedirConfirmacaoConclusao(id, f) { if(!await rvAntesFinalizar(id))return; const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id)); if(v && (rvTemRascunho(v)||!rvPronta(v))){abrirModalVisita(id);mostrarToast("Valide e salve todas as perguntas antes de concluir.");return;}  pendenciaConclusao = { id, fazenda: f }; document.getElementById("observacaoConclusaoGestor").value = ""; document.getElementById("textoConfirmarConclusao").textContent = `Deseja concluir a visita de "${f}"?`; document.getElementById("modalConfirmarConclusao").classList.remove("hidden"); }
   function cancelarConfirmacaoConclusao() { pendenciaConclusao = null; document.getElementById("modalConfirmarConclusao").classList.add("hidden"); }
   async function confirmarConclusaoDefinitiva() {
     if (!pendenciaConclusao) return;
@@ -6263,27 +6342,29 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     cancelarConfirmacaoConclusao();
     const agora = formatarDataHoraCurta(new Date().toISOString()), a = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: observacaoGestor ? "Visita aprovada e encerrada. Observações do gestor: " + observacaoGestor : "Visita aprovada e encerrada." }]);
+    try { await api("atualizar_status", {id,id_visita:id,status:"Concluido",data_conclusao: agora,historico_etapas:h}); } catch(e) { mostrarToast(e.message); return; }
     if (a) { a.status = "Concluido"; a.data_conclusao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
     atualizarFaseMonitoria(id,"Concluido");
     renderizarTabela();
     mostrarToast("Visita concluida!");
     publicarSyncVisitaGlobal(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
-    await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Concluido", data_conclusao: agora, historico_etapas: h });
+
   }
-  async function confirmarCorrecao(id, motivoOpcional) { const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id)); if(v && !rvCorrecoes(v)){abrirModalVisita(id);mostrarToast("Salve a validação individual e indique as correções.");return;} motivoOpcional=rvCorrecoes(v);
+  async function confirmarCorrecao(id, motivoOpcional) { const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id)); if(v && (rvTemRascunho(v)||!rvCorrecoes(v))){abrirModalVisita(id);mostrarToast("Salve a validação individual e indique as correções.");return;} motivoOpcional=rvCorrecoes(v);
     const m = String(motivoOpcional ?? document.getElementById(`motivoCorr_${id}`)?.value ?? "").trim();
     if (!m) { mostrarToast("Informe o motivo."); return; }
     correcaoAbertaId = null;
     const agora = formatarDataHoraCurta(new Date().toISOString()), a = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: m }]);
+    try { await api("atualizar_status", {id,id_visita:id,status:"Em Correcao",motivo_correcao: m, data_correcao: agora,historico_etapas:h}); } catch(e) { mostrarToast(e.message); return; }
     if (a) { a.status = "Em Correcao"; a.motivo_correcao = m; a.data_correcao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
     atualizarFaseMonitoria(id,"Em Correcao");
     renderizarTabela();
     mostrarToast("Devolvida para correcao!");
     publicarSyncVisitaGlobal(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
-    await enviarAlteracaoVisita({ acao: "atualizar_status", id, id_visita: id, status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
+
   }
   function renderizarPlanosAcaoGestor() {
     const tb = document.getElementById("tabelaPlanosGestor"), bd = document.getElementById("badgeQtdPlanosGestor");
@@ -6402,18 +6483,62 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
 
   /* MODAL DETALHES E MODAL EDICAO UNIFICADA */
   let rvDraft=[];
-  function rvItens(v){return extrairAssinaturaDeRespostas(v?.respostas).respostasVisiveis;}
+  const rvMem = new Map();
+  function rvEditando(){return perfilLogado==='gestor' && !!modalDetalhesVisitaId && !!document.getElementById('rvDraftStatus');}
+  function rvKey(id){return 'vv_revisao_rascunho_v1:'+encodeURIComponent(String(gestorUsuarioAtivo||''))+':'+encodeURIComponent(String(id));}
+  function rvBase(v){return JSON.stringify([v.status,v.data_hora_edicao,v.atualizado_em,v.observacoes,v.fotos_links,rvPerguntas(v).map(r=>[r.pergunta,r.status,r.nota,r.midias,r.revisao,r.etapasRevisao]),obterAssinaturaVisita(v)]);}
+  function rvRead(id){const k=rvKey(id);try{return JSON.parse(localStorage.getItem(k)||'null')||rvMem.get(k);}catch(e){return rvMem.get(k);}}
+  function rvClear(id){const k=rvKey(id);rvMem.delete(k);try{localStorage.removeItem(k);}catch(e){}}
+  let rvStatusTimer;
+  function rvStatus(t){const el=document.getElementById('rvDraftStatus');if(!el)return;clearTimeout(rvStatusTimer);el.textContent=t==='Rascunho salvo neste dispositivo'?'Rascunho salvo':t; if(!t.includes('memória'))rvStatusTimer=setTimeout(()=>{if(document.getElementById('rvDraftStatus')===el)el.textContent='';},10000);}
+  function rvPersist(){document.querySelectorAll("[id^=rv_saved_]").forEach(e=>e.textContent="");rvAtualizaTudo();if(!rvEditando())return;const id=modalDetalhesVisitaId,v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v||v.status!=='Pendente')return;const k=rvKey(id),d={base:rvOpenBase,revisoes:JSON.parse(JSON.stringify(rvDraft))};rvMem.set(k,d);try{localStorage.setItem(k,JSON.stringify(d));rvStatus('Rascunho salvo neste dispositivo');}catch(e){rvStatus('Rascunho em memória — salve antes de sair');}}
+  let rvOpenBase='';
+  function rvTemRascunho(v){const d=rvRead(v.id_visita||v.id);return !!d&&d.base===rvBase(v);}
+
+  const rvEtapas=["Observações","Fotos","Assinatura"];
+  function rvPerguntas(v){return extrairAssinaturaDeRespostas(v?.respostas).respostasVisiveis;}
+  function rvItens(v){const a=rvPerguntas(v);return [...a,...rvEtapas.map((pergunta,i)=>({pergunta,revisao:a[0]?.etapasRevisao?.[i]}))];}
   function rvPronta(v){const a=rvItens(v);return a.length>0&&a.every(r=>r.revisao?.estado==="ok");}
   function rvCorrecoes(v){const a=rvItens(v);return a.length&&a.every(r=>r.revisao?.estado==="ok"||(r.revisao?.estado==="fix"&&String(r.revisao.motivo||"").trim()))&&a.some(r=>r.revisao.estado==="fix")?a.map((r,i)=>r.revisao.estado==="fix"?`${i+1}. ${r.pergunta}: ${r.revisao.motivo}`:"").filter(Boolean).join("\n"):"";}
-  function revisaoHtml(r,i,edit){const x=edit?(rvDraft[i]||{}):(r.revisao||{});return `<div class="rv-item" ${edit?`id="rv_${i}"`:""}><small style="color:${x.estado==="ok"?"#28664e":x.estado==="fix"?"#b9382c":"#777"}">${x.estado==="ok"?"✓ Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}</small>${edit?`<div class="rv-toolbar"><button onclick="rvMarcar(${i},'ok')">✓ Aprovar</button><button onclick="rvMarcar(${i},'fix')">↶ Corrigir</button></div>${x.estado==="fix"?`<textarea placeholder="Motivo obrigatório" oninput="rvDraft[${i}].motivo=this.value">${escapeHtml(x.motivo||"")}</textarea>`:""}`:x.motivo?`<p>${escapeHtml(x.motivo)}</p>`:""}</div>`;}
-  function rvMarcar(i,estado){rvDraft[i]={...rvDraft[i],estado};const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);}
-  function rvTodas(){if(confirm("Aprovar todas as perguntas?"))rvDraft.forEach((_,i)=>rvMarcar(i,"ok"));}
+  const rvSugestoes=["Corrigir resposta para Conforme.","Corrigir resposta para Não Conforme.","Corrigir resposta para N/A.","Complementar o comentário.","Anexar evidência fotográfica.","Revisar o plano de ação."];
+  function revisaoHtml(r,i,edit){const x=edit?(rvDraft[i]||{}):(r.revisao||{});return `<div class="rv-item rv-${x.estado||"pending"}" ${edit?`id="rv_${i}"`:""}><small style="color:${x.estado==="ok"?"#28664e":x.estado==="fix"?"#b56b25":"#777"}">${x.estado==="ok"?"✓ Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}</small>${edit?`<div class="rv-toolbar"><button type="button" title="${x.estado==="ok"?"Desmarcar aprovação":"Aprovar"}" aria-label="Aprovar" aria-pressed="${x.estado==="ok"}" onclick="rvMarcar(${i},'ok')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" title="Corrigir" aria-label="Corrigir" aria-expanded="${x.estado==="fix"}" onclick="rvMarcar(${i},'fix')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button><button type="button" title="Salvar item" aria-label="Salvar item" onclick="rvSalvarItem(${i})">&#128190;</button><small id="rv_saved_${i}" aria-live="polite"></small></div>${x.estado==="fix"?`<label for="rv_motivo_${i}">Motivo obrigatório</label><select aria-label="Sugestões de correção" class="rv-sugestao" onchange="rvSugestao(${i},this)"><option value="">Selecionar motivo pronto...</option>${rvSugestoes.map((t,j)=>`<option value="${j}">${escapeHtml(t)}</option>`).join("")}</select><textarea id="rv_motivo_${i}" placeholder="Motivo obrigatório" oninput="rvDraft[${i}].motivo=this.value;rvPersist()">${escapeHtml(x.motivo||"")}</textarea>`:""}`:x.motivo?`<p>${escapeHtml(x.motivo)}</p>`:""}</div>`;}
+  function rvSugestao(i,select){if(select.value==="")return;const t=rvSugestoes[Number(select.value)];if(!t)return;const el=document.getElementById("rv_motivo_"+i);if(!el)return;const atual=el.value.trim();if(!atual.includes(t))el.value=atual?atual+"\n"+t:t;rvDraft[i].motivo=el.value;select.value="";rvPersist();el.focus();}
+  function rvMarcar(i,estado){const anterior=rvDraft[i]||{};if((estado==="ok"||estado==="fix")&&anterior.estado===estado){rvDraft[i]={estado:"pending",motivo:""};}else{rvDraft[i]={...anterior,estado,motivo:estado==="ok"?"":anterior.motivo||""};}const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);rvPersist();}
+  function rvAtualizaTudo(){const b=document.getElementById("rvTudo");if(b){const ok=rvDraft.length>0&&rvDraft.every(r=>r.estado==="ok");b.textContent=ok?"✓ Desmarcar tudo":"✓ Aprovar tudo";b.setAttribute("aria-pressed",String(ok));}}
+  function rvTodas(){const estado=rvDraft.every(r=>r.estado==="ok")?"pending":"ok";rvDraft=rvDraft.map(()=>({estado,motivo:""}));rvDraft.forEach((_,i)=>{const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);});rvPersist();rvAtualizaTudo();}
   let rvBusy=false;
-  async function rvSalvar(){if(rvBusy||perfilLogado!=="gestor")return;const id=modalDetalhesVisitaId;const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v)return;if(rvDraft.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe os motivos de correção.");return;}const chave=prompt("Chave administrativa do gestor");if(!chave)return;rvBusy=true;try{const result=await api("validar_perguntas",{id,chave,gestor:gestorUsuarioAtivo,revisoes:rvDraft,base:rvItens(v).map(r=>[r.pergunta,r.status,r.nota||""])});v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;abrirModalVisita(id);mostrarToast("Validação salva.");}catch(e){mostrarToast(e.message);}finally{rvBusy=false;}}
+  async function rvSalvar(){if(rvBusy||perfilLogado!=="gestor")return;const id=modalDetalhesVisitaId;const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v)return;if(rvBase(v)!==rvOpenBase){mostrarToast("Visita alterada. Reabra os detalhes.");return;}if(rvDraft.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe os motivos de correção.");return;}if(!rvGestorToken){mostrarToast("Sessão expirada. Entre novamente.");return;}const dlg=document.getElementById("rvSaveDialog");if(dlg.open)return;document.getElementById("rvSaveApproved").textContent=rvDraft.filter(r=>r.estado==="ok").length;document.getElementById("rvSaveFix").textContent=rvDraft.filter(r=>r.estado==="fix").length;dlg.returnValue="cancel";dlg.showModal();const confirmado=await new Promise(resolve=>dlg.addEventListener("close",()=>resolve(dlg.returnValue==="save"),{once:true}));if(!confirmado||modalDetalhesVisitaId!==id||rvBase(v)!==rvOpenBase)return;rvBusy=true;const snapshot=JSON.stringify(rvDraft);try{const result=await api("validar_perguntas",{id,token:rvGestorToken,revisoes:JSON.parse(snapshot),base:rvPerguntas(v).map(r=>[r.pergunta,r.status,r.nota||""])});v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;if(modalDetalhesVisitaId===id&&JSON.stringify(rvDraft)!==snapshot){rvOpenBase=rvBase(v);rvPersist();}else{rvClear(id);if(modalDetalhesVisitaId===id)abrirModalVisita(id);}mostrarToast("Validação salva.");}catch(e){mostrarToast(e.message);}finally{rvBusy=false;}}
+  async function rvSalvarItem(i){return rvGravarDireto(i);}
+  async function rvGravarDireto(i=null){
+    if(rvBusy||perfilLogado!=="gestor"||!rvGestorToken)return false;
+    const id=modalDetalhesVisitaId,v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));
+    if(!v||rvBase(v)!==rvOpenBase){mostrarToast("Visita alterada. Reabra os detalhes.");return false;}
+    const snapshot=JSON.parse(JSON.stringify(rvDraft));
+    const payload=i===null?snapshot:rvItens(v).map((r,j)=>j===i?snapshot[j]:({estado:r.revisao?.estado||"pending",motivo:r.revisao?.motivo||""}));
+    if(payload.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe o motivo de correção.");return false;}
+    rvBusy=true;
+    try{const result=await api("validar_perguntas",{id,token:rvGestorToken,revisoes:payload,base:rvPerguntas(v).map(r=>[r.pergunta,r.status,r.nota||""])});
+      v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;rvOpenBase=rvBase(v);
+      const norm=a=>JSON.stringify(a.map(r=>[r.estado||"pending",r.estado==="fix"?String(r.motivo||"").trim():""]));
+      if(norm(rvDraft)===norm(rvItens(v).map(r=>r.revisao||{})))rvClear(id);else rvPersist();
+      if(i!==null){const el=document.getElementById("rv_saved_"+i);if(el)el.textContent="Salvo";}
+      return true;
+    }catch(e){mostrarToast(e.message);return false;}finally{rvBusy=false;}
+  }
+  async function rvAntesFinalizar(id){
+    if(rvBusy)return false;
+    const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v)return false;
+    if(!rvTemRascunho(v))return true;
+    if(String(modalDetalhesVisitaId)!==String(id))abrirModalVisita(id);
+    return await rvGravarDireto();
+  }
   function abrirModalVisita(id) {
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v) return;
-    modalDetalhesVisitaId = String(id); rvDraft = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis.map(r=>({...r.revisao}));
+    modalDetalhesVisitaId = String(id); rvDraft = rvItens(v).map(r=>({...r.revisao}));
+    rvOpenBase=rvBase(v);const rasc=perfilLogado==='gestor'&&v.status==='Pendente'?rvRead(id):null;
+    const restaurado=!!rasc&&rasc.base===rvOpenBase&&Array.isArray(rasc.revisoes)&&rasc.revisoes.length===rvDraft.length;
+    if(restaurado)rvDraft=rasc.revisoes;else if(rasc){rvClear(id);mostrarToast('A visita foi alterada; revise novamente as marcações.');}
     const ehGestor = perfilLogado === "gestor";
     const podeExportar = ehGestor && v.status === "Concluido";
     document.getElementById("modalDetalhesBarraAcoes")?.classList.toggle("hidden", !ehGestor);
@@ -6443,20 +6568,21 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
         <div><strong>Entrevistado:</strong> ${escapeHtml(v.entrevistado_nome || "-")} (${escapeHtml(v.entrevistado_cargo || "-")})</div>
         <div><strong>Coordenadas GPS:</strong> ${gpsLinkHtml}</div>
       </div>
-      <h3 class="dv-section">Respostas do checklist</h3>${ehGestor && v.status === "Pendente" ? `<div class="rv-toolbar"><button onclick="rvTodas()">✓ Aprovar todas</button><button onclick="rvSalvar()">Salvar validação</button></div>` : ""}
+      <h3 class="dv-section">Respostas do checklist</h3>${ehGestor && v.status === "Pendente" ? `<div class="rv-toolbar"><button id="rvTudo" aria-pressed="${rvDraft.every(r=>r.estado==="ok")}" onclick="rvTodas()">${rvDraft.every(r=>r.estado==="ok")?"✓ Desmarcar tudo":"✓ Aprovar tudo"}</button><button type="button" class="rv-save-icon" title="Salvar validação" aria-label="Salvar validação" onclick="rvSalvar()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h10V3 M7 21v-8h10v8"/></svg></button><small id="rvDraftStatus" role="status" style="align-self:center;color:#34765a"></small></div>` : ""}
       ${resp.map((r,i) => {
         const p = pl.find(x => x.item === r.pergunta);
         return `<div class="detalhe-item"><strong>${escapeHtml(r.pergunta)}</strong><span class="dv-resposta ${r.status === "Conforme" ? "dv-ok" : r.status === "Nao Conforme" || r.status === "Não conforme" ? "dv-nc" : ""}">Resposta: <strong>${escapeHtml(r.status)}</strong></span>${r.nota ? `<br><small>Comentario: ${escapeHtml(r.nota)}</small>` : ""}${p?.acao ? `<br><small style="color:var(--warn);">Plano: ${escapeHtml(p.acao)}</small>` : ""}${vvMediaLinks(r.midias)}${revisaoHtml(r,i,ehGestor && v.status === "Pendente")}</div>`;
       }).join("")}
-      <div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/></svg> Observações</h3><p class="dv-observacao">${escapeHtml(v.observacoes || "Sem observações.")}</p></div>
+      <div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/></svg> Observações</h3><p class="dv-observacao">${escapeHtml(v.observacoes || "Sem observações.")}</p>${revisaoHtml(rvItens(v)[resp.length],resp.length,ehGestor && v.status === "Pendente")}</div>
       
-      ${(() => {
+      <div class="detalhe-item">${(() => {
         const fotos = imgs.map((im, idx) => ({im, idx, pergunta: im.pergunta || (im.perguntaIdx != null && im.perguntaIdx !== "" ? resp[Number(im.perguntaIdx)]?.pergunta : "") || ""}));
         if (!fotos.length) return `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg> Fotos (0)</h3><p class="dv-observacao">Sem fotos.</p></div>`;
         const grupos = [["Fotos das perguntas", fotos.filter(f => f.pergunta)], ["Fotos", fotos.filter(f => !f.pergunta)]];
         return grupos.filter(([, lista]) => lista.length).map(([titulo, lista]) => `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg> ${titulo} (${lista.length})</h3><div class="dv-photo-grid">${lista.map(({im,idx,pergunta}) => `<div class="dv-photo">${pergunta ? `<div class="dv-photo-question">${escapeHtml(pergunta)}</div>` : ""}<div class="dv-photo-frame"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label || `Foto ${idx+1}`)}"/><div class="dv-photo-caption">${escapeHtml(im.legenda || "Sem legenda informada")}</div></div><div class="dv-photo-name">${escapeHtml(im.baseRotulo || `Foto ${idx+1}`)}</div></div>`).join("")}</div></div>`).join("");
-      })()}
-      ${ass ? `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 12-12 3 3L7 20H4zM13 8l3 3M11 20h9"/></svg> Assinatura do Produtor/Entrevistado</h3><img class="dv-signature" src="${escapeHtml(ass)}" alt="Assinatura do Produtor/Entrevistado"/><div class="dv-signature-meta"><div><small>Produtor/Entrevistado</small><strong>${escapeHtml(v.entrevistado_nome || "Não informado")}</strong></div><div><small>Cargo</small><strong>${escapeHtml(v.entrevistado_cargo || "Não informado")}</strong></div></div></div>` : ""}
+      })()}${revisaoHtml(rvItens(v)[resp.length+1],resp.length+1,ehGestor && v.status === "Pendente")}</div>
+      ${ass ? `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 12-12 3 3L7 20H4zM13 8l3 3M11 20h9"/></svg> Assinatura do Produtor/Entrevistado</h3><img class="dv-signature" src="${escapeHtml(ass)}" alt="Assinatura do Produtor/Entrevistado"/><div class="dv-signature-meta"><div><small>Produtor/Entrevistado</small><strong>${escapeHtml(v.entrevistado_nome || "Não informado")}</strong></div><div><small>Cargo</small><strong>${escapeHtml(v.entrevistado_cargo || "Não informado")}</strong></div></div>${revisaoHtml(rvItens(v)[resp.length+2],resp.length+2,ehGestor && v.status === "Pendente")}</div>` : `<div class="detalhe-item">Sem assinatura.${revisaoHtml(rvItens(v)[resp.length+2],resp.length+2,ehGestor && v.status === "Pendente")}</div>`}
+      ${resp.some(r=>(r.midias||[]).some(vvIsAudio))?`<div class="detalhe-item"><h3>Áudios da visita</h3>${resp.map((r,i)=>(r.midias||[]).filter(m=>vvIsAudio(m)&&vvMediaUrl(m.url)).map(m=>`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">Pergunta ${i+1} · ${escapeHtml(m.nome)}</a></div>`).join('')).join('')}</div>`:''}
     `;
     document.getElementById("modalVerVisita").classList.remove("hidden");
     document.getElementById("modalCorpoVisita").scrollTop = 0;
@@ -6467,20 +6593,19 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     painel.classList.toggle("hidden", !abrir); botao.setAttribute("aria-expanded", String(abrir));
     document.getElementById("modalVerVisita").classList.toggle("dv-history-open", abrir);
   }
-  function fecharModalVisita() { alternarHistoricoDetalhes(false); modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
-  function abrirCorrecaoDosDetalhes() {
+  function fecharModalVisita() { if(rvBusy)return; alternarHistoricoDetalhes(false); modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
+  async function abrirCorrecaoDosDetalhes() {
     if (perfilLogado !== "gestor" || !modalDetalhesVisitaId) return;
     const id = modalDetalhesVisitaId;
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v || (v.status || "Pendente") !== "Pendente" || visitaFoiExcluida(id)) { mostrarToast("Esta visita não está pendente."); return; }
-    const motivo=rvCorrecoes(v); if(!motivo){mostrarToast("Salve todas as marcações e os motivos de correção.");return;} if(confirm("Enviar as correções ao técnico?")){fecharModalVisita();void confirmarCorrecao(id,motivo);}
+    if(!await rvAntesFinalizar(id))return; const motivo=rvTemRascunho(v)?null:rvCorrecoes(v); if(!motivo){mostrarToast("Salve todas as marcações e os motivos de correção.");return;} if(confirm("Enviar as correções ao técnico?")){fecharModalVisita();void confirmarCorrecao(id,motivo);}
   }
   function concluirVisitaDosDetalhes() {
     if (perfilLogado !== "gestor" || !modalDetalhesVisitaId) return;
     const id = modalDetalhesVisitaId;
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v || (v.status || "Pendente") !== "Pendente" || visitaFoiExcluida(id)) { mostrarToast("Esta visita não está pendente."); return; }
-    fecharModalVisita();
     pedirConfirmacaoConclusao(id, v.fazenda || "");
   }
   function abrirEdicaoGestorDoModal() { if (!modalDetalhesVisitaId) return; const id = modalDetalhesVisitaId; fecharModalVisita(); abrirModalEdicaoUnificada(id, "gestor"); }
@@ -6517,13 +6642,14 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   }
   function fecharModalEdicaoCorrecao() { cancelarCapturaGps("editGps"); document.querySelectorAll("#modalEditarCorrecao .gps-precisao").forEach(e=>e.remove()); editVisitaId = null; document.getElementById("modalEditarCorrecao").classList.add("hidden"); }
   function renderizarItensEdicao() {
+    const audioFinal=document.getElementById("vvEditAudioFinal");if(audioFinal){const h=vvAudioFinal(editMidias,true);audioFinal.innerHTML=h?"<label>Áudios da visita</label>"+h:"";}
     const c = document.getElementById("modalEditItens");
     if (!c) return;
     c.innerHTML = editItensModelo.map((it, i) => {
       const val = editRespostas[i] || "";
       let ctrl = "";
-      if (it.tipo === "conformidade") ctrl = `<div class="opt-group"><button type="button" class="opt-btn ${val === "Conforme" ? "sel-ok" : ""}" onclick="editRespostas[${i}]='Conforme';renderizarItensEdicao();">Conforme</button><button type="button" class="opt-btn ${val === "Nao Conforme" ? "sel-nc" : ""}" onclick="editRespostas[${i}]='Nao Conforme';renderizarItensEdicao();">Nao Conforme</button><button type="button" class="opt-btn ${val === "N/A" ? "sel-na" : ""}" onclick="editRespostas[${i}]='N/A';renderizarItensEdicao();">N/A</button></div>`;
-      else if (it.tipo === "sim_nao") ctrl = `<div class="opt-group two-cols"><button type="button" class="opt-btn ${val === "Sim" ? "sel-ok" : ""}" onclick="editRespostas[${i}]='Sim';renderizarItensEdicao();">Sim</button><button type="button" class="opt-btn ${val === "Nao" ? "sel-nc" : ""}" onclick="editRespostas[${i}]='Nao';renderizarItensEdicao();">Nao</button></div>`;
+      if (it.tipo === "conformidade") ctrl = `<div class="opt-group"><button type="button" class="opt-btn ${val === "Conforme" ? "sel-ok" : ""}" onclick="editRespostas[${i}]=editRespostas[${i}]==='Conforme'?'':'Conforme';renderizarItensEdicao();">Conforme</button><button type="button" class="opt-btn ${val === "Nao Conforme" ? "sel-nc" : ""}" onclick="editRespostas[${i}]=editRespostas[${i}]==='Nao Conforme'?'':'Nao Conforme';renderizarItensEdicao();">Nao Conforme</button><button type="button" class="opt-btn ${val === "N/A" ? "sel-na" : ""}" onclick="editRespostas[${i}]=editRespostas[${i}]==='N/A'?'':'N/A';renderizarItensEdicao();">N/A</button></div>`;
+      else if (it.tipo === "sim_nao") ctrl = `<div class="opt-group two-cols"><button type="button" class="opt-btn ${val === "Sim" ? "sel-ok" : ""}" onclick="editRespostas[${i}]=editRespostas[${i}]==='Sim'?'':'Sim';renderizarItensEdicao();">Sim</button><button type="button" class="opt-btn ${val === "Nao" ? "sel-nc" : ""}" onclick="editRespostas[${i}]=editRespostas[${i}]==='Nao'?'':'Nao';renderizarItensEdicao();">Nao</button></div>`;
       else ctrl = `<input type="text" value="${escapeHtml(val)}" oninput="editRespostas[${i}]=this.value" />`;
       const original=extrairAssinaturaDeRespostas(todasVisitas.find(x=>String(x.id_visita||x.id)===String(editVisitaId))?.respostas).respostasVisiveis[i]; if(editModoPerfil==="tecnico" && original?.revisao?.estado==="ok") return `<div class="item-check"><strong>${escapeHtml(it.texto)}</strong><p>${escapeHtml(val)}</p><p style="color:green">✓ Aprovada — bloqueada</p></div>`; return `<div class="item-check"><div class="item-header">${escapeHtml(it.texto)}</div>${revisaoHtml(original||{},i,false)}${ctrl}<div class="nota-item-box"><label>${val === "Nao Conforme" ? "Comentário obrigatório *" : "Comentário"}</label><textarea rows="2" oninput="editNotasPerguntas[${i}]=this.value">${escapeHtml(editNotasPerguntas[i] || "")}</textarea></div>${vvMediaTools(i,true)}<div style="margin-top:8px;"><input type="text" value="${escapeHtml(editPlanos[i] || "")}" placeholder="Plano de acao (opcional)" oninput="editPlanos[${i}]=this.value" /></div></div>`;
     }).join("");
@@ -6819,25 +6945,52 @@ let contaRenderSeq=0;
 async function renderizarConfigTecnicosGestor(){const seq=++contaRenderSeq;try{await carregarContasTecnicos();if(seq!==contaRenderSeq||perfilLogado!=='gestor')return;renderizarConfigTecnicosGestorLegado();document.querySelectorAll('#listaConfigTecnicos .tec-config-card').forEach(card=>{const t=TECNICOS_AUTORIZADOS.find(x=>x.usuario===card.dataset.tec);const btn=card.querySelector('.tec-open');btn.onclick=()=>abrirContaTecnico(t.usuario);const sm=btn.querySelector('.tec-ident small');sm.firstChild.textContent='@'+t.login+' · '+(t.ativo?'Ativo':'Desativado')+' · ';card.querySelector('dialog').remove();});}catch(e){mostrarToast(e.message);}}
 async function abrirContaTecnico(id){if(perfilLogado!=='gestor')return;const t=TECNICOS_AUTORIZADOS.find(x=>x.usuario===id),c=lerConfigTecnicos()[id]||{};const dlg=document.createElement('dialog');dlg.className='tec-config-dialog';dlg.innerHTML=`<form style="padding:18px;display:grid;gap:12px"><div class="tec-modal-head"><h2>${t?'Editar técnico':'Novo técnico'}</h2><button type="button" class="btn-fechar-x-redondo" aria-label="Fechar">×</button></div><label>Nome<input name="nome" required></label><label>Usuário<input name="login" required pattern="[A-Za-z0-9_]{3,40}"></label><label>${t?'Nova senha (deixe vazia para manter)':'Senha inicial'}<input name="senha" type="password" minlength="8" autocomplete="new-password" ${t?'':'required'}></label><label><input style="width:auto" type="checkbox" name="ativo"> Acesso ativo</label><label><input style="width:auto" type="checkbox" name="plano"> Permitir plano de ação</label><label><input style="width:auto" type="checkbox" name="encerrar"> Permitir encerrar visita não realizada</label><details><summary>Unidades vinculadas</summary><small>Nenhuma marcada = todas liberadas (padrão atual).</small><div class="conta-unidades"></div></details><label>Chave administrativa<input name="chave" type="password" required autocomplete="off"></label><div role="alert" style="color:#a22"></div><div class="tec-conta-actions"><button class="btn btn-primary" type="submit">Salvar técnico</button>${t?'<button type="button" class="tec-excluir-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg> Excluir técnico</button>':''}</div></form>`;document.body.append(dlg);const f=dlg.querySelector('form'),e=f.elements;e.nome.value=t?.nome||'';e.login.value=t?.login||'';e.ativo.checked=t?t.ativo:true;e.plano.checked=!!c.permitePlanoAcao;e.encerrar.checked=c.podeEncerrarNaoRealizada!==false;for(const u of lerFazendasSalvas('')){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.name='unidade';i.value=u;i.style.width='auto';i.checked=(c.fazendasPermitidas||[]).includes(u);l.style.display='block';l.append(i,document.createTextNode(' '+u));dlg.querySelector('.conta-unidades').append(l);}const close=dlg.querySelector('.btn-fechar-x-redondo');close.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();const del=dlg.querySelector('.tec-excluir-btn');if(del)del.onclick=()=>{const confirm=document.createElement('dialog');confirm.className='tec-config-dialog tec-excluir-dialog';confirm.innerHTML='<form style="padding:20px;display:grid;gap:12px"><h2>Excluir técnico</h2><p></p><label>Chave administrativa<input type="password" required autocomplete="off"></label><div role="alert" style="color:#a22"></div><div class="tec-conta-actions"><button type="button" class="btn btn-secondary">Cancelar</button><button type="submit" class="tec-excluir-btn">Excluir técnico</button></div></form>';document.body.append(confirm);confirm.querySelector('p').textContent='Excluir '+t.nome+'? O acesso será removido. Visitas e relatórios históricos serão preservados.';confirm.onclose=()=>confirm.remove();confirm.querySelector('[type=button]').onclick=()=>confirm.close();confirm.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const b=confirm.querySelector('[type=submit]');b.disabled=true;try{await api('tec_conta_excluir',{id:t.usuario,chave:confirm.querySelector('input').value});confirm.close();dlg.close();await renderizarConfigTecnicosGestor();mostrarToast('Técnico excluído.');}catch(err){confirm.querySelector('[role=alert]').textContent=err.message;b.disabled=false;}};confirm.showModal();};f.onsubmit=async ev=>{ev.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;try{const j=await api('tec_conta_salvar',{id:id||'',nome:e.nome.value,login:e.login.value,senha:e.senha.value,ativo:e.ativo.checked,plano:e.plano.checked,encerrar:e.encerrar.checked,unidades:Array.from(f.querySelectorAll('[name=unidade]:checked')).map(x=>x.value),chave:e.chave.value});localStorage.setItem(CONFIG_TECNICOS_KEY,JSON.stringify(j.config));dlg.close();await renderizarConfigTecnicosGestor();mostrarToast('Técnico salvo.');}catch(err){f.querySelector('[role=alert]').textContent=err.message;btn.disabled=false;}};dlg.showModal();}
 const lembradoTec=localStorage.getItem('vv_login_lembrado');if(lembradoTec){document.getElementById('loginTecnicoUsuario').value=lembradoTec;document.getElementById('lembrarTec').checked=true;}
-</script><style>.tec-config-dialog .tec-modal-head .btn-fechar-x-redondo{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;line-height:1!important;border-radius:50%!important;flex:0 0 36px!important}.tec-config-dialog .btn-fechar-x-redondo svg{display:block;flex:none;margin:0}.tec-conta-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tec-excluir-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fbeae8;color:#a52d29;border:1px solid #e5b6b1;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}.tec-excluir-dialog{width:min(440px,calc(100% - 24px))}.tec-excluir-dialog::backdrop{background:#0008}</style><style>.nota-item-box{position:relative}.vv-undo-small{position:absolute;right:7px;top:5px;width:25px;height:25px;padding:3px;border:0;background:transparent;color:#387659;cursor:pointer}.vv-undo-small svg{width:17px;height:17px}.nota-item-box:has(.vv-undo-small) label{padding-right:28px}.vv-rec-dialog{border:1px solid #d8cfc0;border-radius:16px;padding:24px;text-align:center;width:min(90vw,340px)}.vv-rec-dialog::backdrop{background:#0009}.vv-wave{display:flex;justify-content:center;align-items:center;gap:4px;height:60px}.vv-wave i{width:4px;height:36px;background:#b9382c;border-radius:5px;animation:vvWave .9s ease-in-out infinite alternate}@keyframes vvWave{from{transform:scaleY(.25)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.vv-wave i{animation:none}}</style></body>
+</script><style>.tec-config-dialog .tec-modal-head .btn-fechar-x-redondo{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;line-height:1!important;border-radius:50%!important;flex:0 0 36px!important}.tec-config-dialog .btn-fechar-x-redondo svg{display:block;flex:none;margin:0}.tec-conta-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tec-excluir-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fbeae8;color:#a52d29;border:1px solid #e5b6b1;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}.tec-excluir-dialog{width:min(440px,calc(100% - 24px))}.tec-excluir-dialog::backdrop{background:#0008}</style><style>.nota-item-box{position:relative}.vv-undo-small{position:absolute;right:7px;top:5px;width:25px;height:25px;padding:3px;border:0;background:transparent;color:#387659;cursor:pointer}.vv-undo-small svg{width:17px;height:17px}.nota-item-box:has(.vv-undo-small) label{padding-right:28px}.vv-rec-dialog{border:1px solid #d8cfc0;border-radius:16px;padding:24px;text-align:center;width:min(90vw,340px)}.vv-rec-dialog::backdrop{background:#0009}.vv-wave{display:flex;justify-content:center;align-items:center;gap:4px;height:60px}.vv-wave i{width:4px;height:36px;background:#b9382c;border-radius:5px;animation:vvWave .9s ease-in-out infinite alternate}@keyframes vvWave{from{transform:scaleY(.25)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.vv-wave i{animation:none}}</style><dialog id="rvSaveDialog" aria-labelledby="rvSaveTitle"><form method="dialog"><header class="rv-confirm-head"><span class="rv-confirm-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h10V3 M7 21v-8h10v8"/></svg></span><div><h2 id="rvSaveTitle">Salvar validação</h2><p>Confirme o salvamento da análise.</p></div><button class="rv-confirm-x" value="cancel" aria-label="Fechar" autofocus>×</button></header><div class="rv-confirm-stats"><div class="rv-confirm-ok"><span aria-hidden="true">✓</span><strong id="rvSaveApproved">0</strong><small>Aprovadas</small></div><div class="rv-confirm-fix"><span aria-hidden="true">↶</span><strong id="rvSaveFix">0</strong><small>Em correção</small></div></div><div class="rv-confirm-info"><span aria-hidden="true">ⓘ</span><p>As marcações serão salvas no servidor, sem concluir a visita ou enviá-la para correção.</p></div><footer class="rv-confirm-actions"><button value="cancel">Cancelar</button><button value="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h10V3 M7 21v-8h10v8"/></svg>Salvar validação</button></footer></form></dialog><style>
+#rvSaveDialog{box-sizing:border-box;width:min(460px,calc(100vw - 28px));max-height:90dvh;overflow:auto;border:1px solid #ded8ca;border-radius:18px;padding:22px;background:#fff;color:#302d27;box-shadow:0 16px 55px #0003;margin:auto}#rvSaveDialog::backdrop{background:#0008}#rvSaveDialog form{margin:0;display:grid;gap:18px}#rvSaveDialog .rv-confirm-head{display:flex;align-items:center;gap:12px}#rvSaveDialog h2{font-size:20px;margin:0;color:#285f49;line-height:1.2}#rvSaveDialog p{font-size:13px;line-height:1.45;margin:4px 0 0;color:#71695c}#rvSaveDialog .rv-confirm-symbol{display:grid;place-items:center;width:44px;height:44px;flex:none;background:#e5f1eb;color:#2d6a4f;border-radius:12px}#rvSaveDialog svg{width:20px;height:20px;flex:none}#rvSaveDialog .rv-confirm-x{margin-left:auto;align-self:flex-start;border:0;background:#f4f1eb;color:#514536;border-radius:50%;width:30px;height:30px;flex:none;padding:0;font-size:23px;line-height:1;cursor:pointer}#rvSaveDialog .rv-confirm-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rvSaveDialog .rv-confirm-stats>div{display:grid;justify-items:center;gap:3px;padding:13px 8px;border-radius:12px;border:1px solid}#rvSaveDialog .rv-confirm-ok{background:#e8f3ec;color:#34765a;border-color:#c9e1d2!important}#rvSaveDialog .rv-confirm-fix{background:#faf0e4;color:#a96322;border-color:#edd6bb!important}#rvSaveDialog strong{font-size:27px;line-height:1.2}#rvSaveDialog small{font-size:12px}#rvSaveDialog .rv-confirm-info{display:flex;align-items:flex-start;gap:9px;background:#f7f5ef;padding:12px;border-radius:10px;color:#71695c}#rvSaveDialog .rv-confirm-info p{margin:0}#rvSaveDialog .rv-confirm-actions{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #e8e3da;padding-top:14px;flex-wrap:wrap}#rvSaveDialog .rv-confirm-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #d8d1c4;border-radius:9px;background:white;color:#514536;font:inherit;font-size:13px;font-weight:600;cursor:pointer}#rvSaveDialog .rv-confirm-actions button[value=save]{background:#2d6a4f;color:white;border-color:#2d6a4f}#rvSaveDialog button:focus-visible{outline:2px solid #659c83;outline-offset:2px}@media(max-width:420px){#rvSaveDialog{padding:16px}#rvSaveDialog .rv-confirm-actions button{flex:1;padding:9px 8px}#rvSaveDialog h2{font-size:18px}}
+</style><style>.vv-composer[hidden]{display:none!important}.vv-inline-rec{box-sizing:border-box;width:100%!important;max-width:none!important;margin:12px 0 0!important;background:#e6efe9;border:1px solid #c4d7ca;padding:12px!important;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}.vv-inline-rec h3{display:none}.vv-inline-rec .vv-clock{grid-row:1;grid-column:1;font-size:20px}.vv-inline-rec .vv-wave{grid-row:1;grid-column:2;margin:0;min-width:0;display:flex;justify-content:center;gap:4px;align-items:center;height:36px}.vv-inline-rec .vv-wave i{width:4px;height:30px;border-radius:4px}.vv-inline-rec p{grid-column:1/-1;margin:0;font-size:11px;text-align:center}.vv-inline-rec .vv-rec-controls{grid-column:1/-1}.vv-inline-rec .vv-pause{width:auto!important;padding:0 16px!important;border-radius:24px!important;display:flex!important;gap:6px}.vv-inline-rec .vv-pause:after{content:attr(title);font-size:12px}.vv-inline-rec .vv-clock:after{display:none}</style><style>.vv-menu[data-kind="camera"]:not([hidden]){grid-template-columns:repeat(2,minmax(0,100px))!important;justify-content:center!important}.vv-camera-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#2d6a4f;font-size:13px}.vv-camera-head button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #c5d9ce;border-radius:10px;background:#fff;color:#2d6a4f;font-size:21px;cursor:pointer}</style>
+</body>
 
 <style>.vv-media{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px;padding-top:12px;border-top:1px solid #e2e0d7}.vv-media button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;padding:0;cursor:pointer;border:1px solid #c9d8ce;border-radius:8px;background:#edf5ef;color:#28664e;font-size:13px}.vv-media button svg{width:20px;height:20px;pointer-events:none}.vv-media button:hover{background:#dcece2}.vv-media button:focus-visible{outline:2px solid #28664e;outline-offset:2px}.vv-media-links a{display:block;overflow-wrap:anywhere;color:#28664e}</style>
 <script>
 function vvMediaUrl(u){return /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(String(u||''));}
-function vvMediaLinks(a){return '<div class="vv-media-links">'+(Array.isArray(a)?a:[]).filter(m=>vvMediaUrl(m.url)).map(m=>`<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>`).join('')+'</div>';}
+function vvIsAudio(m){return /^audio\//i.test(m?.mime||m?.type||m?.mimeType||'')||/\.(m4a|mp3|wav|ogg|opus|aac|webm)$/i.test(m?.nome||'')&&!/^video\//i.test(m?.mime||m?.type||'');}
+function vvAudioFinal(map,e){return Object.entries(map).map(([i,arr])=>arr.map((m,j)=>vvIsAudio(m)&&vvMediaUrl(m.url)?`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">Pergunta ${Number(i)+1} · ${escapeHtml(m.nome)}</a>${vvButton('trash','Remover áudio',`vvRemove(${i},${e},${j})`)}</div>`:'').join('')).join('');}
+function vvRenderAudioFinal(){const el=document.getElementById('vvAudioFinal');if(el){const html=vvAudioFinal(midiasPerguntas,false);el.hidden=!html;el.innerHTML=html?'<label>Áudios da visita</label>'+html:'';}}
+function vvMediaLinks(a){return '<div class="vv-media-links">'+(Array.isArray(a)?a:[]).filter(m=>!vvIsAudio(m)&&vvMediaUrl(m.url)).map(m=>`<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>`).join('')+'</div>';}
 const vvUndoStore=new WeakMap();
 const vvIcons={camera:'<rect x="3" y="6" width="18" height="15" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',clip:'<path d="M8 13l8-8a4 4 0 0 1 6 6L11 22a6 6 0 0 1-8-8L14 3"/>',comment:'<path d="M3 4h18v13H9l-6 4z"/>',undo:'<path d="M9 5l-6 6 6 6M3 11h11a6 6 0 0 1 6 6"/>',spark:'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>'};
 function vvIcon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+vvIcons[k]+'</svg>';}
 function vvButton(k,title,action){return `<button type="button" title="${title}" aria-label="${title}" onclick="${action}">${vvIcon(k)}</button>`;}
-function vvEditableLinks(i,e){return '<div class="vv-attachments">'+((e?editMidias:midiasPerguntas)[i]||[]).map((m,j)=>vvMediaUrl(m.url)?`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>${vvButton('trash','Remover anexo',`vvRemove(${i},${e},${j})`)}</div>`:'').join('')+'</div>';}
-function vvMediaTools(i,e){return `<div class="vv-media">${vvButton('camera','Foto e vídeo',`vvMenu(${i},${e},'camera',this)`)}${vvButton('mic','Áudio',`vvRecord(${i},${e})`)}${vvButton('clip','Anexar documento',`vvPick(${i},${e},'document')`)}${vvButton('comment','Comentário',`vvToggleNote(${i},${e},this)`)}${vvButton('spark','Corrigir escrita',`vvCorrect(${i},${e},this)`)}</div><div class="vv-menu" hidden></div>${vvEditableLinks(i,e)}`;}
-function vvMenu(i,e,k,b){const m=b.closest('.item-check').querySelector('.vv-menu');if(!m.hidden&&m.dataset.kind===k){m.hidden=true;return;}m.dataset.kind=k;m.hidden=false;const opts=k==='camera'?[['Tirar foto',`vvPhoto(${i},${e},true)`],['Selecionar foto',`vvPhoto(${i},${e},false)`],['Gravar vídeo',`vvPick(${i},${e},'video',true)`],['Anexar vídeo',`vvPick(${i},${e},'video')`]]:[['Gravar áudio',`vvRecord(${i},${e})`],['Anexar áudio',`vvPick(${i},${e},'audio')`]];m.innerHTML=opts.map(([n,a])=>`<button type="button" class="btn-secondary btn-sm" onclick="${a}">${n}</button>`).join('');}
+function vvEditableLinks(i,e){return '<div class="vv-attachments">'+((e?editMidias:midiasPerguntas)[i]||[]).map((m,j)=>!vvIsAudio(m)&&vvMediaUrl(m.url)?`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>${vvButton('trash','Remover anexo',`vvRemove(${i},${e},${j})`)}</div>`:'').join('')+'</div>';}
+function vvTopTools(i,e){return `<span class="vv-top-tools">${vvButton('mic','Áudio',`vvRecord(${i},${e},this)`)}${vvButton('comment','Comentário',`vvToggleNote(${i},${e},this)`)}</span>`;}
+const vvPendingMedia=new WeakMap();
+function vvPendingCount(i,e){return vvPendingMedia.get(e?editMidias:midiasPerguntas)?.[i]||0;}
+function vvHistory(i,e){return document.querySelector(`.vv-chat-history[data-vv-question="${i}"][data-vv-edit="${e}"]`);}
+function vvPendingDots(i,e){return vvPendingCount(i,e)?`<div class="vv-chat-bubble vv-pending-dots" role="status" aria-label="Processando mídia"><i></i><i></i><i></i></div>`:"";}
+function vvMediaTools(i,e){const note=String((e?editNotasPerguntas:notasPerguntas)[i]||'');return `<div class="vv-chat-history" data-vv-question="${i}" data-vv-edit="${e}">${note.split(/\n+/).filter(Boolean).map((v,j)=>`<div class="vv-chat-bubble"><span>${escapeHtml(v)}</span><div>${vvButton('undo','Editar comentário',`vvChatEdit(${i},${e},${j},this)`)}${vvButton('trash','Excluir comentário',`vvChatDelete(${i},${e},${j},this)`)}</div></div>`).join('')}${vvPendingDots(i,e)}</div><div class="vv-media vv-composer">${vvButton('plus','Anexar arquivos',`vvMenu(${i},${e},'files',this)`)}<textarea class="vv-chat-input" rows="1" placeholder="Mensagem" aria-label="Mensagem" oninput="vvChatInput(this)" onfocus="vvChatFocus(this)"></textarea>${vvButton('spark','Corrigir escrita',`vvCorrect(${i},${e},this)`)}${vvButton('camera','Tirar foto',`vvPhoto(${i},${e},true)`)}${performance.now()<vvSpeechCooldown?`<button type="button" disabled data-vv-cooldown="1" title="Preparando microfone" aria-label="Preparando microfone" onclick="vvRecord(${i},${e},this)"><span class="vv-cooldown-number">${Math.ceil((vvSpeechCooldown-performance.now())/1000)}</span></button>`:vvButton('mic','Gravar áudio',`vvRecord(${i},${e},this)`)}<button type="button" class="vv-chat-send" hidden aria-label="Enviar comentário" onclick="vvChatSend(${i},${e},this)">${vvIcon('send')}</button></div><div class="vv-menu" hidden></div>${vvEditableLinks(i,e)}`;}
+function vvChatFocus(t){const c=t.closest('.item-check'),m=c.querySelector('.vv-menu');if(m&&!m.hidden)c.querySelector('.vv-composer button').click();}
+function vvChatInput(t){const c=t.closest('.vv-composer'),has=!!t.value.trim();c.classList.toggle('vv-typing',has);c.querySelector('.vv-chat-send').hidden=!has;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px';}
+function vvChatRefresh(e){if(e)renderizarItensEdicao();else{atualizarProgressoQuestionarioAoVivo();renderizarPerguntaUnica();}}
+function vvAppendMessage(i,e,v){const n=e?editNotasPerguntas:notasPerguntas;n[i]=[String(n[i]||'').trim(),String(v).trim()].filter(Boolean).join('\n');}
+function vvChatSend(i,e,b){const t=b.closest('.vv-composer').querySelector('textarea'),v=t.value.trim();if(!v)return;vvAppendMessage(i,e,v);vvChatRefresh(e);}
+function vvChatEdit(i,e,j,b){const n=e?editNotasPerguntas:notasPerguntas,a=String(n[i]||'').split(/\n+/).filter(Boolean);const v=prompt('Editar comentário',a[j]);if(v===null||!v.trim())return;a[j]=v.trim();n[i]=a.join('\n');vvChatRefresh(e);}
+function vvChatDelete(i,e,j,b){if(!confirm('Excluir este comentário?'))return;const n=e?editNotasPerguntas:notasPerguntas,a=String(n[i]||'').split(/\n+/).filter(Boolean);a.splice(j,1);n[i]=a.join('\n');vvChatRefresh(e);}
+
+vvIcons.plus='<path d="M12 5v14M5 12h14"/>';
+Object.assign(vvIcons,{image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',video:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-4v12l-6-4"/>',film:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"/>',file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M12 17v-6m-3 3 3-3 3 3"/>'});
+vvIcons.keyboard='<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 15h10"/>';
+function vvMenu(i,e,k,b){const m=b.closest('.item-check').querySelector('.vv-menu');if(!m.hidden){vvCloseMenu(m,b);return;}vvShowFiles(i,e,m,b);}
+function vvCloseMenu(m,b){m.hidden=true;m.dataset.kind='';b.innerHTML=vvIcon('plus');b.setAttribute('aria-expanded','false');b.title='Anexar arquivos';b.setAttribute('aria-label',b.title);}
+function vvShowFiles(i,e,m,b){m.hidden=false;m.dataset.kind='files';b.innerHTML=vvIcon('keyboard');b.setAttribute('aria-expanded','true');b.title='Fechar anexos';b.setAttribute('aria-label',b.title);m.innerHTML='<div class="vv-menu-grip" aria-hidden="true"></div>'+[['image','Fotos',()=>vvGallery(i,e)],['camera','Câmera',()=>vvCameraChoices(i,e,m,b)],['file','Documento',()=>vvPick(i,e,'document')]].map(([icon,n],j)=>`<button type="button" class="vv-file-option" data-option="${j}" aria-label="${n}"><span class="vv-file-icon">${vvIcon(icon)}</span><span>${n}</span></button>`).join('');const actions=[()=>vvGallery(i,e),()=>vvCameraChoices(i,e,m,b),()=>vvPick(i,e,'document')];m.querySelectorAll('[data-option]').forEach((el,j)=>el.onclick=actions[j]);}
+function vvGallery(i,e){const f=document.createElement('input');f.type='file';f.accept='image/*,video/*';f.onchange=()=>{const file=f.files[0];if(!file)return;if(file.type.startsWith('image/')&&!e){const target=document.getElementById('fotoPerguntaInput');if(target&&document.querySelector('#containerPerguntaAtual button[aria-label=Foto]')){try{const dt=new DataTransfer();dt.items.add(file);perguntaAlvoFoto=i;target.files=dt.files;target.dispatchEvent(new Event('change',{bubbles:true}));return;}catch(_){mostrarToast('Selecione a foto pelo botão da câmera.');return;}}mostrarToast('Foto não habilitada nesta pergunta.');return;}vvUpload(i,e,file);};f.click();}
+function vvCameraChoices(i,e,m,b){m.dataset.kind="camera";m.innerHTML='<div class="vv-camera-head"><button type="button" data-vv-back aria-label="Voltar aos anexos">&#8592;</button><strong>Câmera</strong><button type="button" data-vv-close aria-label="Fechar menu">&#215;</button></div>'+[['camera','Tirar foto'],['video','Gravar vídeo']].map(([icon,n],j)=>`<button type="button" class="vv-file-option" data-camera="${j}"><span class="vv-file-icon">${vvIcon(icon)}</span><span>${n}</span></button>`).join('');m.querySelector('[data-vv-back]').onclick=()=>vvShowFiles(i,e,m,b);m.querySelector('[data-vv-close]').onclick=()=>vvCloseMenu(m,b);m.querySelector('[data-camera="0"]').onclick=()=>vvPhoto(i,e,true);m.querySelector('[data-camera="1"]').onclick=()=>vvPick(i,e,'video',true);}
+
 function vvPhoto(i,e,capture){if(e){vvPick(i,e,'image',capture);return;}if(!document.querySelector('#containerPerguntaAtual button[aria-label=Foto]')){mostrarToast('Foto não habilitada nesta pergunta.');return;}const f=document.getElementById('fotoPerguntaInput');if(capture)f.setAttribute('capture','environment');else f.removeAttribute('capture');abrirFotoParaPergunta(i);}
 
-function vvRemove(i,e,j){if(!confirm('Remover este anexo do checklist?'))return;const map=e?editMidias:midiasPerguntas;map[i].splice(j,1);if(e)renderizarItensEdicao();else renderizarPerguntaUnica();}
+function vvRemove(i,e,j){if(!confirm('Remover este anexo do checklist?'))return;const map=e?editMidias:midiasPerguntas;map[i].splice(j,1);vvRenderAudioFinal();if(e)renderizarItensEdicao();else renderizarPerguntaUnica();}
 function vvUndo(i,e,b){const map=e?editMidias:midiasPerguntas,entry=vvUndoStore.get(map)?.[i];if(!entry){mostrarToast('Nenhuma correção para desfazer.');return;}const t=vvNote(i,e,b);if(!t)return;if(t.value!==entry.after&&!confirm('Restaurar o texto anterior e substituir as alterações posteriores?'))return;t.value=entry.before;t.dispatchEvent(new Event('input',{bubbles:true}));delete vvUndoStore.get(map)[i];vvUndoBadge(i,e,t);}
 function vvNote(i,e,b){if(!e){notaAbertaPorPergunta[i]=true;renderizarPerguntaUnica();return document.querySelector('#containerPerguntaAtual .nota-item-box textarea');}const box=b.closest('.item-check').querySelector('.nota-item-box');if(box)box.hidden=false;return box?.querySelector('textarea');}
-function vvCorrect(i,e,b){const t=vvNote(i,e,b);if(!t)return;let s=t.value.trim().replace(/[ \t]+/g,' ').replace(/\s+([,.!?;:])/g,'$1').replace(/(^|[.!?]\s+)([a-zà-ú])/g,(_,a,c)=>a+c.toUpperCase());if(s&&!/[.!?]$/.test(s))s+='.';if(s!==t.value&&confirm('Aplicar sugestão?\n'+s)){const map=e?editMidias:midiasPerguntas;if(!vvUndoStore.has(map))vvUndoStore.set(map,{});vvUndoStore.get(map)[i]={before:t.value,after:s};t.value=s;t.dispatchEvent(new Event('input',{bubbles:true}));vvUndoBadge(i,e,t);}}
+function vvCorrect(i,e,b){const t=vvNote(i,e,b);if(!t)return;let s=t.value.trim().replace(/[ \t]+/g,' ').replace(/\s+([,.!?;:])/g,'$1').replace(/(^|[.!?]\s+)([a-zà-ú])/g,(_,a,c)=>a+c.toUpperCase());if(s&&!/[.!?]$/.test(s))s+='.';if(s!==t.value&&confirm('Aplicar sugestão?\n'+s)){const map=e?editMidias:midiasPerguntas;if(!vvUndoStore.has(map))vvUndoStore.set(map,{});vvUndoStore.get(map)[i]={before:t.value,after:s};t.value=s;t.dispatchEvent(new Event('input',{bubbles:true}));vvUndoBadge(i,e,t);vvChatRefresh(e);}}
 function vvDictate(i,e,b){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Ditado indisponível neste navegador. No computador, tente o Chrome; no celular, use o microfone do teclado.');return;}const t=vvNote(i,e,b);if(!t)return;const r=new R();r.lang='pt-BR';r.onresult=x=>{if(!t.isConnected)return;t.value=(t.value+' '+x.results[0][0].transcript).trim();t.dispatchEvent(new Event('input',{bubbles:true}));};r.onerror=()=>alert('Ditado indisponível. Use o microfone do teclado.');try{r.start()}catch(err){alert(err.message)}}
 function vvPick(i,e,k,capture=false){const f=document.createElement('input');f.type='file';f.accept=k==='document'?'.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,audio/*':k+'/*';if(capture)f.setAttribute('capture','environment');f.onchange=()=>{if(f.files[0])vvUpload(i,e,f.files[0]);};f.click();}
 let vvMediaToken="";
@@ -6845,7 +6998,52 @@ let vvRecording=null;
 function vvToggleNote(i,e,b){if(!e){const open=!!document.querySelector('#containerPerguntaAtual .nota-item-box');notaAbertaPorPergunta[i]=!open;renderizarPerguntaUnica();}else{const box=b.closest('.item-check').querySelector('.nota-item-box');if(box)box.hidden=!box.hidden;}}
 function vvUndoBadge(i,e,t){const box=t.closest('.nota-item-box');box.querySelector('.vv-undo-small')?.remove();if(!vvUndoStore.get(e?editMidias:midiasPerguntas)?.[i])return;const b=document.createElement('button');b.type='button';b.className='vv-undo-small';b.title='Desfazer correção';b.setAttribute('aria-label',b.title);b.innerHTML=vvIcon('undo');b.onclick=()=>vvUndo(i,e,b);box.append(b);}
 let vvStarting=false;
-async function vvRecord(i,e){if(vvRecording||vvStarting)return;if(perfilLogado==='tecnico'&&!vvMediaToken){alert('Entre novamente para habilitar a gravação.');return;}if(!confirm('Deseja gravar um áudio para esta pergunta?'))return;vvStarting=true;let stream,dlg,recognition,timer,ctx,frame;const map=e?editMidias:midiasPerguntas,notes=e?editNotasPerguntas:notasPerguntas;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});const r=new MediaRecorder(stream),chunks=[];vvRecording=r;let transcript='';dlg=document.createElement('dialog');dlg.className='vv-rec-dialog';dlg.innerHTML='<h3>Gravando áudio</h3><div class="vv-wave">'+Array.from({length:17},(_,j)=>'<i style="animation-delay:'+j*.08+'s"></i>').join('')+'</div><div class="vv-clock">00:00</div><p role="status">Gravação em andamento</p><button type="button" class="btn btn-danger-outline">■ Parar gravação</button>';document.body.append(dlg);dlg.showModal();const start=performance.now();const bars=[...dlg.querySelectorAll('.vv-wave i')];let analyser, samples;try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();ctx.resume().catch(()=>{});analyser=ctx.createAnalyser();analyser.fftSize=256;ctx.createMediaStreamSource(stream).connect(analyser);samples=new Uint8Array(analyser.fftSize);}catch(_){}function animate(){if(!dlg.isConnected)return;const sec=Math.floor((performance.now()-start)/1000);dlg.querySelector('.vv-clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');let rms=0;if(analyser){analyser.getByteTimeDomainData(samples);rms=Math.sqrt(samples.reduce((a,x)=>a+((x-128)/128)**2,0)/samples.length);}bars.forEach((b,j)=>b.style.transform='scaleY('+Math.min(1,.12+rms*6*(.4+.6*Math.abs(Math.sin(j*.8+performance.now()/180))))+')');frame=requestAnimationFrame(animate);}animate();dlg.oncancel=x=>{x.preventDefault();if(r.state==='recording')r.stop();};dlg.querySelector('button').onclick=()=>{if(r.state==='recording')r.stop();};r.ondataavailable=x=>{if(x.data.size)chunks.push(x.data);};const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(R){try{recognition=new R();recognition.lang='pt-BR';recognition.continuous=true;recognition.onresult=x=>{transcript=Array.from(x.results).filter(y=>y.isFinal).map(y=>y[0].transcript).join(' ');};recognition.onerror=()=>{dlg.querySelector('p').textContent='Ditado indisponível; áudio continua gravando.';};recognition.start();}catch(_){recognition=null;}}else dlg.querySelector('p').textContent='Ditado indisponível neste navegador.';r.onstop=async()=>{clearTimeout(timer);cancelAnimationFrame(frame);ctx?.close().catch(()=>{});try{recognition?.stop();}catch(_){}stream.getTracks().forEach(t=>t.stop());await new Promise(ok=>setTimeout(ok,700));dlg.remove();vvRecording=null;if(map!==(e?editMidias:midiasPerguntas))return;if(transcript.trim()){notes[i]=((notes[i]||'')+' '+transcript).trim();if(!e)notaAbertaPorPergunta[i]=true;if(e)renderizarItensEdicao();else renderizarPerguntaUnica();}const type=r.mimeType||'audio/webm';await vvUpload(i,e,new File(chunks,'Gravacao.'+(type.includes('mp4')?'m4a':'webm'),{type}));};r.start();timer=setTimeout(()=>{if(r.state==='recording')r.stop();},60000);}catch(err){cancelAnimationFrame(frame);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());dlg?.remove();vvRecording=null;alert('Microfone indisponível: '+err.message);}finally{vvStarting=false;}}
-async function vvUpload(i,e,f){if(f.size>8*1024*1024){alert('Limite de 8 MB por arquivo.');return;}const map=e?editMidias:midiasPerguntas;const d={nome:f.name,mime:f.type};if(perfilLogado==='gestor'){d.chave=prompt('Chave administrativa');if(!d.chave)return;}else{if(!vvMediaToken){alert('Sessão de mídia expirada. Entre novamente antes de enviar arquivos.');return;}d.token=vvMediaToken;}try{mostrarToast('Enviando mídia…');d.base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f);});const j=await api('midia_pergunta_upload',d);if(map!==(e?editMidias:midiasPerguntas)){alert('A tela mudou durante o envio. Arquivo salvo no Drive, mas não vinculado.');return;}map[i]=[...(map[i]||[]),j.midia];if(e){renderizarItensEdicao();mostrarToast('Mídia anexada. Salve a edição.');}else{renderizarPerguntaUnica();mostrarToast('Mídia anexada. Salve o checklist.');}}catch(err){alert('Falha no envio: '+err.message);}}
+let vvSpeechCooldown=0;
+let vvCooldownFrame=0;
+function vvRefreshMicCooldown(){
+ cancelAnimationFrame(vvCooldownFrame);
+ const remaining=Math.max(0,vvSpeechCooldown-performance.now());
+ document.querySelectorAll('button[onclick^="vvRecord("]').forEach(b=>{
+  if(remaining>0){if(!b.dataset.vvCooldown){b.dataset.vvCooldown='1';b.disabled=true;}b.innerHTML='<span class="vv-cooldown-number">'+Math.ceil(remaining/1000)+'</span>';b.title='Preparando microfone';b.setAttribute('aria-label','Preparando microfone');}
+  else if(b.dataset.vvCooldown){delete b.dataset.vvCooldown;b.disabled=false;b.innerHTML=vvIcon('mic');b.title='Gravar áudio';b.setAttribute('aria-label','Gravar áudio');}
+ });
+ if(remaining>0)vvCooldownFrame=requestAnimationFrame(vvRefreshMicCooldown);
+}
+
+async function vvRecord(i,e,button){if(vvRecording||vvStarting)return;if(performance.now()<vvSpeechCooldown)return;if(perfilLogado==='tecnico'&&!vvMediaToken){alert('Entre novamente para habilitar a gravação.');return;}vvStarting=true;let stream,dlg,recognition,timer,ctx,frame;let earlyRec=null,earlyResults=[],earlyEnded=true,earlyError=null;const map=e?editMidias:midiasPerguntas,notes=e?editNotasPerguntas:notasPerguntas;try{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(Speech){try{earlyRec=new Speech();earlyRec.lang='pt-BR';earlyRec.continuous=true;earlyRec.interimResults=true;earlyEnded=false;earlyRec.onresult=x=>{earlyResults=Array.from(x.results).map(y=>({final:y.isFinal,text:y[0].transcript}));};earlyRec.onerror=x=>{earlyError=x.error;};earlyRec.onend=()=>{earlyEnded=true;};earlyRec.start();}catch(_){earlyEnded=true;earlyRec=null;}}stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));let r;try{r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:48000});}catch(_){r=new MediaRecorder(stream);}const chunks=[];let discarded=false;vvRecording=r;let transcript='', interim='', recognitionDone=null, finishRecognition=null, finishing=false, restartTimer, recognitionEnded=true,speechRetries=0;dlg=document.createElement('div');dlg.className='vv-rec-dialog';dlg.innerHTML='<h3>Gravando áudio</h3><div class="vv-wave">'+Array.from({length:17},(_,j)=>'<i style="animation-delay:'+j*.08+'s"></i>').join('')+'</div><div class="vv-clock">00:00</div><p role="status">Gravação em andamento</p><div class="vv-rec-controls"><button type="button" class="btn vv-discard" aria-label="Descartar áudio" title="Descartar áudio">'+vvIcon('trash')+'</button><button type="button" class="btn vv-pause" aria-label="Pausar gravação" title="Pausar gravação"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button><button type="button" class="btn btn-danger-outline vv-stop" aria-label="Enviar áudio" title="Enviar áudio"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3 3l19 9-19 9 3-8 10-1-10-1z"/></svg></button></div>';const composer=button.closest('.vv-composer');if(!composer.isConnected)throw new Error('Tela alterada');composer.hidden=true;composer.style.setProperty("display","none","important");composer.after(dlg);dlg.classList.add('vv-inline-rec');dlg._composer=composer;let start=performance.now(),elapsed=0,paused=false,priorTranscript="";const bars=[...dlg.querySelectorAll('.vv-wave i')];let analyser, samples;try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();ctx.resume().catch(()=>{});analyser=ctx.createAnalyser();analyser.fftSize=256;ctx.createMediaStreamSource(stream).connect(analyser);samples=new Uint8Array(analyser.fftSize);}catch(_){}function animate(){if(!dlg.isConnected)return;const sec=Math.floor((elapsed+(paused?0:performance.now()-start))/1000);dlg.querySelector('.vv-clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');let rms=0;if(ctx?.state==='suspended'&&!paused)ctx.resume().catch(()=>{});if(analyser&&!paused){analyser.getByteTimeDomainData(samples);rms=Math.sqrt(samples.reduce((a,x)=>a+((x-128)/128)**2,0)/samples.length);}bars.forEach((b,j)=>b.style.transform='scaleY('+Math.min(1,.12+rms*24*(.4+.6*Math.abs(Math.sin(j*.8+performance.now()/180))))+')');frame=requestAnimationFrame(animate);}animate();dlg.oncancel=x=>{x.preventDefault();};dlg.querySelector('.vv-discard').onclick=()=>{discarded=true;if(r.state!=='inactive')r.stop();};const pauseBtn=dlg.querySelector('.vv-pause'),stopBtn=dlg.querySelector('.vv-stop');stopBtn.onclick=()=>{pauseBtn.disabled=stopBtn.disabled=true;if(r.state==='recording'||r.state==='paused')r.stop();};function armLimit(){clearTimeout(timer);timer=setTimeout(()=>{if(r.state==='recording')r.stop();},Math.max(0,300000-elapsed));}pauseBtn.onclick=()=>{if(r.state==='recording'){r.pause();elapsed+=performance.now()-start;paused=true;clearTimeout(timer);try{recognition?.abort();}catch(_){}priorTranscript=(transcript+' '+interim).trim();transcript=priorTranscript;interim='';dlg.querySelector('h3').textContent='Gravação pausada';dlg.querySelector('p').textContent='Toque para continuar';pauseBtn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg>';pauseBtn.title='Continuar gravação';}else if(r.state==='paused'){r.resume();start=performance.now();paused=false;startSpeech();armLimit();dlg.querySelector('h3').textContent='Gravando áudio';dlg.querySelector('p').textContent='Gravação em andamento';pauseBtn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';pauseBtn.title='Pausar gravação';}pauseBtn.setAttribute('aria-label',pauseBtn.title);};r.ondataavailable=x=>{if(x.data.size)chunks.push(x.data);};const R=window.SpeechRecognition||window.webkitSpeechRecognition;function startSpeech(){if(!R||paused||finishing||discarded||!recognitionEnded)return;clearTimeout(restartTimer);const adopted=!!earlyRec&&!earlyEnded&&!earlyError;const rec=adopted?earlyRec:new R();if(adopted){transcript=earlyResults.filter(y=>y.final).map(y=>y.text).join(" ");interim=earlyResults.filter(y=>!y.final).map(y=>y.text).join(" ");}else if(earlyRec){priorTranscript=earlyResults.map(y=>y.text).join(" ").trim();transcript=priorTranscript;try{earlyRec.abort();}catch(_){}}earlyRec=null;recognition=rec;recognitionEnded=false;const base=priorTranscript;rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.onresult=x=>{if(rec!==recognition||paused||discarded)return;speechRetries=0;transcript=(base+' '+Array.from(x.results).filter(y=>y.isFinal).map(y=>y[0].transcript).join(' ')).trim();interim=Array.from(x.results).filter(y=>!y.isFinal).map(y=>y[0].transcript).join(' ');};let fatal=false;rec.onerror=x=>{fatal=['not-allowed','service-not-allowed','language-not-supported'].includes(x.error)||++speechRetries>6;if(!paused&&!finishing)dlg.querySelector('p').textContent='Ditado indisponível; áudio continua gravando.';};rec.onend=()=>{if(rec!==recognition)return;recognitionEnded=true;priorTranscript=(transcript+' '+interim).trim();transcript=priorTranscript;interim='';finishRecognition?.();if(!fatal&&!paused&&!finishing&&!discarded&&r.state==='recording')restartTimer=setTimeout(startSpeech,Math.min(1500,500+speechRetries*200));};try{if(!adopted)rec.start();}catch(_){recognitionEnded=true;if(++speechRetries<=4&&!finishing&&!paused)restartTimer=setTimeout(startSpeech,500);dlg.querySelector('p').textContent='Ditado indisponível; áudio continua gravando.';}}if(!R)dlg.querySelector('p').textContent='Ditado indisponível neste navegador.';r.onstop=async()=>{clearTimeout(timer);cancelAnimationFrame(frame);ctx?.close().catch(()=>{});finishing=true;clearTimeout(restartTimer);if(recognition&&!recognitionEnded&&!discarded){recognitionDone=new Promise(ok=>{finishRecognition=ok;setTimeout(ok,5000);});try{recognition.stop();}catch(_){finishRecognition();}await recognitionDone;if(!recognitionEnded){const ended=new Promise(ok=>{const old=recognition.onend;recognition.onend=x=>{old?.(x);ok();};setTimeout(ok,2000);});try{recognition.abort();}catch(_){}await ended;}recognition.onresult=null;recognition.onend=null;recognition.onerror=null;recognition=null;}else{if(recognition){recognition.onresult=null;recognition.onend=null;recognition.onerror=null;try{recognition.abort();}catch(_){}recognition=null;}}stream.getTracks().forEach(t=>t.stop());vvSpeechCooldown=performance.now()+3000;vvRefreshMicCooldown();dlg._composer.hidden=false;dlg._composer.style.removeProperty("display");dlg.remove();vvRecording=null;vvRefreshMicCooldown();if(discarded)return;if(!chunks.length){mostrarToast('Nenhum áudio capturado. Tente gravar novamente.');return;}if(map!==(e?editMidias:midiasPerguntas))return;const spoken=(transcript+' '+interim).trim();const currentNotes=e?editNotasPerguntas:notasPerguntas;if(spoken){vvAppendMessage(i,e,spoken);}if(!e){notaAbertaPorPergunta[i]=true;atualizarProgressoQuestionarioAoVivo();}if(e){renderizarItensEdicao();}else renderizarPerguntaUnica();if(!spoken){const h=vvHistory(i,e);if(h){const msg=document.createElement("div");msg.className="vv-speech-notice";msg.textContent="Sem transcrição. O áudio será enviado; você pode complementar pela mensagem.";h.append(msg);}}const type=chunks[0].type||r.mimeType||'audio/webm';await vvUpload(i,e,new File(chunks,'Gravacao-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+(type.includes('mp4')?'m4a':'webm'),{type}));};r.start(1000);start=performance.now();armLimit();startSpeech();}catch(err){try{earlyRec?.abort();recognition?.abort();}catch(_){}cancelAnimationFrame(frame);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());if(dlg?._composer){dlg._composer.hidden=false;dlg._composer.style.removeProperty("display");}dlg?.remove();vvRecording=null;alert('Microfone indisponível: '+err.message);}finally{vvStarting=false;}}
+async function vvUpload(i,e,f){if(!f.size){mostrarToast('Arquivo vazio. Grave novamente.');return;}if(f.size>8*1024*1024){alert('Limite de 8 MB por arquivo.');return;}const map=e?editMidias:midiasPerguntas;const d={nome:f.name,mime:f.type};if(perfilLogado==='gestor'){d.chave=prompt('Chave administrativa');if(!d.chave)return;}else{if(!vvMediaToken){alert('Sessão de mídia expirada. Entre novamente antes de enviar arquivos.');return;}d.token=vvMediaToken;}const pending=vvPendingMedia.get(map)||{};vvPendingMedia.set(map,pending);pending[i]=(pending[i]||0)+1;const history=()=>vvHistory(i,e);const updateDots=()=>{const h=history();if(h){h.querySelector('.vv-pending-dots')?.remove();if(pending[i])h.insertAdjacentHTML('beforeend',vvPendingDots(i,e));}};updateDots();try{d.base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f);});const j=await api('midia_pergunta_upload',d);if(map!==(e?editMidias:midiasPerguntas)){alert('A tela mudou durante o envio. Arquivo salvo no Drive, mas não vinculado.');return;}map[i]=[...(map[i]||[]),{...j.midia,mime:j.midia.mime||f.type}];vvRenderAudioFinal();if(vvIsAudio({mime:f.type,nome:f.name}))return;if(vvRecording||vvStarting||document.activeElement?.classList.contains("vv-chat-input"))return;if(e){renderizarItensEdicao();mostrarToast('Mídia anexada. Salve a edição.');}else{renderizarPerguntaUnica();if(!vvIsAudio({mime:f.type,nome:f.name}))mostrarToast('Mídia anexada. Salve o checklist.');}}catch(err){alert('Falha no envio: '+err.message);}finally{pending[i]=Math.max(0,(pending[i]||1)-1);if(map===(e?editMidias:midiasPerguntas))updateDots();}}
 </script>
-<style>#containerPerguntaAtual .item-tools button[aria-label=Foto],#containerPerguntaAtual .item-tools button[aria-label=Comentario]{display:none}.vv-menu:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.vv-attachment{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #ddd;border-radius:8px;margin:5px 0}.vv-attachment a{flex:1;overflow-wrap:anywhere}.vv-attachment button{width:32px;height:32px;color:#b9382c;background:transparent;border:0}.vv-attachment svg{width:17px;height:17px}.vv-media{margin-top:16px}</style><style>.vv-wave i{background:#34765a!important;animation:none!important;transition:transform 80ms linear}.vv-clock{font-size:24px;font-variant-numeric:tabular-nums;color:#34765a;font-weight:700}.vv-rec-dialog h3{color:#34765a}</style></html>
+<style>#containerPerguntaAtual .item-tools button[aria-label=Foto],#containerPerguntaAtual .item-tools button[aria-label=Comentario]{display:none}.vv-menu:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.vv-attachment{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #ddd;border-radius:8px;margin:5px 0}.vv-attachment a{flex:1;overflow-wrap:anywhere}.vv-attachment button{width:32px;height:32px;color:#b9382c;background:transparent;border:0}.vv-attachment svg{width:17px;height:17px}.vv-media{margin-top:16px}</style><style>.vv-wave i{background:#34765a!important;animation:none!important;transition:transform 80ms linear}.vv-clock{font-size:24px;font-variant-numeric:tabular-nums;color:#34765a;font-weight:700}.vv-rec-dialog h3{color:#34765a}</style><style>
+#vvHeaderSync .vv-sync-coffee{display:none;width:24px;height:26px}
+#vvHeaderSync[data-state="busy"] svg:not(.vv-sync-coffee){display:none}
+#vvHeaderSync[data-state="busy"] .vv-sync-coffee{display:block;animation:none}
+#vvHeaderSync .vv-steam{animation:vvCoffeeSteam 1.6s ease-in-out infinite}
+#vvHeaderSync .vv-steam2{animation-delay:.4s}
+@keyframes vvCoffeeSteam{0%{opacity:.15;transform:translateY(2px)}40%{opacity:1}100%{opacity:.1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){#vvHeaderSync .vv-steam{animation:none}}
+.header-actions:has(#btnTrocarConta.hidden) #vvHeaderSync,body:has(#telaInicialLogin:not(.hidden)) #vvHeaderSync,body:has(#telaCarregamento:not(.hidden)) #vvHeaderSync{display:none!important}
+</style><style>.vv-rec-dialog{width:min(92vw,420px);padding:20px!important;border-radius:22px!important}.vv-rec-dialog .vv-rec-controls{display:flex;justify-content:space-between;align-items:center;gap:16px}.vv-rec-dialog .vv-rec-controls button{width:48px;height:48px;min-width:48px;padding:0!important;border-radius:50%;display:grid;place-items:center}.vv-rec-dialog .vv-discard{background:#fbe9e6;color:#b9382c;border:0}.vv-rec-dialog .vv-discard svg{width:22px;height:22px}.vv-rec-dialog .vv-stop{background:#2d6a4f!important;color:white!important;border:0!important}.vv-rec-dialog .vv-pause{background:#e5efe8;color:#2d6a4f;border:0}.vv-rec-dialog .vv-clock:after{content:' / 05:00';font-size:12px;font-weight:400;color:#78877e}</style><style>.vv-media{display:grid!important;gap:12px!important;padding:16px 4px 4px!important;margin-top:20px!important}.vv-media-main,.vv-media-secondary{display:flex;justify-content:center;gap:10px}.vv-media-main button{width: min(132px,45%)!important;flex:0 1 132px!important;height:48px!important;gap:8px}.vv-media-main button::after{content:attr(aria-label);font-size:13px;font-weight:600}.vv-media-secondary button{width:44px!important;height:44px!important;flex:0 0 44px!important}.vv-media button svg{flex:none}.vv-media-main button svg{width:22px;height:22px}</style><style>
+.vv-top-tools{display:inline-flex;align-items:center;gap:6px}.vv-top-tools button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #c9d8ce;border-radius:9px;background:#edf5ef;color:#28664e;cursor:pointer}.vv-top-tools svg{width:20px;height:20px}.item-top-meta .item-tools{display:flex;align-items:center;gap:6px}.item-top-meta{gap:8px;flex-wrap:wrap}#containerPerguntaAtual .vv-media{padding-top:14px!important;margin-top:18px!important}#containerPerguntaAtual .item-check{padding:14px}@media(max-width:380px){.vv-top-tools button{width:32px;height:32px}.item-top-meta .item-tools{gap:4px}}
+</style><style>.vv-menu:not([hidden]){display:grid!important;grid-template-columns:repeat(4,minmax(0,76px));justify-content:center;align-items:start;gap:8px;margin:12px auto 4px;padding:10px 0;border-top:1px solid #dedbd2}.vv-menu .vv-file-option{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:0!important;min-width:0;background:transparent!important;border:0!important;box-shadow:none!important;color:#40584a;font-size:11px;line-height:1.25;text-align:center;white-space:normal;cursor:pointer}.vv-file-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid #c5d9ce;border-radius:10px;background:#e5f1eb;color:#2d6a4f}.vv-file-icon svg{width:21px;height:21px}.vv-file-option:hover .vv-file-icon,.vv-file-option:focus-visible .vv-file-icon{background:#d4e9dd;border-color:#34765a}@media(max-width:340px){.vv-menu:not([hidden]){gap:4px}.vv-file-icon{width:36px;height:36px}}</style></html>
+<style>
+.item-check .vv-media.vv-composer{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px;margin:18px 0 8px!important;padding:5px!important;border:1px solid #c5d9ce!important;border-radius:32px;background:#e8f1eb;box-sizing:border-box;width:100%;}
+.vv-composer button{background:transparent!important;border:0!important;box-shadow:none!important;flex:0 0 36px!important;width:36px!important;height:38px!important;min-width:0!important;border-radius:50%!important;padding:0!important;}
+.vv-composer button.vv-composer-note{flex:1 1 0!important;width:auto!important;min-width:0!important;justify-content:flex-start!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#52695d;font-size:13px;}
+.vv-composer button:last-child{background:#2d6a4f!important;color:white!important;flex-basis:40px!important;width:40px!important;height:40px!important;}
+.vv-composer button:focus-visible{outline:2px solid #34765a;outline-offset:2px;}
+@media(max-width:380px){.vv-composer{gap:2px!important}.vv-composer button{flex-basis:30px!important;width:30px!important}.vv-composer button.vv-composer-note{flex:1 1 0!important;font-size:12px;}}
+</style>
+<style>.vv-menu:not([hidden]){grid-template-columns:repeat(3,minmax(0,90px))!important;gap:12px!important;background:#f1f4ef;border:1px solid #d5dfd5;border-radius:20px;padding:10px 8px 16px!important;margin:8px 0!important}.vv-menu-grip{grid-column:1/-1;width:36px;height:4px;border-radius:4px;background:#b9c5ba;justify-self:center}.vv-menu .vv-file-icon{width:58px;height:44px;border-radius:18px}.vv-menu .vv-file-option{font-size:12px!important;gap:7px!important}</style>
+<style>
+.item-check:has(.vv-chat-input) .nota-item-box{display:none!important}.vv-chat-history{display:flex;flex-direction:column;align-items:flex-end;gap:7px;margin-top:12px}.vv-chat-bubble{max-width:90%;background:#e0eee5;color:#244d39;border-radius:14px 14px 3px 14px;padding:9px 12px;white-space:pre-wrap;overflow-wrap:anywhere}.vv-chat-bubble>div{display:flex;justify-content:flex-end;gap:6px}.vv-chat-bubble button{border:0;background:transparent;color:#34765a;padding:3px;cursor:pointer}.vv-chat-bubble svg{width:14px;height:14px}.vv-composer .vv-chat-input{flex:1;min-width:0;width:0;border:0;background:transparent;resize:none;padding:8px 2px;font-size:16px;line-height:20px;max-height:120px;box-shadow:none;outline:none}.vv-composer .vv-chat-send[hidden]{display:none!important}.vv-composer.vv-typing button[aria-label="Gravar áudio"]{display:none!important}.vv-composer button[aria-label="Gravar áudio"],.vv-composer .vv-chat-send{background:#2d6a4f!important;color:white!important;border-radius:50%!important}.vv-composer.vv-typing button[aria-label="Tirar foto"]{display:none!important}
+</style><script>vvIcons.send='<path d="m3 3 18 9-18 9 4-9zM7 12h14"/>';</script><style>
+.item-check .vv-media.vv-composer[hidden]{display:none!important}
+#containerPerguntaAtual .item-check .vv-media.vv-composer,.item-check .vv-media.vv-composer{padding:4px 6px!important;margin:12px 0 4px!important;min-height:46px;gap:3px!important;border-radius:26px!important;align-items:center!important}
+.item-check .vv-composer textarea.vv-chat-input{flex:1 1 0!important;width:0!important;min-width:0!important;min-height:34px!important;height:34px;max-height:100px!important;padding:7px 2px!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:16px!important;line-height:20px!important;resize:none!important}
+.item-check .vv-composer button{flex:0 0 34px!important;width:34px!important;height:34px!important;min-height:0!important}
+.item-check .vv-composer button[aria-label="Gravar áudio"],.item-check .vv-composer .vv-chat-send{flex-basis:38px!important;width:38px!important;height:38px!important}
+.vv-chat-bubble{font-size:14px!important;line-height:1.4;padding:7px 10px!important}.vv-chat-bubble button{width:24px!important;height:24px!important;min-height:0!important;padding:0!important}.vv-chat-bubble button svg{width:14px!important;height:14px!important}
+.item-check .vv-inline-rec{position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin:12px 0 4px!important;padding:10px 12px!important;border:1px solid #c5d9ce!important;background:#e8f1eb!important;border-radius:22px!important;box-shadow:none!important;display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:8px}
+.vv-inline-rec h3{display:none!important}.vv-inline-rec .vv-clock{grid-row:1;grid-column:1;font-size:20px!important;margin:0!important}.vv-inline-rec .vv-wave{grid-row:1;grid-column:2;height:32px!important;margin:0!important;min-width:0}.vv-inline-rec .vv-rec-controls{grid-column:1/-1;margin:0!important}.vv-inline-rec p{grid-column:1/-1;font-size:11px!important;margin:0!important;text-align:center}.vv-inline-rec .vv-rec-controls button{width:38px!important;height:38px!important;min-width:38px!important}.vv-inline-rec .vv-rec-controls .vv-pause{width:auto!important;padding:0 14px!important;border-radius:22px!important;display:flex!important;gap:6px;align-items:center}.vv-inline-rec .vv-pause:after{content:attr(title);font-size:12px}.vv-inline-rec .vv-wave i{max-height:30px}
+</style>
+<style>#clearQueueBtn{display:none!important}.item-check .vv-composer textarea.vv-chat-input::placeholder{color:#75867c;opacity:1;white-space:nowrap}.item-check .vv-composer{flex-wrap:nowrap!important}.item-check .vv-composer textarea.vv-chat-input{min-width:65px!important;overflow-wrap:normal!important}.item-check .vv-composer button{flex-basis:30px!important;width:30px!important}.item-check .vv-composer button[aria-label="Gravar áudio"],.item-check .vv-composer .vv-chat-send{flex-basis:36px!important;width:36px!important}</style>

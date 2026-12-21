@@ -1153,7 +1153,15 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 @media(prefers-reduced-motion:reduce){.gps-capturing::after{animation:none;opacity:.6}}
 </style>
 <style>.rv-sugestao{display:block;width:100%;margin:6px 0 8px;padding:9px;border:1px solid #cbd8cf;border-radius:8px;background:#fff;color:#285e48;font-size:14px}.rv-item label{display:block;font-size:13px;font-weight:600;color:#b9382c}</style><style>.detalhe-item:has(> .rv-ok){border:2px solid #34835d!important}.detalhe-item:has(> .rv-fix){border:2px solid #d88a38!important}.rv-toolbar button[aria-label]{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}.rv-toolbar button[aria-label="Corrigir"]{color:#a85c20}.rv-toolbar button[aria-label="Aprovar"]{color:#28664e}</style><style>#rvTudo{background:#fff;color:#285e48;border-color:#c9d5cd}#rvTudo[aria-pressed="true"]{background:#34765a;color:#fff;border-color:#34765a}.rv-toolbar .rv-save-icon{width:40px;height:40px;padding:0;background:#fff}.rv-save-icon svg{display:block;width:19px;height:19px}#rvDraftStatus{margin-left:auto;font-size:10px;line-height:1.3;text-align:right;max-width:150px}</style><style>@keyframes vvPendingPulse{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}.vv-pending-dots{display:flex;gap:5px;padding:13px 17px}.vv-pending-dots i{width:6px;height:6px;border-radius:50%;background:#34765a;animation:vvPendingPulse 1.2s infinite}.vv-pending-dots i:nth-child(2){animation-delay:.15s}.vv-pending-dots i:nth-child(3){animation-delay:.3s}@media(prefers-reduced-motion:reduce){.vv-pending-dots i{animation:none}}</style><style>.vv-speech-notice{font-size:11px;color:#795a32;max-width:90%;padding:6px 10px;align-self:flex-end}</style><style>.vv-cooldown-number{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}button[data-vv-cooldown]{opacity:.65;cursor:wait}</style>
-</head>
+<style>
+#vvSalvarTopo{display:none} .vv-editor-actions{display:flex;align-items:center;gap:10px;flex-shrink:0} #modalChecklistsFazenda.vv-editando #vvSalvarTopo{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid #b9d6c6;border-radius:12px;background:#e4f1e9;color:#2d6a4f;cursor:pointer} #modalChecklistsFazenda.vv-editando .vv-editor-header{position:sticky;top:0;z-index:5;background:var(--surface,#fff);padding:10px 0;border-bottom:1px solid var(--border,#ddd)} #modalChecklistsFazenda.vv-editando #editorModeloFazendaBox>.card-header-flex{display:none} #editModeloNomeInput{width:100%;box-sizing:border-box;min-height:48px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere} #vvDescartarEditor{width:min(420px,calc(100% - 32px));box-sizing:border-box;border:1px solid #dedbd1;border-radius:20px;padding:24px;background:#fff;color:#263b30;text-align:center} #vvDescartarEditor::backdrop{background:#15251db3} #vvDescartarEditor button{width:100%;margin-top:8px;min-height:44px} </style><style id="monitoria-linhas-v2">
+#secMonitoria .mon-head{min-height:0;padding:8px 44px;margin-bottom:4px;animation:none}#secMonitoria h2{font-size:clamp(1.2rem,2.25vw,1.85rem)}#secMonitoria .mon-brand img{width:30px;height:30px}#secMonitoria .mon-update-row{justify-content:space-between;margin:4px 0 8px}#secMonitoria #monFilterToggle{display:flex;width:auto;height:30px;gap:6px;padding:0 9px}#secMonitoria .mon-grid{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}#secMonitoria .mon-grid .mon-stat{display:flex;align-items:center;gap:5px;min-height:30px;padding:4px 8px;border:1px solid var(--border-soft);border-radius:7px;background:white;color:var(--text);font-size:.78rem;cursor:pointer}#secMonitoria .mon-grid .mon-stat strong{font-size:.85rem!important;color:var(--stage)}#secMonitoria .mon-stat[aria-pressed=true]{border-color:var(--stage);background:var(--primary-soft)}#secMonitoria .mon-stat i,#secMonitoria .mon-stage i,#secMonitoria .mon-dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--stage);flex:none}#secMonitoria .mon-filter-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#secMonitoria .mon-filter-fields select{margin-top:4px}#secMonitoria .mon-list-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}#secMonitoria .mon-list-head>span{margin-right:auto}#secMonitoria .mon-cards.mon-lines{display:flex;flex-direction:column;gap:5px;margin-top:8px}#secMonitoria .mon-unit{border:1px solid var(--border-soft);border-radius:8px;background:white;flex:none}#secMonitoria .mon-unit summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--primary-soft);border-radius:7px;list-style:none}#secMonitoria .mon-unit summary:after{content:'▾';margin-left:4px}#secMonitoria .mon-unit[open] summary:after{content:'▴'}#secMonitoria .mon-unit summary strong{flex:1;overflow-wrap:anywhere}#secMonitoria .mon-unit summary>span{font-size:.75rem}#secMonitoria .mon-dots,#secMonitoria .mon-dots span{display:flex;align-items:center;gap:4px}#secMonitoria .mon-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;font-size:.8rem;overflow-wrap:anywhere}#secMonitoria .mon-row.mon-visit{min-height:0;margin:0;padding:8px 12px;border-top:1px solid var(--border-soft);border-radius:0;transform:none;box-shadow:none}#secMonitoria .mon-row:nth-child(odd){background:var(--surface-alt)}#secMonitoria .mon-stage{display:flex;align-items:center;gap:6px;color:var(--stage)}#secMonitoria .mon-column-head{color:var(--muted);font-weight:700;font-size:.7rem}#secMonitoria.mon-tv .mon-cards.mon-lines{overflow-y:auto;scrollbar-width:thin}#secMonitoria.mon-tv .mon-tv-controls{opacity:1;pointer-events:auto}@media(max-width:680px){#secMonitoria .mon-filter-fields{grid-template-columns:1fr 1fr}#secMonitoria .mon-unit summary{flex-wrap:wrap;gap:5px}#secMonitoria .mon-row{grid-template-columns:1fr 1fr;gap:4px}#secMonitoria .mon-column-head{display:none}#secMonitoria .mon-row.mon-visit{padding:9px}}
+</style><style>#monFilterToggle{width:32px;min-width:32px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}#monFilterToggle svg{width:17px;height:17px;transition:transform .15s}#monFilterToggle[aria-expanded="true"] svg{transform:rotate(180deg)}#monFilterToggle.mon-filter-active{color:#2d6a4f;background:#e3f0e9;border-color:#2d6a4f}</style><style>
+#secMonitoria .mon-list-head .mon-icon-action{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;color:#2d6a4f;flex:none}
+#secMonitoria .mon-head .mon-tv-controls,#secMonitoria.mon-tv .mon-head .mon-tv-controls{position:absolute;top:50%;bottom:auto;right:10px;transform:translateY(-50%);margin:0;padding:0;display:flex;align-items:center;justify-content:center}
+#secMonitoria .mon-head #monTVBtn{margin:0;vertical-align:middle}
+</style>
+<style id="monitoria-compact-filter">#secMonitoria .mon-update-row{justify-content:flex-start;gap:6px;align-items:center}#secMonitoria #monFilterToggle{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center}#secMonitoria #monFilterToggle svg{width:13px;height:13px}</style><style>.vv-question-media{display:flex;flex-wrap:wrap;gap:10px}.vv-question-media figure{margin:4px 0;width:150px;max-width:100%}.vv-question-media img{width:100%;height:110px;object-fit:contain;background:#f1f4f1;border-radius:8px;border:1px solid #dce5df}.vv-question-media img[hidden]{display:none}.vv-question-media figcaption{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}.vv-question-media a:hover img{outline:2px solid #34765a}</style></head>
 <body>
 <header>
   <div class="header-title header-viaverde">
@@ -1354,7 +1362,6 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       </div>
       <div class="action-group" style="margin-bottom:4px;">
         <button type="button" class="btn btn-primary auth-submit-btn" style="flex:1;" onclick="fazerLoginGestor()">Entrar como Gestor →</button>
-        <button type="button" class="btn-secondary" style="padding:11px 12px; border-radius:10px; font-size:0.82rem;" onclick="alternarQrAuthenticator()">QR Code 2FA</button>
       </div>
       <div class="auth-footer-note">Autenticacao protegida em duas etapas (2FA)</div>
     </div>
@@ -1876,7 +1883,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       </div>
       <div class="card"><h2><svg class="modelo-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1 1 2-2m2 1h5m-10 6 1 1 2-2m2 1h5"/></svg> Modelos disponíveis</h2><div id="listaModelosExistentes" class="file-list"></div></div>
     </section>
-    <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Iniciadas</option><option>Em validação</option><option>Em correção</option><option>Aprovadas</option><option>Finalizadas</option><option>Atenção</option><option>Urgentes</option></select><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"></div><div id="monLista"></div></div></section>
+    <section id="secMonitoria" class="hidden"><div class="card"><div class="mon-head"><div class="mon-brand"><img id="monLogo" alt="Viaverde"><div><h2>Monitoria de visitas</h2></div></div><div class="mon-tv-controls"><button id="monTVBtn" type="button" class="btn btn-secondary" aria-label="Alternar tela cheia" title="Alternar tela cheia" onclick="alternarTV()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/></svg></button></div></div><div class="mon-update-row"><div id="monAtualizacao" aria-live="polite"></div><button type="button" id="monFilterToggle" aria-label="Filtros de busca" title="Filtros de busca" aria-expanded="false" aria-controls="monFilterPanel" onclick="const p=document.getElementById('monFilterPanel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="monFilterPanel" class="mon-filtros" hidden><div class="mon-filter-fields"><label>Unidade<select id="monUnidade" onchange="renderMonitoria()"><option value="">Todos</option></select></label><label>Checklist<select id="monModelo" onchange="renderMonitoria()"><option value="">Todos</option></select></label><label>Técnico<select id="monTecnico" onchange="renderMonitoria()"><option value="">Todos</option></select></label><label>Etapa<select id="monFiltro" onchange="renderMonitoria()"><option>Todas</option><option>Em validação</option><option>Aprovadas</option><option>Finalizadas</option><option>Em correção</option></select></label></div><input id="monBusca" placeholder="Unidade ou técnico" oninput="renderMonitoria()"><div class="action-group" style="margin-top:8px"><button class="btn-secondary btn-sm" onclick="monClear()">Limpar</button><button class="btn btn-primary btn-sm" onclick="document.getElementById('monFilterToggle').click()">Aplicar e recolher</button></div></div><div id="monLista"></div></div></section>
     <section id="secClientes" class="hidden"><div class="card"><h2>Clientes</h2><p>Cadastre clientes e vincule suas unidades para disponibilizar relatórios.</p><div id="clienteAdminAcoes"></div></div></section><section id="secConfigTecnicos" class="hidden">
       <div class="card">
         <div class="card-header-flex"><div><h2>Configurações por técnico</h2><small style="color:var(--muted);">Abra as configurações de cada técnico para gerenciar permissões e unidades.</small></div><button type="button" class="btn btn-primary btn-sm" onclick="abrirContaTecnico()">＋ Novo técnico</button></div>
@@ -1991,20 +1998,20 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     </div>
   </div>
 </div>
-<div id="modalChecklistsFazenda" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModalChecklistsFazenda()">
+<div id="modalChecklistsFazenda" class="modal-backdrop hidden" onclick="if(event.target===this && !modeloEditandoId) fecharModalChecklistsFazenda()">
   <div class="modal-card" style="max-width:780px;">
-    <div class="card-header-flex">
+    <div class="card-header-flex vv-editor-header">
       <div>
         <div class="item-area-tag" style="margin-bottom:4px;">Checklists da unidade</div>
         <div style="display:flex;align-items:center;gap:8px"><h2 id="tituloModalFazendaChecklists" style="margin:0;">Checklists da Unidade</h2><button type="button" class="btn btn-secondary btn-sm" title="Renomear unidade" aria-label="Renomear unidade" onclick="abrirRenomearUnidade()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button></div>
         <small id="subtituloModalFazendaChecklists" style="color:var(--muted);">Visualize, vincule ou edite os checklists desta unidade.</small>
       </div>
-      <button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" title="Fechar" onclick="fecharModalChecklistsFazenda()">
+      <div class="vv-editor-actions"><button id="vvSalvarTopo" type="button" title="Salvar alterações" aria-label="Salvar alterações" onclick="salvarEdicaoModeloFazenda()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/></svg></button><button type="button" class="btn-fechar-x-redondo" aria-label="Fechar" title="Fechar" onclick="fecharModalChecklistsFazenda()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"/>
           <line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
-      </button>
+      </button></div>
     </div>
 
     <div id="renomearUnidadeBox" class="subcard-box hidden"><label for="novoNomeUnidade">Novo nome da unidade</label><input id="novoNomeUnidade" maxlength="180"><label for="chaveRenomearUnidade" style="margin-top:8px">Chave administrativa</label><input id="chaveRenomearUnidade" type="password" autocomplete="off"><div id="erroRenomearUnidade" role="alert" style="color:var(--danger);margin:8px 0"></div><div class="action-group"><button class="btn btn-primary" onclick="confirmarRenomearUnidade(this)">Salvar nome</button><button class="btn btn-secondary" onclick="document.getElementById('renomearUnidadeBox').classList.add('hidden');document.getElementById('chaveRenomearUnidade').value=''">Cancelar</button></div></div><div id="codigoModalUnidade" class="subcard-box" style="margin-bottom:12px"></div>
@@ -2040,10 +2047,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     <div id="editorModeloFazendaBox" class="subcard-box hidden" style="margin-top:14px; background:#fff; border-color:var(--primary);">
       <div class="card-header-flex" style="margin-bottom:8px;">
         <h3 style="margin:0; color:var(--primary);">Editar Checklist</h3>
-        <button type="button" class="btn-secondary btn-sm" onclick="fecharEditorModeloFazenda()">Cancelar Edicao</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="vvConfirmarSaidaEditor(false)">Cancelar Edicao</button>
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
-        <div><label>Nome do Checklist *</label><input id="editModeloNomeInput" type="text" /></div>
+        <div style="grid-column:1/-1;min-width:0"><label for="editModeloNomeInput">Nome do Checklist *</label><textarea id="editModeloNomeInput" rows="2" oninput="vvAjustarNomeEditor()"></textarea></div>
         <div hidden style="display:none"><label>Unidade / Produtor Vinculado</label><input id="editModeloFazendaInput" type="text" list="datalistFazendasModelo" /></div>
       </div>
       <div id="listaPerguntasEdicaoModelo" class="file-list" style="margin-bottom:10px;"></div>
@@ -3784,26 +3791,36 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
   }
 
   let vvExportandoArquivo = false;
-  function fotoCompactaPdf(src) {
-    return new Promise(resolve => {
-      if (!src) return resolve(null);
-      const img = new Image(); img.crossOrigin = "anonymous";
-      const timer = setTimeout(() => { img.onload = img.onerror = null; resolve(null); }, 20000);
-      img.onerror = () => { clearTimeout(timer); resolve(null); };
-      img.onload = () => {
-        clearTimeout(timer);
+  async function fotoCompactaPdf(src) {
+    if (!src) return null;
+    const original = String(src);
+    const drive = original.match(/^https:\/\/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)(?:[=?].*)?$/);
+    const urls = [...new Set(drive ? [`https://lh3.googleusercontent.com/d/${drive[1]}=s0`, original] : [original])];
+    let melhor = null;
+    for (const url of urls) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 20000);
+        let blob;
+        try { const res = await fetch(url,{signal:controller.signal}); if(!res.ok) continue; blob=await res.blob(); } finally { clearTimeout(timer); }
+        const bitmap = await createImageBitmap(blob);
         try {
-          const r = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
-          const c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(img.naturalWidth*r)); c.height = Math.max(1, Math.round(img.naturalHeight*r));
-          const ctx = c.getContext("2d"); ctx.fillStyle = "white"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
-          const dataUrl = c.toDataURL("image/jpeg",0.86);
-          resolve({dataUrl,width:c.width,height:c.height});
-          c.width=c.height=1;
-        } catch(e) { resolve(null); }
-      };
-      img.src=src;
-    });
+          const width=bitmap.width,height=bitmap.height;
+          if(melhor && melhor.width*melhor.height >= width*height) continue;
+          let dataUrl, format;
+          if (/^image\/(jpeg|png)$/i.test(blob.type)) {
+            dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+            format=blob.type.toLowerCase()==='image/png'?'PNG':'JPEG';
+          } else {
+            const c=document.createElement('canvas');c.width=width;c.height=height;c.getContext('2d').drawImage(bitmap,0,0);dataUrl=c.toDataURL('image/png');format='PNG';c.width=c.height=1;
+          }
+          melhor={dataUrl,width,height,format};
+        } finally { bitmap.close(); }
+      } catch(e) { console.warn('Foto PDF indisponivel nesta fonte',e); }
+    }
+    if(melhor) return melhor;
+    const fallback=await converterDataUrlParaPng(original);
+    return fallback?{...fallback,format:'PNG'}:null;
   }
 
   async function construirDocumentoPdfVisita(visita, incluirMidias = true) {
@@ -3834,6 +3851,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     const listaResp = extrairAssinaturaDeRespostas(visita.respostas).respostasVisiveis
       .filter(r => r && String(r.pergunta || "").trim() && !String(r.pergunta || "").trim().startsWith("__"));
     const imagens = extrairImagensVisita(visita);
+    listaResp.forEach((r,i)=>(r.midias||[]).filter(vvIsPhoto).forEach(m=>{const src=converterLinkImagemParaExibicao(m.url);if(!imagens.some(x=>x.src===src))imagens.push({src,original:m.url,pergunta:r.pergunta,perguntaIdx:i,legenda:m.legenda||m.caption||"",baseRotulo:m.nome});}));
     const assUrl = obterAssinaturaVisita(visita);
 
     const verde = [38, 143, 94];
@@ -3895,10 +3913,10 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
           const x=margin+j*(cw+gap), top=y+qh;
           doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(40,40,40);
           if(q.length)doc.text(q,x+2,y+3);
-          doc.setFillColor(230,230,230);doc.roundedRect(x,top,cw,ih,1.5,1.5,"F");
-          if(!png?.dataUrl || !png.width || !png.height){doc.text("Imagem indisponível",x+3,top+10);extras.push([i+j+1,im.legenda]);return;}
+          
+          if(!png?.dataUrl || !png.width || !png.height){doc.text("Imagem indisponível",x+3,top+10);extras.push([i+j+1,[im.legenda,im.original].filter(Boolean).join(" — ")]);return;}
           const r=Math.min(cw/png.width,ih/png.height),w=png.width*r,h=png.height*r,px=x+(cw-w)/2,py=top+(ih-h)/2;
-          doc.addImage(png.dataUrl,"JPEG",px,py,w,h);
+          doc.addImage(png.dataUrl,png.format||"PNG",px,py,w,h,undefined,"NONE");
           doc.setFont("helvetica","bold");doc.setFontSize(8);
           const linhas=doc.splitTextToSize(String(im.legenda||"Sem legenda informada"),Math.max(5,w-4));
           const n=Math.min(linhas.length,Math.max(0,Math.floor((h-4)/3.5)),4), parte=linhas.slice(0,n);
@@ -3921,7 +3939,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     for (let i=0;i<listaResp.length;i++) {
       const r=listaResp[i];
       bloco(r.pergunta || `Item ${i+1}`,String(r.status ?? "-"));
-      if(r.nota) bloco("Observação",r.nota); for(const m of (r.midias||[])) if(!vvIsAudio(m)&&vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
+      if(r.nota) bloco("Observação",r.nota); for(const m of (r.midias||[])) if(!vvIsAudio(m)&&!vvIsPhoto(m)&&vvMediaUrl(m.url)) bloco("Mídia",m.nome+" — "+m.url);
       listaPlanos.filter(p=>p.item===r.pergunta).forEach(p=>bloco("Plano de ação",[p.acao,p.responsavel,p.prazo].filter(Boolean).join(" | ")));
       if(incluirMidias && fotosPorItem[i].length) await fotosPdf(fotosPorItem[i]);
     }
@@ -4964,7 +4982,19 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     renderizarListaChecklistsFazendaModal();
     document.getElementById("modalChecklistsFazenda")?.classList.remove("hidden");
   }
+  let vvEditorBase = '';
+  function vvEstadoEditor(){return JSON.stringify([document.getElementById('editModeloNomeInput')?.value,perguntasEdicaoModeloTemp,document.getElementById('editModeloNovaPerguntaTexto')?.value||'']);}
+  function vvAjustarNomeEditor(){const e=document.getElementById('editModeloNomeInput');if(e&&e.offsetWidth){e.style.height='auto';e.style.height=(e.scrollHeight+2)+'px';}}
+  function vvConfirmarSaidaEditor(tudo){
+    const sair=()=>{fecharEditorModeloFazenda();if(tudo)fecharModalChecklistsFazenda();};
+    if(vvEstadoEditor()===vvEditorBase){sair();return;}
+    const d=document.getElementById('vvDescartarEditor');
+    d.querySelector('[data-descartar]').onclick=()=>{d.close();sair();};
+    d.querySelector('[data-salvar]').onclick=()=>{d.close();salvarEdicaoModeloFazenda();};
+    if(!d.open)d.showModal();
+  }
   function fecharModalChecklistsFazenda() {
+    if(modeloEditandoId) { vvConfirmarSaidaEditor(true); return; }
     fazendaModalAtual = "";
     fecharVisualizadorModeloFazenda();
     fecharEditorModeloFazenda();
@@ -5100,8 +5130,11 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (inpFaz) { inpFaz.value = fazendaModalAtual || modelo.fazendaVinculada || ""; inpFaz.readOnly=!!fazendaModalAtual; }
     renderizarPerguntasEdicaoModelo();
     document.getElementById("editorModeloFazendaBox")?.classList.remove("hidden");
+    document.getElementById("modalChecklistsFazenda").classList.add("vv-editando");
+    vvEditorBase=vvEstadoEditor(); requestAnimationFrame(vvAjustarNomeEditor);
   }
   function fecharEditorModeloFazenda() {
+    document.getElementById("modalChecklistsFazenda")?.classList.remove("vv-editando");
     const modal = document.getElementById("modalChecklistsFazenda");
     if (modal?.classList.contains("modo-editor-lista")) { modal.classList.add("hidden"); modal.classList.remove("modo-editor-lista"); }
     modeloEditandoId = "";
@@ -5116,8 +5149,13 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
         <div class="grid-2" style="gap:8px;">
           <div style="grid-column:1/-1"><label>Pergunta ${idx+1}</label><textarea rows="2" oninput="perguntasEdicaoModeloTemp[${idx}].texto=this.value">${escapeHtml(it.texto || "")}</textarea></div>
           <div><label>Peso (pts)</label><input type="number" min="0" max="100" value="${Number(it.peso || 0)}" oninput="perguntasEdicaoModeloTemp[${idx}].peso=Number(this.value||0)" /></div>
-          <div><label>Tipo de resposta</label><select onchange="perguntasEdicaoModeloTemp[${idx}].tipo=this.value">${[["conformidade","Conformidade"],["sim_nao","Sim / Nao"],["numero","Numero"],["texto","Texto livre"]].map(([v,l])=>`<option value="${v}" ${it.tipo===v?"selected":""}>${l}</option>`).join("")}</select></div>
-          <div><label><input type="checkbox" style="width:auto" ${it.permiteFoto?"checked":""} onchange="perguntasEdicaoModeloTemp[${idx}].permiteFoto=this.checked" /> Permitir foto</label></div>
+          <div><label>Tipo de resposta</label><select onchange="perguntasEdicaoModeloTemp[${idx}].tipo=this.value;renderizarPerguntasEdicaoModelo()">${[["conformidade","Conformidade"],["sim_nao","Sim / Nao"],["numero","Numero"],["texto","Texto livre"],["selecao","Seleção"],["data","Data"],["gps","GPS"]].map(([v,l])=>`<option value="${v}" ${it.tipo===v?"selected":""}>${l}</option>`).join("")}</select></div>
+          <div style="grid-column:1/-1"><label>Orientação técnica (i)</label><textarea rows="3" oninput="perguntasEdicaoModeloTemp[${idx}].dica=this.value">${escapeHtml(it.dica||'')}</textarea></div>
+          ${it.tipo==='selecao'?`<div style="grid-column:1/-1"><label>Opções (uma por linha)</label><textarea oninput="perguntasEdicaoModeloTemp[${idx}].opcoes=this.value.split('\\n').map(x=>x.trim()).filter(Boolean)">${escapeHtml((it.opcoes||[]).join('\n'))}</textarea></div>`:''}
+          <div><label><input type="checkbox" style="width:auto" ${it.comentarioObrigatorio?'checked':''} onchange="perguntasEdicaoModeloTemp[${idx}].comentarioObrigatorio=this.checked;if(this.checked)perguntasEdicaoModeloTemp[${idx}].permiteComentario=true" /> Comentário obrigatório</label></div>
+          <div><label><input type="checkbox" style="width:auto" ${it.fotoObrigatoria?'checked':''} onchange="perguntasEdicaoModeloTemp[${idx}].fotoObrigatoria=this.checked;if(this.checked)perguntasEdicaoModeloTemp[${idx}].permiteFoto=true;renderizarPerguntasEdicaoModelo()" /> Foto obrigatória</label></div>
+          ${it.tipo==='numero'?`<div style="grid-column:1/-1"><label>Soma automática (selecione perguntas numéricas anteriores)</label>${perguntasEdicaoModeloTemp.slice(0,idx).filter(p=>p.tipo==='numero').map(p=>`<label style="display:block"><input type="checkbox" style="width:auto" ${ (it.somaIds||[]).includes(p.id)?'checked':''} onchange="vvEditarSoma(${idx},${perguntasEdicaoModeloTemp.indexOf(p)},this.checked)"> ${escapeHtml(p.texto)}</label>`).join('')||'Nenhuma pergunta numérica anterior'}</div>`:''}
+          <div><label><input type="checkbox" style="width:auto" ${it.permiteFoto?"checked":""} onchange="perguntasEdicaoModeloTemp[${idx}].permiteFoto=this.checked;if(!this.checked)perguntasEdicaoModeloTemp[${idx}].fotoObrigatoria=false;renderizarPerguntasEdicaoModelo()" /> Permitir foto</label></div>
           <button type="button" class="btn-danger-outline btn-sm" onclick="removerPerguntaNoEditorModelo(${idx})">Remover</button>
         </div>
       </div>
@@ -5145,7 +5183,9 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     perguntasEdicaoModeloTemp.splice(idx, 1);
     renderizarPerguntasEdicaoModelo();
   }
+  function vvEditarSoma(i,j,on){const p=perguntasEdicaoModeloTemp[i],id=perguntasEdicaoModeloTemp[j].id;p.somaIds=[...new Set([...(p.somaIds||[]).filter(x=>x!==id),...(on?[id]:[])])];}
   function salvarEdicaoModeloFazenda() {
+    if(perguntasEdicaoModeloTemp.some((p,i)=>p.tipo==='selecao'&&!(p.opcoes||[]).length || p.tipo==='numero'&&(p.somaIds||[]).some(id=>!perguntasEdicaoModeloTemp.slice(0,i).some(q=>q.id===id&&q.tipo==='numero')))){mostrarToast('Revise as opções e referências das somas.');return;}
     if (perfilLogado !== "gestor" || !modeloEditandoId) return;
     const nome = (document.getElementById("editModeloNomeInput")?.value || "").trim();
     const fazendaVinculada = (document.getElementById("editModeloFazendaInput")?.value || "").trim();
@@ -5441,6 +5481,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   }
   function mudarAba(aba) {
     if (perfilLogado !== "gestor" && (aba === "configuracoes" || aba === "clientes" || aba === "monitoria" || aba === "modelos" || aba === "config_tecnicos" || aba === "fazendas_globais" || aba === "agendamentos_gestor")) aba = "inicio";
+    if (aba === "monitoria" && abaAtiva !== "monitoria") monCollapsed.clear();
     abaAtiva = aba;
     salvarSessaoAtual();
     const mapa = {
@@ -5555,11 +5596,16 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (idx < 0) return false;
     return respostas[idx] === "Nao";
   }
+  function vvCalcularSomas(){const itens=obterItensAtivos();itens.forEach((p,i)=>{if(p.tipo!=='numero'||!p.somaIds?.length)return;const vals=p.somaIds.map(id=>respostas[itens.findIndex(q=>q.id===id)]);respostas[i]=vals.every(v=>String(v??'').trim()!==''&&Number.isFinite(Number(String(v).replace(',','.'))))?String(Number(vals.reduce((s,v)=>s+Number(String(v).replace(',','.')),0).toFixed(8))):'';});}
   function perguntaEstaRespondida(idx) {
+    vvCalcularSomas();
     const itens = obterItensAtivos(), it = itens[idx];
     if (!it) return false;
     const v = String(respostas[idx] || "").trim();
     if (!v) return false;
+    if(it.comentarioObrigatorio&&!String(notasPerguntas[idx]||'').trim())return false;
+    if(it.fotoObrigatoria&&!fotosPerguntas[idx]&&!(midiasPerguntas[idx]||[]).some(m=>String(m.mime||'').startsWith('image/')))return false;
+    if(it.tipo==='numero'&&(!Number.isFinite(Number(v.replace(',','.')))||Number(v.replace(',','.'))<0))return false;
     if(it.tipo==='selecao'&&!it.opcoes.includes(v))return false;
     if(it.tipo==='data'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
     if(it.tipo==='gps'&&!/^[-\d.]+;[-\d.]+$/.test(v))return false;
@@ -5613,6 +5659,8 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
       campoResp = `<div class="opt-group"><button type="button" class="opt-btn ${val === "Conforme" ? "sel-ok" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Conforme')">Conforme</button><button type="button" class="opt-btn ${val === "Nao Conforme" ? "sel-nc" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Nao Conforme')">Nao Conforme</button><button type="button" class="opt-btn ${val === "N/A" ? "sel-na" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'N/A')">N/A</button></div>`;
     } else if (it.tipo === "sim_nao") {
       campoResp = `<div class="opt-group two-cols"><button type="button" class="opt-btn ${val === "Sim" ? "sel-ok" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Sim')">Sim</button><button type="button" class="opt-btn ${val === "Nao" ? "sel-nc" : ""}" onclick="selecionarResposta(${perguntaAtualIdx},'Nao')">Nao</button></div>`;
+    } else if (it.tipo === "numero" && it.somaIds?.length) {
+      campoResp = `<div class="file-chip"><label>Total calculado automaticamente</label><strong style="font-size:1.5rem">${escapeHtml(val||'—')}</strong></div>`;
     } else if (it.tipo === "numero") {
       campoResp = `
         <div class="num-interactive-row">
@@ -5642,9 +5690,9 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const obrPlano = it.planoModo === "negativo" && (val === "Nao Conforme" || val === "Nao");
     const meta = planosMeta[perguntaAtualIdx] || {};
     const htmlPlano = exibePlano ? `<div class="nc-box ${obrPlano ? "obrigatorio" : ""}"><label>${obrPlano ? "Plano de Acao Obrigatorio *" : "Plano de Acao (opcional)"}</label><input type="text" value="${escapeHtml(planosAcao[perguntaAtualIdx] || "")}" placeholder="Acao corretiva..." oninput="planosAcao[${perguntaAtualIdx}]=this.value;atualizarProgressoQuestionarioAoVivo();" /><div class="plano-campos-grid"><input type="text" value="${escapeHtml(meta.responsavel || "")}" placeholder="Responsavel" oninput="atualizarMetaPlano(${perguntaAtualIdx},'responsavel',this.value)" /><input type="date" value="${escapeHtml(meta.prazo || "")}" oninput="atualizarMetaPlano(${perguntaAtualIdx},'prazo',this.value)" /><select onchange="atualizarMetaPlano(${perguntaAtualIdx},'prioridade',this.value)"><option value="Media" ${meta.prioridade === "Media" ? "selected" : ""}>Prioridade Media</option><option value="Alta" ${meta.prioridade === "Alta" ? "selected" : ""}>Prioridade Alta</option><option value="Baixa" ${meta.prioridade === "Baixa" ? "selected" : ""}>Prioridade Baixa</option></select></div></div>` : "";
-    const htmlNota = notaAb ? `<div class="nota-item-box"><label>${val === "Nao Conforme" ? "Comentário obrigatório *" : "Comentário / Observação deste item"}</label><textarea rows="2" placeholder="Anotacao especifica desta pergunta..." oninput="notasPerguntas[${perguntaAtualIdx}]=this.value;atualizarProgressoQuestionarioAoVivo();">${escapeHtml(notasPerguntas[perguntaAtualIdx] || "")}</textarea></div>` : "";
+    const htmlNota = (notaAb || it.comentarioObrigatorio) ? `<div class="nota-item-box"><label>${(val === "Nao Conforme" || it.comentarioObrigatorio) ? "Comentário obrigatório *" : "Comentário / Observação deste item"}</label><textarea rows="2" placeholder="Anotacao especifica desta pergunta..." oninput="notasPerguntas[${perguntaAtualIdx}]=this.value;atualizarProgressoQuestionarioAoVivo();">${escapeHtml(notasPerguntas[perguntaAtualIdx] || "")}</textarea></div>` : "";
     const htmlFotoPreview = fotoItem ? `<div class="file-chip" style="margin-top:8px;"><div class="file-chip-top"><div class="file-chip-info"><span class="file-chip-icon">FOTO</span><span class="file-chip-name">${escapeHtml(fotoItem.nome)}</span></div><button type="button" class="btn-danger-outline btn-sm" onclick="removerFotoPergunta(${perguntaAtualIdx})">Remover</button></div><input type="text" class="foto-item-legenda" value="${escapeHtml(fotoItem.legenda || "")}" required placeholder="Legenda obrigatória da foto *" oninput="atualizarLegendaFotoPergunta(${perguntaAtualIdx},this.value)" /></div>` : "";
-    cont.innerHTML = `<div class="item-check"><div class="item-top-meta"><span class="item-area-tag">${escapeHtml(it.area || "Item")}</span><div class="item-tools">${it.permiteFoto ? `<button type="button" class="comment-icon-btn ${fotoItem ? "foto-ativo" : ""}" onclick="abrirFotoParaPergunta(${perguntaAtualIdx})" aria-label="Foto" title="Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H10L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/><circle cx="12" cy="13" r="3"/></svg></button>` : ""}<button type="button" class="comment-icon-btn ${notaAb ? "ativo" : ""}" onclick="alternarNotaPergunta(${perguntaAtualIdx})" aria-label="Comentario" title="Comentario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H8l-5 3V11a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg></button><button type="button" class="info-i-btn ${infoAb ? "aberto" : ""}" onclick="alternarInfoPergunta(${perguntaAtualIdx})">i</button></div></div>${infoAb ? `<div class="info-drawer"><div class="info-drawer-title">Orientacao de Avaliacao</div>${escapeHtml(it.dica || "Verifique as condicoes em campo.")}</div>` : ""}<div class="item-header">${escapeHtml(it.texto)}</div>${campoResp}${htmlPlano}${htmlNota}${vvMediaTools(perguntaAtualIdx,false)}${htmlFotoPreview}</div>`;
+    cont.innerHTML = `<div class="item-check">${it.fotoObrigatoria?'<p style="color:#9b451e">Foto obrigatória *</p>':''}${it.comentarioObrigatorio?'<p style="color:#9b451e">Comentário obrigatório *</p>':''}<div class="item-top-meta"><span class="item-area-tag">${escapeHtml(it.area || "Item")}</span><div class="item-tools">${it.permiteFoto ? `<button type="button" class="comment-icon-btn ${fotoItem ? "foto-ativo" : ""}" onclick="abrirFotoParaPergunta(${perguntaAtualIdx})" aria-label="Foto" title="Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H10L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/><circle cx="12" cy="13" r="3"/></svg></button>` : ""}<button type="button" class="comment-icon-btn ${notaAb ? "ativo" : ""}" onclick="alternarNotaPergunta(${perguntaAtualIdx})" aria-label="Comentario" title="Comentario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H8l-5 3V11a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg></button><button type="button" class="info-i-btn ${infoAb ? "aberto" : ""}" onclick="alternarInfoPergunta(${perguntaAtualIdx})">i</button></div></div>${infoAb ? `<div class="info-drawer"><div class="info-drawer-title">Orientacao de Avaliacao</div>${escapeHtml(it.dica || "Verifique as condicoes em campo.")}</div>` : ""}<div class="item-header">${escapeHtml(it.texto)}</div>${campoResp}${htmlPlano}${htmlNota}${vvMediaTools(perguntaAtualIdx,false)}${htmlFotoPreview}</div>`;
     const bAnt = document.getElementById("btnPerguntaAnterior"), bProx = document.getElementById("btnPerguntaProxima");
     if (bAnt) bAnt.disabled = perguntaAtualIdx === 0;
     if (bProx) {
@@ -5665,6 +5713,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (verificarVisitaNaoRealizada()) return;
     if (d > 0 && fotosPerguntas[perguntaAtualIdx] && !String(fotosPerguntas[perguntaAtualIdx].legenda || "").trim()) { mostrarToast("Informe a legenda da foto para avançar."); return; }
     if (d > 0 && respostas[perguntaAtualIdx] === "Nao Conforme" && !String(notasPerguntas[perguntaAtualIdx] || "").trim()) { mostrarToast("Informe o comentário obrigatório."); return; }
+    if(d>0 && !perguntaEstaRespondida(perguntaAtualIdx) && (obterItensAtivos()[perguntaAtualIdx].fotoObrigatoria||obterItensAtivos()[perguntaAtualIdx].comentarioObrigatorio)){mostrarToast("Preencha a resposta e as evidências obrigatórias.");return;}
     if (d > 0 && !perguntaEstaRespondida(perguntaAtualIdx)) { mostrarToast("Responda esta pergunta (e plano obrigatorio) para avancar."); return; }
     const itens = obterItensAtivos();
     if (d > 0 && perguntaAtualIdx === itens.length - 1) { irParaEtapaCampo(3); return; }
@@ -6342,14 +6391,18 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     cancelarConfirmacaoConclusao();
     const agora = formatarDataHoraCurta(new Date().toISOString()), a = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "concluido", titulo: `Concluido pelo gestor (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: observacaoGestor ? "Visita aprovada e encerrada. Observações do gestor: " + observacaoGestor : "Visita aprovada e encerrada." }]);
+    if(vvVisitBusy)return; vvVisitLoading("Concluindo visita...");
+    try {
     try { await api("atualizar_status", {id,id_visita:id,status:"Concluido",data_conclusao: agora,historico_etapas:h}); } catch(e) { mostrarToast(e.message); return; }
     if (a) { a.status = "Concluido"; a.data_conclusao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
     atualizarFaseMonitoria(id,"Concluido");
     renderizarTabela();
+    if(String(modalDetalhesVisitaId)===String(id)) abrirModalVisita(id);
+    if(perfilLogado==="gestor"&&abaAtiva==="monitoria"){renderMonitoria();void carregarMonitoria();}
     mostrarToast("Visita concluida!");
     publicarSyncVisitaGlobal(id, { status: "Concluido", data_conclusao: agora, historico_etapas: h });
-
+    } finally { vvVisitLoading(); }
   }
   async function confirmarCorrecao(id, motivoOpcional) { const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id)); if(v && (rvTemRascunho(v)||!rvCorrecoes(v))){abrirModalVisita(id);mostrarToast("Salve a validação individual e indique as correções.");return;} motivoOpcional=rvCorrecoes(v);
     const m = String(motivoOpcional ?? document.getElementById(`motivoCorr_${id}`)?.value ?? "").trim();
@@ -6357,14 +6410,18 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     correcaoAbertaId = null;
     const agora = formatarDataHoraCurta(new Date().toISOString()), a = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     const h = mesclarHistoricosEtapas(a ? construirHistoricoEtapas(a) : [], [{ tipo: "correcao", titulo: `Devolvido p/ correcao (${gestorUsuarioAtivo})`, dataHora: agora, detalhe: m }]);
+    if(vvVisitBusy)return; vvVisitLoading("Enviando para correção...");
+    try {
     try { await api("atualizar_status", {id,id_visita:id,status:"Em Correcao",motivo_correcao: m, data_correcao: agora,historico_etapas:h}); } catch(e) { mostrarToast(e.message); return; }
     if (a) { a.status = "Em Correcao"; a.motivo_correcao = m; a.data_correcao = agora; a.historico_etapas = h; }
     salvarCacheStatusVisita(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
     atualizarFaseMonitoria(id,"Em Correcao");
     renderizarTabela();
+    if(String(modalDetalhesVisitaId)===String(id)) abrirModalVisita(id);
+    if(abaAtiva==="monitoria"){renderMonitoria();void carregarMonitoria();}
     mostrarToast("Devolvida para correcao!");
     publicarSyncVisitaGlobal(id, { status: "Em Correcao", motivo_correcao: m, data_correcao: agora, historico_etapas: h });
-
+    } finally { vvVisitLoading(); }
   }
   function renderizarPlanosAcaoGestor() {
     const tb = document.getElementById("tabelaPlanosGestor"), bd = document.getElementById("badgeQtdPlanosGestor");
@@ -6501,13 +6558,13 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   function rvPronta(v){const a=rvItens(v);return a.length>0&&a.every(r=>r.revisao?.estado==="ok");}
   function rvCorrecoes(v){const a=rvItens(v);return a.length&&a.every(r=>r.revisao?.estado==="ok"||(r.revisao?.estado==="fix"&&String(r.revisao.motivo||"").trim()))&&a.some(r=>r.revisao.estado==="fix")?a.map((r,i)=>r.revisao.estado==="fix"?`${i+1}. ${r.pergunta}: ${r.revisao.motivo}`:"").filter(Boolean).join("\n"):"";}
   const rvSugestoes=["Corrigir resposta para Conforme.","Corrigir resposta para Não Conforme.","Corrigir resposta para N/A.","Complementar o comentário.","Anexar evidência fotográfica.","Revisar o plano de ação."];
-  function revisaoHtml(r,i,edit){const x=edit?(rvDraft[i]||{}):(r.revisao||{});return `<div class="rv-item rv-${x.estado||"pending"}" ${edit?`id="rv_${i}"`:""}><small style="color:${x.estado==="ok"?"#28664e":x.estado==="fix"?"#b56b25":"#777"}">${x.estado==="ok"?"✓ Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}</small>${edit?`<div class="rv-toolbar"><button type="button" title="${x.estado==="ok"?"Desmarcar aprovação":"Aprovar"}" aria-label="Aprovar" aria-pressed="${x.estado==="ok"}" onclick="rvMarcar(${i},'ok')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" title="Corrigir" aria-label="Corrigir" aria-expanded="${x.estado==="fix"}" onclick="rvMarcar(${i},'fix')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button><button type="button" title="Salvar item" aria-label="Salvar item" onclick="rvSalvarItem(${i})">&#128190;</button><small id="rv_saved_${i}" aria-live="polite"></small></div>${x.estado==="fix"?`<label for="rv_motivo_${i}">Motivo obrigatório</label><select aria-label="Sugestões de correção" class="rv-sugestao" onchange="rvSugestao(${i},this)"><option value="">Selecionar motivo pronto...</option>${rvSugestoes.map((t,j)=>`<option value="${j}">${escapeHtml(t)}</option>`).join("")}</select><textarea id="rv_motivo_${i}" placeholder="Motivo obrigatório" oninput="rvDraft[${i}].motivo=this.value;rvPersist()">${escapeHtml(x.motivo||"")}</textarea>`:""}`:x.motivo?`<p>${escapeHtml(x.motivo)}</p>`:""}</div>`;}
+  function revisaoHtml(r,i,edit){const x=edit?(rvDraft[i]||{}):(r.revisao||{});return `<div class="rv-item rv-${x.estado||"pending"}" ${edit?`id="rv_${i}"`:""}><span class="rv-state-icon" role="img" aria-label="${x.estado==="ok"?"Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}" title="${x.estado==="ok"?"Aprovada":x.estado==="fix"?"Correção solicitada":"Aguardando validação"}" style="color:${x.estado==="ok"?"#28664e":x.estado==="fix"?"#b56b25":"#777"}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${x.estado==="ok"?'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>':x.estado==="fix"?'<path d="m9 5-5 5 5 5M4 10h10a6 6 0 0 1 0 12"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'}</svg></span>${edit?`<div class="rv-toolbar"><button type="button" title="${x.estado==="ok"?"Desmarcar aprovação":"Aprovar"}" aria-label="Aprovar" aria-pressed="${x.estado==="ok"}" onclick="rvMarcar(${i},'ok')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" title="Corrigir" aria-label="Corrigir" aria-expanded="${x.estado==="fix"}" onclick="rvMarcar(${i},'fix')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button><button type="button" title="Salvar item" aria-label="Salvar item" onclick="rvSalvarItem(${i})">&#128190;</button><small id="rv_saved_${i}" aria-live="polite"></small></div>${x.estado==="fix"?`<label for="rv_motivo_${i}">Motivo obrigatório</label><select aria-label="Sugestões de correção" class="rv-sugestao" onchange="rvSugestao(${i},this)"><option value="">Selecionar motivo pronto...</option>${rvSugestoes.map((t,j)=>`<option value="${j}">${escapeHtml(t)}</option>`).join("")}</select><textarea id="rv_motivo_${i}" placeholder="Motivo obrigatório" oninput="rvDraft[${i}].motivo=this.value;rvPersist()">${escapeHtml(x.motivo||"")}</textarea>`:""}`:x.motivo?`<p>${escapeHtml(x.motivo)}</p>`:""}</div>`;}
   function rvSugestao(i,select){if(select.value==="")return;const t=rvSugestoes[Number(select.value)];if(!t)return;const el=document.getElementById("rv_motivo_"+i);if(!el)return;const atual=el.value.trim();if(!atual.includes(t))el.value=atual?atual+"\n"+t:t;rvDraft[i].motivo=el.value;select.value="";rvPersist();el.focus();}
   function rvMarcar(i,estado){const anterior=rvDraft[i]||{};if((estado==="ok"||estado==="fix")&&anterior.estado===estado){rvDraft[i]={estado:"pending",motivo:""};}else{rvDraft[i]={...anterior,estado,motivo:estado==="ok"?"":anterior.motivo||""};}const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);rvPersist();}
   function rvAtualizaTudo(){const b=document.getElementById("rvTudo");if(b){const ok=rvDraft.length>0&&rvDraft.every(r=>r.estado==="ok");b.textContent=ok?"✓ Desmarcar tudo":"✓ Aprovar tudo";b.setAttribute("aria-pressed",String(ok));}}
   function rvTodas(){const estado=rvDraft.every(r=>r.estado==="ok")?"pending":"ok";rvDraft=rvDraft.map(()=>({estado,motivo:""}));rvDraft.forEach((_,i)=>{const el=document.getElementById("rv_"+i);if(el)el.outerHTML=revisaoHtml({},i,true);});rvPersist();rvAtualizaTudo();}
   let rvBusy=false;
-  async function rvSalvar(){if(rvBusy||perfilLogado!=="gestor")return;const id=modalDetalhesVisitaId;const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v)return;if(rvBase(v)!==rvOpenBase){mostrarToast("Visita alterada. Reabra os detalhes.");return;}if(rvDraft.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe os motivos de correção.");return;}if(!rvGestorToken){mostrarToast("Sessão expirada. Entre novamente.");return;}const dlg=document.getElementById("rvSaveDialog");if(dlg.open)return;document.getElementById("rvSaveApproved").textContent=rvDraft.filter(r=>r.estado==="ok").length;document.getElementById("rvSaveFix").textContent=rvDraft.filter(r=>r.estado==="fix").length;dlg.returnValue="cancel";dlg.showModal();const confirmado=await new Promise(resolve=>dlg.addEventListener("close",()=>resolve(dlg.returnValue==="save"),{once:true}));if(!confirmado||modalDetalhesVisitaId!==id||rvBase(v)!==rvOpenBase)return;rvBusy=true;const snapshot=JSON.stringify(rvDraft);try{const result=await api("validar_perguntas",{id,token:rvGestorToken,revisoes:JSON.parse(snapshot),base:rvPerguntas(v).map(r=>[r.pergunta,r.status,r.nota||""])});v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;if(modalDetalhesVisitaId===id&&JSON.stringify(rvDraft)!==snapshot){rvOpenBase=rvBase(v);rvPersist();}else{rvClear(id);if(modalDetalhesVisitaId===id)abrirModalVisita(id);}mostrarToast("Validação salva.");}catch(e){mostrarToast(e.message);}finally{rvBusy=false;}}
+  async function rvSalvar(){if(rvBusy||perfilLogado!=="gestor")return;const id=modalDetalhesVisitaId;const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(!v)return;if(rvBase(v)!==rvOpenBase){mostrarToast("Visita alterada. Reabra os detalhes.");return;}if(rvDraft.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe os motivos de correção.");return;}if(!rvGestorToken){mostrarToast("Sessão expirada. Entre novamente.");return;}const dlg=document.getElementById("rvSaveDialog");if(dlg.open)return;document.getElementById("rvSaveApproved").textContent=rvDraft.filter(r=>r.estado==="ok").length;document.getElementById("rvSaveFix").textContent=rvDraft.filter(r=>r.estado==="fix").length;dlg.returnValue="cancel";dlg.showModal();const confirmado=await new Promise(resolve=>dlg.addEventListener("close",()=>resolve(dlg.returnValue==="save"),{once:true}));if(!confirmado||modalDetalhesVisitaId!==id||rvBase(v)!==rvOpenBase)return;rvBusy=true;vvVisitLoading("Salvando validação...");const snapshot=JSON.stringify(rvDraft);try{const result=await api("validar_perguntas",{id,token:rvGestorToken,revisoes:JSON.parse(snapshot),base:rvPerguntas(v).map(r=>[r.pergunta,r.status,r.nota||""])});v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;if(modalDetalhesVisitaId===id&&JSON.stringify(rvDraft)!==snapshot){rvOpenBase=rvBase(v);rvPersist();}else{rvClear(id);if(modalDetalhesVisitaId===id)abrirModalVisita(id);}mostrarToast("Validação salva.");}catch(e){mostrarToast(e.message);}finally{rvBusy=false;vvVisitLoading();}}
   async function rvSalvarItem(i){return rvGravarDireto(i);}
   async function rvGravarDireto(i=null){
     if(rvBusy||perfilLogado!=="gestor"||!rvGestorToken)return false;
@@ -6516,14 +6573,14 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const snapshot=JSON.parse(JSON.stringify(rvDraft));
     const payload=i===null?snapshot:rvItens(v).map((r,j)=>j===i?snapshot[j]:({estado:r.revisao?.estado||"pending",motivo:r.revisao?.motivo||""}));
     if(payload.some(r=>r.estado==="fix"&&!String(r.motivo||"").trim())){mostrarToast("Informe o motivo de correção.");return false;}
-    rvBusy=true;
+    rvBusy=true;vvVisitLoading("Salvando validação...");
     try{const result=await api("validar_perguntas",{id,token:rvGestorToken,revisoes:payload,base:rvPerguntas(v).map(r=>[r.pergunta,r.status,r.nota||""])});
       v.respostas=result.respostas;v.historico_etapas=result.historico_etapas;rvOpenBase=rvBase(v);
       const norm=a=>JSON.stringify(a.map(r=>[r.estado||"pending",r.estado==="fix"?String(r.motivo||"").trim():""]));
       if(norm(rvDraft)===norm(rvItens(v).map(r=>r.revisao||{})))rvClear(id);else rvPersist();
       if(i!==null){const el=document.getElementById("rv_saved_"+i);if(el)el.textContent="Salvo";}
       return true;
-    }catch(e){mostrarToast(e.message);return false;}finally{rvBusy=false;}
+    }catch(e){mostrarToast(e.message);return false;}finally{rvBusy=false;vvVisitLoading();}
   }
   async function rvAntesFinalizar(id){
     if(rvBusy)return false;
@@ -6593,13 +6650,13 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     painel.classList.toggle("hidden", !abrir); botao.setAttribute("aria-expanded", String(abrir));
     document.getElementById("modalVerVisita").classList.toggle("dv-history-open", abrir);
   }
-  function fecharModalVisita() { if(rvBusy)return; alternarHistoricoDetalhes(false); modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
+  function fecharModalVisita() { if(rvBusy||vvVisitBusy)return; alternarHistoricoDetalhes(false); modalDetalhesVisitaId = null; document.getElementById("modalVerVisita").classList.add("hidden"); }
   async function abrirCorrecaoDosDetalhes() {
     if (perfilLogado !== "gestor" || !modalDetalhesVisitaId) return;
     const id = modalDetalhesVisitaId;
     const v = todasVisitas.find(x => String(x.id_visita || x.id) === String(id));
     if (!v || (v.status || "Pendente") !== "Pendente" || visitaFoiExcluida(id)) { mostrarToast("Esta visita não está pendente."); return; }
-    if(!await rvAntesFinalizar(id))return; const motivo=rvTemRascunho(v)?null:rvCorrecoes(v); if(!motivo){mostrarToast("Salve todas as marcações e os motivos de correção.");return;} if(confirm("Enviar as correções ao técnico?")){fecharModalVisita();void confirmarCorrecao(id,motivo);}
+    if(!await rvAntesFinalizar(id))return; const motivo=rvTemRascunho(v)?null:rvCorrecoes(v); if(!motivo){mostrarToast("Salve todas as marcações e os motivos de correção.");return;} if(confirm("Enviar as correções ao técnico?")){void confirmarCorrecao(id,motivo);}
   }
   function concluirVisitaDosDetalhes() {
     if (perfilLogado !== "gestor" || !modalDetalhesVisitaId) return;
@@ -6848,19 +6905,31 @@ function horasUteisMonitoria(inicio, fim) {
  return total/3600000;
 }
 function renderMonitoria(){
- const f=document.getElementById('monFiltro').value,q=document.getElementById('monBusca').value.toLowerCase();
- const cores={'Iniciadas':'#a87916','Em validação':'#286aa3','Em correção':'#b86a19','Aprovadas':'#258c86','Finalizadas':'#387659','Atenção':'#d65c5c','Urgentes':'#b91c1c'};
- const lista=monitoriaDados.map(r=>({...r,status:monitoriaStatusLocal.get(String(r.id))||r.status})).filter(r=>!String(r.status).toLowerCase().startsWith('exclu')).map(r=>{const h=horasUteisMonitoria(r.inicio,r.entregue?Number(r.entregue)||Date.now():Date.now());const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':'Iniciadas';return {...r,h,fase,atencao:!r.entregue&&h>=24&&h<48,urg:!r.entregue&&h>=48};}).sort((a,b)=>{const prioridade=r=>r.entregue?3:r.urg?0:r.atencao?1:2;return prioridade(a)-prioridade(b)||(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
- const match=(r,t)=>t==='Todas'||(t==='Urgentes'?r.urg:t==='Atenção'?r.atencao:r.fase===t);
- const visivel=r=>(f!=='Todas'||!r.entregue)&&match(r,f)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q);
- document.getElementById('monLista').innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button class="summary-box ${((t==='Atenção'||t==='Urgentes')&&lista.some(r=>match(r,t)))?'mon-alert-active':''}" style="color:${cores[t]};border-color:${f===t?cores[t]:'var(--border-soft)'}" data-f="${t}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><strong style="font-size:1.5rem">${lista.filter(r=>match(r,t)).length}</strong>${t}</button>`).join('')+'</div><div class="mon-cards">'+lista.filter(visivel).map(r=>{const etapas=['Iniciada','Enviada','Validação','Entrega'];const n=r.entregue||r.fase==='Aprovadas'?3:r.status?2:0;return `<div class="subcard-box mon-visit ${r.entregue?'mon-done':r.urg?'mon-card-urgent':r.atencao?'mon-card-attention':''}" role="button" tabindex="0" data-visita="${escapeHtml(String(r.id||''))}" aria-label="Abrir detalhes da visita${r.urg?' - Urgente':r.atencao?' - Atenção':''}" style="border-left:5px solid ${cores[r.fase]}"><h3>${escapeHtml(r.unidade||'')}</h3><small>${escapeHtml(r.tecnico||'')} • ${escapeHtml(r.modelo||'')}</small><p style="color:${cores[r.fase]};font-weight:700">${r.fase} • ${Math.floor(r.h)}h</p><div class="mon-etapas">${etapas.map((e,i)=>`<div><span class="${i===n&&!r.entregue?'mon-current':''}" style="--mon-stage-color:${['#a87916','#286aa3','#258c86','#387659'][i]};background:${i<=n?['#a87916','#286aa3','#258c86','#387659'][i]:'#d8cfc0'}"></span>${e}</div>`).join('')}</div><div class="q-progress-track"><div class="q-progress-fill" style="width:${Math.min(100,r.h/48*100)}%;background:${cores[r.urg?'Urgentes':r.fase]}"></div></div></div>`}).join('')+'</div>'; if(!lista.some(visivel)){
- const area=document.querySelector('#secMonitoria .mon-cards');
- area.classList.add('mon-empty-grid');
- const espera=f==='Todas'&&!q.trim();
- const sincronizado=document.getElementById('monAtualizacao').textContent.startsWith('Atualizado às');
- area.innerHTML=`<div class="mon-empty" role="status"><div class="mon-empty-ring" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M8 12l3 3 5-6"/></svg></div><h3>${espera?(sincronizado?'Nenhum checklist em andamento':'Aguardando sincronização'):'Nenhum checklist neste filtro'}</h3><p>${espera?(sincronizado?'Aguardando novas visitas.':'Os dados ainda não foram confirmados.'):'Altere os filtros para visualizar outras visitas.'}</p>${espera?'<small>Atualização automática a cada 30 segundos</small>':''}</div>`;
+ const filtro=document.getElementById('monFiltro');if(!filtro.value)filtro.value='Todas';const f=filtro.value,q=document.getElementById('monBusca').value.toLowerCase();
+ const cores={'Em validação':'#CA8A04','Aprovadas':'#258c86','Finalizadas':'#387659','Em correção':'#9333EA'};
+ const lista=monitoriaDados.map(r=>({...r,status:monitoriaStatusLocal.get(String(r.id))||r.status})).filter(r=>['pendente','em correcao','concluido'].includes(String(r.status||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))).filter((r,i,a)=>a.findIndex(x=>String(x.id)===String(r.id))===i).map(r=>{const h=horasUteisMonitoria(r.inicio,r.entregue?Number(r.entregue)||Date.now():Date.now());const fase=r.entregue?'Finalizadas':r.status==='Concluido'?'Aprovadas':r.status==='Em Correcao'?'Em correção':r.status?'Em validação':'Iniciadas';return {...r,h,fase};}).sort((a,b)=>{(Number(a.inicio)||Infinity)-(Number(b.inicio)||Infinity)||String(a.id).localeCompare(String(b.id));});
+ const match=(r,t)=>t==='Todas'||r.fase===t;
+ const ids=['monUnidade','monModelo','monTecnico'];
+ const fields=['unidade','modelo','tecnico'];
+ ids.forEach((id,i)=>{const el=document.getElementById(id), prev=el.dataset.ready?el.value:(monPrefs[id]||'');const vals=[...new Set(lista.map(r=>String(r[fields[i]]||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));if(prev&&!vals.includes(prev))vals.push(prev);el.innerHTML='<option value="">Todos</option>'+vals.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');el.value=prev;el.dataset.ready="1";});
+ const base=lista.filter(r=>ids.every((id,i)=>!document.getElementById(id).value||String(r[fields[i]]||'')===document.getElementById(id).value)&&String(r.unidade+' '+r.tecnico+' '+(r.modelo||'')).toLowerCase().includes(q));
+ const visible=base.filter(r=>(f!=='Todas'||!r.entregue)&&match(r,f));
+ const root=document.getElementById('monLista'), scroll=root.querySelector('.mon-cards')?.scrollTop||0;
+ const groups=new Map();visible.forEach(r=>{const k=String(r.unidade||'Sem unidade');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)});
+ const active=ids.filter(id=>document.getElementById(id).value).length+Number(f!=='Todas')+Number(!!q);
+ const toggle=document.getElementById('monFilterToggle');toggle.title=active?`Filtros (${active} ativos)`:'Abrir filtros';toggle.setAttribute('aria-label',toggle.title);toggle.classList.toggle('mon-filter-active',active>0);
+ root.innerHTML='<div class="mon-grid">'+Object.keys(cores).map(t=>`<button type="button" class="mon-stat" aria-pressed="${f===t}" data-f="${t}" style="--stage:${cores[t]}" onclick="document.getElementById('monFiltro').value=document.getElementById('monFiltro').value===this.dataset.f?'Todas':this.dataset.f;renderMonitoria()"><i></i>${t} <strong>${base.filter(r=>match(r,t)).length}</strong></button>`).join('')+'</div>'+`<div class="mon-list-head"><span>${groups.size} unidades · ${visible.length} visitas</span><button id="monToggleAll" type="button" class="btn-secondary btn-sm mon-icon-action" aria-label="Expandir todas" title="Expandir todas" onclick="monToggleAllUnits()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6 6-6 M6 12l6 6 6-6"/></svg></button></div><div class="mon-cards mon-lines">`+[...groups].map(([name,rs])=>`<details class="mon-unit" data-unit="${escapeHtml(name)}" ${!monCollapsed.has(name)?'open':''}><summary><strong>${escapeHtml(name)}</strong><span>${rs.length} visitas</span><span class="mon-dots">${Object.keys(cores).filter(t=>rs.some(r=>match(r,t))).map(t=>`<span title="${t}" style="--stage:${cores[t]}"><i></i>${rs.filter(r=>match(r,t)).length}</span>`).join('')}</span></summary><div class="mon-rows"><div class="mon-row mon-column-head"><span>Checklist</span><span>Técnico</span><span>Etapa atual</span><span>Tempo útil</span></div>${rs.map(r=>`<div class="mon-row mon-visit" role="button" tabindex="0" data-visita="${escapeHtml(String(r.id||''))}" title="Abrir detalhes da visita" aria-label="Abrir detalhes da visita"><span>${escapeHtml(r.modelo||'—')}</span><span>${escapeHtml(r.tecnico||'—')}</span><span class="mon-stage" style="--stage:${cores[r.fase]}"><i></i>${r.fase}</span><strong style="color:var(--text-soft)">${r.h<1?Math.floor(r.h*60)+' min':Math.floor(r.h)+' h'}</strong></div>`).join('')}</div></details>`).join('')+(visible.length?'':'<p class="mon-empty">Nenhuma visita neste filtro.</p>')+'</div>';
+ root.querySelectorAll('.mon-unit').forEach(el=>el.addEventListener('toggle',()=>{if(!el.isConnected)return;if(el.open)monCollapsed.delete(el.dataset.unit);else monCollapsed.add(el.dataset.unit);monUpdateToggle()}));
+ monUpdateToggle();
+ root.querySelector('.mon-cards').scrollTop=scroll;
+ monPrefs=Object.fromEntries([...ids,'monFiltro','monBusca'].map(id=>[id,document.getElementById(id).value]));try{localStorage.setItem('vvMonitoriaFiltros',JSON.stringify(monPrefs))}catch(e){}
 }
-}
+var monCollapsed=new Set(),monPrefs={};try{monPrefs=JSON.parse(localStorage.getItem('vvMonitoriaFiltros')||'{}')||{}}catch(e){}
+for(const id of ['monFiltro','monBusca'])if(monPrefs[id])document.getElementById(id).value=monPrefs[id];
+function monExpandAll(open){document.querySelectorAll('#monLista .mon-unit').forEach(el=>{el.open=open;if(open)monCollapsed.delete(el.dataset.unit);else monCollapsed.add(el.dataset.unit)})}
+function monUpdateToggle(){const b=document.getElementById('monToggleAll');if(!b)return;const units=[...document.querySelectorAll('#monLista .mon-unit')],all=units.length>0&&units.every(el=>el.open);b.disabled=!units.length;b.title=all?'Recolher todas':'Expandir todas';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(all));b.querySelector('path').setAttribute('d',all?'m6 12 6-6 6 6 M6 18l6-6 6 6':'m6 6 6 6 6-6 M6 12l6 6 6-6');}
+function monToggleAllUnits(){const units=[...document.querySelectorAll('#monLista .mon-unit')];monExpandAll(!units.every(el=>el.open));monUpdateToggle();}
+function monClear(){monPrefs={};for(const id of ['monUnidade','monModelo','monTecnico','monBusca'])document.getElementById(id).value='';document.getElementById('monFiltro').value='Todas';renderMonitoria()}
 setInterval(()=>{if(!document.hidden&&estaOnline()&&perfilLogado==="gestor"&&abaAtiva==="monitoria")void carregarMonitoria();},30000);
 </script>
 <div id="modalExcluirRascunho" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloExcluirRascunho">
@@ -6929,7 +6998,7 @@ async function confirmarPurge(event){event.preventDefault();if(lixeiraOcupada||p
 </script><dialog id="purgeDialog" style="border:1px solid #dedbd1;border-radius:16px;padding:22px;width:min(440px,calc(100% - 32px));box-sizing:border-box;color:#302d27;background:#fff"><form onsubmit="confirmarPurge(event)"><h2 style="margin:0 0 10px;color:#a52d29">Excluir permanentemente</h2><strong id="purgeCount"></strong><p style="font-size:14px">Esta ação não poderá ser desfeita. Arquivos do Drive e relatórios entregues serão preservados.</p><label for="purgeKey">Chave administrativa do gestor</label><div style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="purgeKey" type="password" required autocomplete="off" style="flex:1;min-width:0" placeholder="Digite a chave"><button type="button" class="btn-secondary btn-sm" onclick="const k=document.getElementById('purgeKey');k.type=k.type==='password'?'text':'password';this.textContent=k.type==='password'?'Mostrar':'Ocultar'">Mostrar</button></div><p id="purgeErro" role="alert" style="color:#a52d29;overflow-wrap:anywhere"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn-secondary" onclick="document.getElementById('purgeKey').value='';document.getElementById('purgeDialog').close()">Cancelar</button><button id="purgeConfirm" type="submit" class="btn-acao-apagar">Excluir definitivamente</button></div></form></dialog><style>#purgeDialog::backdrop{background:rgba(35,32,26,.58)}</style><style>body:has(#secMonitoria.mon-tv) .modal-backdrop{z-index:110}body:has(#secMonitoria.mon-tv) #modalAssinaturaAmpliada{z-index:130}body:has(#secMonitoria.mon-tv) #csvModal{z-index:130}body:has(#secMonitoria.mon-tv) #toast{z-index:150}#monCorrecaoDialog{z-index:140!important}</style>
 <div id="monCorrecaoDialog" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="monCorrecaoTitulo"><div class="modal-card" style="max-width:440px"><h2 id="monCorrecaoTitulo">Enviar para correção</h2><label for="monCorrecaoMotivo" style="margin-top:12px">Motivo da devolução *</label><textarea id="monCorrecaoMotivo" rows="3" required></textarea><div class="action-group" style="margin-top:12px;justify-content:flex-end"><button class="btn btn-secondary" onclick="document.getElementById('monCorrecaoDialog').classList.add('hidden')">Cancelar</button><button class="btn btn-warn" onclick="confirmarCorrecaoMonitoria()">Enviar para correção</button></div></div></div>
 <script>
-async function confirmarCorrecaoMonitoria(){const id=modalDetalhesVisitaId;const campo=document.getElementById('monCorrecaoMotivo');const motivo=campo.value.trim();if(!motivo){campo.reportValidity();campo.focus();mostrarToast('Informe o motivo.');return;}const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(perfilLogado!=='gestor'||!v||(v.status||'Pendente')!=='Pendente'||visitaFoiExcluida(id)){mostrarToast('Esta visita não está pendente.');return;}document.getElementById('monCorrecaoDialog').classList.add('hidden');fecharModalVisita();await confirmarCorrecao(id,motivo);renderMonitoria();}
+async function confirmarCorrecaoMonitoria(){const id=modalDetalhesVisitaId;const campo=document.getElementById('monCorrecaoMotivo');const motivo=campo.value.trim();if(!motivo){campo.reportValidity();campo.focus();mostrarToast('Informe o motivo.');return;}const v=todasVisitas.find(x=>String(x.id_visita||x.id)===String(id));if(perfilLogado!=='gestor'||!v||(v.status||'Pendente')!=='Pendente'||visitaFoiExcluida(id)){mostrarToast('Esta visita não está pendente.');return;}document.getElementById('monCorrecaoDialog').classList.add('hidden');await confirmarCorrecao(id,motivo);renderMonitoria();}
 </script>
 <script>
 function abrirExcluirUnidadeDefinitiva(nome){
@@ -6948,7 +7017,7 @@ const lembradoTec=localStorage.getItem('vv_login_lembrado');if(lembradoTec){docu
 </script><style>.tec-config-dialog .tec-modal-head .btn-fechar-x-redondo{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;line-height:1!important;border-radius:50%!important;flex:0 0 36px!important}.tec-config-dialog .btn-fechar-x-redondo svg{display:block;flex:none;margin:0}.tec-conta-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tec-excluir-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fbeae8;color:#a52d29;border:1px solid #e5b6b1;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}.tec-excluir-dialog{width:min(440px,calc(100% - 24px))}.tec-excluir-dialog::backdrop{background:#0008}</style><style>.nota-item-box{position:relative}.vv-undo-small{position:absolute;right:7px;top:5px;width:25px;height:25px;padding:3px;border:0;background:transparent;color:#387659;cursor:pointer}.vv-undo-small svg{width:17px;height:17px}.nota-item-box:has(.vv-undo-small) label{padding-right:28px}.vv-rec-dialog{border:1px solid #d8cfc0;border-radius:16px;padding:24px;text-align:center;width:min(90vw,340px)}.vv-rec-dialog::backdrop{background:#0009}.vv-wave{display:flex;justify-content:center;align-items:center;gap:4px;height:60px}.vv-wave i{width:4px;height:36px;background:#b9382c;border-radius:5px;animation:vvWave .9s ease-in-out infinite alternate}@keyframes vvWave{from{transform:scaleY(.25)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.vv-wave i{animation:none}}</style><dialog id="rvSaveDialog" aria-labelledby="rvSaveTitle"><form method="dialog"><header class="rv-confirm-head"><span class="rv-confirm-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h10V3 M7 21v-8h10v8"/></svg></span><div><h2 id="rvSaveTitle">Salvar validação</h2><p>Confirme o salvamento da análise.</p></div><button class="rv-confirm-x" value="cancel" aria-label="Fechar" autofocus>×</button></header><div class="rv-confirm-stats"><div class="rv-confirm-ok"><span aria-hidden="true">✓</span><strong id="rvSaveApproved">0</strong><small>Aprovadas</small></div><div class="rv-confirm-fix"><span aria-hidden="true">↶</span><strong id="rvSaveFix">0</strong><small>Em correção</small></div></div><div class="rv-confirm-info"><span aria-hidden="true">ⓘ</span><p>As marcações serão salvas no servidor, sem concluir a visita ou enviá-la para correção.</p></div><footer class="rv-confirm-actions"><button value="cancel">Cancelar</button><button value="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h10V3 M7 21v-8h10v8"/></svg>Salvar validação</button></footer></form></dialog><style>
 #rvSaveDialog{box-sizing:border-box;width:min(460px,calc(100vw - 28px));max-height:90dvh;overflow:auto;border:1px solid #ded8ca;border-radius:18px;padding:22px;background:#fff;color:#302d27;box-shadow:0 16px 55px #0003;margin:auto}#rvSaveDialog::backdrop{background:#0008}#rvSaveDialog form{margin:0;display:grid;gap:18px}#rvSaveDialog .rv-confirm-head{display:flex;align-items:center;gap:12px}#rvSaveDialog h2{font-size:20px;margin:0;color:#285f49;line-height:1.2}#rvSaveDialog p{font-size:13px;line-height:1.45;margin:4px 0 0;color:#71695c}#rvSaveDialog .rv-confirm-symbol{display:grid;place-items:center;width:44px;height:44px;flex:none;background:#e5f1eb;color:#2d6a4f;border-radius:12px}#rvSaveDialog svg{width:20px;height:20px;flex:none}#rvSaveDialog .rv-confirm-x{margin-left:auto;align-self:flex-start;border:0;background:#f4f1eb;color:#514536;border-radius:50%;width:30px;height:30px;flex:none;padding:0;font-size:23px;line-height:1;cursor:pointer}#rvSaveDialog .rv-confirm-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rvSaveDialog .rv-confirm-stats>div{display:grid;justify-items:center;gap:3px;padding:13px 8px;border-radius:12px;border:1px solid}#rvSaveDialog .rv-confirm-ok{background:#e8f3ec;color:#34765a;border-color:#c9e1d2!important}#rvSaveDialog .rv-confirm-fix{background:#faf0e4;color:#a96322;border-color:#edd6bb!important}#rvSaveDialog strong{font-size:27px;line-height:1.2}#rvSaveDialog small{font-size:12px}#rvSaveDialog .rv-confirm-info{display:flex;align-items:flex-start;gap:9px;background:#f7f5ef;padding:12px;border-radius:10px;color:#71695c}#rvSaveDialog .rv-confirm-info p{margin:0}#rvSaveDialog .rv-confirm-actions{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #e8e3da;padding-top:14px;flex-wrap:wrap}#rvSaveDialog .rv-confirm-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #d8d1c4;border-radius:9px;background:white;color:#514536;font:inherit;font-size:13px;font-weight:600;cursor:pointer}#rvSaveDialog .rv-confirm-actions button[value=save]{background:#2d6a4f;color:white;border-color:#2d6a4f}#rvSaveDialog button:focus-visible{outline:2px solid #659c83;outline-offset:2px}@media(max-width:420px){#rvSaveDialog{padding:16px}#rvSaveDialog .rv-confirm-actions button{flex:1;padding:9px 8px}#rvSaveDialog h2{font-size:18px}}
 </style><style>.vv-composer[hidden]{display:none!important}.vv-inline-rec{box-sizing:border-box;width:100%!important;max-width:none!important;margin:12px 0 0!important;background:#e6efe9;border:1px solid #c4d7ca;padding:12px!important;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}.vv-inline-rec h3{display:none}.vv-inline-rec .vv-clock{grid-row:1;grid-column:1;font-size:20px}.vv-inline-rec .vv-wave{grid-row:1;grid-column:2;margin:0;min-width:0;display:flex;justify-content:center;gap:4px;align-items:center;height:36px}.vv-inline-rec .vv-wave i{width:4px;height:30px;border-radius:4px}.vv-inline-rec p{grid-column:1/-1;margin:0;font-size:11px;text-align:center}.vv-inline-rec .vv-rec-controls{grid-column:1/-1}.vv-inline-rec .vv-pause{width:auto!important;padding:0 16px!important;border-radius:24px!important;display:flex!important;gap:6px}.vv-inline-rec .vv-pause:after{content:attr(title);font-size:12px}.vv-inline-rec .vv-clock:after{display:none}</style><style>.vv-menu[data-kind="camera"]:not([hidden]){grid-template-columns:repeat(2,minmax(0,100px))!important;justify-content:center!important}.vv-camera-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#2d6a4f;font-size:13px}.vv-camera-head button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #c5d9ce;border-radius:10px;background:#fff;color:#2d6a4f;font-size:21px;cursor:pointer}</style>
-</body>
+<dialog id="vvDescartarEditor" aria-labelledby="vvDescartarTitulo"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ad792b" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M12 7v6m0 3h.01"/></svg><h2 id="vvDescartarTitulo">Alterações não salvas</h2><p>Deseja salvar as alterações antes de sair do editor?</p><button type="button" class="btn btn-primary" data-salvar>Salvar alterações</button><button type="button" class="btn btn-secondary" autofocus onclick="this.closest('dialog').close()">Continuar editando</button><button type="button" class="btn btn-secondary" style="color:#a52d29" data-descartar>Descartar alterações</button></dialog></body>
 
 <style>.vv-media{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px;padding-top:12px;border-top:1px solid #e2e0d7}.vv-media button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;padding:0;cursor:pointer;border:1px solid #c9d8ce;border-radius:8px;background:#edf5ef;color:#28664e;font-size:13px}.vv-media button svg{width:20px;height:20px;pointer-events:none}.vv-media button:hover{background:#dcece2}.vv-media button:focus-visible{outline:2px solid #28664e;outline-offset:2px}.vv-media-links a{display:block;overflow-wrap:anywhere;color:#28664e}</style>
 <script>
@@ -6956,12 +7025,14 @@ function vvMediaUrl(u){return /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/v
 function vvIsAudio(m){return /^audio\//i.test(m?.mime||m?.type||m?.mimeType||'')||/\.(m4a|mp3|wav|ogg|opus|aac|webm)$/i.test(m?.nome||'')&&!/^video\//i.test(m?.mime||m?.type||'');}
 function vvAudioFinal(map,e){return Object.entries(map).map(([i,arr])=>arr.map((m,j)=>vvIsAudio(m)&&vvMediaUrl(m.url)?`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">Pergunta ${Number(i)+1} · ${escapeHtml(m.nome)}</a>${vvButton('trash','Remover áudio',`vvRemove(${i},${e},${j})`)}</div>`:'').join('')).join('');}
 function vvRenderAudioFinal(){const el=document.getElementById('vvAudioFinal');if(el){const html=vvAudioFinal(midiasPerguntas,false);el.hidden=!html;el.innerHTML=html?'<label>Áudios da visita</label>'+html:'';}}
-function vvMediaLinks(a){return '<div class="vv-media-links">'+(Array.isArray(a)?a:[]).filter(m=>!vvIsAudio(m)&&vvMediaUrl(m.url)).map(m=>`<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>`).join('')+'</div>';}
+function vvIsPhoto(m){return vvMediaUrl(m?.url)&&(/^image\//i.test(m.mime||m.type||m.mimeType||'')||/\.(jpe?g|png|webp|gif|bmp)$/i.test(m.nome||''));}
+function vvMediaLinks(a){return '<div class="vv-media-links vv-question-media">'+(Array.isArray(a)?a:[]).filter(m=>!vvIsAudio(m)&&vvMediaUrl(m.url)).map(m=>vvIsPhoto(m)?`<figure><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" title="Ampliar foto"><img loading="lazy" src="${escapeHtml(converterLinkImagemParaExibicao(m.url))}" alt="Foto da pergunta" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Imagem indisponível — abrir no Drive</span></a><figcaption>${escapeHtml(m.legenda||m.caption||'Sem legenda informada')}</figcaption></figure>`:`<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>`).join('')+'</div>';}
+
 const vvUndoStore=new WeakMap();
 const vvIcons={camera:'<rect x="3" y="6" width="18" height="15" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',clip:'<path d="M8 13l8-8a4 4 0 0 1 6 6L11 22a6 6 0 0 1-8-8L14 3"/>',comment:'<path d="M3 4h18v13H9l-6 4z"/>',undo:'<path d="M9 5l-6 6 6 6M3 11h11a6 6 0 0 1 6 6"/>',spark:'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>'};
 function vvIcon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+vvIcons[k]+'</svg>';}
 function vvButton(k,title,action){return `<button type="button" title="${title}" aria-label="${title}" onclick="${action}">${vvIcon(k)}</button>`;}
-function vvEditableLinks(i,e){return '<div class="vv-attachments">'+((e?editMidias:midiasPerguntas)[i]||[]).map((m,j)=>!vvIsAudio(m)&&vvMediaUrl(m.url)?`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.nome)}</a>${vvButton('trash','Remover anexo',`vvRemove(${i},${e},${j})`)}</div>`:'').join('')+'</div>';}
+function vvEditableLinks(i,e){return '<div class="vv-attachments">'+((e?editMidias:midiasPerguntas)[i]||[]).map((m,j)=>!vvIsAudio(m)&&vvMediaUrl(m.url)?`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${vvIsPhoto(m)?`<img class="vv-edit-photo" loading="lazy" src="${escapeHtml(converterLinkImagemParaExibicao(m.url))}" alt="Foto anexada" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Imagem indisponível — abrir no Drive</span><span class="vv-edit-caption">${escapeHtml(m.legenda||m.caption||'Foto anexada')}</span>`:escapeHtml(m.nome)}</a>${vvButton('trash','Remover anexo',`vvRemove(${i},${e},${j})`)}</div>`:'').join('')+'</div>';}
 function vvTopTools(i,e){return `<span class="vv-top-tools">${vvButton('mic','Áudio',`vvRecord(${i},${e},this)`)}${vvButton('comment','Comentário',`vvToggleNote(${i},${e},this)`)}</span>`;}
 const vvPendingMedia=new WeakMap();
 function vvPendingCount(i,e){return vvPendingMedia.get(e?editMidias:midiasPerguntas)?.[i]||0;}
@@ -7047,3 +7118,41 @@ async function vvUpload(i,e,f){if(!f.size){mostrarToast('Arquivo vazio. Grave no
 .vv-inline-rec h3{display:none!important}.vv-inline-rec .vv-clock{grid-row:1;grid-column:1;font-size:20px!important;margin:0!important}.vv-inline-rec .vv-wave{grid-row:1;grid-column:2;height:32px!important;margin:0!important;min-width:0}.vv-inline-rec .vv-rec-controls{grid-column:1/-1;margin:0!important}.vv-inline-rec p{grid-column:1/-1;font-size:11px!important;margin:0!important;text-align:center}.vv-inline-rec .vv-rec-controls button{width:38px!important;height:38px!important;min-width:38px!important}.vv-inline-rec .vv-rec-controls .vv-pause{width:auto!important;padding:0 14px!important;border-radius:22px!important;display:flex!important;gap:6px;align-items:center}.vv-inline-rec .vv-pause:after{content:attr(title);font-size:12px}.vv-inline-rec .vv-wave i{max-height:30px}
 </style>
 <style>#clearQueueBtn{display:none!important}.item-check .vv-composer textarea.vv-chat-input::placeholder{color:#75867c;opacity:1;white-space:nowrap}.item-check .vv-composer{flex-wrap:nowrap!important}.item-check .vv-composer textarea.vv-chat-input{min-width:65px!important;overflow-wrap:normal!important}.item-check .vv-composer button{flex-basis:30px!important;width:30px!important}.item-check .vv-composer button[aria-label="Gravar áudio"],.item-check .vv-composer .vv-chat-send{flex-basis:36px!important;width:36px!important}</style>
+
+<style>
+#secMonitoria .mon-row.mon-visit{cursor:pointer;transition:background-color .15s ease,color .15s ease;position:relative;padding-right:30px}
+#secMonitoria .mon-row.mon-visit::before{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border-top:2px solid #658675;border-right:2px solid #658675;transform:translateY(-50%) rotate(45deg);pointer-events:none;opacity:.65}
+#secMonitoria .mon-row.mon-visit:hover,#secMonitoria .mon-row.mon-visit:focus-visible{background:#e2efe6!important;box-shadow:inset 3px 0 #2d6a4f;outline:none}
+#secMonitoria .mon-row.mon-visit:hover>span:first-child,#secMonitoria .mon-row.mon-visit:focus-visible>span:first-child{color:#24563e;text-decoration:underline;text-underline-offset:3px}
+#secMonitoria .mon-column-head{padding-right:30px}
+@media(prefers-reduced-motion:reduce){#secMonitoria .mon-row.mon-visit{transition:none}}
+</style>
+
+<style id="vv-monitoria-hover-fullscreen">
+#secMonitoria .mon-head .mon-tv-controls{transition:opacity .18s ease}
+@media (hover:hover) and (pointer:fine){
+#secMonitoria .mon-head .mon-tv-controls{opacity:0!important;pointer-events:none!important}
+#secMonitoria .mon-head:hover .mon-tv-controls,#secMonitoria .mon-head .mon-tv-controls:focus-within{opacity:1!important;pointer-events:auto!important}
+#secMonitoria.mon-tv .mon-head:hover,#secMonitoria.mon-tv .mon-head:hover *{cursor:auto!important}
+#secMonitoria.mon-tv .mon-head:hover #monTVBtn,#secMonitoria.mon-tv .mon-head:hover #monTVBtn *{cursor:pointer!important}
+}
+@media (hover:none), (pointer:coarse){#secMonitoria .mon-head .mon-tv-controls{opacity:1!important;pointer-events:auto!important}}
+@media (prefers-reduced-motion:reduce){#secMonitoria .mon-head .mon-tv-controls{transition:none}}
+</style>
+
+<style>
+#modalVerVisita .detalhe-item:has(> .rv-item){position:relative;padding-right:40px}
+#modalVerVisita .rv-state-icon{position:absolute;right:12px;top:12px;display:inline-flex}
+#modalVerVisita .rv-item:not([id]):not(:has(p)){margin:0;padding:0;border:0}
+#modalVerVisita .modal-card{position:relative}
+.vv-visit-loading{position:absolute;inset:0;z-index:100;background:rgba(245,247,244,.88);display:flex;align-items:center;justify-content:center;border-radius:inherit;pointer-events:auto}
+.vv-visit-loading>div{display:grid;justify-items:center;gap:12px;padding:24px;background:white;border-radius:14px;box-shadow:0 5px 25px #0002;color:#28664e;text-align:center}
+.vv-visit-spinner{width:38px;height:38px;border:3px solid #dbe9df;border-top-color:#28664e;border-radius:50%;animation:vvVisitSpin .8s linear infinite}
+@keyframes vvVisitSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vv-visit-spinner{animation:none}}
+</style><script>
+let vvVisitBusy=false;
+function vvVisitLoading(message){const modal=document.getElementById('modalVerVisita'),card=modal?.querySelector('.modal-card');vvVisitBusy=!!message;if(!card)return;card.querySelector('.vv-visit-loading')?.remove();for(const child of card.children)child.inert=!!message;card.setAttribute('aria-busy',String(!!message));if(!message||modal.classList.contains('hidden'))return;const overlay=document.createElement('div');overlay.className='vv-visit-loading';overlay.setAttribute('role','status');overlay.innerHTML='<div><span class="vv-visit-spinner" aria-hidden="true"></span><strong></strong><small>Aguarde enquanto salvamos as informações.</small></div>';overlay.querySelector('strong').textContent=message;card.append(overlay);}
+</script>
+
+<style>.vv-attachment a:has(.vv-edit-photo){display:flex;align-items:center;gap:10px;flex:1;text-decoration:none;color:#28664e}.vv-edit-photo{width:92px;height:76px;object-fit:contain;border-radius:7px;background:#eef3ef}.vv-edit-photo[hidden]{display:none}.vv-edit-caption{overflow-wrap:anywhere}.vv-attachment a:hover .vv-edit-photo{outline:2px solid #28664e}</style>

@@ -7017,7 +7017,19 @@ function exportarCsvConfigurado(){
   const esc=x=>{let s=String(x??'');if(/^\s*[=+@-]/.test(s)&&!/^[-+]?\d+(?:[.,]\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
   baixarExportacaoVisita(new Blob(['\uFEFF'+lines.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Checklist_exportacao_'+new Date().toISOString().slice(0,10)+'.csv');mostrarToast('CSV gerado com '+vs.length+' visitas.');
 }
-gerarCsvVisita=function(){abrirExportacaoCsv(modalDetalhesVisitaId)};
+gerarCsvVisita=function(){
+  if(perfilLogado!=='gestor')return;
+  const id=modalDetalhesVisitaId;
+  const visita=id==null||id===''?null:todasVisitas.find(v=>String(v.id_visita||v.id)===String(id));
+  if(!visita||visita.status!=='Concluido')return mostrarToast('Exportação disponível somente para visitas concluídas.');
+  try{
+    const cols=csvCampos.filter(([n])=>!['Região/Grupo','Cidade','Estado','Duração','Data de sincronização','Data de reabertura','Área','Pergunta'].includes(n));
+    const lines=csvMontarLinhas([visita],cols,true,false);
+    const esc=x=>{let s=String(x??'');if(/^\s*[=+@-]/.test(s)&&!/^[-+]?\d+(?:[.,]\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+    baixarExportacaoVisita(new Blob(['\uFEFF'+lines.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8;'}),`checklist_${nomeSeguroExportacao(visita.fazenda)}_${nomeSeguroExportacao(id)}.csv`);
+    mostrarToast('CSV exportado com sucesso!');
+  }catch(e){console.error(e);mostrarToast('Não foi possível exportar o CSV.');}
+};
 
 </script>
 <script>

@@ -1178,6 +1178,20 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #modalVerVisita .dv-meta-gps{padding-top:9px;border-top:1px solid var(--border-soft)}
 @media(max-width:680px){#modalVerVisita .dv-meta{padding:10px;gap:9px}}
 </style>
+<style id="vv-export-refined">
+#vvExportBar{gap:8px 12px;padding:8px 12px;background:var(--surface-alt);transition:background-color .18s,border-color .18s}
+#vvExportBar.has-selection{background:#eaf3ed;border-color:#bcd5c5}
+#vvExportBar label{font-size:.82rem;cursor:pointer;min-height:34px}
+#vvExportCount{font-size:.78rem;font-weight:700;color:#28634c}
+#vvExportClear{background:none;border:0;color:#496b59;font-size:.76rem;text-decoration:underline;cursor:pointer;padding:6px}
+#vvExportBar [hidden]{display:none!important}
+#vvExportBar #vvExportExcel{margin-left:auto;min-height:38px;padding:7px 12px;gap:8px;transition:background-color .18s,opacity .18s,box-shadow .18s}
+#vvExportBar #vvExportExcel:disabled{background:#e2e8e4!important;border-color:#d3ded6!important;color:#63776b!important;opacity:1;box-shadow:none;transform:none}
+#vvExportBar #vvExportExcel:not(:disabled):hover{background:#185c37!important;box-shadow:0 3px 9px #21734630}
+#tabelaVisitas tr:has(.vv-export-check:checked),#tabelaVisitas tr:has(.vv-export-check:checked):hover{background:#eaf3ed}
+@media(max-width:680px){#vvExportBar{gap:6px 10px;padding:8px}#vvExportBar #vvExportExcel{flex:1 1 100%;margin-left:0;min-height:44px}#vvExportBar label{min-height:40px}}
+@media(prefers-reduced-motion:reduce){#vvExportBar,#vvExportBar #vvExportExcel{transition:none}}
+</style>
 </head>
 <body>
 <header>
@@ -1731,7 +1745,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
       <div class="card">
         <div class="card-header-flex">
           <div><h2>Controles Visitas</h2><small id="gestorSessaoInfo" style="color:var(--muted);"></small></div>
-          <div class="action-group"><button class="btn btn-primary btn-sm" onclick="abrirExportacaoCsv()">Exportar planilha</button>
+          <div class="action-group"><button class="btn btn-primary btn-sm" onclick="abrirExportacaoCsv()">Exportação personalizada</button>
             <button type="button" class="btn-secondary btn-sm" onclick="mudarAba('agendamentos_gestor')">Agendamentos</button>
             
             <button type="button" class="btn-secondary btn-sm" onclick="sairGeral()">Sair</button>
@@ -2114,12 +2128,12 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 var vvExportIds=new Set(),vvExportVisible=[];
 function vvAtualizarSelecaoExportacao(lista){
  const table=document.getElementById('tabelaVisitasGrid');if(!table)return;
- let bar=document.getElementById('vvExportBar');if(!bar){bar=document.createElement('div');bar.id='vvExportBar';bar.innerHTML=`<label><input id="vvExportAll" type="checkbox" onchange="vvMarcarTodasExportacao(this.checked)">Selecionar todas</label><span id="vvExportCount" style="font-size:.8rem;margin-right:auto"></span><button id="vvExportExcel" class="btn btn-sm" onclick="vvBaixarSelecionadas(true)">Baixar Excel</button><button id="vvExportCsv" class="btn btn-sm" onclick="vvBaixarSelecionadas(false)">Baixar CSV</button>`;table.before(bar);}
+ let bar=document.getElementById('vvExportBar');if(!bar){bar=document.createElement('div');bar.id='vvExportBar';bar.innerHTML=`<label><input id="vvExportAll" type="checkbox" onchange="vvMarcarTodasExportacao(this.checked)">Selecionar todas</label><span id="vvExportCount" aria-live="polite" hidden></span><button id="vvExportClear" type="button" onclick="vvMarcarTodasExportacao(false)" hidden>Limpar seleção</button><button id="vvExportExcel" class="btn btn-sm" onclick="vvBaixarSelecionadas(true)" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span>Exportar Excel</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button><button id="vvExportCsv" class="btn btn-sm" onclick="vvBaixarSelecionadas(false)">Baixar CSV</button>`;table.before(bar);}
  const ativo=perfilLogado==='gestor'&&filtroAtual==='Concluido';bar.classList.toggle('hidden',!ativo);
  vvExportVisible=ativo?lista.filter(v=>v.status==='Concluido').map(v=>String(v.id_visita||v.id)):[];
  const valid=new Set(vvExportVisible);for(const id of vvExportIds)if(!valid.has(id))vvExportIds.delete(id);vvEstadoExportacao();
 }
-function vvEstadoExportacao(){const all=document.getElementById('vvExportAll');if(!all)return;const n=vvExportIds.size;all.checked=!!vvExportVisible.length&&n===vvExportVisible.length;all.indeterminate=n>0&&!all.checked;all.disabled=!vvExportVisible.length;document.getElementById('vvExportCount').textContent=n+' selecionada(s)';for(const id of ['vvExportExcel','vvExportCsv'])document.getElementById(id).disabled=!n;}
+function vvEstadoExportacao(){const all=document.getElementById('vvExportAll');if(!all)return;const n=vvExportIds.size;all.checked=!!vvExportVisible.length&&n===vvExportVisible.length;all.indeterminate=n>0&&!all.checked;all.disabled=!vvExportVisible.length;const count=document.getElementById('vvExportCount'),clear=document.getElementById('vvExportClear');count.textContent=n===1?'1 visita selecionada':n+' visitas selecionadas';count.hidden=!n;clear.hidden=!n;all.closest('#vvExportBar').classList.toggle('has-selection',n>0);document.querySelectorAll('#tabelaVisitas .vv-export-check').forEach(el=>{el.checked=vvExportIds.has(el.dataset.id);});for(const id of ['vvExportExcel','vvExportCsv'])document.getElementById(id).disabled=!n;}
 function vvMarcarExportacao(el){if(!vvExportVisible.includes(el.dataset.id))return;el.checked?vvExportIds.add(el.dataset.id):vvExportIds.delete(el.dataset.id);vvEstadoExportacao();}
 function vvMarcarTodasExportacao(on){vvExportIds=new Set(on?vvExportVisible:[]);document.querySelectorAll('#tabelaVisitas .vv-export-check').forEach(el=>el.checked=vvExportIds.has(el.dataset.id));vvEstadoExportacao();}
 function vvBaixarSelecionadas(excel){if(perfilLogado!=='gestor'||filtroAtual!=='Concluido')return;const vs=todasVisitas.filter(v=>v.status==='Concluido'&&vvExportIds.has(String(v.id_visita||v.id))&&vvExportVisible.includes(String(v.id_visita||v.id)));if(!vs.length)return mostrarToast('Selecione visitas concluídas.');const cols=csvCampos.filter(([n])=>!['Região/Grupo','Cidade','Estado','Duração','Data de sincronização','Data de reabertura','Área','Pergunta'].includes(n));const nome='Checklist_selecionadas_'+new Date().toISOString().slice(0,10);if(excel)return vvExcelExecutar(vs,cols,nome);try{const lines=csvMontarLinhas(vs,cols,true,false);const esc=x=>{let t=String(x??'');if(/^\s*[=+@-]/.test(t)&&!/^[-+]?\d+(?:[.,]\d+)?$/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};baixarExportacaoVisita(new Blob(['\uFEFF'+lines.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),nome+'.csv');mostrarToast('CSV exportado com '+vs.length+' visitas.');}catch(e){console.error(e);mostrarToast('Não foi possível exportar o CSV.');}}

@@ -2086,7 +2086,29 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 #vvHeaderSync[data-state="error"]{color:#b87832}
 @keyframes vvHeaderSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#vvHeaderSync svg{animation:none!important}}
+</style><style>
+#tabelaVisitas .vv-export-check{appearance:auto;width:18px;height:18px;min-width:18px;margin:0;padding:0;accent-color:#217346;cursor:pointer;flex:none}
+#tabelaVisitas tr:has(.vv-export-check:checked){background:#e9f3ee}
+#vvExportBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;margin:8px 0;background:var(--surface-alt);border:1px solid var(--border-soft);border-radius:10px}
+#vvExportBar label{display:flex;align-items:center;gap:6px;margin:0}#vvExportBar input{width:18px;height:18px;accent-color:#217346}
+#btnGerarExcelModal,#vvExportExcel{background:#217346!important;border-color:#185c37!important;color:white!important}
+#btnGerarCsvModal,#vvExportCsv{background:#326b9d!important;border-color:#285781!important;color:white!important}
+#btnExtrairZipModal{background:#7253a0!important;border-color:#5b4084!important;color:white!important}
+#btnGerarPdfModal{background:#b83d3d!important;border-color:#963030!important;color:white!important}
 </style><script>
+var vvExportIds=new Set(),vvExportVisible=[];
+function vvAtualizarSelecaoExportacao(lista){
+ const table=document.getElementById('tabelaVisitasGrid');if(!table)return;
+ let bar=document.getElementById('vvExportBar');if(!bar){bar=document.createElement('div');bar.id='vvExportBar';bar.innerHTML=`<label><input id="vvExportAll" type="checkbox" onchange="vvMarcarTodasExportacao(this.checked)">Selecionar todas</label><span id="vvExportCount" style="font-size:.8rem;margin-right:auto"></span><button id="vvExportExcel" class="btn btn-sm" onclick="vvBaixarSelecionadas(true)">Baixar Excel</button><button id="vvExportCsv" class="btn btn-sm" onclick="vvBaixarSelecionadas(false)">Baixar CSV</button>`;table.before(bar);}
+ const ativo=perfilLogado==='gestor'&&filtroAtual==='Concluido';bar.classList.toggle('hidden',!ativo);
+ vvExportVisible=ativo?lista.filter(v=>v.status==='Concluido').map(v=>String(v.id_visita||v.id)):[];
+ const valid=new Set(vvExportVisible);for(const id of vvExportIds)if(!valid.has(id))vvExportIds.delete(id);vvEstadoExportacao();
+}
+function vvEstadoExportacao(){const all=document.getElementById('vvExportAll');if(!all)return;const n=vvExportIds.size;all.checked=!!vvExportVisible.length&&n===vvExportVisible.length;all.indeterminate=n>0&&!all.checked;all.disabled=!vvExportVisible.length;document.getElementById('vvExportCount').textContent=n+' selecionada(s)';for(const id of ['vvExportExcel','vvExportCsv'])document.getElementById(id).disabled=!n;}
+function vvMarcarExportacao(el){if(!vvExportVisible.includes(el.dataset.id))return;el.checked?vvExportIds.add(el.dataset.id):vvExportIds.delete(el.dataset.id);vvEstadoExportacao();}
+function vvMarcarTodasExportacao(on){vvExportIds=new Set(on?vvExportVisible:[]);document.querySelectorAll('#tabelaVisitas .vv-export-check').forEach(el=>el.checked=vvExportIds.has(el.dataset.id));vvEstadoExportacao();}
+function vvBaixarSelecionadas(excel){if(perfilLogado!=='gestor'||filtroAtual!=='Concluido')return;const vs=todasVisitas.filter(v=>v.status==='Concluido'&&vvExportIds.has(String(v.id_visita||v.id))&&vvExportVisible.includes(String(v.id_visita||v.id)));if(!vs.length)return mostrarToast('Selecione visitas concluídas.');const cols=csvCampos.filter(([n])=>!['Região/Grupo','Cidade','Estado','Duração','Data de sincronização','Data de reabertura','Área','Pergunta'].includes(n));const nome='Checklist_selecionadas_'+new Date().toISOString().slice(0,10);if(excel)return vvExcelExecutar(vs,cols,nome);try{const lines=csvMontarLinhas(vs,cols,true,false);const esc=x=>{let t=String(x??'');if(/^\s*[=+@-]/.test(t)&&!/^[-+]?\d+(?:[.,]\d+)?$/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};baixarExportacaoVisita(new Blob(['\uFEFF'+lines.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),nome+'.csv');mostrarToast('CSV exportado com '+vs.length+' visitas.');}catch(e){console.error(e);mostrarToast('Não foi possível exportar o CSV.');}}
+</script><script>
 (function(){
  const original=window.fetch; let pending=0,failed=false,timer;
  const paths={busy:'M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3',ok:'M5 12l4 4L19 6',error:'M12 3L2 20h20L12 3zM12 9v4m0 3v.1'};
@@ -6363,6 +6385,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     }
 
     atualizarSelecaoLixeira(filtradas);
+    vvAtualizarSelecaoExportacao(filtradas);
     if (!filtradas.length) {
       tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Nenhuma visita encontrada nesta aba.</td></tr>`;
       return;
@@ -6380,7 +6403,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
         acoesHtml = `<div class="action-group"><button type="button" class="btn-acao-detalhes btn-sm" onclick="abrirModalVisita('${escapeAttrJs(id)}')" title="Visualizar detalhes" aria-label="Visualizar detalhes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${st !== "Concluido" ? `<button type="button" class="btn-acao-concluir btn-sm" onclick="pedirConfirmacaoConclusao('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')" title="Concluir visita" aria-label="Concluir visita"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>` : ""}<button type="button" class="btn-acao-apagar btn-sm" onclick="pedirApagarVisitaGestor('${escapeAttrJs(id)}','${escapeAttrJs(v.fazenda || "")}')" title="Excluir visita" aria-label="Excluir visita"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div>`;
       }
       return `<tr>
-        <td class="data-hora-cell">${st === "Excluida" ? `<div class="lixeira-data"><input class="lixeira-check" type="checkbox" aria-label="Selecionar visita" title="Selecionar visita" data-id="${escapeHtml(id)}" ${lixeiraSelecao.has(id)?"checked":""} onchange="selecionarLixeira(this)"><span>${formatarDataHoraDuasLinhas(v.data_hora_visita)}</span></div>` : formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
+        <td class="data-hora-cell">${st === "Excluida" ? `<div class="lixeira-data"><input class="lixeira-check" type="checkbox" aria-label="Selecionar visita" title="Selecionar visita" data-id="${escapeHtml(id)}" ${lixeiraSelecao.has(id)?"checked":""} onchange="selecionarLixeira(this)"><span>${formatarDataHoraDuasLinhas(v.data_hora_visita)}</span></div>` : st === "Concluido" ? `<div class="lixeira-data"><input class="vv-export-check" type="checkbox" aria-label="Selecionar visita para exportar" data-id="${escapeHtml(id)}" ${vvExportIds.has(id)?"checked":""} onchange="vvMarcarExportacao(this)"><span>${formatarDataHoraDuasLinhas(v.data_hora_visita)}</span></div>` : formatarDataHoraDuasLinhas(v.data_hora_visita)}</td>
         <td>
           <strong>${escapeHtml(v.fazenda || "-")}</strong><br>
           <small style="color:var(--muted);">Tec.: ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))} • Entrev.: ${escapeHtml(v.entrevistado_nome || "-")}</small>

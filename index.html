@@ -1164,6 +1164,20 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
 <style id="monitoria-compact-filter">#secMonitoria .mon-update-row{justify-content:flex-start;gap:6px;align-items:center}#secMonitoria #monFilterToggle{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center}#secMonitoria #monFilterToggle svg{width:13px;height:13px}</style><style>.vv-question-media{display:flex;flex-wrap:wrap;gap:10px}.vv-question-media figure{margin:4px 0;width:150px;max-width:100%}.vv-question-media img{width:100%;height:110px;object-fit:contain;background:#f1f4f1;border-radius:8px;border:1px solid #dce5df}.vv-question-media img[hidden]{display:none}.vv-question-media figcaption{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}.vv-question-media a:hover img{outline:2px solid #34765a}</style><style>.vv-question-media figure{position:relative;overflow:hidden}.vv-question-media figure figcaption{position:absolute;bottom:0;right:0;max-width:100%;background:rgba(0,0,0,.65);color:white;padding:5px 8px;text-align:right;overflow-wrap:anywhere;pointer-events:none}</style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <style id="vv-excel-only">#btnGerarCsvModal,#vvExportCsv,#csvModal button[onclick="exportarCsvConfigurado()"]{display:none!important}</style>
+<style id="dv-meta-organizado">
+#modalVerVisita .dv-meta{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px 14px}
+#modalVerVisita .dv-meta-date{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--border-soft)}
+#modalVerVisita .dv-meta-date span{display:flex;align-items:center;gap:7px}
+#modalVerVisita .dv-meta svg{width:18px;height:18px;flex:0 0 18px;color:var(--primary)}
+#modalVerVisita .dv-meta-row{display:flex;align-items:flex-start;gap:9px;min-width:0}
+#modalVerVisita .dv-meta-row>div{min-width:0;flex:1;overflow-wrap:anywhere}
+#modalVerVisita .dv-meta-row small,#modalVerVisita .dv-meta-row strong{display:block}
+#modalVerVisita .dv-meta-row small{color:var(--muted);font-size:.75rem;line-height:1.35}
+#modalVerVisita .dv-meta-row strong{font-size:.9rem;line-height:1.4}
+#modalVerVisita .dv-meta-cargo{margin-top:2px}
+#modalVerVisita .dv-meta-gps{padding-top:9px;border-top:1px solid var(--border-soft)}
+@media(max-width:680px){#modalVerVisita .dv-meta{padding:10px;gap:9px}}
+</style>
 </head>
 <body>
 <header>
@@ -6655,11 +6669,13 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     document.getElementById("dvHistoricoCount").textContent = histDetalhes.length;
     document.getElementById("dvHistoricoConteudo").innerHTML = histDetalhes.length ? `<div class="timeline-list">${histDetalhes.map(ev => `<div class="timeline-step"><div class="timeline-title">${escapeHtml(ev.titulo)}</div><div class="timeline-time">${escapeHtml(ev.dataHora || "")}</div><div class="timeline-detail">${escapeHtml(ev.detalhe || "")}</div></div>`).join("")}</div>` : "Nenhum registro disponível.";
     alternarHistoricoDetalhes(false);
+    const dvDataPartes = formatarDataHoraCurta(v.data_hora_visita).split(" - ");
     document.getElementById("modalCorpoVisita").innerHTML = `
       <div class="detalhe-item dv-meta">
-        <div><strong>Técnico:</strong> ${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor))}</div><div><strong>Data:</strong> ${formatarDataHoraCurta(v.data_hora_visita)}</div>
-        <div><strong>Entrevistado:</strong> ${escapeHtml(v.entrevistado_nome || "-")} (${escapeHtml(v.entrevistado_cargo || "-")})</div>
-        <div><strong>Coordenadas GPS:</strong> ${gpsLinkHtml}</div>
+        <div class="dv-meta-date"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><strong>${escapeHtml(dvDataPartes[0].replace(/^(\d{2}\/\d{2}\/)(\d{2})$/, (_, prefixo, ano) => prefixo + "20" + ano))}</strong></span>${dvDataPartes.length===2?`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${escapeHtml(dvDataPartes[1])}</span>`:""}</div>
+        <div class="dv-meta-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><div><small>Técnico responsável</small><strong>${escapeHtml(resolverNomeTecnicoExibicao(v.tecnico_ou_produtor) || "Não informado")}</strong></div></div>
+        <div class="dv-meta-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><div><small>Entrevistado</small><strong>${escapeHtml(v.entrevistado_nome || "Não informado")}</strong><small class="dv-meta-cargo">${escapeHtml(v.entrevistado_cargo || "Cargo / função não informado")}</small></div></div>
+        <div class="dv-meta-row dv-meta-gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><div><small>Localização GPS</small>${gpsLinkHtml}</div></div>
       </div>
       <h3 class="dv-section">Respostas do checklist</h3>${ehGestor && v.status === "Pendente" ? `<div class="rv-toolbar"><button id="rvTudo" aria-pressed="${rvDraft.every(r=>r.estado==="ok")}" onclick="rvTodas()">${rvDraft.every(r=>r.estado==="ok")?"✓ Desmarcar tudo":"✓ Aprovar tudo"}</button><button type="button" class="rv-save-icon" title="Salvar validação" aria-label="Salvar validação" onclick="rvSalvar()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h10V3 M7 21v-8h10v8"/></svg></button><small id="rvDraftStatus" role="status" style="align-self:center;color:#34765a"></small></div>` : ""}
       ${resp.map((r,i) => {

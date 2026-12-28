@@ -4023,7 +4023,7 @@ function vvBaixarSelecionadas(excel){if(perfilLogado!=='gestor'||filtroAtual!=='
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.5);
       doc.setTextColor(100, 116, 139);
-      doc.text(`Checklist Viaverde • Emitido em ${formatarDataHoraCurta(new Date().toISOString())}`, margin, pageH - 7);
+      doc.text(`Emitido em ${formatarDataHoraCurta(new Date().toISOString())}`, margin, pageH - 7);
       doc.text(`${p}/${totalPaginas}`, pageW - margin, pageH - 7, { align: "right" });
     }
 

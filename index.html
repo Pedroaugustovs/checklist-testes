@@ -1645,7 +1645,7 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
             <div class="sig-box">
               <canvas id="canvasAssinatura" class="sig-canvas"></canvas>
               <div class="sig-mobile-hint">Amplie para assinar.</div>
-              <div class="sig-legenda"><strong>Produtor/Entrevistado:</strong> <span id="legendaAssinaturaProdutor">Nao informado</span> - <strong>Cargo / função:</strong> <span id="legendaAssinaturaCargo">Nao informado</span></div>
+              <div class="sig-legenda"><button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('assinanteNome').value=document.getElementById('entrevistadoNome').value;document.getElementById('assinanteCargo').value=document.getElementById('entrevistadoCargo').value;">Usar dados da pessoa entrevistada</button><label for="assinanteNome">Nome do responsável *</label><input id="assinanteNome" autocomplete="off"><label for="assinanteCargo">Cargo / Função *</label><input id="assinanteCargo" autocomplete="off"></div>
               <div class="sig-footer">
                 <span id="statusAssinaturaLabel" style="font-size:0.78rem; color:var(--warn); font-weight:600;">Assine no quadro acima para liberar o envio.</span>
                 <div class="action-group">
@@ -1964,9 +1964,9 @@ html:has(#secMonitoria.mon-tv),body:has(#secMonitoria.mon-tv){overflow:hidden!im
     </div>
     <div style="margin-top:10px;"><label>Comentario / Observacoes Gerais</label><textarea id="editObservacoes" rows="3"></textarea></div>
     <div style="margin-top:12px;">
-      <div class="card-header-flex" style="margin-bottom:6px;"><label style="margin:0;">Assinatura do Produtor / Entrevistado</label><div class="action-group"><button type="button" class="btn-secondary btn-sm" onclick="alternarEdicaoAssinatura()">Refazer Assinatura</button><button id="btnDesfazerAssinaturaEdit" type="button" class="btn-secondary btn-sm hidden" disabled onclick="desfazerUltimoTracoAssinaturaEdicao()">↩ Desfazer Traco</button><button id="btnLimparAssinaturaEdit" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparAssinaturaEdicao()">Limpar</button></div></div>
+      <div class="card-header-flex" style="margin-bottom:6px;"><label style="margin:0;">Assinatura do responsável</label><div class="action-group"><button type="button" class="btn-secondary btn-sm" onclick="alternarEdicaoAssinatura()">Refazer Assinatura</button><button id="btnDesfazerAssinaturaEdit" type="button" class="btn-secondary btn-sm hidden" disabled onclick="desfazerUltimoTracoAssinaturaEdicao()">↩ Desfazer Traco</button><button id="btnLimparAssinaturaEdit" type="button" class="btn-danger-outline btn-sm hidden" onclick="limparAssinaturaEdicao()">Limpar</button></div></div>
       <div class="sig-box">
-        <div id="editAssinaturaPreviewWrap" style="text-align:center; padding:6px;"><img id="editAssinaturaImg" alt="Assinatura atual" class="hidden" style="max-height:95px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; padding:4px;" /><div id="editAssinaturaSemImg" style="color:var(--muted); font-size:0.82rem;">Nenhuma assinatura registrada.</div></div>
+        <label>Nome do responsável</label><input id="editAssinanteNome"><label>Cargo / Função</label><input id="editAssinanteCargo"><div id="editAssinaturaPreviewWrap" style="text-align:center; padding:6px;"><img id="editAssinaturaImg" alt="Assinatura atual" class="hidden" style="max-height:95px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; padding:4px;" /><div id="editAssinaturaSemImg" style="color:var(--muted); font-size:0.82rem;">Nenhuma assinatura registrada.</div></div>
         <div id="editAssinaturaCanvasWrap" class="hidden"><canvas id="editCanvasAssinatura" class="sig-canvas"></canvas><div class="sig-footer"><span id="editStatusAssinaturaLabel" style="font-size:0.76rem; color:var(--warn); font-weight:600;">Desenhe a nova assinatura acima.</span><button type="button" class="btn-secondary btn-sm" onclick="cancelarEdicaoAssinatura()">Cancelar Troca</button></div></div>
       </div>
     </div>
@@ -3606,8 +3606,6 @@ function vvBaixarSelecionadas(excel){if(perfilLogado!=='gestor'||filtroAtual!=='
   }
 
   function atualizarLegendaAssinaturaProdutor() {
-    if (document.getElementById("legendaAssinaturaProdutor")) document.getElementById("legendaAssinaturaProdutor").textContent = (document.getElementById("entrevistadoNome")?.value || "").trim() || "Nao informado";
-    if (document.getElementById("legendaAssinaturaCargo")) document.getElementById("legendaAssinaturaCargo").textContent = (document.getElementById("entrevistadoCargo")?.value || "").trim() || "Nao informado";
   }
   function atualizarSidebarPerfil() {
     const ehGestor = perfilLogado === "gestor", nome = ehGestor ? (gestorUsuarioAtivo || "Gestor") : (obterNomeTecnicoConectado() || "Tecnico");
@@ -3729,7 +3727,7 @@ function vvBaixarSelecionadas(excel){if(perfilLogado!=='gestor'||filtroAtual!=='
   function atualizarStatusAssinaturaUi() {
     const lbl = document.getElementById("statusAssinaturaLabel");
     if (!lbl) return;
-    lbl.textContent = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "Assinatura do produtor registrada." : (assinaturaSomenteAmpliada() ? "Amplie para assinar e liberar o envio." : "Assine no quadro acima para liberar o envio.");
+    lbl.textContent = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "Assinatura do responsável registrada." : (assinaturaSomenteAmpliada() ? "Amplie para assinar e liberar o envio." : "Assine no quadro acima para liberar o envio.");
     lbl.style.color = (assinaturaDesenhada && assinaturaTecnicoDataUrl) ? "#15803d" : "var(--warn)";
   }
   function atualizarPreviewAssinaturaEdicao() {
@@ -4015,7 +4013,7 @@ function vvBaixarSelecionadas(excel){if(perfilLogado!=='gestor'||filtroAtual!=='
     garantirEspaco(61); secao("Geral"); y+=6;
     if(assUrl){const png=await converterDataUrlParaPng(assUrl);if(png?.dataUrl){const r=Math.min(85/png.width,25/png.height);doc.addImage(png.dataUrl,"PNG",margin,y,png.width*r,png.height*r);}}
     y+=29; doc.setDrawColor(180,180,180);doc.line(margin,y,margin+85,y);y+=2;
-    bloco("Assinatura do produtor / entrevistado",`${produtorNome} - ${produtorCargo}${assUrl ? "" : " (sem assinatura registrada)"}`);
+    bloco("Assinatura do responsável",`${visita.assinante_nome || "Não registrado"} - ${visita.assinante_cargo || "Não registrado"}${assUrl ? "" : " (sem assinatura registrada)"}`);
 
     const totalPaginas = doc.getNumberOfPages();
     for (let p = 1; p <= totalPaginas; p++) {
@@ -4329,7 +4327,7 @@ function vvBaixarSelecionadas(excel){if(perfilLogado!=='gestor'||filtroAtual!=='
     if (!rascunhoAtivoId) rascunhoAtivoId = "RASC-" + Date.now();
     desmarcarRascunhoExcluido(rascunhoAtivoId);
     const modelo = obterModeloAtivo(), itens = obterItensAtivos(), calc = calcularPontuacaoChecklist(itens, respostas), agoraTs = Date.now();
-    const reg = { monitoriaId, monitoriaInicio, id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, justificativaNaoRealizada: justNR, respostas: { ...respostas }, planosAcao: { ...planosAcao }, planosMeta: { ...planosMeta }, notasPerguntas: { ...notasPerguntas }, midiasPerguntas: {...midiasPerguntas}, assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
+    const reg = { monitoriaId, monitoriaInicio, id: rascunhoAtivoId, atualizadoEm: formatarDataHoraCurta(new Date(agoraTs).toISOString()), timestamp: agoraTs, tecnico: obterNomeTecnicoConectado(), modeloId: modelo.id, modeloNome: modelo.nome, fazenda: fazenda || "Propriedade sem nome", entrevistadoNome: entrNome, entrevistadoCargo: entrCargo, gps, observacoes: obs, justificativaNaoRealizada: justNR, respostas: { ...respostas }, planosAcao: { ...planosAcao }, planosMeta: { ...planosMeta }, notasPerguntas: { ...notasPerguntas }, midiasPerguntas: {...midiasPerguntas}, assinante_nome: document.getElementById("assinanteNome").value.trim(), assinante_cargo: document.getElementById("assinanteCargo").value.trim(), assinatura_tecnico: assAtual, etapaCampoAtual, perguntaAtualIdx, qtdRespondidas: qtdResp, totalItens: itens.length, nota100: calc.nota100 };
     const lista = lerRascunhos(), idx = lista.findIndex(r => r.id === rascunhoAtivoId);
     if (idx >= 0) lista[idx] = reg; else lista.unshift(reg);
     salvarListaRascunhos(lista);
@@ -4376,6 +4374,7 @@ function vvBaixarSelecionadas(excel){if(perfilLogado!=='gestor'||filtroAtual!=='
     document.getElementById("observacoes").value = r.observacoes || "";
     if (document.getElementById("justificativaNaoRealizada")) document.getElementById("justificativaNaoRealizada").value = r.justificativaNaoRealizada || "";
     midiasPerguntas = {...(r.midiasPerguntas || {})}; respostas = { ...(r.respostas || {}) }; planosAcao = { ...(r.planosAcao || {}) }; planosMeta = { ...(r.planosMeta || {}) }; notasPerguntas = { ...(r.notasPerguntas || {}) }; fotosPerguntas = {};
+    document.getElementById("assinanteNome").value = r.assinante_nome || ""; document.getElementById("assinanteCargo").value = r.assinante_cargo || "";
     assinaturaTecnicoDataUrl = normalizarDataUrlImagem(r.assinatura_tecnico || "");
     assinaturaDesenhada = Boolean(assinaturaTecnicoDataUrl);
     if (assinaturaTecnicoDataUrl) ASSINATURAS_MEMORIA.set("__rascunho_atual__", assinaturaTecnicoDataUrl);
@@ -6161,6 +6160,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (fotos.some(f => !String(f.legenda || "").trim())) { mostrarToast("Preencha a legenda obrigatoria de todas as fotos."); return; }
     const campoComentario = document.getElementById("observacoes");
     if (!campoComentario.value.trim()) { irParaEtapaCampo(3); campoComentario.focus(); campoComentario.scrollIntoView({block:"center",behavior:"smooth"}); mostrarToast("Preencha o comentário obrigatório sobre a visita."); return; }
+    if (!document.getElementById("assinanteNome").value.trim() || !document.getElementById("assinanteCargo").value.trim()) { mostrarToast("Identifique o responsável pela assinatura."); return; }
     if (!assinaturaDesenhada || !assinaturaTecnicoDataUrl) { mostrarToast("A assinatura do produtor e obrigatoria."); return; }
     const agora = new Date(), fazenda = document.getElementById("fazenda").value.trim(), entrNome = document.getElementById("entrevistadoNome").value.trim(), entrCargo = document.getElementById("entrevistadoCargo").value.trim(), gps = document.getElementById("gps").value.trim(), {lat,lon} = obterGpsFormatadoVisita({gps}), obs = document.getElementById("observacoes").value.trim(), calc = calcularPontuacaoChecklist(itens, respostas);
     const listaResp = itens.map((it, i) => ({ pergunta: it.texto, tipo: it.tipo, peso: it.peso, status: respostas[i], nota: notasPerguntas[i] || "", midias: midiasPerguntas[i] || [] }));
@@ -6168,7 +6168,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const idVis = monitoriaId || "VIS-" + Date.now();
     const agVinculado = agendamentoAtivoObj ? { ...agendamentoAtivoObj } : null;
     const legendasFotosLista = fotos.map((f, idx) => ({ idx, nome: String(f?.nome || `Foto ${idx + 1}`).trim(), legenda: String(f?.legenda || "").trim(), pergunta: f?.pergunta || "", perguntaIdx: f?.perguntaIdx ?? null }));
-    const payload = { inicio_monitoria: monitoriaInicio || Date.now(), acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: true, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: normalizarCoordenadaGps(lat,true), longitude: normalizarCoordenadaGps(lon,false), conformidade_pct: calc.nota100, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assinaturaTecnicoDataUrl), fotos), legendas_fotos: legendasFotosLista, planos_acao: listaPlanos, observacoes: obs, assinatura_tecnico: assinaturaTecnicoDataUrl, fotos };
+    const payload = { inicio_monitoria: monitoriaInicio || Date.now(), acao: "criar", id: idVis, id_visita: idVis, modelo_id: obterModeloAtivo().id, modelo_nome: obterModeloAtivo().nome, data_visita: agora.toISOString().slice(0, 10), data_hora_visita: formatarDataHoraCurta(agora.toISOString()), status: "Pendente", visita_realizada: true, tecnico_ou_produtor: obterNomeTecnicoConectado(), fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, latitude: normalizarCoordenadaGps(lat,true), longitude: normalizarCoordenadaGps(lon,false), conformidade_pct: calc.nota100, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assinaturaTecnicoDataUrl), fotos), legendas_fotos: legendasFotosLista, planos_acao: listaPlanos, observacoes: obs, assinante_nome: document.getElementById("assinanteNome").value.trim(), assinante_cargo: document.getElementById("assinanteCargo").value.trim(), assinatura_tecnico: assinaturaTecnicoDataUrl, fotos };
     salvarAssinaturaCache(idVis, assinaturaTecnicoDataUrl);
     registrarFazenda(fazenda, "", true);
     if (agVinculado?.id) concluirAgendamentoPorId(agVinculado.id, idVis);
@@ -6183,6 +6183,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     concluirTelaEnvioVisita(ok, payload.conformidade_pct);
   }
   function limparFormulario() {
+    document.getElementById("assinanteNome").value=""; document.getElementById("assinanteCargo").value="";
     cancelarCapturaGps("gps"); document.querySelectorAll("#secCampo .gps-precisao").forEach(e=>e.remove());
     monitoriaId = ""; monitoriaInicio = 0;
     if (perfilLogado === "tecnico") modeloAtivoId = "";
@@ -6704,7 +6705,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
         const grupos = [["Fotos das perguntas", fotos.filter(f => f.pergunta)], ["Fotos", fotos.filter(f => !f.pergunta)]];
         return grupos.filter(([, lista]) => lista.length).map(([titulo, lista]) => `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg> ${titulo} (${lista.length})</h3><div class="dv-photo-grid">${lista.map(({im,idx,pergunta}) => `<div class="dv-photo">${pergunta ? `<div class="dv-photo-question">${escapeHtml(pergunta)}</div>` : ""}<div class="dv-photo-frame"><img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.label || `Foto ${idx+1}`)}"/><div class="dv-photo-caption">${escapeHtml(im.legenda || "Sem legenda informada")}</div></div><div class="dv-photo-name">${escapeHtml(im.baseRotulo || `Foto ${idx+1}`)}</div></div>`).join("")}</div></div>`).join("");
       })()}${revisaoHtml(rvItens(v)[resp.length+1],resp.length+1,ehGestor && v.status === "Pendente")}</div>
-      ${ass ? `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 12-12 3 3L7 20H4zM13 8l3 3M11 20h9"/></svg> Assinatura do Produtor/Entrevistado</h3><img class="dv-signature" src="${escapeHtml(ass)}" alt="Assinatura do Produtor/Entrevistado"/><div class="dv-signature-meta"><div><small>Produtor/Entrevistado</small><strong>${escapeHtml(v.entrevistado_nome || "Não informado")}</strong></div><div><small>Cargo / função</small><strong>${escapeHtml(v.entrevistado_cargo || "Não informado")}</strong></div></div>${revisaoHtml(rvItens(v)[resp.length+2],resp.length+2,ehGestor && v.status === "Pendente")}</div>` : `<div class="detalhe-item">Sem assinatura.${revisaoHtml(rvItens(v)[resp.length+2],resp.length+2,ehGestor && v.status === "Pendente")}</div>`}
+      ${ass ? `<div class="detalhe-item"><h3 class="dv-bottom-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 12-12 3 3L7 20H4zM13 8l3 3M11 20h9"/></svg> Assinatura do responsável</h3><img class="dv-signature" src="${escapeHtml(ass)}" alt="Assinatura do responsável"/><div class="dv-signature-meta"><div><small>Nome do responsável</small><strong>${escapeHtml(v.assinante_nome || "Não registrado")}</strong></div><div><small>Cargo / função</small><strong>${escapeHtml(v.assinante_cargo || "Não registrado")}</strong></div></div>${revisaoHtml(rvItens(v)[resp.length+2],resp.length+2,ehGestor && v.status === "Pendente")}</div>` : `<div class="detalhe-item">Sem assinatura.${revisaoHtml(rvItens(v)[resp.length+2],resp.length+2,ehGestor && v.status === "Pendente")}</div>`}
       ${resp.some(r=>(r.midias||[]).some(vvIsAudio))?`<div class="detalhe-item"><h3>Áudios da visita</h3>${resp.map((r,i)=>(r.midias||[]).filter(m=>vvIsAudio(m)&&vvMediaUrl(m.url)).map(m=>`<div class="vv-attachment"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">Pergunta ${i+1} · ${escapeHtml(m.nome)}</a></div>`).join('')).join('')}</div>`:''}
     `;
     document.getElementById("modalVerVisita").classList.remove("hidden");
@@ -6736,7 +6737,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
   let estadoInicialEdicao = null;
   let editNotasPerguntas = {};
   function capturarEstadoEdicao() {
-    const campos = ["editFazendaNome", "editGps", "editEntrevistadoNome", "editEntrevistadoCargo", "editObservacoes"];
+    const campos = ["editFazendaNome", "editGps", "editEntrevistadoNome", "editEntrevistadoCargo", "editAssinanteNome", "editAssinanteCargo", "editObservacoes"];
     return JSON.stringify({ campos: campos.map(id => String(document.getElementById(id).value || "").trim()), respostas: editItensModelo.map((_, i) => String(editRespostas[i] ?? "").trim()), planos: editItensModelo.map((_, i) => String(editPlanos[i] || "").trim()), notas: editNotasPerguntas, meta: editPlanosMeta, fotos: editFotosNovas, assinatura: (editAssinaturaModoCanvas && editAssinaturaDesenhada && editAssinaturaNova) ? editAssinaturaNova : editAssinaturaOriginal });
   }
   function abrirModalEdicaoUnificada(id, modo) {
@@ -6751,7 +6752,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     document.getElementById("editEntrevistadoNome").value = v.entrevistado_nome || "";
     document.getElementById("editEntrevistadoCargo").value = v.entrevistado_cargo || "";
     document.getElementById("editObservacoes").value = v.observacoes || "";
-    editAssinaturaOriginal = obterAssinaturaVisita(v); editAssinaturaNova = ""; editAssinaturaDesenhada = false; editAssinaturaModoCanvas = false;
+    document.getElementById("editAssinanteNome").value=v.assinante_nome||""; document.getElementById("editAssinanteCargo").value=v.assinante_cargo||""; editAssinaturaOriginal = obterAssinaturaVisita(v); editAssinaturaNova = ""; editAssinaturaDesenhada = false; editAssinaturaModoCanvas = false;
     atualizarPreviewAssinaturaEdicao();
     const resp = extrairAssinaturaDeRespostas(v.respostas).respostasVisiveis;
     editItensModelo = resp.map(r => ({ texto: r.pergunta, tipo: r.tipo || (r.status === "Sim" || r.status === "Nao" ? "sim_nao" : "conformidade"), peso: r.peso || 10 }));
@@ -6795,6 +6796,8 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     if (idx < 0) return;
     const orig = todasVisitas[idx], agora = formatarDataHoraCurta(new Date().toISOString()), fazenda = document.getElementById("editFazendaNome").value.trim() || orig.fazenda;
     const entrNome = document.getElementById("editEntrevistadoNome").value.trim(), entrCargo = document.getElementById("editEntrevistadoCargo").value.trim(), obs = document.getElementById("editObservacoes").value.trim();
+    const assinante_nome=document.getElementById("editAssinanteNome").value.trim(), assinante_cargo=document.getElementById("editAssinanteCargo").value.trim();
+    if ((assinante_nome || assinante_cargo || editAssinaturaNova) && (!assinante_nome || !assinante_cargo)) { mostrarToast("Identifique o responsável pela assinatura."); return; }
     const assFinal = (editAssinaturaModoCanvas && editAssinaturaDesenhada && editAssinaturaNova) ? editAssinaturaNova : editAssinaturaOriginal;
     if (assFinal) salvarAssinaturaCache(editVisitaId, assFinal);
     const anteriores=extrairAssinaturaDeRespostas(orig.respostas).respostasVisiveis; const listaResp = editItensModelo.map((it,i)=>{const r=anteriores[i]||{}; if(editModoPerfil==="tecnico"&&r.revisao?.estado==="ok")return r; const mudou=JSON.stringify(r.midias||[])!==JSON.stringify(editMidias[i]||[])||r.status!==editRespostas[i]||String(r.nota||"")!==String(editNotasPerguntas[i]||""); return {...r,pergunta:it.texto,tipo:it.tipo,peso:it.peso,status:editRespostas[i],nota:editNotasPerguntas[i]||"",midias:editMidias[i]||[],revisao: mudou||editModoPerfil==="tecnico"?{...r.revisao,estado:"pending"}:r.revisao};});
@@ -6810,7 +6813,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     const gpsMudou = document.getElementById("editGps").value.trim() !== gpsOriginal.texto;
     if(gpsMudou && !gpsEdit){mostrarToast("Coordenadas GPS inválidas.");return;}
     const gpsCampos = gpsMudou ? {latitude:gpsEdit.lat.toFixed(6),longitude:gpsEdit.lon.toFixed(6)} : {};
-    const atualizado = { ...orig, ...gpsCampos, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), legendasCombinadas), legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
+    const atualizado = { ...orig, ...gpsCampos, assinante_nome, assinante_cargo, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: embutirLegendasFotosEmRespostas(embutirAssinaturaEmRespostas(listaResp, assFinal), legendasCombinadas), legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, historico_etapas: hist };
     todasVisitas[idx] = atualizado;
     salvarCacheStatusVisita(editVisitaId, { status: novoStatus, reenviadoEm: editModoPerfil === "tecnico" ? Date.now() : undefined, historico_etapas: hist });
     const vid = editVisitaId;
@@ -6818,7 +6821,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
     renderizarTabela();
     mostrarToast("Alteracoes salvas!");
     publicarSyncVisitaGlobal(vid, {
-      ...gpsCampos, fazenda,
+      ...gpsCampos, assinante_nome, assinante_cargo, fazenda,
       entrevistado_nome: entrNome,
       entrevistado_cargo: entrCargo,
       observacoes: obs,
@@ -6830,7 +6833,7 @@ async function confirmarRenomearUnidade(btn){const antigo=fazendaModalAtual,novo
       planos_acao: listaPlanos,
       historico_etapas: hist
     });
-    await enviarAlteracaoVisita({ acao: "editar_visita", id: vid, id_visita: vid, ...gpsCampos, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist });
+    await enviarAlteracaoVisita({ acao: "editar_visita", id: vid, id_visita: vid, ...gpsCampos, assinante_nome, assinante_cargo, fazenda, entrevistado_nome: entrNome, entrevistado_cargo: entrCargo, observacoes: obs, conformidade_pct: calc.nota100, status: novoStatus, data_hora_edicao: agora, respostas: atualizado.respostas, legendas_fotos: legendasCombinadas, planos_acao: listaPlanos, assinatura_tecnico: assFinal, fotos: editFotosNovas, historico_etapas: hist });
   }
 
   function mostrarToast(m) { const t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.classList.remove("hidden"); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add("hidden"), 2800); }
